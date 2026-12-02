@@ -166,7 +166,12 @@ Sheet ทั้งหมด (header ตายตัว, มี README sheet, dro
 - PPTX แสดงรูปผู้ได้รับ + โลโก้ (ไม่ใส่ใบ cert)
 - Excel `Certificates` เพิ่มคอลัมน์ CredentialUrl (รูปอัปโหลดผ่านเว็บเท่านั้น)
 
-### 8.5 Visual direction (จาก mockup v2–v5)
+### 8.5 TMO Roadmap = รูปเดียว (แก้ 2026-12-02)
+- `current/tmoRoadmap` = `{ image: {storagePath, caption, updatedAt} | null }` (แทน `images[]` ใน §5.2/§5.5)
+- อัปโหลดใหม่ = แทนที่รูปเดิม (ไฟล์เก่าลบได้เฉพาะเมื่อไม่มี snapshot อ้างอยู่) · ไม่มีการเรียงลำดับ
+- PPTX = 1 สไลด์รูปเต็ม
+
+### 8.6 Visual direction (จาก mockup v2–v5)
 - Tokens: bg `#F4F6FB`, ink `#1A2138`, ink2 `#5B6680`, muted `#66718C`, line `#DDE3F0`, accent `#3B6FE0`, navy `#1A2138` (team chips, hero) · font IBM Plex Sans Thai
 - สีมีหน้าที่เดียว: accent = เน้น/adoption · ฟ้า 4 ระดับ = heatmap เท่านั้น · เขียว/ฟ้า/เทา = Released/Developing/Upcoming และ Ready/Pilot/To Do (ตาม AI Library) · satisfaction = ป้ายคำ ดีมาก(≥90%)/ดี(≥80%)/ควรปรับ
 - ห้าม: letter-spacing กับภาษาไทย, emoji/ไอคอนวาดเอง, แถบสีซ้ายการ์ด, การ์ดซ้ำ 3 ใบ, em-dash ในประโยค, ภาพตกแต่ง

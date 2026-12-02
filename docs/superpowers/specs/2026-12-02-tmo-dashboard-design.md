@@ -128,3 +128,39 @@ users/{email}                   role
 
 ## 7. คำถามที่ยังเปิด
 - ไม่มี — ตัดสินแล้ว: **สเกลคะแนน** แต่ละ program/ทีมกำหนดเอง (4 หรือ 5) แสดงตามสเกลตัวเอง; ค่าเฉลี่ยรวมบน KPI แปลงเป็น /4 ก่อนเฉลี่ย (score/max×4) · validate score ≤ max
+
+## 8. Addendum 2026-12-02 (หลังรีวิว mockup) — ยังไม่ implement
+
+อ้างอิง mockup: `docs/mockups/tmo-mockup.html` (v5)
+
+### 8.1 หน้า Training ขยาย
+- Program มี: cover image, headline, targetLearners · journey steps (stepNo, phase, title, description, duration, format, image) · ตารางเรียน
+- หน้า Training แยก 2 มุมมอง: **ภาพรวม** (hero + KPI + journey) และ **ตารางเรียน** (ปฏิทิน 16:9 = 1 สไลด์; program > 6 เดือน export เป็น 2 สไลด์)
+- รูปภาพ (cover, journey) อัปโหลดผ่านเว็บเท่านั้น
+
+### 8.2 ตารางเรียน: สร้างอัตโนมัติ + แก้รายตัวได้ (ตัดสินแล้ว)
+- Rule ต่อ program: startDate, endDate, weekdays (เช่น Mon,Tue,Wed), batchesPerDay, totalBatches, seatsPerBatch
+- Holidays/NoClass ต่อ program (หรือ `*` = ทุก program) — ระบบข้ามวันเหล่านี้
+- ระบบสร้าง batch B1..Bn ตามลำดับวันที่ จนครบ totalBatches หรือถึง endDate
+- Override รายตัวด้วยรหัส batch: ย้ายวัน / เปลี่ยนที่นั่ง / status (Scheduled, Done, Cancelled) — override คงอยู่แม้ regenerate
+- ถ้าแก้ rule แล้ว batch ที่มี override ชนวันหยุดใหม่ → แจ้งเตือนใน preview
+
+### 8.3 Excel template (สร้างทีเดียวตอน implement — รวม template หน้าผลการ Pilot)
+Sheet ทั้งหมด (header ตายตัว, มี README sheet, dropdown validation, คำอธิบายใน comment หัวคอลัมน์, ใส่ข้อมูลตัวอย่างจริงจาก `Data_for_TMO_Performance_Report.xlsx` และ deck):
+- `PilotTeams` [Team, MaturityBefore, MaturityAfter, AdoptionUsed, AdoptionTotal, PackageAdoptionPct, Satisfaction, SatisfactionMax]
+- `TeamStages` [Team, Stage, TotalSkills, Committed, Using, Evidence, Notes, Owner] (long format; Using ≤ Committed)
+- `TrainingPrograms` [Program, Subtitle, DateText, ScoreMax, Headline, TargetLearners]
+- `TrainingSessions` [Program, Date, Attendees, Respondents, Score]
+- `JourneySteps` [Program, StepNo, Phase, Title, Description, Duration, Format]
+- `ScheduleRules` [Program, StartDate, EndDate, Weekdays, BatchesPerDay, TotalBatches, SeatsPerBatch]
+- `ScheduleHolidays` [Program, Date, Type(Holiday|NoClass), Label]
+- `ScheduleOverrides` [Program, Batch, Date, Seats, Status, Note]
+- `WolfyInfo` [Key, Value] (CurrentVersion, Highlight) · `WolfyFeatures` [Release, Feature, Description, Status, Quarter]
+- `Certificates` [Certificate, Provider, Holder, Date] · `Downloads` [Name, Count]
+- วันที่ ค.ศ. yyyy-mm-dd · % รับ "58" หรือ "58%" · คะแนนรับ "3.8" หรือ "3.8/4"
+
+### 8.4 Visual direction (จาก mockup v2–v5)
+- Tokens: bg `#F4F6FB`, ink `#1A2138`, ink2 `#5B6680`, muted `#66718C`, line `#DDE3F0`, accent `#3B6FE0`, navy `#1A2138` (team chips, hero) · font IBM Plex Sans Thai
+- สีมีหน้าที่เดียว: accent = เน้น/adoption · ฟ้า 4 ระดับ = heatmap เท่านั้น · เขียว/ฟ้า/เทา = Released/Developing/Upcoming และ Ready/Pilot/To Do (ตาม AI Library) · satisfaction = ป้ายคำ ดีมาก(≥90%)/ดี(≥80%)/ควรปรับ
+- ห้าม: letter-spacing กับภาษาไทย, emoji/ไอคอนวาดเอง, แถบสีซ้ายการ์ด, การ์ดซ้ำ 3 ใบ, em-dash ในประโยค, ภาพตกแต่ง
+- **plan ต้องอัปเดตตาม addendum นี้ก่อนเริ่ม implement**

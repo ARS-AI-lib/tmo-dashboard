@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TMO Dashboard Mockup v5</title>
+<title>TMO Dashboard Mockup v6</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -189,9 +189,9 @@ tr.grp td{font-size:15px;font-weight:600;padding-top:22px}
 .cur .v{font-size:26px;font-weight:600}
 .prog{flex:1;display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
 /* training */
-.hero{display:grid;grid-template-columns:1.1fr 1fr;min-height:250px;border-radius:12px;overflow:hidden;background:var(--navy);color:#fff;margin-bottom:20px}
-.hero .tx{padding:34px 36px;display:flex;flex-direction:column;justify-content:center}
-.hero .eyebrow{color:#9DB9F2}.hero h1{font-size:34px;color:#fff}.hero p{color:#C3CBE0;margin:10px 0 0;max-width:440px}
+.thero{display:grid;grid-template-columns:1.1fr 1fr;min-height:250px;border-radius:12px;overflow:hidden;background:var(--navy);color:#fff;margin-bottom:20px}
+.thero .tx{padding:34px 36px;display:flex;flex-direction:column;justify-content:center}
+.thero .eyebrow{color:#9DB9F2}.thero h1{font-size:34px;color:#fff}.thero p{color:#C3CBE0;margin:10px 0 0;max-width:440px}
 .img{position:relative;background:#26304d;display:grid;place-items:center;color:#9aa6c4;font-size:12.5px;text-align:center}
 .img.light{background:var(--sf2);color:var(--tx2)}
 .img .up{position:absolute;right:12px;bottom:12px;font-size:12px;background:rgba(255,255,255,.92);color:var(--tx);border-radius:6px;padding:4px 10px}
@@ -215,11 +215,33 @@ tr.grp td{font-size:15px;font-weight:600;padding-top:22px}
 .day.v{background:var(--navy);color:#fff}
 .lg{display:flex;gap:16px;font-size:11.5px;color:var(--tx2);align-items:center;flex-wrap:wrap}
 .lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-@media(max-width:860px){.rm,.journey,.hero{grid-template-columns:1fr}.cals{grid-template-columns:1fr 1fr}.slidebox{aspect-ratio:auto}}
+@media(max-width:860px){.rm,.journey,.thero{grid-template-columns:1fr}.cals{grid-template-columns:1fr 1fr}.slidebox{aspect-ratio:auto}}
+
+/* ---- v6: certificate ---- */
+.certs{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+.cg2{background:var(--sf);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cgh{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line2)}
+.badge{width:52px;height:52px;border-radius:10px;border:1px solid var(--line);background:var(--sf2);display:grid;place-items:center;font-size:10px;color:var(--tx2);text-align:center;line-height:1.2;flex:none}
+.cgh h3{margin:0;font-size:16px}.cgh .meta{display:block}
+.cgh .n{margin-left:auto;font-size:28px;font-weight:600;color:var(--accent)}
+.holders{display:grid;grid-template-columns:repeat(2,1fr)}
+.cg2.one .holders{grid-template-columns:1fr}
+.hd{display:flex;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid var(--line2)}
+.holders .hd:nth-child(-n+2){border-top:0}.cg2.one .hd:nth-child(2){border-top:1px solid var(--line2)}
+.hd:nth-child(even){border-left:1px solid var(--line2)}.cg2.one .hd{border-left:0}
+.pic{width:44px;height:44px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-weight:600;color:var(--tx2);font-size:13px;flex:none;border:1px solid var(--line)}
+.pic.has{background:linear-gradient(160deg,#c9d3e8,#9aa9c9);color:#fff}
+.hd .nm{font-weight:500}.hd .meta{font-size:12px}
+.proof{margin-left:auto;width:64px;height:44px;border-radius:4px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:10px;color:var(--tx2);flex:none;cursor:pointer}
+.proof.none{border-style:dashed;color:var(--accent);background:none}
+.newp{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);margin-left:6px}
+.prov{display:flex;gap:22px;margin-bottom:20px;font-size:13px;color:var(--tx2);align-items:center;flex-wrap:wrap}
+.prov b{color:var(--tx);font-size:22px;font-weight:600;margin-right:4px}
+@media(max-width:860px){.certs,.holders{grid-template-columns:1fr}.hd{border-left:0!important}}
 </style></head><body>
 
-<div class="proto"><span>MOCKUP v5</span>
- <button class="on" data-s="s1">AI-SDLC Overview</button><button data-s="s2">Pilot by Team · เทียบรอบ</button><button data-s="s6">Wolfy Roadmap</button><button data-s="s7">AI Training</button><button data-s="s8">ตารางเรียน (1 สไลด์)</button><button data-s="s3">จัดการข้อมูล · Pilot Team</button><button data-s="s4">Import Excel</button><button data-s="s5">TMO Roadmap · รูปภาพ</button>
+<div class="proto"><span>MOCKUP v6</span>
+ <button class="on" data-s="s1">AI-SDLC Overview</button><button data-s="s2">Pilot by Team · เทียบรอบ</button><button data-s="s6">Wolfy Roadmap</button><button data-s="s7">AI Training</button><button data-s="s8">ตารางเรียน (1 สไลด์)</button><button data-s="s9">AI Certificate</button><button data-s="s10">เพิ่ม Certificate</button><button data-s="s3">จัดการข้อมูล · Pilot Team</button><button data-s="s4">Import Excel</button><button data-s="s5">TMO Roadmap · รูปภาพ</button>
 </div>
 
 <!-- 1 -->
@@ -291,7 +313,7 @@ tr.grp td{font-size:15px;font-weight:600;padding-top:22px}
 <section class="screen" id="s7"><div class="hdr" data-t="2"></div>
  <div class="ctx"><span class="lbl">มุมมอง</span><div class="seg"><a class="on">ภาพรวม</a><a>ตารางเรียน</a><a>ทุก program</a></div><select class="field"><option>AI for Business</option><option>Agile Fundamental</option><option>Workshop for Talent</option></select><div class="sp"></div><button class="btn">แก้ไข program</button><button class="btn pri">Export PPTX</button></div>
  <div class="page">
-  <div class="hero"><div class="tx"><div class="eyebrow">AI for Business · Capability Building</div><h1>From AI Skills to Business Impact</h1><p>แผนพัฒนาทักษะ AI สำหรับพนักงานสาย Business 490 คน เรียนเป็นกลุ่มเล็ก ทดลองกับงานจริง และต่อยอดการทำงาน</p></div>
+  <div class="thero"><div class="tx"><div class="eyebrow">AI for Business · Capability Building</div><h1>From AI Skills to Business Impact</h1><p>แผนพัฒนาทักษะ AI สำหรับพนักงานสาย Business 490 คน เรียนเป็นกลุ่มเล็ก ทดลองกับงานจริง และต่อยอดการทำงาน</p></div>
    <div class="img">รูป cover ของ program<br><span style="font-size:11.5px">16:9 · ใช้เป็นภาพปกในสไลด์ด้วย</span><span class="up">เปลี่ยนรูป</span></div></div>
   <div class="panel"><div class="kpis"><div class="kpi"><div class="lbl">ผู้เรียนทั้งหมด</div><div class="n">490 <small>คน</small></div></div><div class="kpi"><div class="lbl">ระยะเวลา</div><div class="n">15 <small>สัปดาห์</small></div><div class="c">30 พ.ย. 69 ถึง 8 มี.ค. 70</div></div><div class="kpi"><div class="lbl">Batch</div><div class="n">38</div><div class="c">เรียนแล้ว 1 · คงเหลือ 37</div></div><div class="kpi hero"><div class="lbl">ความพึงพอใจ</div><div class="n">3.36 <small>/ 4</small></div><div class="c">จาก 54 คนที่เรียนแล้ว</div></div></div></div>
   <div class="sh" style="margin-top:32px"><h3>Learning journey</h3><span class="meta">พื้นฐาน → ทดลองในงาน → วัดผลและแบ่งปัน</span></div>
@@ -316,6 +338,51 @@ tr.grp td{font-size:15px;font-weight:600;padding-top:22px}
    <div class="cals" id="cals"></div>
    <div style="display:flex;gap:28px;border-top:1px solid var(--line2);padding-top:12px;margin-top:10px;font-size:12.5px;color:var(--tx2)"><span>เรียนแล้ว <b style="color:var(--tx)">1 batch</b></span><span>เดือนที่หนาแน่นที่สุด <b style="color:var(--tx)">ธ.ค. 69 · 13 batch</b></span><span>ผู้เรียนที่จองแล้ว <b style="color:var(--tx)">456 / 490</b></span></div>
   </div>
+ </div>
+</section>
+
+
+<!-- 9 Certificate -->
+<section class="screen" id="s9"><div class="hdr" data-t="5"></div>
+ <div class="ctx"><span class="lbl">รายงาน</span><div class="seg"><a class="on">ล่าสุด</a><a>สัปดาห์</a><a>เดือน</a><a>ไตรมาส</a><a>ปี</a></div><span class="meta">เทียบกับ</span><select class="field"><option>ไตรมาส 3 2026</option></select><div class="sp"></div><button class="btn">เพิ่มผู้ได้รับ</button><button class="btn pri">Export PPTX</button></div>
+ <div class="page">
+  <div class="eyebrow">Certificate</div><h1>AI Certificate</h1><div class="rule"></div>
+  <p class="lede">พนักงานที่ได้รับ certificate ด้าน AI จาก Google Cloud และ AWS</p>
+  <div class="panel"><div class="kpis"><div class="kpi hero"><div class="lbl">ผู้ได้รับทั้งหมด</div><div class="n">6 <small>คน</small></div><div class="c">+2 จากไตรมาส 3</div></div><div class="kpi"><div class="lbl">Google Cloud</div><div class="n">4</div><div class="c">Generative AI Leader</div></div><div class="kpi"><div class="lbl">AWS</div><div class="n">2</div><div class="c">AI Practitioner</div></div><div class="kpi"><div class="lbl">มีหลักฐานแนบ</div><div class="n">4 <small>/ 6</small></div><div class="c">ขาดรูปใบ certificate 2 คน</div></div></div></div>
+  <div class="certs" style="margin-top:20px">
+   <div class="cg2"><div class="cgh"><div class="badge">โลโก้<br>cert</div><div><h3>Generative AI Leader</h3><span class="meta">Google Cloud</span></div><span class="n">4</span></div>
+    <div class="holders">
+     <div class="hd"><div class="pic has">PP</div><div><div class="nm">Pisit Piamwattanamongkol</div><div class="meta">ส.ค. 2026</div></div><div class="proof">ใบ cert</div></div>
+     <div class="hd"><div class="pic has">SC</div><div><div class="nm">Supakit Chawchumnum</div><div class="meta">ก.ย. 2026</div></div><div class="proof">ใบ cert</div></div>
+     <div class="hd"><div class="pic has">TP</div><div><div class="nm">Tinnapat Pongtongmuang<span class="newp">ใหม่</span></div><div class="meta">พ.ย. 2026</div></div><div class="proof">ใบ cert</div></div>
+     <div class="hd"><div class="pic">PT</div><div><div class="nm">Pornpan Thongwithan<span class="newp">ใหม่</span></div><div class="meta">พ.ย. 2026</div></div><div class="proof none">+ แนบ</div></div>
+    </div></div>
+   <div class="cg2 one"><div class="cgh"><div class="badge">โลโก้<br>cert</div><div><h3>AI Practitioner</h3><span class="meta">AWS</span></div><span class="n">2</span></div>
+    <div class="holders">
+     <div class="hd"><div class="pic has">SK</div><div><div class="nm">Saranya Kaewsaard</div><div class="meta">ก.ค. 2026</div></div><div class="proof">ใบ cert</div></div>
+     <div class="hd"><div class="pic">TR</div><div><div class="nm">Tanyarat Ruedeesirichot</div><div class="meta">ต.ค. 2026</div></div><div class="proof none">+ แนบ</div></div>
+    </div></div>
+  </div>
+  <div class="foot">รูปที่แนบได้ 3 แบบ: รูปผู้ได้รับ (วงกลม), รูปใบ certificate (กดเพื่อดูขนาดเต็ม), โลโก้ของ certificate แต่ละประเภท · ใน PPTX แสดงรูปผู้ได้รับและโลโก้ ส่วนใบ cert ดูได้บนเว็บ</div>
+ </div>
+</section>
+
+<!-- 10 Certificate edit -->
+<section class="screen" id="s10"><div class="hdr" data-t="9"></div>
+ <div class="page" style="max-width:760px">
+  <h1 style="font-size:24px">เพิ่มผู้ได้รับ certificate</h1>
+  <p class="lede" style="margin:6px 0 22px">ถ้ายังไม่มีประเภท certificate ที่ต้องการ เลือก "เพิ่มประเภทใหม่" แล้วแนบโลโก้ได้</p>
+  <div class="panel"><div class="sec"><div class="form" style="grid-template-columns:1fr 1fr">
+   <label><span class="lbl">ชื่อผู้ได้รับ</span><input class="in" value="Pornpan Thongwithan"></label>
+   <label><span class="lbl">วันที่ได้รับ</span><input class="in" value="2026-11-20"></label>
+   <label><span class="lbl">Certificate</span><select class="in"><option>Generative AI Leader · Google Cloud</option><option>AI Practitioner · AWS</option><option>เพิ่มประเภทใหม่</option></select></label>
+   <label><span class="lbl">Credential URL (ถ้ามี)</span><input class="in" placeholder="https://"></label>
+  </div></div>
+  <div class="sec" style="display:grid;grid-template-columns:120px 1fr;gap:24px">
+   <div><span class="lbl" style="display:block;margin-bottom:8px">รูปผู้ได้รับ</span><div class="pic" style="width:96px;height:96px;font-size:20px">PT</div><button class="btn link" style="margin-top:8px">อัปโหลด</button></div>
+   <div><span class="lbl" style="display:block;margin-bottom:8px">รูปใบ certificate</span><div class="drop" style="aspect-ratio:auto;height:150px">ลากรูปใบ certificate มาวาง<br><span class="meta">PNG, JPG, WebP · ไม่เกิน 10 MB</span></div></div>
+  </div>
+  <div class="bar"><div class="sp"></div><button class="btn">ยกเลิก</button><button class="btn pri">บันทึก</button></div></div>
  </div>
 </section>
 

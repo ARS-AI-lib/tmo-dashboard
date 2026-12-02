@@ -159,7 +159,14 @@ Sheet ทั้งหมด (header ตายตัว, มี README sheet, dro
 - `Certificates` [Certificate, Provider, Holder, Date] · `Downloads` [Name, Count]
 - วันที่ ค.ศ. yyyy-mm-dd · % รับ "58" หรือ "58%" · คะแนนรับ "3.8" หรือ "3.8/4"
 
-### 8.4 Visual direction (จาก mockup v2–v5)
+### 8.4 AI Certificate (ตัดสินแล้ว)
+- ประเภท certificate เป็น master: name, provider, **logo image** · เพิ่มประเภทใหม่จากฟอร์มได้
+- ผู้ได้รับ: holder, certType, date, credentialUrl (optional), **photo** (วงกลม), **certificate image** (ดูขนาดเต็มบนเว็บ) — รูปทั้งหมดเป็นภาพ png/jpg/webp ≤ 10 MB
+- หน้า dashboard: KPI (รวม, ราย provider, มีหลักฐานแนบ x/y) + จัดกลุ่มตามประเภท · ผู้ได้รับใหม่ในรอบที่เทียบมีป้าย "ใหม่"
+- PPTX แสดงรูปผู้ได้รับ + โลโก้ (ไม่ใส่ใบ cert)
+- Excel `Certificates` เพิ่มคอลัมน์ CredentialUrl (รูปอัปโหลดผ่านเว็บเท่านั้น)
+
+### 8.5 Visual direction (จาก mockup v2–v5)
 - Tokens: bg `#F4F6FB`, ink `#1A2138`, ink2 `#5B6680`, muted `#66718C`, line `#DDE3F0`, accent `#3B6FE0`, navy `#1A2138` (team chips, hero) · font IBM Plex Sans Thai
 - สีมีหน้าที่เดียว: accent = เน้น/adoption · ฟ้า 4 ระดับ = heatmap เท่านั้น · เขียว/ฟ้า/เทา = Released/Developing/Upcoming และ Ready/Pilot/To Do (ตาม AI Library) · satisfaction = ป้ายคำ ดีมาก(≥90%)/ดี(≥80%)/ควรปรับ
 - ห้าม: letter-spacing กับภาษาไทย, emoji/ไอคอนวาดเอง, แถบสีซ้ายการ์ด, การ์ดซ้ำ 3 ใบ, em-dash ในประโยค, ภาพตกแต่ง

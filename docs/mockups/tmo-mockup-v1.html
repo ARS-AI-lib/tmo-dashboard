@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMO Dashboard Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0F1E3D;--blue:#2F5BEA;--blue-soft:#EAF0FE;--green:#1B7F52;--green-soft:#E8F5EE;--amber:#B7791F;--amber-soft:#FDF3E1;--grey:#6B7280;--tx2:#4A5568;--line:#DADFE6;--line2:#ECEEF2;--bg:#F6F7F4;--card:#FFFFFF;--red:#C53030;--red-soft:#FDECEC}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:14px/1.5 "IBM Plex Sans Thai",sans-serif}
+.note{background:#FFF8D6;border-bottom:1px solid #E9D98A;padding:6px 16px;font-size:12px;color:#6b5a00}
+.switch{display:flex;gap:6px;padding:10px 16px;background:#e9ebe6;flex-wrap:wrap}.switch button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}.switch button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.screen{display:none}.screen.on{display:block}
+/* app shell */
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:20px;padding:0 24px;height:56px}
+.top .brand{font-weight:700;letter-spacing:.3px}.top .brand small{display:block;font-weight:400;font-size:11px;opacity:.6;margin-top:-4px}
+.tabs{display:flex;gap:2px;height:100%;overflow-x:auto}.tabs a{color:#c9d3ea;text-decoration:none;padding:0 14px;display:flex;align-items:center;border-bottom:3px solid transparent;white-space:nowrap;font-size:13px}.tabs a.on{color:#fff;border-color:#7FA0FF}
+.top .me{margin-left:auto;font-size:12px;opacity:.8;white-space:nowrap}
+.rbar{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg span{padding:5px 12px;font-size:12.5px;border-right:1px solid var(--line);cursor:pointer}.seg span:last-child{border:0}.seg span.on{background:var(--navy);color:#fff}
+.sel{border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12.5px;background:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.ghost{border-color:transparent}
+.sp{flex:1}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--blue);font-weight:600}
+h1{margin:2px 0 2px;font-size:26px}.sub{color:var(--tx2);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;gap:14px}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.1}.kpi .l{color:var(--grey);font-size:12.5px}
+.d{font-size:12px;font-weight:600;margin-left:6px}.d.up{color:var(--green)}.d.dn{color:var(--red)}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.ru{background:var(--green-soft);color:var(--green)}.pi{background:var(--blue-soft);color:var(--blue)}.ip{background:var(--amber-soft);color:var(--amber)}.td{background:#F1F2F4;color:var(--grey)}
+.new{background:var(--blue);color:#fff}
+.bar{height:10px;border-radius:5px;display:flex;overflow:hidden;background:var(--line2)}
+.stage{border-top:3px solid var(--blue)}.stage h4{margin:0;font-size:11px;letter-spacing:1px;color:var(--grey)}.stage b{display:block;margin:4px 0 8px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:middle}th{font-size:11.5px;color:var(--grey);font-weight:600;background:#FAFBFA}
+.cellbar{height:6px;background:var(--line2);border-radius:3px;margin-top:4px}.cellbar i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.muted{color:var(--grey)}
+.side{display:grid;grid-template-columns:220px 1fr;gap:20px}
+.snav a{display:block;padding:8px 12px;border-radius:8px;color:var(--tx2);text-decoration:none;font-size:13px}.snav a.on{background:var(--blue-soft);color:var(--blue);font-weight:600}.snav .h{font-size:11px;letter-spacing:1px;color:var(--grey);margin:14px 12px 4px}
+.inp{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;width:100%;background:#fff}.inp.num{width:64px;text-align:right}.inp.err{border-color:var(--red);background:var(--red-soft)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--grey);background:#FAFBFA}
+.diff td:first-child{width:28px;font-weight:700}.add td:first-child{color:var(--green)}.chg td:first-child{color:var(--amber)}.del td:first-child{color:var(--red)}.del td{text-decoration:line-through;color:var(--grey)}
+.errbox{background:var(--red-soft);border:1px solid #F3C0C0;border-radius:10px;padding:10px 14px;font-size:13px;color:#8a1f1f}
+.thumb{aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#dfe6f7,#f1f3ee);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--grey);font-size:12px}
+@media(max-width:820px){.side{grid-template-columns:1fr}.wrap{padding:16px}.g4,.g7,.g3{grid-template-columns:1fr 1fr!important}}
+</style></head><body>
+<div class="note">MOCKUP v1 · ค่าสี/ระยะเป็น provisional (ดึงจาก deck) · ตัวเลขเป็นตัวอย่าง</div>
+<div class="switch">
+ <button class="on" data-s="s1">① Dashboard · AI-SDLC Overview</button>
+ <button data-s="s2">② Dashboard · Pilot by Team (โหมดเทียบ)</button>
+ <button data-s="s3">③ หลังบ้าน · แก้ข้อมูล Pilot Team</button>
+ <button data-s="s4">④ หลังบ้าน · Import Excel (preview)</button>
+ <button data-s="s5">⑤ หลังบ้าน · TMO Roadmap รูปภาพ</button>
+</div>
+
+<!-- shared header builder via JS -->
+
+<section class="screen on" id="s1">
+ <div class="hdr" data-tab="0"></div>
+ <div class="rbar"><div class="seg"><span class="on">ล่าสุด</span><span>สัปดาห์</span><span>เดือน</span><span>ไตรมาส</span><span>ปี</span></div><span class="muted" style="font-size:12px">อัปเดตสด · ข้อมูล AI Library ณ 2 ธ.ค. 2026 10:42</span><div class="sp"></div><button class="btn">⇄ เทียบกับ…</button><button class="btn">💾 บันทึกรอบ</button><button class="btn pri">⬇ Export PPTX</button></div>
+ <div class="wrap">
+  <div class="eyebrow">AI AGENT LIBRARY · SDLC AI ADOPTION</div><h1>AI - SDLC</h1><p class="sub">ความก้าวหน้าการนำ AI Agent มาใช้ตลอดวงจรพัฒนาซอฟต์แวร์</p>
+  <div class="grid g4" style="grid-template-columns:repeat(4,1fr)">
+   <div class="card kpi"><div class="v">79</div><div class="l">AI Agents</div></div>
+   <div class="card kpi"><div class="v">278</div><div class="l">Skills</div></div>
+   <div class="card kpi"><div class="v">58</div><div class="l">Processes ที่มี agent</div></div>
+   <div class="card kpi" style="background:var(--navy);color:#fff;border-color:var(--navy)"><div class="v">60%</div><div class="l" style="color:#b9c4dd">อยู่ระดับ Pilot ขึ้นไป (215/357)</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+   <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>สถานะรวม 357 รายการ</b><span class="muted" style="font-size:12px">คลิกเพื่อกรองการ์ดด้านล่าง</span></div>
+   <div class="bar" style="height:14px"><i style="width:42.6%;background:var(--green)"></i><i style="width:17.6%;background:var(--blue)"></i><i style="width:30%;background:#E0A84A"></i><i style="width:9.8%;background:#B8BEC8"></i></div>
+   <div style="display:flex;gap:22px;margin-top:10px;flex-wrap:wrap;font-size:13px"><span><span class="pill ru">Ready</span> <b>152</b> <span class="muted">42.6%</span></span><span><span class="pill pi">Pilot</span> <b>63</b> <span class="muted">17.6%</span></span><span><span class="pill ip">In Progress</span> <b>107</b> <span class="muted">30.0%</span></span><span><span class="pill td">To Do</span> <b>35</b> <span class="muted">9.8%</span></span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:2.2fr 1fr;gap:14px;margin-top:14px" class="g3">
+   <div class="card"><b>ตาม SDLC Stage</b><span class="muted" style="font-size:12px"> · process ตัวอย่างที่มี Ready+Pilot สูงสุด</span>
+    <div class="grid g7" style="grid-template-columns:repeat(4,1fr);margin-top:10px" id="stages"></div></div>
+   <div class="card"><div style="display:flex;justify-content:space-between"><b>Portal Downloads · Top 5</b><button class="btn ghost" style="padding:0 4px">✎</button></div>
+    <div style="font-size:28px;font-weight:700;margin:6px 0">1,248 <span style="font-size:13px;font-weight:400" class="muted">ครั้ง</span></div>
+    <div id="dl"></div><div class="muted" style="font-size:11px;margin-top:8px">กรอกมือ · แก้ล่าสุด 28 พ.ย. โดย tinnapat.p</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="screen" id="s2">
+ <div class="hdr" data-tab="1"></div>
+ <div class="rbar"><div class="seg"><span>ล่าสุด</span><span>สัปดาห์</span><span class="on">เดือน</span><span>ไตรมาส</span><span>ปี</span></div><select class="sel"><option>พ.ย. 2026</option></select><span style="font-size:12.5px">เทียบกับ</span><select class="sel"><option>ต.ค. 2026</option></select><span class="pill" style="background:#FFF4D6;color:#7a5b00">📌 Snapshot · 28 พ.ย. 18:00 (แก้ไขไม่ได้)</span><div class="sp"></div><button class="btn pri">⬇ Export PPTX</button></div>
+ <div class="wrap">
+  <div class="eyebrow">AI ADOPTION COACHING · BY TEAM</div><h1>ผลการ Pilot ด้วย AI Library</h1><p class="sub">พ.ย. 2026 เทียบ ต.ค. 2026 · 5 ทีม</p>
+  <div class="card" style="padding:0;overflow-x:auto"><table>
+   <thead><tr><th style="width:210px">Metric</th><th>VA</th><th>OpenAPI</th><th>Capybara</th><th>SME</th><th>Next <span class="pill new">ใหม่</span></th></tr></thead>
+   <tbody>
+   <tr><td class="muted">AI Maturity (Before → After)</td><td>Team uses</td><td>Individual → <b>Team</b> <span class="d up">▲</span></td><td>Individual</td><td>Individual</td><td>Individual</td></tr>
+   <tr><td class="muted">Actual adoption</td><td>3/6 (50%)</td><td>13/20 (65%)<span class="d up">▲15</span></td><td>20/30 (67%)<span class="d up">▲7</span></td><td>10/20 (50%)</td><td>–</td></tr>
+   <tr><td class="muted">AI Package Adoption</td><td>12%<span class="d up">▲2</span></td><td>20%</td><td>6%<span class="d dn">▼1</span></td><td>3%</td><td>5%</td></tr>
+   <tr><td class="muted">Satisfaction</td><td>3.8 <span class="muted">/4</span></td><td>3.8 <span class="muted">/4</span></td><td>3.5 <span class="muted">/4</span><span class="d dn">▼0.2</span></td><td>4.6 <span class="muted">/5</span></td><td>4.9 <span class="muted">/5</span></td></tr>
+   <tr><th colspan="6">SDLC STAGES · Using / Committed</th></tr>
+   </tbody><tbody id="stg"></tbody></table></div>
+  <p class="muted" style="font-size:12px;margin-top:8px">▲▼ = ส่วนต่างจากรอบเทียบ (จุด %) · "–" = ยังไม่มี committed · ทีมใหม่ไม่แสดง ▲</p>
+ </div>
+</section>
+
+<section class="screen" id="s3">
+ <div class="hdr" data-tab="1" data-edit="1"></div>
+ <div class="wrap"><div class="side">
+  <nav class="snav card" style="padding:8px"><div class="h">ข้อมูลที่แก้ได้</div><a class="on" href="#">Pilot Teams</a><a href="#">Training & Community</a><a href="#">Wolfy Roadmap</a><a href="#">TMO Roadmap (รูป)</a><a href="#">AI Certificate</a><a href="#">Portal Downloads</a><div class="h">นำเข้า</div><a href="#">Import Excel</a><a href="#">ดาวน์โหลด Template</a><div class="h">ADMIN</div><a href="#">ผู้ใช้ & สิทธิ์</a><a href="#">Snapshots</a></nav>
+  <div>
+   <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div><div class="eyebrow">แก้ไขข้อมูล · สถานะล่าสุด</div><h1 style="font-size:22px">Pilot Teams</h1></div><div class="sp"></div><button class="btn">+ เพิ่มทีม</button></div>
+   <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap"><span class="pill pi" style="padding:5px 12px;font-size:12.5px">VA</span><span class="pill" style="padding:5px 12px;font-size:12.5px;background:var(--navy);color:#fff">OpenAPI</span><span class="pill td" style="padding:5px 12px;font-size:12.5px">Capybara</span><span class="pill td" style="padding:5px 12px;font-size:12.5px">SME</span><span class="pill td" style="padding:5px 12px;font-size:12.5px">Next</span><span class="muted" style="font-size:12px;align-self:center">↕ ลากเพื่อเรียงลำดับ</span></div>
+   <div class="card">
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:12px">
+     <label>ชื่อทีม<input class="inp" value="OpenAPI"></label>
+     <label>Maturity (Before)<select class="inp"><option>Individual uses</option></select></label>
+     <label>Maturity (After)<select class="inp"><option>Team uses</option></select></label>
+     <label>Package Adoption %<input class="inp" value="20"></label>
+     <label>Adoption (used / total)<div style="display:flex;gap:6px"><input class="inp" value="13"><input class="inp" value="20"></div></label>
+     <label>Satisfaction<div style="display:flex;gap:6px"><input class="inp" value="3.8"><select class="inp" style="width:80px"><option>/ 4</option><option>/ 5</option></select></div></label>
+    </div>
+   </div>
+   <div class="card" style="margin-top:12px;padding:0;overflow-x:auto"><table>
+    <thead><tr><th>SDLC Stage</th><th>Total skills</th><th>Committed</th><th>Using</th><th>Adoption</th><th>Evidence / Use case</th></tr></thead>
+    <tbody>
+     <tr><td>Initiation</td><td><input class="inp num" value="0"></td><td><input class="inp num" value="0"></td><td><input class="inp num" value="0"></td><td class="muted">–</td><td><input class="inp"></td></tr>
+     <tr><td>Discovery</td><td><input class="inp num" value="1"></td><td><input class="inp num" value="1"></td><td><input class="inp num" value="1"></td><td>100%</td><td><input class="inp" value="requirement-gathering"></td></tr>
+     <tr><td>Design (HLD, requirement)</td><td><input class="inp num" value="6"></td><td><input class="inp num" value="6"></td><td><input class="inp num" value="2"></td><td>33%</td><td><input class="inp" value="Wolfy - Story Maker, drawio-solution-design"></td></tr>
+     <tr><td>Development</td><td><input class="inp num" value="12"></td><td><input class="inp num" value="12"></td><td><input class="inp num err" value="14"></td><td style="color:var(--red);font-size:12px">Using เกิน Committed</td><td><input class="inp" value="Daily-Scrum, Daily-Scrum-Detail…"></td></tr>
+     <tr><td>Test</td><td><input class="inp num" value="4"></td><td><input class="inp num" value="4"></td><td><input class="inp num" value="0"></td><td>0%</td><td><input class="inp"></td></tr>
+    </tbody></table></div>
+   <div style="display:flex;gap:8px;margin-top:12px;align-items:center"><span class="muted" style="font-size:12px">แก้ล่าสุด 28 พ.ย. 14:10 โดย oat@arise.tech</span><div class="sp"></div><button class="btn" style="color:var(--red)">ลบทีม</button><button class="btn">ยกเลิก</button><button class="btn pri">บันทึก</button></div>
+  </div></div></div>
+</section>
+
+<section class="screen" id="s4">
+ <div class="hdr" data-tab="-1" data-edit="1"></div>
+ <div class="wrap" style="max-width:900px">
+  <div class="eyebrow">นำเข้าข้อมูล</div><h1 style="font-size:22px">Import Excel</h1><p class="sub">ใช้ไฟล์จาก Template เท่านั้น · ระบบจะแสดงสิ่งที่เปลี่ยนก่อนบันทึก</p>
+  <div class="drop">📄 <b>TMO_Data_Nov2026.xlsx</b> · 6 sheets · <a href="#">เปลี่ยนไฟล์</a></div>
+  <div class="errbox" style="margin-top:12px"><b>พบ 1 ปัญหา — section Training จะไม่ถูกนำเข้าจนกว่าจะแก้</b><br>Sheet <b>Training</b> แถว 7: Score 4.9 เกิน ScoreMax 4</div>
+  <div class="card" style="margin-top:12px;padding:0">
+   <div style="padding:12px 16px;display:flex;gap:10px;align-items:center"><input type="checkbox" checked> <b>Pilot Teams</b><span class="pill ru">+1</span><span class="pill ip">~3</span><span class="pill" style="background:var(--red-soft);color:var(--red)">−0</span></div>
+   <table class="diff"><tbody>
+    <tr class="add"><td>+</td><td>Next</td><td class="muted">ทีมใหม่ · 7 stages</td></tr>
+    <tr class="chg"><td>~</td><td>OpenAPI</td><td>Adoption 13/20 → <b>15/20</b> · Development using 7 → <b>9</b></td></tr>
+    <tr class="chg"><td>~</td><td>VA</td><td>Package Adoption 10% → <b>12%</b></td></tr>
+    <tr class="chg"><td>~</td><td>Capybara</td><td>Satisfaction 3.7/4 → <b>3.5/4</b></td></tr>
+   </tbody></table>
+  </div>
+  <div class="card" style="margin-top:10px;padding:0"><div style="padding:12px 16px;display:flex;gap:10px;align-items:center"><input type="checkbox" checked> <b>AI Certificate</b><span class="pill ru">+1</span><span class="pill" style="background:var(--red-soft);color:var(--red)">−1</span></div>
+   <table class="diff"><tbody><tr class="add"><td>+</td><td>AWS AI Practitioner</td><td>Tanyarat Ruedeesirichot</td></tr><tr class="del"><td>−</td><td>AWS AI Practitioner</td><td>Tanyart Ruedeesirichot</td></tr></tbody></table>
+   <div style="padding:8px 16px;font-size:12px;color:var(--amber)">⚠ ชื่อคล้ายกันมาก — ถ้าเป็นการแก้ตัวสะกด ควรแก้ผ่านฟอร์มแทนเพื่อไม่ให้นับเป็นคนใหม่</div></div>
+  <div class="card" style="margin-top:10px;opacity:.55"><input type="checkbox" disabled> <b>Training & Community</b> <span class="muted">— มี error</span></div>
+  <div class="card" style="margin-top:10px"><input type="checkbox"> <b>Wolfy Roadmap</b> <span class="muted">— ไม่มีการเปลี่ยนแปลง</span></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><div class="sp"></div><button class="btn">ยกเลิก</button><button class="btn pri">นำเข้า 2 section</button></div>
+ </div>
+</section>
+
+<section class="screen" id="s5">
+ <div class="hdr" data-tab="4" data-edit="1"></div>
+ <div class="wrap">
+  <div style="display:flex;align-items:end;gap:10px"><div><div class="eyebrow">MAKE IT REAL</div><h1 style="font-size:22px">TMO Roadmap 2027</h1><p class="sub" style="margin:0">รูปจะแสดงตามลำดับนี้ทั้งบนเว็บและใน PPTX (1 รูป / 1 สไลด์)</p></div><div class="sp"></div><button class="btn pri">+ อัปโหลดรูป</button></div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+   <div class="card"><div class="thumb">roadmap-2027-pillars.png</div><input class="inp" style="margin-top:8px" value="Four pillars scale Agile + AI org-wide"><div style="display:flex;gap:4px;margin-top:8px"><button class="btn">↑</button><button class="btn">↓</button><div class="sp"></div><button class="btn" style="color:var(--red)">ลบ</button></div></div>
+   <div class="card"><div class="thumb">ai-training-business.png</div><input class="inp" style="margin-top:8px" value="AI Training for Business"><div style="display:flex;gap:4px;margin-top:8px"><button class="btn">↑</button><button class="btn">↓</button><div class="sp"></div><button class="btn" style="color:var(--red)">ลบ</button></div></div>
+   <div class="drop" style="display:flex;flex-direction:column;justify-content:center">⬆ ลากรูปมาวาง<br><span style="font-size:12px">PNG / JPG / WebP · ไม่เกิน 10 MB</span></div>
+  </div>
+ </div>
+</section>
+
+<script>
+const tabs=['AI-SDLC','Pilot by Team','Training','Wolfy Roadmap','TMO Roadmap','Certificate'];
+document.querySelectorAll('.hdr').forEach(h=>{const t=+h.dataset.tab,e=h.dataset.edit;
+ h.innerHTML=`<div class="top"><div class="brand">TMO Dashboard<small>Transformation Office</small></div><div class="tabs">${tabs.map((x,i)=>`<a class="${i===t&&!e?'on':''}">${x}</a>`).join('')}${e?'<a class="on">⚙ จัดการข้อมูล</a>':'<a>⚙ จัดการข้อมูล</a>'}</div><div class="me">tinnapat.p · editor</div></div>`});
+const st=[['DISCOVERY','Initiation','Deep Research & Benchmark',0,1],['DISCOVERY','Discovery','Requirement Gathering',5,1],['DESIGN','Design','High-level Design',6,1],['DEVELOPMENT','Build','Development Support',5,1],['DEVELOPMENT','Test','Test Case Development',11,10],['POST DEV','Deployment','Runbook Development',2,0],['POST DEV','Post Dev','Capacity Monitoring',0,1]];
+document.getElementById('stages').innerHTML=st.map(s=>`<div class="card stage" style="padding:10px"><h4>${s[1].toUpperCase()}</h4><b>${s[2]}</b><span class="pill ru">Ready ${s[3]}</span> <span class="pill pi">Pilot ${s[4]}</span></div>`).join('');
+document.getElementById('dl').innerHTML=[['Daily Scrum',312],['Daily Scrum Detail',268],['Drawio Solution Design',215],['ConfigRadar',187],['Test Case Generator',142]].map((d,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span class="muted" style="width:20px">#${i+1}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${d[0]}</span><b>${d[1]}</b></div><div class="cellbar"><i style="width:${d[1]/3.12}%"></i></div></div></div>`).join('');
+const rows=[['Initiation','0%','0%','0%','0%','0%'],['Design (HLD, requirement)','67% (2/3)','33% (2/6) ▲','50% (6/12)','80% (4/5)','0% (0/3)'],['Discovery','100% (2/2)','100% (1/1)','100% (1/1)','100% (1/1)','100% (2/2)'],['Development','20% (2/10)','58% (7/12) ▲','45% (15/33)','58% (15/26)','0% (0/10)'],['Test','–','0% (0/4)','0% (0/4)','100% (3/3)','0% (0/2)'],['Deployment','–','100% (1/1)','–','–','0% (0/1)']];
+document.getElementById('stg').innerHTML=rows.map(r=>`<tr><td class="muted">${r[0]}</td>${r.slice(1).map(c=>{const p=parseInt(c)||0;return `<td>${c.replace('▲','<span class="d up">▲</span>')}${c==='–'?'':`<div class="cellbar"><i style="width:${p}%"></i></div>`}</td>`}).join('')}</tr>`).join('');
+document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.switch button,.screen').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on')});
+</script>
+</body></html>

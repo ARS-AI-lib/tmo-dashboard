@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TMO Dashboard Mockup v2</title>
+<title>TMO Dashboard Mockup v3</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -129,9 +129,49 @@ tr.grp td{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:v
 .ord{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px}
 .ord .no{color:var(--mu);width:22px}
 @media(max-width:860px){.kpis,.legend{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.cols,.admin{grid-template-columns:1fr}.form,.imgs{grid-template-columns:1fr}.page{padding:24px 16px}.nav,.ctx{padding-left:16px;padding-right:16px}}
+
+/* ---- v3: meaning through colour ---- */
+:root{--h0:#EEF1F8;--h1:#D6E2FB;--h2:#9DB9F2;--h3:#5B86E6;--h4:#2550B8;--navy:#1A2138;
+ --good:#1F8A5B;--good-s:#E6F4EC;--ok:#3B6FE0;--ok-s:#EEF3FF;--warn:#B7791F;--warn-s:#FBF1DE;--crit:#C2413A;--crit-s:#FBEAE8}
+.thead-team th{padding:0 4px 10px;border:0}
+.chip{background:var(--navy);color:#fff;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;text-align:center;position:relative}
+.chip .tag{border-color:#9DB9F2;color:#C9D8FB;margin-left:6px}
+.pt td{text-align:center;padding:12px 8px}.pt td.m{text-align:left;padding-left:20px}
+.mat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
+.lv{white-space:nowrap;border-radius:999px;padding:2px 9px;font-weight:600;font-size:12px}
+.lv.ind{background:var(--h0);color:var(--tx2)}.lv.team{background:var(--accent);color:#fff}
+.arrow{color:var(--mu)}
+.big{font-size:18px;font-weight:600}
+.meter{height:6px;background:var(--h0);border-radius:3px;margin:6px auto 0;max-width:150px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.sat{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;font-weight:600}
+.sat.good{background:var(--good-s);color:#14613f}.sat.ok{background:var(--ok-s);color:#2a54b3}.sat.warn{background:var(--warn-s);color:#7a520f}
+.sat svg{width:12px;height:12px}
+.sat b{font-size:15px;color:var(--tx)}
+.hm{display:grid;grid-template-columns:220px repeat(5,1fr);gap:4px;padding:0 20px 20px}
+.hm .rl{display:flex;flex-direction:column;justify-content:center;font-size:13.5px}.hm .rl small{color:var(--mu);font-size:11.5px}
+.cell{border-radius:6px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--tx);cursor:default;position:relative}
+.cell small{font-weight:400;font-size:11px;opacity:.85}
+.cell.b0{background:var(--h0);color:var(--mu)}.cell.b1{background:var(--h1)}.cell.b2{background:var(--h2)}.cell.b3{background:var(--h3);color:#fff}.cell.b4{background:var(--h4);color:#fff}
+.cell.na{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line2) 5px 6px);border:1px dashed var(--line);color:var(--mu);font-weight:400}
+.cell .dl{position:absolute;top:4px;right:6px;font-size:10.5px;font-weight:700;background:#fff;color:var(--good);border-radius:4px;padding:0 4px}
+.cell.tot{outline:1.5px solid var(--navy);outline-offset:-1.5px}
+.hm .sum{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);font-weight:700;display:flex;align-items:center}
+.scale{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--tx2)}
+.scale i{width:26px;height:12px;border-radius:3px;display:inline-block}
+.tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;padding:8px 10px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9;max-width:240px;line-height:1.45}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.ins{background:var(--sf);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 16px}
+.ins .lbl{color:var(--accent)}.ins .t{font-size:15px;font-weight:600;margin-top:4px}.ins .d{font-size:12.5px;color:var(--tx2)}
+/* overview accents */
+.kpi.hero{background:var(--accent);color:#fff;border-radius:10px 0 0 0}
+.kpi.hero .lbl,.kpi.hero .c{color:#D6E2FB}.kpi.hero .n small{color:#D6E2FB}
+.phase .ph{background:var(--accent-soft);color:var(--accent);padding:6px 10px;border-radius:6px;margin-right:12px}
+.mini{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;margin-top:6px;background:var(--h0)}
+.proc .t{font-weight:600}
+@media(max-width:860px){.hm{grid-template-columns:120px repeat(5,minmax(64px,1fr));overflow-x:auto}.insights{grid-template-columns:1fr}}
 </style></head><body>
 
-<div class="proto"><span>MOCKUP v2</span>
+<div class="proto"><span>MOCKUP v3</span>
  <button class="on" data-s="s1">AI-SDLC Overview</button><button data-s="s2">Pilot by Team · เทียบรอบ</button><button data-s="s3">จัดการข้อมูล · Pilot Team</button><button data-s="s4">Import Excel</button><button data-s="s5">TMO Roadmap · รูปภาพ</button>
 </div>
 
@@ -143,7 +183,7 @@ tr.grp td{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:v
   <h1>AI - SDLC</h1><div class="rule"></div>
   <p class="lede">ความก้าวหน้าการนำ AI Agent มาใช้ตลอดวงจรพัฒนาซอฟต์แวร์ — <b style="color:var(--tx)">60% ของรายการอยู่ในระดับ Pilot ขึ้นไป</b> (215 จาก 357)</p>
   <div class="panel">
-   <div class="kpis"><div class="kpi"><div class="lbl">AI Agents</div><div class="n">79</div></div><div class="kpi"><div class="lbl">Skills</div><div class="n">278</div></div><div class="kpi"><div class="lbl">Processes covered</div><div class="n">58</div><div class="c">มี agent อย่างน้อย 1 ตัว</div></div><div class="kpi"><div class="lbl">Pilot ขึ้นไป</div><div class="n">60<small>%</small></div><div class="c">215 จาก 357 รายการ</div></div></div>
+   <div class="kpis"><div class="kpi"><div class="lbl">AI Agents</div><div class="n">79</div></div><div class="kpi"><div class="lbl">Skills</div><div class="n">278</div></div><div class="kpi"><div class="lbl">Processes covered</div><div class="n">58</div><div class="c">มี agent อย่างน้อย 1 ตัว</div></div><div class="kpi hero"><div class="lbl">Pilot ขึ้นไป</div><div class="n">60<small>%</small></div><div class="c">215 จาก 357 รายการ</div></div></div>
    <div class="sec"><div class="sh"><h3>สถานะรวม</h3></div>
     <div class="stack"><i style="width:42.6%;background:var(--ru)"></i><i style="width:17.6%;background:var(--pilot)"></i><i style="width:30%;background:var(--ip)"></i><i style="width:9.8%;background:var(--td)"></i></div>
     <div class="legend"><div><span class="dot" style="background:var(--ru)"></span><span class="meta">Ready to Use</span><div class="v">152<span class="p">42.6%</span></div></div><div><span class="dot" style="background:var(--pilot)"></span><span class="meta">Pilot</span><div class="v">63<span class="p">17.6%</span></div></div><div><span class="dot" style="background:var(--ip)"></span><span class="meta">In Progress</span><div class="v">107<span class="p">30.0%</span></div></div><div><span class="dot" style="background:var(--td)"></span><span class="meta">To Do</span><div class="v">35<span class="p">9.8%</span></div></div></div>
@@ -167,16 +207,19 @@ tr.grp td{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:v
   <div class="eyebrow">AI Adoption Coaching · By Team</div>
   <h1>ผลการ Pilot ด้วย AI Library</h1><div class="rule"></div>
   <p class="lede">พฤศจิกายน 2026 เทียบกับตุลาคม 2026 · 5 ทีม</p>
-  <div class="panel" style="overflow-x:auto"><table>
-   <thead><tr><th>Metric</th><th>VA</th><th>OpenAPI</th><th>Capybara</th><th>SME</th><th>Next<span class="tag">ใหม่</span></th></tr></thead>
-   <tbody>
-    <tr><td class="m">AI Maturity</td><td>Team uses</td><td>Team uses<span class="delta up">↑</span><div class="meta">จาก Individual</div></td><td>Individual</td><td>Individual</td><td>Individual</td></tr>
-    <tr><td class="m">Actual adoption</td><td>50%<span class="frac">3/6</span></td><td>65%<span class="frac">13/20</span><span class="delta up">+15</span></td><td>67%<span class="frac">20/30</span><span class="delta up">+7</span></td><td>50%<span class="frac">10/20</span></td><td class="off">—</td></tr>
-    <tr><td class="m">AI Package adoption</td><td>12%<span class="delta up">+2</span></td><td>20%</td><td>6%<span class="delta dn">−1</span></td><td>3%</td><td>5%</td></tr>
-    <tr><td class="m">Satisfaction</td><td>3.8<span class="frac">/ 4</span></td><td>3.8<span class="frac">/ 4</span></td><td>3.5<span class="frac">/ 4</span><span class="delta dn">−0.2</span></td><td>4.6<span class="frac">/ 5</span></td><td>4.9<span class="frac">/ 5</span></td></tr>
-    <tr class="grp"><td colspan="6">SDLC stages · using / committed</td></tr>
-   </tbody><tbody id="stg"></tbody></table></div>
-  <div class="foot">ตัวเลขสีเขียว/แดง = ส่วนต่าง (จุด %) จากรอบที่เทียบ · "—" = ยังไม่มี committed · ทีมใหม่ไม่แสดงส่วนต่าง</div>
+  <div class="insights">
+   <div class="ins"><div class="lbl">นำอยู่</div><div class="t">OpenAPI · 63% ของ stage</div><div class="d">ขยับเป็น Team uses เดือนนี้ · Design +33</div></div>
+   <div class="ins"><div class="lbl">จุดที่ยังว่าง</div><div class="t">Initiation · ทุกทีม</div><div class="d">ไม่มีทีมไหน commit skill ใน stage นี้</div></div>
+   <div class="ins" style="border-left-color:var(--warn)"><div class="lbl" style="color:var(--warn)">ต้องติดตาม</div><div class="t">Next · 0 จาก 18 skill</div><div class="d">ทีมใหม่ ยังไม่เริ่มใช้งานจริง</div></div>
+  </div>
+  <div class="panel" style="padding-top:16px;overflow-x:auto">
+   <table class="pt"><thead><tr class="thead-team"><th style="padding-left:20px;vertical-align:bottom"><span class="lbl">Team</span></th><th><div class="chip">VA</div></th><th><div class="chip">OpenAPI</div></th><th><div class="chip">Capybara</div></th><th><div class="chip">SME</div></th><th><div class="chip">Next<span class="tag">ใหม่</span></div></th></tr></thead>
+   <tbody id="ptb"></tbody></table>
+   <div class="sec" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:14px"><h3 style="margin:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--navy);font-weight:700">SDLC Stages Implementation</h3><span class="meta">using / committed</span><div class="sp"></div>
+    <div class="scale">ต่ำ<i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i>สูง &nbsp;·&nbsp; <i style="background:var(--h0)"></i>0% &nbsp; <i class="cell na" style="min-height:0;height:12px;width:26px"></i>ยังไม่ commit</div></div>
+   <div class="hm" id="hm"></div>
+  </div>
+  <div class="foot">ป้ายสีเขียวมุมขวาบน = เพิ่มขึ้นจากรอบที่เทียบ (จุด %) · สีความพึงพอใจ: เขียว ≥ 90% ของคะแนนเต็ม · ฟ้า ≥ 80% · ส้ม &lt; 80%</div>
  </div>
 </section>
 
@@ -254,10 +297,31 @@ const T=['AI-SDLC','Pilot by Team','Training','Wolfy Roadmap','TMO Roadmap','Cer
 document.querySelectorAll('.hdr').forEach(h=>{const t=+h.dataset.t;
  h.innerHTML=`<header class="nav"><div class="brand"><div class="mark">TMO</div><div><b>Performance Dashboard</b><small>Transformation Office</small></div></div><nav class="tabs">${T.map((x,i)=>`<a class="${i===t?'on':''}">${x}</a>`).join('')}<a class="${t===9?'on':''}">จัดการข้อมูล</a></nav><div class="user"><span>editor</span><div class="av">TP</div></div></header>`});
 const P=[['DISCOVERY',[['Initiation','Deep Research & Benchmark',0,1],['Discovery','Requirement Gathering',5,1]]],['DEVELOPMENT',[['Design','High-level Design',6,1],['Build','Development Support',5,1],['Test','Test Case Development',11,10]]],['POST DEV',[['Deployment','Runbook Development',2,0],['Post Dev','Capacity Monitoring',0,1]]]];
-document.getElementById('phase').innerHTML=P.map(([ph,ps])=>`<div><div class="ph">${ph}</div>${ps.map(p=>`<div class="proc"><div class="s">${p[0]}</div><div class="t">${p[1]}</div><div class="r"><span class="dot" style="background:var(--ru)"></span>Ready ${p[2]} &nbsp; <span class="dot" style="background:var(--pilot)"></span>Pilot ${p[3]}</div></div>`).join('')}</div>`).join('');
+document.getElementById('phase').innerHTML=P.map(([ph,ps])=>`<div><div class="ph">${ph}</div>${ps.map(p=>`<div class="proc"><div class="s">${p[0]}</div><div class="t">${p[1]}</div><div class="r"><span class="dot" style="background:var(--ru)"></span>Ready ${p[2]} &nbsp; <span class="dot" style="background:var(--pilot)"></span>Pilot ${p[3]}</div><div class="mini"><i style="width:${p[2]/21*100}%;background:var(--ru)"></i><i style="width:${p[3]/21*100}%;background:var(--pilot)"></i></div></div>`).join('')}</div>`).join('');
 document.getElementById('dl').innerHTML=[['Daily Scrum',312],['Daily Scrum Detail',268],['Drawio Solution Design',215],['ConfigRadar',187],['Test Case Generator',142]].map((d,i)=>`<div class="rank"><span class="i">${i+1}</span><div><div>${d[0]}</div><div class="hb"><i style="width:${d[1]/3.12}%"></i></div></div><b style="font-weight:600">${d[1]}</b></div>`).join('');
-const R=[['Initiation',[null,null,null,null,null]],['Discovery',[[2,2],[1,1],[1,1],[1,1],[2,2]]],['Design',[[2,3],[2,6,'+33'],[6,12],[4,5],[0,3]]],['Development',[[2,10],[7,12,'+8'],[15,33],[15,26],[0,10]]],['Test',[null,[0,4],[0,4],[3,3],[0,2]]],['Deployment',[null,[1,1],null,null,[0,1]]]];
-document.getElementById('stg').innerHTML=R.map(([s,c])=>`<tr><td class="m">${s}</td>${c.map(v=>v?`<td>${Math.round(v[0]/v[1]*100)}%<span class="frac">${v[0]}/${v[1]}</span>${v[2]?`<span class="delta up">${v[2]}</span>`:''}<div class="hb"><i style="width:${v[0]/v[1]*100}%"></i></div></td>`:'<td class="off">—</td>').join('')}</tr>`).join('');
+
+const tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
+const TEAMS=['VA','OpenAPI','Capybara','SME','Next'];
+const lv=v=>`<span class="lv ${v==='Team'?'team':'ind'}">${v}</span>`;
+const mat=[['Team','Team'],['Individual','Team',1],['Individual','Individual'],['Individual','Individual'],['Individual','Individual']];
+const act=[[3,6],[13,20,15],[20,30,7],[10,20],null];
+const pkg=[[12,2],[20],[6,-1],[3],[5]];
+const sat=[[3.8,4],[3.8,4],[3.5,4,-0.2],[4.6,5],[4.9,5]];
+const ok='<svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const wr='<svg viewBox="0 0 12 12"><path d="M6 2.5v4.2M6 9h0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const sd=(v)=>{const r=v[0]/v[1];const c=r>=.9?['good','ดีมาก',ok]:r>=.8?['ok','ดี',ok]:['warn','ควรปรับ',wr];return `<span class="sat ${c[0]}">${c[2]}<b>${v[0]}</b>/${v[1]} · ${c[1]}</span>${v[2]?`<span class="delta dn">${v[2]}</span>`:''}`};
+const dl=d=>d?`<span class="delta ${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d)}</span>`:'';
+document.getElementById('ptb').innerHTML=
+ `<tr><td class="m">AI Maturity <div class="meta">ก่อน → หลัง</div></td>${mat.map(m=>`<td><span class="mat">${lv(m[0])}<span class="arrow">→</span>${lv(m[1])}</span>${m[2]?`<div class="delta up" style="margin-top:4px">ขยับขึ้น</div>`:''}</td>`).join('')}</tr>`+
+ `<tr><td class="m">Actual adoption</td>${act.map(a=>a?`<td><span class="big">${Math.round(a[0]/a[1]*100)}%</span><span class="frac">${a[0]}/${a[1]}</span>${dl(a[2])}<div class="meter"><i style="width:${a[0]/a[1]*100}%"></i></div></td>`:'<td class="off">ยังไม่มีข้อมูล</td>').join('')}</tr>`+
+ `<tr><td class="m">AI Package adoption</td>${pkg.map(p=>`<td><span class="big" style="color:var(--accent)">${p[0]}%</span>${dl(p[1])}</td>`).join('')}</tr>`+
+ `<tr><td class="m">AI Satisfaction</td>${sat.map(v=>`<td>${sd(v)}</td>`).join('')}</tr>`;
+const ST=[['Initiation',10,[null,null,null,null,null]],['Discovery',2,[[2,2],[1,1],[1,1],[1,1],[2,2]]],['Design (HLD, requirement)',20,[[2,3],[2,6,33],[6,12],[4,5],[0,3]]],['Development',13,[[2,10],[7,12,8],[15,33],[15,26],[0,10]]],['Test',6,[[0,0],[0,4],[0,4],[3,3],[0,2]]],['Deployment',1,[null,[1,1],null,null,[0,1]]],['Contribution',0,[null,null,null,null,null]]];
+const bin=p=>p===0?'b0':p<34?'b1':p<67?'b2':p<100?'b3':'b4';
+const cell=(v,team,stage,tot)=>{if(!v||!v[1])return `<div class="cell na" data-t="${team} · ${stage}<br>ยังไม่มี skill ที่ commit">—</div>`;const p=Math.round(v[0]/v[1]*100);return `<div class="cell ${bin(p)}${tot?' tot':''}" data-t="${team} · ${stage}<br>ใช้งาน ${v[0]} จาก ${v[1]} skill (${p}%)${v[2]?`<br>+${v[2]} จุดจากรอบก่อน`:''}">${p}%<small>${v[0]}/${v[1]}</small>${v[2]?`<span class="dl">+${v[2]}</span>`:''}</div>`};
+const tot=TEAMS.map((_,i)=>ST.reduce((a,r)=>{const v=r[2][i];return v?[a[0]+v[0],a[1]+v[1]]:a},[0,0]));
+document.getElementById('hm').innerHTML=ST.map(r=>`<div class="rl">${r[0]}<small>${r[1]} skills ใน library</small></div>${r[2].map((v,i)=>cell(v,TEAMS[i],r[0])).join('')}`).join('')+`<div class="sum">รวมทุก stage</div>${tot.map((v,i)=>cell(v,TEAMS[i],'รวม',1)).join('')}`;
+document.querySelectorAll('[data-t]').forEach(c=>{if(!c.classList.contains('cell'))return;c.onmousemove=e=>{tip.innerHTML=c.dataset.t;tip.style.opacity=1;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px'};c.onmouseleave=()=>tip.style.opacity=0});
 document.querySelectorAll('.proto button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.proto button,.screen').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on')});
 </script>
 </body></html>

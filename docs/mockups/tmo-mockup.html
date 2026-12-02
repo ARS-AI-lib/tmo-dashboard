@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TMO Dashboard Mockup v4</title>
+<title>TMO Dashboard Mockup v5</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -171,10 +171,55 @@ tr.grp td{font-size:15px;font-weight:600;padding-top:22px}
 .proc .t{font-weight:600}
 @media(max-width:860px){.hm{grid-template-columns:120px repeat(5,minmax(64px,1fr));overflow-x:auto}.summary{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.summary>div{padding:14px 20px 14px 0}.summary>div+div{padding-left:20px;border-left:1px solid var(--line)}.summary p{margin:4px 0 0;color:var(--tx2)}.summary b{color:var(--tx);font-weight:600}.summary b.w{color:#8a5a0c}
 .xinsights{grid-template-columns:1fr}}
+
+/* ---- v5: wolfy roadmap + training ---- */
+.rm{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+.rmc{background:var(--sf);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rmh{display:flex;align-items:baseline;gap:10px;padding:16px 20px;border-top:4px solid var(--c)}
+.rmh h3{margin:0;font-size:18px;font-weight:600}.rmh .meta{margin-left:auto}
+.rel{padding:4px 20px 16px}
+.rel+.rel{border-top:1px solid var(--line2);padding-top:14px}
+.ver{display:flex;align-items:baseline;gap:8px;margin:8px 0 6px}
+.ver b{font-size:13px;color:var(--c2);background:var(--cs);padding:1px 8px;border-radius:4px}
+.ver span{font-size:12px;color:var(--tx2)}
+.ft{padding:7px 0 7px 12px;border-left:2px solid var(--cs)}
+.ft .n{font-weight:500}.ft .d{color:var(--tx2);font-size:12.5px}
+.ft.big .n{font-weight:600;font-size:14.5px}
+.cur{display:flex;gap:28px;align-items:center;padding:18px 24px;margin-bottom:20px}
+.cur .v{font-size:26px;font-weight:600}
+.prog{flex:1;display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
+/* training */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;min-height:250px;border-radius:12px;overflow:hidden;background:var(--navy);color:#fff;margin-bottom:20px}
+.hero .tx{padding:34px 36px;display:flex;flex-direction:column;justify-content:center}
+.hero .eyebrow{color:#9DB9F2}.hero h1{font-size:34px;color:#fff}.hero p{color:#C3CBE0;margin:10px 0 0;max-width:440px}
+.img{position:relative;background:#26304d;display:grid;place-items:center;color:#9aa6c4;font-size:12.5px;text-align:center}
+.img.light{background:var(--sf2);color:var(--tx2)}
+.img .up{position:absolute;right:12px;bottom:12px;font-size:12px;background:rgba(255,255,255,.92);color:var(--tx);border-radius:6px;padding:4px 10px}
+.journey{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:10px;background:var(--sf);overflow:hidden}
+.st{padding:0 0 16px;border-left:1px solid var(--line2);display:flex;flex-direction:column}.st:first-child{border-left:0}
+.st .img{aspect-ratio:16/9}
+.st .no{font-size:12px;font-weight:600;color:var(--accent);padding:14px 16px 0}
+.st h4{margin:2px 16px 4px;font-size:15px}.st p{margin:0 16px;color:var(--tx2);font-size:12.5px;flex:1}
+.st .k{margin:12px 16px 0;font-size:12px;color:var(--tx2)}.st .k b{color:var(--tx)}
+.gate{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line2);background:#FBF6EA;font-size:12.5px;color:#6d4d0e}
+/* schedule slide */
+.slidebox{aspect-ratio:16/9;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:28px 32px;display:flex;flex-direction:column}
+.cals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 28px;flex:1;margin-top:14px}
+.cal h5{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between}.cal h5 span{color:var(--tx2);font-weight:400;font-size:11.5px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cg i{font-style:normal;font-size:9.5px;color:var(--mu);text-align:center}
+.day{height:30px;border-radius:3px;font-size:10px;padding:2px 3px;color:var(--tx2);background:var(--bg);line-height:1.1;position:relative}
+.day.e{background:none}
+.day.b{background:var(--h2);color:var(--tx)}.day.b b{display:block;font-size:9px;font-weight:600}
+.day.h{background:repeating-linear-gradient(135deg,transparent 0 3px,#E9C9C5 3px 4px);color:var(--neg)}
+.day.v{background:var(--navy);color:#fff}
+.lg{display:flex;gap:16px;font-size:11.5px;color:var(--tx2);align-items:center;flex-wrap:wrap}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media(max-width:860px){.rm,.journey,.hero{grid-template-columns:1fr}.cals{grid-template-columns:1fr 1fr}.slidebox{aspect-ratio:auto}}
 </style></head><body>
 
-<div class="proto"><span>MOCKUP v4</span>
- <button class="on" data-s="s1">AI-SDLC Overview</button><button data-s="s2">Pilot by Team · เทียบรอบ</button><button data-s="s3">จัดการข้อมูล · Pilot Team</button><button data-s="s4">Import Excel</button><button data-s="s5">TMO Roadmap · รูปภาพ</button>
+<div class="proto"><span>MOCKUP v5</span>
+ <button class="on" data-s="s1">AI-SDLC Overview</button><button data-s="s2">Pilot by Team · เทียบรอบ</button><button data-s="s6">Wolfy Roadmap</button><button data-s="s7">AI Training</button><button data-s="s8">ตารางเรียน (1 สไลด์)</button><button data-s="s3">จัดการข้อมูล · Pilot Team</button><button data-s="s4">Import Excel</button><button data-s="s5">TMO Roadmap · รูปภาพ</button>
 </div>
 
 <!-- 1 -->
@@ -218,6 +263,59 @@ tr.grp td{font-size:15px;font-weight:600;padding-top:22px}
    <div class="hm" id="hm"></div>
   </div>
   <div class="foot">ป้ายสีเขียวมุมขวาบน = เพิ่มขึ้นจากรอบที่เทียบ (จุด %) · สีความพึงพอใจ: เขียว ≥ 90% ของคะแนนเต็ม · ฟ้า ≥ 80% · ส้ม &lt; 80%</div>
+ </div>
+</section>
+
+
+<!-- 6 Wolfy -->
+<section class="screen" id="s6"><div class="hdr" data-t="3"></div>
+ <div class="ctx"><span class="lbl">รายงาน</span><div class="seg"><a class="on">ล่าสุด</a><a>สัปดาห์</a><a>เดือน</a><a>ไตรมาส</a><a>ปี</a></div><div class="sp"></div><button class="btn">แก้ไข roadmap</button><button class="btn pri">Export PPTX</button></div>
+ <div class="page">
+  <div class="eyebrow">Wolfy · AI SmartFlow</div><h1>Wolfy Roadmap</h1><div class="rule"></div>
+  <div class="panel cur"><div><span class="lbl">เวอร์ชันปัจจุบัน</span><div class="v">1.5.6</div></div><div><span class="lbl">ไฮไลต์รอบนี้</span><div style="font-weight:500">Integrate with Curator</div></div>
+   <div style="flex:1;min-width:220px"><span class="lbl">ความคืบหน้า 10 features</span><div class="prog" style="margin-top:8px"><i style="width:60%;background:var(--ru)"></i><i style="width:20%;background:var(--accent)"></i><i style="width:20%;background:var(--td)"></i></div><div class="meta" style="margin-top:6px">Released 6 · Developing 2 · Upcoming 2</div></div></div>
+  <div class="rm">
+   <div class="rmc" style="--c:var(--ru);--c2:#14613f;--cs:var(--good-s)"><div class="rmh"><h3>Released</h3><span class="meta">6 features</span></div>
+    <div class="rel"><div class="ver"><b>MVP 1.0</b></div><div class="ft"><div class="n">Epic & User Story generation</div></div><div class="ft"><div class="n">Knowledge Base Management</div></div></div>
+    <div class="rel"><div class="ver"><b>Version 1.5</b></div><div class="ft"><div class="n">AI Chat Assistant</div></div><div class="ft"><div class="n">Confluence & JIRA integration</div></div><div class="ft"><div class="n">Session History</div></div><div class="ft"><div class="n">Basic Access Control</div></div></div></div>
+   <div class="rmc" style="--c:var(--accent);--c2:#2a54b3;--cs:var(--ok-s)"><div class="rmh"><h3>Developing</h3><span class="meta">เป้า Q1 2027</span></div>
+    <div class="rel"><div class="ver"><b>Version 2.0</b></div><div class="ft big"><div class="n">User Story Curator</div><div class="d">Interactive chat & canvas สำหรับ refine PRD และ requirement</div></div><div class="ft big"><div class="n">Product-Level Access Control</div><div class="d">จำกัดการเข้าถึงข้อมูล product ตามสิทธิ์ผู้ใช้</div></div></div></div>
+   <div class="rmc" style="--c:var(--td);--c2:var(--tx2);--cs:var(--sf2)"><div class="rmh"><h3>Upcoming</h3><span class="meta">ยังไม่กำหนดเวอร์ชัน</span></div>
+    <div class="rel"><div class="ft big"><div class="n">Cross Product Impact Analysis</div></div><div class="ft big"><div class="n">Task Splitter</div></div></div></div>
+  </div>
+  <div class="foot">ข้อมูลจากฟอร์ม Wolfy Roadmap · แก้ล่าสุด 1 ธ.ค. โดย oat@arise.tech</div>
+ </div>
+</section>
+
+<!-- 7 Training overview -->
+<section class="screen" id="s7"><div class="hdr" data-t="2"></div>
+ <div class="ctx"><span class="lbl">มุมมอง</span><div class="seg"><a class="on">ภาพรวม</a><a>ตารางเรียน</a><a>ทุก program</a></div><select class="field"><option>AI for Business</option><option>Agile Fundamental</option><option>Workshop for Talent</option></select><div class="sp"></div><button class="btn">แก้ไข program</button><button class="btn pri">Export PPTX</button></div>
+ <div class="page">
+  <div class="hero"><div class="tx"><div class="eyebrow">AI for Business · Capability Building</div><h1>From AI Skills to Business Impact</h1><p>แผนพัฒนาทักษะ AI สำหรับพนักงานสาย Business 490 คน เรียนเป็นกลุ่มเล็ก ทดลองกับงานจริง และต่อยอดการทำงาน</p></div>
+   <div class="img">รูป cover ของ program<br><span style="font-size:11.5px">16:9 · ใช้เป็นภาพปกในสไลด์ด้วย</span><span class="up">เปลี่ยนรูป</span></div></div>
+  <div class="panel"><div class="kpis"><div class="kpi"><div class="lbl">ผู้เรียนทั้งหมด</div><div class="n">490 <small>คน</small></div></div><div class="kpi"><div class="lbl">ระยะเวลา</div><div class="n">15 <small>สัปดาห์</small></div><div class="c">30 พ.ย. 69 ถึง 8 มี.ค. 70</div></div><div class="kpi"><div class="lbl">Batch</div><div class="n">38</div><div class="c">เรียนแล้ว 1 · คงเหลือ 37</div></div><div class="kpi hero"><div class="lbl">ความพึงพอใจ</div><div class="n">3.36 <small>/ 4</small></div><div class="c">จาก 54 คนที่เรียนแล้ว</div></div></div></div>
+  <div class="sh" style="margin-top:32px"><h3>Learning journey</h3><span class="meta">พื้นฐาน → ทดลองในงาน → วัดผลและแบ่งปัน</span></div>
+  <div class="journey">
+   <div class="st"><div class="img light">รูปประกอบ<span class="up">อัปโหลด</span></div><div class="no">Step 1 · Build skill</div><h4>Onsite Skill Training</h4><p>ฝึกเขียน prompt ใช้ AI อย่างมีวิจารณญาณ และเตรียม use case ก่อนเข้าเรียน</p><div class="k"><b>1 วัน</b> · onsite</div></div>
+   <div class="st"><div class="img light">รูปประกอบ<span class="up">อัปโหลด</span></div><div class="no">Step 2 · Reinforce</div><h4>Online Training</h4><p>ทบทวนหลังเรียน ฝึกต่อด้วยตนเอง และนำทักษะไปใช้กับงานจริง</p><div class="k"><b>2 วัน</b> · online</div></div>
+   <div class="st"><div class="img light">รูปประกอบ<span class="up">อัปโหลด</span></div><div class="no">Step 3 · Apply</div><h4>Team Use Case Workshop</h4><p>TA และ Lead ช่วยเลือกโจทย์ map AS-IS เป็น TO-BE และทดลองใช้</p><div class="k">ทำกับโจทย์ของทีม</div></div>
+   <div class="st"><div class="img light">รูปประกอบ<span class="up">อัปโหลด</span></div><div class="no">Step 4 · Scale</div><h4>AI Clinic & Library</h4><p>Showcase ปรึกษา วัดผล และอัปเดต skill ขึ้น AI Agent Library</p><div class="k">Measure · Improve · Share</div></div>
+   <div class="gate"><b>จุดตัดสินใจหลัง Step 1</b> Grant license ทันที (USD 10 ต่อคน) หรือใช้เครื่องมือเดิมแล้วพิจารณาหลังจบ Step 2</div>
+  </div>
+  <div class="foot">ภาพทุกช่องอัปโหลดได้จากหน้าจัดการข้อมูล · PNG, JPG, WebP ไม่เกิน 10 MB</div>
+ </div>
+</section>
+
+<!-- 8 Schedule slide -->
+<section class="screen" id="s8"><div class="hdr" data-t="2"></div>
+ <div class="ctx"><span class="lbl">มุมมอง</span><div class="seg"><a>ภาพรวม</a><a class="on">ตารางเรียน</a><a>ทุก program</a></div><select class="field"><option>AI for Business</option></select><span class="meta">กรอบนี้คือขนาด 1 สไลด์ 16:9 ที่จะ export</span><div class="sp"></div><button class="btn pri">Export PPTX</button></div>
+ <div class="page" style="max-width:1240px">
+  <div class="slidebox">
+   <div style="display:flex;align-items:flex-end;gap:20px"><div><div class="eyebrow">AI for Business · Delivery timeline</div><div style="font-size:24px;font-weight:700;margin-top:4px">ตารางเรียน 38 batch</div><div class="meta">30 พ.ย. 2569 ถึง 8 มี.ค. 2570 · จันทร์ถึงพุธ 1 batch ต่อวัน · 12 คนต่อ batch</div></div><div class="sp"></div>
+    <div class="lg"><span><i style="background:var(--h2)"></i>มี batch</span><span><i style="background:repeating-linear-gradient(135deg,transparent 0 3px,#E9C9C5 3px 4px)"></i>วันหยุด</span><span><i style="background:var(--navy)"></i>ไม่มีเรียน · MVP Summit</span></div></div>
+   <div class="cals" id="cals"></div>
+   <div style="display:flex;gap:28px;border-top:1px solid var(--line2);padding-top:12px;margin-top:10px;font-size:12.5px;color:var(--tx2)"><span>เรียนแล้ว <b style="color:var(--tx)">1 batch</b></span><span>เดือนที่หนาแน่นที่สุด <b style="color:var(--tx)">ธ.ค. 69 · 13 batch</b></span><span>ผู้เรียนที่จองแล้ว <b style="color:var(--tx)">456 / 490</b></span></div>
+  </div>
  </div>
 </section>
 
@@ -320,6 +418,16 @@ const cell=(v,team,stage,tot)=>{if(!v||!v[1])return `<div class="cell na" data-t
 const tot=TEAMS.map((_,i)=>ST.reduce((a,r)=>{const v=r[2][i];return v?[a[0]+v[0],a[1]+v[1]]:a},[0,0]));
 document.getElementById('hm').innerHTML=ST.map(r=>`<div class="rl">${r[0]}<small>${r[1]} skills ใน library</small></div>${r[2].map((v,i)=>cell(v,TEAMS[i],r[0])).join('')}`).join('')+`<div class="sum">รวมทุก stage</div>${tot.map((v,i)=>cell(v,TEAMS[i],'รวม',1)).join('')}`;
 document.querySelectorAll('[data-t]').forEach(c=>{if(!c.classList.contains('cell'))return;c.onmousemove=e=>{tip.innerHTML=c.dataset.t;tip.style.opacity=1;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px'};c.onmouseleave=()=>tip.style.opacity=0});
+
+(function(){const M=[['พฤศจิกายน 2569',2026,10],['ธันวาคม 2569',2026,11],['มกราคม 2570',2027,0],['กุมภาพันธ์ 2570',2027,1],['มีนาคม 2570',2027,2]];
+const hol={'2026-12-7':'หยุด','2026-12-10':'หยุด','2026-12-31':'หยุด','2027-1-1':'หยุด','2027-2-22':'หยุด'};const summit=['2027-3-15','2027-3-16','2027-3-17','2027-3-22','2027-3-23','2027-3-24'];
+let b=0;const start=new Date(2026,10,30),end=new Date(2027,2,10);
+document.getElementById('cals').innerHTML=M.map(([n,y,m])=>{const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7;let c=0,cells='';
+ for(let k=0;k<off;k++)cells+='<div class="day e"></div>';
+ for(let d=1;d<=days;d++){const dt=new Date(y,m,d),key=`${y}-${m+1}-${d}`,wd=dt.getDay();let cls='day',lab='';
+  if(hol[key]){cls+=' h'}else if(summit.includes(key)){cls+=' v'}else if(dt>=start&&dt<=end&&wd>=1&&wd<=3&&b<38){b++;c++;cls+=' b';lab=`<b>B${b}</b>`}
+  cells+=`<div class="${cls}">${d}${lab}</div>`}
+ return `<div class="cal"><h5>${n}<span>${c} batch</span></h5><div class="cg">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<i>${x}</i>`).join('')}${cells}</div></div>`}).join('')+`<div class="cal" style="align-self:end"><h5>สรุป</h5><div class="meta" style="line-height:1.8">วันหยุดที่ข้าม 5 วัน · MVP Summit 6 วัน</div></div>`})();
 document.querySelectorAll('.proto button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.proto button,.screen').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.s).classList.add('on')});
 </script>
 </body></html>

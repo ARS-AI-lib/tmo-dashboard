@@ -8,54 +8,96 @@ export function estimateLines(text, widthIn, fontPt) {
 }
 export const estimateHeight = (text, widthIn, fontPt) => (estimateLines(text, widthIn, fontPt) * fontPt * LINE) / 72
 
-// Shrink the font down to minPt, then truncate with '…'. Returns {text, fontPt, truncated}.
+export const FLOOR_PT = 7 // nothing in the deck is drawn smaller than this
+
+const THAI_LEADING = /[เแโใไ\u200b\s]+$/ // leading vowels can't end a cut (they belong to the NEXT consonant)
+const THAI_MARK = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/
+let segmenter
+try { segmenter = new Intl.Segmenter('th', { granularity: 'grapheme' }) } catch { segmenter = null }
+
+// Longest prefix of t that is at most n UTF-16 units and ends on a grapheme boundary (no split surrogate pair or
+// orphaned combining mark), with trailing Thai leading vowels / zero-width spaces / spaces removed.
+export function safeCut(t, n) {
+  let out = ''
+  if (segmenter) {
+    for (const { segment } of segmenter.segment(t)) {
+      if (out.length + segment.length > n) break
+      out += segment
+    }
+  } else {
+    out = t.slice(0, n)
+    const c = out.charCodeAt(out.length - 1)
+    if (c >= 0xd800 && c <= 0xdbff) out = out.slice(0, -1) // lone high surrogate
+    // the next char is a combining mark: its base letter would be left behind alone, so cut before that base too
+    if (out.length < t.length && THAI_MARK.test(t[out.length])) out = out.slice(0, -1)
+  }
+  return out.replace(THAI_LEADING, '')
+}
+
+// Shrink the font down to minPt, then truncate with '…'. A box shorter than one line is treated as one line.
 export function fitText(text, { widthIn, heightIn, fontPt, minPt = fontPt }) {
   const t = String(text ?? '')
   let f = fontPt
-  while (estimateHeight(t, widthIn, f) > heightIn + 1e-9 && f > minPt) f = Math.max(minPt, f - 0.5)
-  if (estimateHeight(t, widthIn, f) <= heightIn + 1e-9) return { text: t, fontPt: f, truncated: false }
+  const hOf = (ff) => Math.max(heightIn, (ff * LINE) / 72)
+  while (estimateHeight(t, widthIn, f) > hOf(f) + 1e-9 && f > minPt) f = Math.max(minPt, f - 0.5)
+  if (estimateHeight(t, widthIn, f) <= hOf(f) + 1e-9) return { text: t, fontPt: f, truncated: false }
   const per = Math.max(1, Math.floor(widthIn / charW(f) + 1e-9))
-  const maxLines = Math.max(1, Math.floor((heightIn * 72) / (f * LINE) + 1e-9))
+  const maxLines = Math.max(1, Math.floor((hOf(f) * 72) / (f * LINE) + 1e-9))
   let n = Math.max(1, per * maxLines - 1)
-  let out = t.slice(0, n).trimEnd() + '…'
-  while (n > 1 && estimateHeight(out, widthIn, f) > heightIn + 1e-9) { n--; out = t.slice(0, n).trimEnd() + '…' }
+  let out = safeCut(t, n) + '…'
+  while (n > 1 && estimateHeight(out, widthIn, f) > hOf(f) + 1e-9) { n--; out = safeCut(t, n) + '…' }
   return { text: out, fontPt: f, truncated: true }
 }
 
 export const maxRowsFor = (availIn, rowH) => Math.max(0, Math.floor(availIn / rowH + 1e-9))
 
 const runLen = (rs) => rs.reduce((a, r) => a + r.text.length, 0)
-// Cut a run list to maxChars characters (last char '…').
+// Cut a run list to maxChars characters (last char '…'), on safe boundaries.
 export function truncateRuns(runs, maxChars) {
   if (runLen(runs) <= maxChars) return runs
   const out = []
   let left = Math.max(1, maxChars - 1)
   for (const r of runs) {
     if (left <= 0) break
-    const keep = r.text.slice(0, left)
+    const keep = r.text.length <= left ? r.text : safeCut(r.text, left)
     out.push({ ...r, text: keep })
-    left -= keep.length
+    left -= r.text.length <= left ? keep.length : left
   }
   const last = out[out.length - 1]
-  out[out.length - 1] = { ...last, text: last.text.trimEnd() + '…' }
+  out[out.length - 1] = { ...last, text: last.text.replace(THAI_LEADING, '') + '…' }
   return out
 }
 
-const rWidth = (rs, scale = 1) => rs.reduce((a, r) => a + r.text.length * charW((r.options.fontSize || 11) * scale), 0)
-// Keep runs on ONE line: scale fonts down to minScale, then drop up to `droppable` trailing runs, then truncate the first.
-export function fitCell(runs, widthIn, { droppable = 0, minScale = 0.8 } = {}) {
-  const scaled = (rs, s) => (s === 1 ? rs : rs.map((r) => ({ ...r, options: { ...r.options, fontSize: Math.round((r.options.fontSize || 11) * s * 2) / 2 } })))
+const fl = (v) => Math.round(v * 2) / 2
+// size of a run after scaling: never below the floor, never above its own size
+const sized = (orig, s) => Math.min(orig, Math.max(FLOOR_PT, fl(orig * s)))
+// Keep runs on ONE line without going below FLOOR_PT: scale fonts (down to the floor / minScale), then drop optional
+// runs (dropOrder = run indexes, default trailing first; at most `droppable`), then truncate. onCut(fullText) when
+// anything was dropped or truncated.
+export function fitCell(runs, widthIn, { droppable = 0, minScale = 0.8, dropOrder, onCut } = {}) {
+  const full = runs.map((r) => r.text).join('')
+  const scaled = (rs, s) => (s === 1 ? rs : rs.map((r) => ({ ...r, options: { ...r.options, fontSize: sized(r.options.fontSize || 11, s) } })))
+  const widthAt = (rs, s) => rs.reduce((a, r) => a + r.text.length * charW(sized(r.options.fontSize || 11, s)), 0)
+  const order = dropOrder || runs.map((_, i) => runs.length - 1 - i)
+  const dropped = new Set()
   let cur = runs
-  for (let drop = 0; drop <= Math.min(droppable, runs.length - 1); drop++) {
-    cur = runs.slice(0, runs.length - drop)
+  for (let d = 0; d <= Math.min(droppable, runs.length - 1); d++) {
+    if (d > 0) {
+      const idx = order.filter((i) => i >= 0 && i < runs.length && !dropped.has(i))[0]
+      if (idx == null) break
+      dropped.add(idx)
+    }
+    cur = runs.filter((_, i) => !dropped.has(i))
+    if (!cur.length) break
     for (let s = 1; s >= minScale - 1e-9; s -= 0.05) {
-      const w = (rs) => rs.reduce((a, r) => a + r.text.length * charW(Math.round((r.options.fontSize || 11) * s * 2) / 2), 0)
-      if (w(cur) <= widthIn + 1e-9) return scaled(cur, Math.round(s * 100) / 100)
+      if (widthAt(cur, s) <= widthIn + 1e-9) {
+        if (d > 0) onCut?.(full)
+        return scaled(cur, Math.round(s * 100) / 100)
+      }
     }
   }
-  // truncate at the smallest scale
+  onCut?.(full)
   const sm = scaled(cur, minScale)
-  const per = (r) => charW(r.options.fontSize || 11)
-  const avg = rWidth(sm) / Math.max(1, runLen(sm))
-  return truncateRuns(sm, Math.max(1, Math.floor(widthIn / (avg || per(sm[0])) + 1e-9)))
+  const avg = sm.reduce((a, r) => a + r.text.length * charW(r.options.fontSize || 11), 0) / Math.max(1, runLen(sm))
+  return truncateRuns(sm, Math.max(1, Math.floor(widthIn / (avg || charW(sm[0].options.fontSize || 11)) + 1e-9)))
 }

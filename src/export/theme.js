@@ -81,7 +81,7 @@ export function frame(pptx, { eyebrow, title, lede, footer }) {
     const latin = !THAI.test(eyebrow) // tracked uppercase is for English eyebrows only
     addText(s, latin ? eyebrow.toUpperCase() : eyebrow, { x: MX, y: 0.38, w: CW, h: 0.25, fontSize: 10, bold: true, color: C.accent, minPt: 8, ...(latin ? { charSpacing: 2 } : {}) })
   }
-  addText(s, title, { x: MX, y: 0.64, w: CW, h: 0.6, fontSize: 28, bold: true, color: C.tx, valign: 'middle', minPt: 18 })
+  addText(s, title, { x: MX, y: 0.62, w: CW, h: 0.68, fontSize: 28, bold: true, color: C.tx, valign: 'middle', minPt: 18 })
   s.addShape(pptx.ShapeType.rect, { x: MX, y: 1.34, w: 0.6, h: 0.05, fill: { color: C.accent }, line: { type: 'none' } })
   if (lede) addText(s, lede, { x: MX, y: 1.46, w: CW, h: 0.3, fontSize: 12, color: C.tx2, minPt: 9 })
   addText(s, footer || '', { x: MX, y: 7.08, w: 9, h: 0.24, fontSize: 9, color: C.mu, minPt: 7 })

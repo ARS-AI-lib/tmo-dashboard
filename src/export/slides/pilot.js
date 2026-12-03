@@ -1,5 +1,5 @@
 import { pilotVM } from '../../lib/viewModels.js'
-import { C, MX, CW, FONT, HEAT_FILL, HEAT_TEXT, addText, clipLine, compact, deltaRun, frame, run } from '../theme.js'
+import { C, MX, CW, FONT, HEAT_FILL, HEAT_TEXT, addNote, addText, clipLine, compact, deltaRun, frame, run } from '../theme.js'
 import { fitCell } from '../fit.js'
 
 const SAT_WORD = { good: 'ดีมาก', ok: 'ดี', warn: 'ควรปรับ' }
@@ -33,7 +33,7 @@ export function pilotSlide(pptx, { view, prev, title, cmpLabel, footer }) {
   const colW = [lab, ...teams.map(() => tw)]
   const fs = n > 7 ? 8 : 9
   const cwid = tw - 0.12 // usable cell width (margins 0.05 each side + slack)
-  const fit = (runs, droppable = 0) => fitCell(runs, cwid, { droppable })
+  const fit = (runs, droppable = 0) => fitCell(runs, cwid, { droppable, onCut: (full) => addNote(s, full) })
   const base = { fontFace: FONT, fontSize: fs, color: C.tx, fill: { color: C.sf }, valign: 'middle' }
   const lbl = (t, sub) => ({ text: compact([run(t, { bold: true, color: C.tx2, fontSize: fs }), sub ? run(`  ${sub}`, { color: C.mu, fontSize: fs - 1 }) : null]), options: { ...base, fill: { color: C.sf2 } } })
   const head = [{ text: 'Team', options: { ...base, bold: true, color: C.tx2, fill: { color: C.sf2 } } },
@@ -53,15 +53,15 @@ export function pilotSlide(pptx, { view, prev, title, cmpLabel, footer }) {
   const rh = Math.max(0.2, Math.min(0.32, avail / rowsN))
   const hfs = rh < 0.26 ? 8 : 9
   const hbase = { fontFace: FONT, fontSize: hfs, valign: 'middle', align: 'center' }
-  const heatCell = (c, bold) => {
+  const heatCell = (c, stage) => {
     if (c.pct == null) return { text: '—', options: { ...hbase, fill: { color: HEAT_FILL.na }, color: C.mu } }
     const col = HEAT_TEXT[c.bin]
     const light = col === 'FFFFFF'
-    return { text: fitCell(compact([run(`${Math.round(c.pct)}%`, { bold: true, color: col, fontSize: hfs }), run(`  ${c.using}/${c.committed}`, { color: col, fontSize: hfs - 1 }), deltaRun(c.delta, { light, fontSize: hfs - 1 })]), cwid, { droppable: 2 }), options: { ...hbase, fill: { color: HEAT_FILL[c.bin] } } }
+    return { text: fitCell(compact([run(`${Math.round(c.pct)}%`, { bold: true, color: col, fontSize: hfs }), run(`  ${c.using}/${c.committed}`, { color: col, fontSize: hfs - 1 }), deltaRun(c.delta, { light, fontSize: hfs - 1 })]), cwid, { droppable: 2, dropOrder: [1, 2], onCut: (full) => addNote(s, `${teams.find((t) => t.id === c.teamId)?.name ?? ''} · ${stage}: ${full}`) }), options: { ...hbase, fill: { color: HEAT_FILL[c.bin] } } }
   }
   const hhead = [{ text: 'SDLC stage', options: { ...hbase, align: 'left', bold: true, color: C.tx2, fill: { color: C.sf2 } } }, ...teams.map((t) => ({ text: clipLine(s, t.name, cwid, hfs), options: { ...hbase, bold: true, fill: { color: C.sf2 }, color: C.tx } }))]
-  const hrows = vm.heat.map((r) => [{ text: clipLine(s, r.stage, lab - 0.12, hfs), options: { ...hbase, align: 'left', color: C.tx, fill: { color: C.sf } } }, ...r.cells.map((c) => heatCell(c))])
-  const total = [{ text: 'รวมทุก stage', options: { ...hbase, align: 'left', bold: true, color: C.tx, fill: { color: C.sf2 } } }, ...vm.totals.map((c) => heatCell(c))]
+  const hrows = vm.heat.map((r) => [{ text: clipLine(s, r.stage, lab - 0.12, hfs), options: { ...hbase, align: 'left', color: C.tx, fill: { color: C.sf } } }, ...r.cells.map((c) => heatCell(c, r.stage))])
+  const total = [{ text: 'รวมทุก stage', options: { ...hbase, align: 'left', bold: true, color: C.tx, fill: { color: C.sf2 } } }, ...vm.totals.map((c) => heatCell(c, 'รวมทุก stage'))]
   s.addTable([hhead, ...hrows, total], { x: MX, y: hy + 0.3, w: CW, colW, rowH: rh, margin: [0, 0.06, 0, 0.06], border: { type: 'solid', pt: 1, color: 'FFFFFF' } })
   return s
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { charW, estimateHeight, estimateLines, fitCell, fitText, maxRowsFor, truncateRuns } from './fit.js'
+import { FLOOR_PT, charW, estimateHeight, estimateLines, fitCell, fitText, maxRowsFor, truncateRuns } from './fit.js'
 
 const LONG = 'ระบบผู้ช่วยอัจฉริยะสำหรับการพัฒนาซอฟต์แวร์ที่ช่วยวิเคราะห์ความต้องการและสร้างเอกสารอัตโนมัติ '.repeat(8)
 
@@ -53,5 +53,59 @@ describe('layout helpers', () => {
   it('truncateRuns keeps the char budget', () => {
     const out = truncateRuns([{ text: 'abcdef', options: {} }, { text: 'ghijkl', options: {} }], 8)
     expect(out.map((r) => r.text).join('')).toBe('abcdefg…'.slice(0, 8))
+  })
+})
+
+describe('fitText cuts on safe boundaries', () => {
+  // widthIn for exactly 10 chars at 10pt, one line: cut length n = 9
+  const box = { widthIn: 10 * charW(10), heightIn: (10 * 1.6) / 72, fontPt: 10, minPt: 10 }
+  it.each(['เ', 'แ', 'โ', 'ใ', 'ไ'])('never leaves a Thai leading vowel %s before the ellipsis', (v) => {
+    const r = fitText('กกกกกกกก' + v + 'ขขขขขขข', box)
+    expect(r.truncated).toBe(true)
+    expect(r.text).toBe('กกกกกกกก…')
+  })
+  it('does not orphan a tone mark / combining mark', () => {
+    const r = fitText('กกกกกกกกก่ขขขขขขข', box) // cut would land between ก and ่
+    expect(r.text).toBe('กกกกกกกก…')
+    const r2 = fitText('กกกกกกกกกิขขขขขขข', box)
+    expect(r2.text).toBe('กกกกกกกก…')
+  })
+  it('does not split a surrogate pair', () => {
+    const r = fitText('aaaaaaaa𠀀bbbbbb', box)
+    expect(r.text).toBe('aaaaaaaa…')
+    expect(r.text).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/)
+  })
+  it('strips a trailing zero-width space', () => {
+    expect(fitText('กกกกกกกก\u200bขขขขขขข', box).text).toBe('กกกกกกกก…')
+  })
+  it('a box shorter than one line still returns one truncated line', () => {
+    const r = fitText('ก'.repeat(50), { widthIn: 1, heightIn: 0.05, fontPt: 10, minPt: 10 })
+    expect(r.truncated).toBe(true)
+    expect(r.text.endsWith('…')).toBe(true)
+    expect(r.text.length).toBeGreaterThan(8)
+    expect(estimateLines(r.text, 1, 10)).toBe(1)
+  })
+})
+
+describe('fitCell floor', () => {
+  const runs = [{ text: '100%', options: { fontSize: 9, bold: true } }, { text: '  12345/12345', options: { fontSize: 8 } }, { text: ' +100', options: { fontSize: 8 } }]
+  const sizes = (rs) => rs.map((r) => r.options.fontSize)
+  it('never goes below the floor; drops content (count first, then delta) instead', () => {
+    expect(FLOOR_PT).toBe(7)
+    const cuts = []
+    for (const w of [1.0, 0.8, 0.6, 0.4, 0.25]) {
+      const out = fitCell(runs, w, { droppable: 2, dropOrder: [1, 2], onCut: (t) => cuts.push(t) })
+      for (const sz of sizes(out)) expect(sz).toBeGreaterThanOrEqual(7)
+      expect(out.reduce((a, r) => a + r.text.length * charW(r.options.fontSize), 0)).toBeLessThanOrEqual(w + 1e-9)
+    }
+    const mid = fitCell(runs, 0.6, { droppable: 2, dropOrder: [1, 2] })
+    expect(mid.map((r) => r.text)).toEqual(['100%', ' +100']) // count dropped first
+    expect(cuts.length).toBeGreaterThan(0)
+    expect(cuts[0]).toContain('12345/12345') // full text reported
+  })
+  it('does not call onCut when it fits', () => {
+    let n = 0
+    fitCell(runs, 5, { droppable: 2, dropOrder: [1, 2], onCut: () => n++ })
+    expect(n).toBe(0)
   })
 })

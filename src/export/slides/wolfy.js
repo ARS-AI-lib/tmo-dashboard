@@ -54,7 +54,7 @@ export function wolfySlide(pptx, { view, prev, footer }) {
     const height = (rels, f, extra) => rels.reduce((h, r) => h + (r.release ? f * 1.6 / 72 + sp : 0) + r.features.reduce((a, ft) => a + wrapLines(ft.name, inner, f) * f * 1.6 / 72 + sp + (ft.description ? wrapLines(ft.description, inner, f - 1.5) * (f - 1.5) * 1.6 / 72 + sp : 0), 0), 0) + (extra ? f * 1.6 / 72 + sp : 0)
     let rels = col.releases.map((r) => ({ ...r, features: [...r.features] }))
     let fs = 14
-    while (fs > 8 && height(rels, fs) > avail) fs -= 0.5
+    while (fs > 8.5 && height(rels, fs) > avail) fs -= 0.5
     const dropped = []
     while (height(rels, fs, dropped.length > 0) > avail && rels.length) {
       const last = rels[rels.length - 1]

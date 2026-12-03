@@ -370,3 +370,27 @@ describe('file-name date', () => {
     expect(exportFileName('x', new Date('2026-12-02T16:59:00Z'))).toBe('TMO-Dashboard-x-2026-12-02.pptx')
   })
 })
+
+describe('legibility floor in the stress deck', () => {
+  const sizesOf = (x) => [...x.matchAll(/ sz="(\d+)"/g)].map((m) => +m[1])
+  const narrow = () => {
+    const v = stressView()
+    for (const t of v.pilot.teams) for (const st of t.stages) { st.totalSkills = 12345; st.committed = 12345; st.using = 12345 }
+    const prev = structuredClone(v)
+    for (const t of prev.pilot.teams) for (const st of t.stages) st.using = 100
+    return { v, prev }
+  }
+  it('every run is at least 7pt', async () => {
+    const { v, prev } = narrow()
+    const xs = await xmls((await buildDeck({ view: v, prev })).pptx)
+    const all = xs.flatMap(sizesOf)
+    expect(all.length).toBeGreaterThan(100)
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(700)
+  })
+  it('dropped heatmap content is kept in the notes', async () => {
+    const { v, prev } = narrow()
+    const { pptx } = await buildDeck({ view: v, prev, slides: ['pilot'] })
+    const notes = (await notesOf(pptx)).join('')
+    expect(notes).toContain('12345/12345')
+  })
+})

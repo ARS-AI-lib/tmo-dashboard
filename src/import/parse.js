@@ -1,3 +1,4 @@
+import { safeHttpUrl } from '../lib/safeUrl.js'
 // Pure Excel -> section data parser. See src/import/sheets.js for the sheet layout.
 import * as XLSX from 'xlsx'
 import { nanoid } from 'nanoid'
@@ -505,7 +506,12 @@ function buildCertificates(ctx, cur) {
     if (!holder) return
     if (cell.dup(r, seen, `${norm(tn)}|${norm(holder)}`, `"${holder}" ใน ${tn}`)) return
     const prev = (old.holders || []).find((h) => h.typeId === t.id && norm(h.holder) === norm(holder))
-    holders.push({ ...(prev || { id: nanoid(), photo: null, proof: null }), typeId: t.id, holder, date: date || '', credentialUrl: cell.str(r, 'CredentialUrl') })
+    const credentialUrl = cell.str(r, 'CredentialUrl')
+    if (credentialUrl && !safeHttpUrl(credentialUrl)) {
+      errors.push({ sheet: 'Certificates', row: r.n, message: 'CredentialUrl ต้องเป็นลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://' })
+      return
+    }
+    holders.push({ ...(prev || { id: nanoid(), photo: null, proof: null }), typeId: t.id, holder, date: date || '', credentialUrl })
   })
   if (errors.length > startErrors) return null
   const typeList = [...types.values()]

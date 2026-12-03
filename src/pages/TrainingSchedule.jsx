@@ -72,7 +72,7 @@ export default function TrainingSchedule({ program, globalHolidays }) {
               <span>เรียนแล้ว <b>{f.done} batch</b></span>
               {f.busiestMonth && <span>เดือนที่หนาแน่นที่สุด <b>{f.busiestMonth.label} · {f.busiestMonth.count} batch</b></span>}
               <span>ที่นั่งที่จองแล้ว <b>{f.seatsBooked.toLocaleString('en-US')} / {f.seatsTotal.toLocaleString('en-US')}</b></span>
-              <span>วันหยุดที่ข้าม <b>{f.holidays} วัน{f.noClass ? ` · ไม่มีเรียน ${f.noClass} วัน` : ''}</b></span>
+              <span>วันหยุดที่ข้าม <b>{f.holidays} วัน{f.noClass ? ` · งดเรียน ${f.noClass} วัน` : ''}</b></span>
             </div>
           )}
         </section>

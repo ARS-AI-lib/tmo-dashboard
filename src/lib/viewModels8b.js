@@ -79,7 +79,10 @@ export function trainingVM(program, globalHolidays) {
     const holByDate = {}
     for (const h of [...(sch.holidays || []), ...(globalHolidays || [])]) holByDate[h.date] ||= h
     // Holidays/no-class days are painted on every displayed month (a no-class block may follow the last batch).
+    // holidays = Holiday days inside the rule that displaced a batch; noClass = NoClass days in displayed months.
     const shown = Object.values(holByDate).filter((h) => keys.includes(h.date.slice(0, 7)))
+    const wd = new Set(rule.weekdays || [])
+    const displaced = (d) => { const t = utc(d); return t != null && t >= start && t <= end && wd.has(new Date(t).getUTCDay() || 7) }
     months = keys.map((k) => buildMonth(k, byDate, holByDate))
     for (let i = 0; i < months.length; i += 6) pages.push(months.slice(i, i + 6))
     let busiest = null
@@ -90,7 +93,7 @@ export function trainingVM(program, globalHolidays) {
       busiestMonth: busiest && { label: thaiMonthShortBE(busiest.key), count: busiest.count },
       seatsBooked: sum(active.map((b) => num(b.seats) || 0)),
       seatsTotal: (Number(rule.totalBatches) || 0) * (Number(rule.seatsPerBatch) || 0),
-      holidays: shown.filter((h) => h.type === 'Holiday').length,
+      holidays: shown.filter((h) => h.type === 'Holiday' && displaced(h.date)).length,
       noClass: shown.filter((h) => h.type === 'NoClass').length,
     }
   }

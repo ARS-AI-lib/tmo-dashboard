@@ -208,3 +208,14 @@ describe('parseWorkbook', () => {
     })
   })
 })
+
+describe('certificate credential url', () => {
+  it('rejects non-http(s) CredentialUrl with a Thai error', () => {
+    const r = parseWorkbook(book({ Certificates: [['AWS AI Practitioner', 'AWS', 'Tanyarat Ruedeesirichot', '2026-10-15', 'javascript:alert(1)']] }), cur())
+    expect(r.errors.some((e) => e.sheet === 'Certificates' && /http/.test(e.message))).toBe(true)
+  })
+  it('accepts https', () => {
+    const r = parseWorkbook(book({ Certificates: [['AWS AI Practitioner', 'AWS', 'Tanyarat Ruedeesirichot', '2026-10-15', 'https://x.com/c']] }), cur())
+    expect(r.errors.filter((e) => e.sheet === 'Certificates')).toEqual([])
+  })
+})

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useReport } from '../report/ReportContext.jsx'
 import { certVM } from '../lib/viewModels8b.js'
 import { thaiMonthYear } from '../lib/thaiDate.js'
+import { safeHttpUrl } from '../lib/safeUrl.js'
 import { gate, diff } from './gate.jsx'
 import KpiRow from '../components/KpiRow.jsx'
 import StoredImage, { useImageUrl } from '../components/StoredImage.jsx'
@@ -40,7 +41,7 @@ function Holder({ h, canEdit, onOpen }) {
       </div>
       <div>
         <div className="nm">
-          {h.credentialUrl ? <a href={h.credentialUrl} target="_blank" rel="noreferrer noopener">{h.holder}</a> : h.holder}
+          {safeHttpUrl(h.credentialUrl) ? <a href={safeHttpUrl(h.credentialUrl)} target="_blank" rel="noopener noreferrer">{h.holder}</a> : h.holder}
           {h.isNew && <span className="tmo-tag">ใหม่</span>}
         </div>
         <div className="tmo-meta2">{thaiMonthYear(h.date)}</div>

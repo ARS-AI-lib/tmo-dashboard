@@ -51,8 +51,14 @@ describe('trainingVM', () => {
     expect(vm.footer.busiestMonth.label).toMatch(/\d{2}$/)
     expect(vm.footer.seatsBooked).toBe(38 * 12)
     expect(vm.footer.seatsTotal).toBe(38 * 12)
-    expect(vm.footer.holidays).toBe(5)
+    expect(vm.footer.holidays).toBe(2) // Mon 2026-12-07 and Mon 2027-02-22 only (others fall on Thu/Fri)
     expect(vm.footer.noClass).toBe(6)
+  })
+  it('holidays count ignores dates outside range or off class weekdays, dedups by date', () => {
+    const p = AI4B()
+    p.schedule.holidays.push({ date: '2026-12-07', type: 'Holiday', label: 'dup' }, { date: '2027-04-05', type: 'Holiday', label: 'out' })
+    const v = trainingVM(p, hol('Holiday', 'g', '2026-12-08'))
+    expect(v.footer.holidays).toBe(3)
   })
   it('merges global holidays', () => {
     const g = trainingVM(AI4B(), hol('Holiday', 'ชาติ', '2026-12-08'))

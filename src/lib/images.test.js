@@ -38,3 +38,13 @@ describe('uniqueStoragePath', () => {
   it('ignores dots in directories', () => expect(uniqueStoragePath('v1.2/cover', 'x1')).toBe('v1.2/cover-x1'))
   it('different ids differ', () => expect(uniqueStoragePath('a/c.png', 'one')).not.toBe(uniqueStoragePath('a/c.png', 'two')))
 })
+
+import { withExtension } from './images.js'
+describe('withExtension', () => {
+  it('adds ext from MIME type only when the stem has none', () => {
+    expect(withExtension('roadmap/image', 'image/png')).toBe('roadmap/image.png')
+    expect(withExtension('certs/holders/a.b/photo', 'image/jpeg')).toBe('certs/holders/a.b/photo.jpg')
+    expect(withExtension('roadmap/image.png', 'image/webp')).toBe('roadmap/image.png')
+    expect(withExtension('x/y', 'text/plain')).toBe('x/y')
+  })
+})

@@ -14,6 +14,14 @@ export function uniqueStoragePath(path, id) {
   return dot > slash + 1 ? `${path.slice(0, dot)}-${id}${path.slice(dot)}` : `${path}-${id}`
 }
 
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+// Pure: add an extension from the MIME type when the stem has none (certs/holders/x/photo -> photo.png).
+export function withExtension(path, type) {
+  const slash = path.lastIndexOf('/')
+  const dot = path.lastIndexOf('.')
+  return dot > slash + 1 || !EXT[type] ? path : `${path}.${EXT[type]}`
+}
+
 // `path` is a stem: a unique suffix is added so re-uploads never overwrite objects
 // that older snapshots still reference. The returned Image has the ACTUAL storagePath.
 export async function uploadImage(path, file) {
@@ -23,7 +31,7 @@ export async function uploadImage(path, file) {
     import('firebase/storage'),
     import('./firebase.js'),
   ])
-  const full = uniqueStoragePath(path, crypto.randomUUID().replace(/-/g, '').slice(0, 8))
+  const full = uniqueStoragePath(withExtension(path, file.type), crypto.randomUUID().replace(/-/g, '').slice(0, 8))
   await uploadBytes(ref(storage, full), file, { contentType: file.type })
   return { storagePath: full, uploadedAt: new Date().toISOString(), uploadedBy: auth.currentUser?.email ?? null }
 }

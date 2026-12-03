@@ -5,6 +5,7 @@ import { useAuthRole } from './hooks/useAuthRole.js'
 import AppNav from './components/AppNav.jsx'
 import { ReportProvider } from './report/ReportContext.jsx'
 import ReportBar from './report/ReportBar.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 const ExportModal = lazy(() => import('./export/ExportModal.jsx'))
 import { useHashRoute } from './lib/route.js'
 import OverviewPage from './pages/OverviewPage.jsx'
@@ -100,7 +101,11 @@ function Shell({ user, role }) {
     <ReportProvider role={role}>
       <AppNav active={route.page} role={role} email={user.email} onSignOut={() => signOut(auth)} />
       {showBar && <ReportBar onExport={() => setExporting(true)} />}
-      {exporting && <Suspense fallback={null}><ExportModal onClose={() => setExporting(false)} /></Suspense>}
+      {exporting && (
+        <ErrorBoundary onClose={() => setExporting(false)}>
+          <Suspense fallback={<div className="tmo-center"><p>กำลังโหลด</p></div>}><ExportModal onClose={() => setExporting(false)} /></Suspense>
+        </ErrorBoundary>
+      )}
       <main className="tmo-page"><Page route={route} role={role} /></main>
     </ReportProvider>
   )

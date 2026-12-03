@@ -2,7 +2,6 @@
 import { safeHttpUrl } from './safeUrl.js'
 import { WOLFY_STATUS, PROVIDERS } from '../import/sheets.js'
 import { generateSchedule } from './schedule.js'
-import { learnersCount } from './viewModels8b.js'
 import { ROLES, isAllowedEmail } from './auth.js'
 
 export const CERT_PROVIDERS = [...PROVIDERS, 'Other']
@@ -144,13 +143,17 @@ const nonEmpty = (o) => Object.keys(o).length > 0
 export const BATCH_STATUS = ['Scheduled', 'Done', 'Cancelled']
 export const HOLIDAY_TYPES = ['Holiday', 'NoClass']
 
+export const legacyTargetLearnersText = (v) => (typeof v === 'string' && v.trim() !== '' ? v : '')
+// Only called on user input: number/null/NaN replaces any legacy text.
+export const setTargetLearners = (program, input) => ({ ...program, targetLearners: input === undefined ? null : input })
+
 // Fill every field the forms and generator expect; legacy free-text targetLearners -> number|null.
 export function normalizeTraining(t) {
   const programs = (t?.programs || []).map((p, i) => ({
     ...p,
     order: p.order ?? i,
     scoreMax: p.scoreMax ?? 4,
-    targetLearners: learnersCount(p.targetLearners),
+    targetLearners: p.targetLearners ?? null, // legacy free text is kept untouched until the user edits the field
     cover: p.cover || null,
     sessions: p.sessions || [],
     journey: p.journey || [],
@@ -173,7 +176,7 @@ export function validateProgram(p, all = []) {
   if (!name) e.name = 'ต้องระบุชื่อ program'
   else if (all.some((x) => x.id !== p.id && norm(x.name) === name)) e.name = 'ชื่อ program ซ้ำ'
   if (!(p.scoreMax === 4 || p.scoreMax === 5)) e.scoreMax = 'คะแนนเต็มต้องเป็น 4 หรือ 5'
-  if (!isNil(p.targetLearners) && !isCount(p.targetLearners)) e.targetLearners = COUNT_MSG
+  if (!legacyTargetLearnersText(p.targetLearners) && !isNil(p.targetLearners) && !isCount(p.targetLearners)) e.targetLearners = COUNT_MSG
   const top = p.scoreMax === 5 ? 5 : 4
 
   ;(p.sessions || []).forEach((s, i) => {
@@ -285,6 +288,7 @@ export function canChangeUser({ users, targetEmail, newRole, actingEmail }) {
 }
 
 export function validateNewUser(email, users) {
+  if (!Array.isArray(users)) return 'กำลังโหลดรายชื่อผู้ใช้ กรุณารอสักครู่'
   const e = String(email || '').trim().toLowerCase()
   if (!e) return 'ต้องระบุอีเมล'
   if (!/^[^\s@]+@[^\s@]+$/.test(e) || !isAllowedEmail(e)) return 'อีเมลต้องเป็นโดเมน arise.tech หรือ infinitaskt.com'

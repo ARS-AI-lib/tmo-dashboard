@@ -132,7 +132,7 @@ describe('canRemoveType', () => {
 // ---- Task 9b: training / schedule / users / snapshots ----
 import {
   validateProgram, validateTraining, validateHolidays, validateSchedule, normalizeTraining, renumberJourney,
-  validateSnapshotLabel, canChangeUser, orphanOverrides, validateNewUser,
+  validateSnapshotLabel, canChangeUser, orphanOverrides, validateNewUser, setTargetLearners, legacyTargetLearnersText,
 } from './validators.js'
 
 const prog = (o = {}) => ({
@@ -158,7 +158,8 @@ describe('validateProgram', () => {
   it('targetLearners: null ok, integer >= 0 only', () => {
     expect(validateProgram(prog({ targetLearners: null }), []).targetLearners).toBeUndefined()
     expect(validateProgram(prog({ targetLearners: 0 }), []).targetLearners).toBeUndefined()
-    for (const bad of [NaN, 1.5, -1, 'abc']) expect(validateProgram(prog({ targetLearners: bad }), []).targetLearners).toBeTruthy()
+    for (const bad of [NaN, 1.5, -1]) expect(validateProgram(prog({ targetLearners: bad }), []).targetLearners).toBeTruthy()
+    expect(validateProgram(prog({ targetLearners: 'Business, Product' }), []).targetLearners).toBeUndefined() // untouched legacy text is valid
   })
   it('session counts: NaN, decimal, negative rejected; empty ok', () => {
     const s = (o) => validateProgram(prog({ sessions: [{ id: 's', date: '', attendees: null, respondents: null, score: null, ...o }] }), []).sessions[0]
@@ -203,9 +204,10 @@ describe('validateTraining + normalizeTraining + renumberJourney', () => {
   it('normalizeTraining fills defaults and turns legacy text targetLearners into a number', () => {
     const t = normalizeTraining({ programs: [{ id: 'p', name: 'X', targetLearners: '490 คน' }, { id: 'q', name: 'Y', targetLearners: 'Business' }] })
     expect(t.globalHolidays).toEqual([])
-    expect(t.programs[0]).toMatchObject({ targetLearners: 490, sessions: [], journey: [], cover: null, scoreMax: 4 })
+    expect(t.programs[0]).toMatchObject({ targetLearners: '490 คน', sessions: [], journey: [], cover: null, scoreMax: 4 })
     expect(t.programs[0].schedule).toEqual({ rule: null, holidays: [], overrides: {} })
-    expect(t.programs[1].targetLearners).toBeNull()
+    expect(t.programs[1].targetLearners).toBe('Business')
+    expect(normalizeTraining({ programs: [{ id: 'z', name: 'Z' }] }).programs[0].targetLearners).toBeNull()
     expect(normalizeTraining(undefined).programs).toEqual([])
   })
   it('renumberJourney sorts by stepNo then renumbers 1..n', () => {
@@ -318,5 +320,43 @@ describe('validateNewUser', () => {
     expect(validateNewUser('x@gmail.com', users)).toBeTruthy()
     expect(validateNewUser('a b@arise.tech', users)).toBeTruthy()
     expect(validateNewUser('A@arise.tech', users)).toBe('มีผู้ใช้นี้อยู่แล้ว')
+  })
+})
+
+describe('legacy targetLearners text', () => {
+  const legacy = 'Business, Product, Operations'
+  it('survives normalize + an unrelated edit + JSON round trip untouched', () => {
+    const t = normalizeTraining({ programs: [{ id: 'p', name: 'X', targetLearners: legacy }] })
+    t.programs[0].name = 'Y'
+    expect(JSON.parse(JSON.stringify(t)).programs[0].targetLearners).toBe(legacy)
+    expect(validateTraining(t).hasError).toBe(false)
+  })
+  it('legacyTargetLearnersText only for non-empty strings', () => {
+    expect(legacyTargetLearnersText(legacy)).toBe(legacy)
+    for (const v of [490, null, undefined, '  ', NaN]) expect(legacyTargetLearnersText(v)).toBe('')
+  })
+  it('setTargetLearners: number replaces, empty/null clears to null, NaN kept for validation', () => {
+    expect(setTargetLearners({ id: 'p', targetLearners: legacy }, 300).targetLearners).toBe(300)
+    expect(setTargetLearners({ id: 'p', targetLearners: legacy }, null).targetLearners).toBeNull()
+    expect(Number.isNaN(setTargetLearners({ id: 'p', targetLearners: legacy }, NaN).targetLearners)).toBe(true)
+  })
+})
+
+describe('validateTraining combined errors', () => {
+  it('invalid globalHolidays alone makes hasError true', () => {
+    expect(validateTraining({ programs: [prog()], globalHolidays: [{ date: 'zz', type: 'Holiday', label: '' }] }).hasError).toBe(true)
+  })
+})
+
+describe('users guards', () => {
+  it('validateNewUser refuses while the list is not loaded', () => {
+    expect(validateNewUser('a@arise.tech', null)).toBeTruthy()
+  })
+  it('canChangeUser re-evaluated on a changed list blocks what was allowed before', () => {
+    const before = [{ email: 'a@arise.tech', role: 'admin' }, { email: 'b@arise.tech', role: 'admin' }]
+    const after = [{ email: 'a@arise.tech', role: 'admin' }, { email: 'b@arise.tech', role: 'editor' }]
+    const q = (users) => canChangeUser({ users, actingEmail: 'x@arise.tech', targetEmail: 'a@arise.tech', newRole: 'editor' })
+    expect(q(before).ok).toBe(true)
+    expect(q(after).ok).toBe(false)
   })
 })

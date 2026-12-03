@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { nanoid } from 'nanoid'
 import { useSectionForm } from '../../hooks/useSectionForm.js'
 import { moveItem } from '../../lib/imageOps.js'
-import { normalizeTraining, validateTraining, renumberJourney } from '../../lib/validators.js'
+import { normalizeTraining, validateTraining, renumberJourney, legacyTargetLearnersText, setTargetLearners } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
 import ImgControl from '../../components/forms/ImgControl.jsx'
@@ -25,7 +25,7 @@ export default function TrainingForm() {
   const idx = Math.max(0, programs.findIndex((p) => p.id === activeId))
   const prog = programs[idx]
   const err = v.programs[idx]
-  const anyError = v.programs.some((r) => r.hasError)
+  const anyError = v.hasError
 
   const setProg = (fn) => form.update((d) => { fn(d.programs[idx]) })
   const addProgram = () => {
@@ -89,7 +89,7 @@ export default function TrainingForm() {
                 <Field label="คะแนนเต็ม feedback" error={err.scoreMax} hint={prog.scoreMax === 4 && prog.sessions.some((s) => s.score > 4) ? 'มีคะแนน session ที่เกิน 4 ต้องแก้ก่อนบันทึก' : undefined}>
                   {({ id, invalid }) => <Select id={id} invalid={invalid} value={String(prog.scoreMax)} options={['4', '5']} onChange={(x) => setProg((p) => { p.scoreMax = Number(x) })} />}
                 </Field>
-                <Field label="ผู้เรียนเป้าหมาย (คน)" error={err.targetLearners}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={prog.targetLearners ?? null} onChange={(x) => setProg((p) => { p.targetLearners = x })} />}</Field>
+                <Field label="ผู้เรียนเป้าหมาย (คน)" error={err.targetLearners} hint={legacyTargetLearnersText(prog.targetLearners) ? `ค่าเดิม: "${legacyTargetLearnersText(prog.targetLearners)}" · กรอกเป็นตัวเลขเพื่อแทนที่` : undefined}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={legacyTargetLearnersText(prog.targetLearners) ? null : prog.targetLearners ?? null} onChange={(x) => form.update((d) => { d.programs[idx] = setTargetLearners(d.programs[idx], x) })} />}</Field>
                 <Field label="Headline" className="tmo-span">{({ id }) => <TextInput id={id} value={prog.headline} onChange={(x) => setProg((p) => { p.headline = x })} />}</Field>
               </div>
             </div>

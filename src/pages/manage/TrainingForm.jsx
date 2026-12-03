@@ -133,7 +133,7 @@ export default function TrainingForm() {
               return (
                 <div key={j.id} className="tmo-holder">
                   <div className="tmo-jrow">
-                    <div className="tmo-mform" style={{ gridTemplateColumns: '90px 1fr 1fr' }}>
+                    <div className="tmo-mform jf">
                       <Field label="ลำดับขั้น" error={e.stepNo}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={j.stepNo ?? null} onChange={(x) => setStep(i, 'stepNo', x)} />}</Field>
                       <Field label="Phase">{({ id }) => <TextInput id={id} value={j.phase} onChange={(x) => setStep(i, 'phase', x)} />}</Field>
                       <Field label="ชื่อขั้น" error={e.title}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={j.title} onChange={(x) => setStep(i, 'title', x)} />}</Field>

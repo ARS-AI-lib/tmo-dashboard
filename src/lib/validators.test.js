@@ -132,7 +132,7 @@ describe('canRemoveType', () => {
 // ---- Task 9b: training / schedule / users / snapshots ----
 import {
   validateProgram, validateTraining, validateHolidays, validateSchedule, normalizeTraining, renumberJourney,
-  validateSnapshotLabel, canChangeUser, orphanOverrides,
+  validateSnapshotLabel, canChangeUser, orphanOverrides, validateNewUser,
 } from './validators.js'
 
 const prog = (o = {}) => ({
@@ -304,4 +304,19 @@ describe('canChangeUser', () => {
     expect(canChangeUser({ users: only, actingEmail: 'x@arise.tech', targetEmail: 'c@arise.tech', newRole: null }).ok).toBe(true)
   })
   it('invalid role rejected', () => expect(c({ targetEmail: 'c@arise.tech', newRole: 'boss' }).ok).toBe(false))
+})
+
+describe('validateNewUser', () => {
+  const users = [{ email: 'a@arise.tech', role: 'admin' }]
+  it('accepts allowed domains case-insensitively and trims', () => {
+    expect(validateNewUser(' New@Arise.Tech ', users)).toBeNull()
+    expect(validateNewUser('x@infinitaskt.com', users)).toBeNull()
+  })
+  it('rejects empty, malformed, foreign domain and existing users', () => {
+    expect(validateNewUser('', users)).toBeTruthy()
+    expect(validateNewUser('not-an-email', users)).toBeTruthy()
+    expect(validateNewUser('x@gmail.com', users)).toBeTruthy()
+    expect(validateNewUser('a b@arise.tech', users)).toBeTruthy()
+    expect(validateNewUser('A@arise.tech', users)).toBe('มีผู้ใช้นี้อยู่แล้ว')
+  })
 })

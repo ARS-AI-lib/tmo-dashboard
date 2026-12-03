@@ -58,7 +58,7 @@ function OverrideEditor({ batch, base, ov, err, onField, onRevert, onClose }) {
   return (
     <tr className="sub">
       <td colSpan={7}>
-        <div className="tmo-mform" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr)) auto' }} key={reset}>
+        <div className="tmo-mform ov" key={reset}>
           <Field label={`${batch.code} วันที่`} error={err.date}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} placeholder="yyyy-mm-dd" value={date} onChange={(x) => { setDate(x); onField('date', x) }} />}</Field>
           <Field label="ที่นั่ง" error={err.seats}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={ov.seats ?? base.seats ?? null} onChange={(x) => onField('seats', x)} />}</Field>
           <Field label="สถานะ" error={err.status}>{({ id, invalid }) => <Select id={id} invalid={invalid} value={ov.status ?? base.status} options={STATUS_OPTS} onChange={(x) => onField('status', x)} />}</Field>
@@ -139,7 +139,7 @@ export default function ScheduleForm() {
         <>
           <div className="tmo-mpanel">
             <div className="tmo-msec">
-              <div className="tmo-mform two" style={{ gridTemplateColumns: 'minmax(0, 360px) 1fr' }}>
+              <div className="tmo-mform">
                 <Field label="Program">
                   {({ id }) => <Select id={id} value={prog.id} options={programs.map((p, i) => ({ value: p.id, label: `${p.name || 'program ใหม่'}${all[i].hasError ? ' (มีข้อผิดพลาด)' : ''}` }))} onChange={(x) => { setActiveId(x); setEditing(null) }} />}
                 </Field>
@@ -153,7 +153,7 @@ export default function ScheduleForm() {
               </div>
             ) : (
               <div className="tmo-msec">
-                <div className="tmo-mform" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+                <div className="tmo-mform">
                   <Field label="วันเริ่ม" error={sv.rule.startDate}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} placeholder="yyyy-mm-dd" value={rule.startDate} onChange={(x) => setRule('startDate', x)} />}</Field>
                   <Field label="วันสิ้นสุด" error={sv.rule.endDate}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} placeholder="yyyy-mm-dd" value={rule.endDate} onChange={(x) => setRule('endDate', x)} />}</Field>
                   <Field label="Batch ต่อวัน" error={sv.rule.batchesPerDay}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={rule.batchesPerDay ?? null} onChange={(x) => setRule('batchesPerDay', x)} />}</Field>

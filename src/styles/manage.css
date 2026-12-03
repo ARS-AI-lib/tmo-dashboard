@@ -95,6 +95,8 @@
 .tmo-jrow { display: grid; grid-template-columns: 1fr 220px; gap: 24px; align-items: start; }
 .tmo-jimg { min-width: 0; }
 .tmo-span2 { grid-column: span 2; }
+.tmo-mform.ov { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+.tmo-mform.jf { grid-template-columns: 90px 1fr 1fr; }
 
 .tmo-days { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .tmo-day { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
@@ -117,7 +119,7 @@
   .tmo-side .tmo-sl { width: 100%; margin: 10px 0 2px; }
   .tmo-side a, .tmo-side button.tmo-sa { width: auto; border: 1px solid var(--line); border-radius: 16px; padding: 4px 12px; }
   .tmo-side a.on { border-color: var(--accent); }
-  .tmo-mform, .tmo-mform.two, .tmo-holder .tmo-mform { grid-template-columns: 1fr; }
+  .tmo-mform, .tmo-mform.two, .tmo-mform.ov, .tmo-mform.jf, .tmo-holder .tmo-mform { grid-template-columns: 1fr; }
   .tmo-jrow { grid-template-columns: 1fr; }
   .tmo-mform .tmo-span2 { grid-column: auto; }
   .tmo-row.wf, .tmo-row.dl, .tmo-row.ct, .tmo-typeadd, .tmo-imgpair { grid-template-columns: 1fr; }

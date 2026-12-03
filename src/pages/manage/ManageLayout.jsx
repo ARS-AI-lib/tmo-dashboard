@@ -14,6 +14,8 @@ import RoadmapForm from './RoadmapForm.jsx'
 import CertForm from './CertForm.jsx'
 import TrainingForm from './TrainingForm.jsx'
 import ScheduleForm from './ScheduleForm.jsx'
+import UsersAdmin from './UsersAdmin.jsx'
+import SnapshotsAdmin from './SnapshotsAdmin.jsx'
 import Soon from './Soon.jsx'
 import '../../styles/manage.css'
 
@@ -52,8 +54,8 @@ function Body({ k, role }) {
     case 'certificates': return <CertForm />
     case 'downloads': return <DownloadsForm />
     case 'import': return <ImportPage />
-    case 'users': return role === 'admin' ? <Soon title="ผู้ใช้และสิทธิ์" /> : <NoPerm />
-    case 'snapshots': return role === 'admin' ? <Soon title="Snapshots" /> : <NoPerm />
+    case 'users': return role === 'admin' ? <UsersAdmin /> : <NoPerm />
+    case 'snapshots': return role === 'admin' ? <SnapshotsAdmin /> : <NoPerm />
     default: return <Soon title="ไม่พบหน้านี้" text="เลือกหน้าจากเมนูทางซ้าย" />
   }
 }

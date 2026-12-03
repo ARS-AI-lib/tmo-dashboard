@@ -230,3 +230,80 @@ describe('certificate credential url', () => {
     expect(r.errors.filter((e) => e.sheet === 'Certificates')).toEqual([])
   })
 })
+
+describe('legacy workbook guidance', () => {
+  const legacy = () => {
+    const wb = XLSX.utils.book_new()
+    for (const n of ['SDLC2', 'Metric', 'SDLC_Dashboard', 'Wolfy feature', 'Training&Activities', 'Roadmap', 'Certificate']) {
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['a', 'b'], [1, 2]]), n)
+    }
+    return XLSX.write(wb, { type: 'array', bookType: 'xlsx' })
+  }
+  it('legacy-only workbook: unrecognised notice + mapping hint, no sections, no errors', () => {
+    const r = parseWorkbook(legacy(), cur())
+    expect(r.sections).toEqual({})
+    expect(r.errors).toEqual([])
+    expect(r.notices.some((n) => n.level === 'warn' && n.message.includes('ไม่พบ sheet ที่ระบบรู้จัก') && n.message.includes('ดาวน์โหลด Template'))).toBe(true)
+    const hint = r.notices.find((n) => n.level === 'info')
+    expect(hint.message).toMatch(/SDLC2.*TeamStages/)
+    expect(hint.message).toMatch(/Metric.*PilotTeams/)
+    expect(hint.message).toMatch(/Wolfy feature.*WolfyFeatures/)
+    expect(hint.message).toMatch(/Training&Activities.*TrainingPrograms/)
+    expect(hint.message).toMatch(/Certificate.*Certificates/)
+    expect(hint.message).toMatch(/Roadmap.*TMO Roadmap/)
+  })
+  it('only lists the legacy sheets actually present', () => {
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['a']]), 'Metric')
+    const r = parseWorkbook(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), cur())
+    const hint = r.notices.find((n) => n.level === 'info')
+    expect(hint.message).toMatch(/Metric/)
+    expect(hint.message).not.toMatch(/SDLC2/)
+  })
+  it('a workbook with a template sheet has no unrecognised notice', () => {
+    const r = parseWorkbook(book({ Downloads: [['A', 1]] }), cur())
+    expect(r.notices).toEqual([])
+  })
+  it('unrelated sheet names without legacy ones: warn only, no mapping hint', () => {
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['a']]), 'Foo')
+    const r = parseWorkbook(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), cur())
+    expect(r.notices.map((n) => n.level)).toEqual(['warn'])
+  })
+  it('template README sheet carries the migration mapping', async () => {
+    const buf = await buildTemplateBuffer(null)
+    const wb = XLSX.read(buf, { type: 'array' })
+    const text = XLSX.utils.sheet_to_json(wb.Sheets.README, { header: 1 }).flat().join('\n')
+    expect(text).toContain('ย้ายข้อมูลจากไฟล์เดิม')
+    for (const [from, to] of [['SDLC2', 'TeamStages'], ['Metric', 'PilotTeams'], ['Wolfy feature', 'WolfyFeatures'], ['Training&Activities', 'TrainingPrograms'], ['Certificate', 'Certificates'], ['Roadmap', 'TMO Roadmap']]) {
+      expect(text).toContain(from)
+      expect(text).toContain(to)
+    }
+  })
+})
+
+// a sheet whose used range (dimension) starts at Excel row `startRow`, not A1
+function offsetSheet(aoa, startRow) {
+  const ws = XLSX.utils.aoa_to_sheet(aoa, { origin: `A${startRow}` })
+  const r = XLSX.utils.decode_range(ws['!ref'])
+  r.s.r = startRow - 1
+  ws['!ref'] = XLSX.utils.encode_range(r)
+  return ws
+}
+
+describe('row numbers with an offset range', () => {
+  it('reports the real Excel row when the sheet starts below row 1', () => {
+    const wb = XLSX.utils.book_new()
+    // header on Excel row 3, data on rows 4-5; row 5 has an empty required Name
+    XLSX.utils.book_append_sheet(wb, offsetSheet([H.Downloads, ['A', 1], ['', 2]], 3), 'Downloads')
+    const r = parseWorkbook(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), cur())
+    expect(r.errors.length).toBeGreaterThan(0)
+    expect(r.errors[0]).toMatchObject({ sheet: 'Downloads', row: 5 })
+  })
+  it('reports the real row for a bad header too', () => {
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, offsetSheet([['x', 'y']], 3), 'Downloads')
+    const r = parseWorkbook(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), cur())
+    expect(r.errors[0]).toMatchObject({ sheet: 'Downloads', row: 3 })
+  })
+})

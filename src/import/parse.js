@@ -4,7 +4,7 @@ import * as XLSX from 'xlsx'
 import { nanoid } from 'nanoid'
 import { parseScore } from '../lib/scores.js'
 import {
-  SHEETS, SECTION_OF, DEFAULT_STAGES, MATURITY, WOLFY_STATUS, HOLIDAY_TYPES, OVERRIDE_STATUS, WEEKDAY_NAMES,
+  SHEETS, SECTION_OF, LEGACY_SHEETS, NO_KNOWN_SHEET_MESSAGE, DEFAULT_STAGES, MATURITY, WOLFY_STATUS, HOLIDAY_TYPES, OVERRIDE_STATUS, WEEKDAY_NAMES,
 } from './sheets.js'
 
 const norm = (s) => String(s ?? '').trim().toLowerCase()
@@ -42,7 +42,7 @@ function readSheet(wb, def, errors) {
     else idx[col.key] = i
   }
   if (missing.length) {
-    errors.push({ sheet: def.name, row: 1, message: `หัวคอลัมน์ไม่ถูกต้อง ไม่พบ: ${missing.join(', ')}` })
+    errors.push({ sheet: def.name, row: r0 + 1, message: `หัวคอลัมน์ไม่ถูกต้อง ไม่พบ: ${missing.join(', ')}` })
     return { state: 'bad', rows: [] }
   }
   const rows = []
@@ -56,7 +56,7 @@ function readSheet(wb, def, errors) {
       const c = ws[XLSX.utils.encode_cell({ r: r0 + r, c: c0 + idx[k] })]
       if (c && c.z) z[k] = c.z
     }
-    rows.push({ n: r + 1, v, z })
+    rows.push({ n: r0 + r + 1, v, z }) // real Excel row (range may not start at A1)
   }
   return { state: 'ok', rows }
 }
@@ -563,7 +563,7 @@ const BUILDERS = { pilot: buildPilot, training: buildTraining, wolfy: buildWolfy
 
 export function parseWorkbook(buf, current = {}) {
   const wb = XLSX.read(buf, { type: 'array', cellDates: true, cellNF: true })
-  const errors = [], warnings = []
+  const errors = [], warnings = [], notices = []
   const sections = {}
   const blocked = []
   const cur = current || {}
@@ -579,6 +579,15 @@ export function parseWorkbook(buf, current = {}) {
     WolfyFeatures: (c) => c.wolfy?.features?.length,
     Certificates: (c) => c.certificates?.types?.length,
     Downloads: (c) => c.downloads?.items?.length,
+  }
+  // guidance when the file has none of the template's sheets (e.g. the team's original workbook)
+  const present = new Set(wb.SheetNames.map(norm))
+  if (!SHEETS.some((s) => s.name !== 'README' && wb.Sheets[s.name])) {
+    notices.push({ level: 'warn', message: NO_KNOWN_SHEET_MESSAGE })
+    const found = LEGACY_SHEETS.filter((l) => present.has(norm(l.name)))
+    if (found.length) {
+      notices.push({ level: 'info', message: 'พบ sheet จากไฟล์เดิม ให้ย้ายข้อมูลตามนี้: ' + found.map((l) => `${l.name} → ${l.to}`).join(' · ') })
+    }
   }
   for (const [name, fn] of Object.entries(count)) {
     const probe = readSheet(wb, SHEETS_BY[name], [])
@@ -600,5 +609,5 @@ export function parseWorkbook(buf, current = {}) {
     if (s && !blocked.includes(s)) blocked.push(s)
   }
   for (const b of blocked) delete sections[b]
-  return { sections, errors, warnings, blocked }
+  return { sections, errors, warnings, notices, blocked }
 }

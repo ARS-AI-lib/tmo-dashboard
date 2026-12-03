@@ -1,5 +1,5 @@
 // Excel template writer (exceljs, loaded lazily) built from current data or a sample.
-import { SHEETS, DEFAULT_STAGES, WEEKDAY_NAMES, PROVIDERS } from './sheets.js'
+import { SHEETS, DEFAULT_STAGES, WEEKDAY_NAMES, PROVIDERS, LEGACY_SHEETS } from './sheets.js'
 import { learnersCount } from '../lib/viewModels8b.js'
 
 export const TEMPLATE_FILE_NAME = 'TMO_Import_Template.xlsx'
@@ -159,6 +159,10 @@ export async function buildTemplateBuffer(current) {
       ws.addRow([])
       ws.addRow(['Sheet', 'ข้อมูลที่ใส่']).font = { name: FONT, bold: true }
       SHEETS.filter((s) => s.name !== 'README').forEach((s) => ws.addRow([s.name, README_SHEET_DESC[s.name]]))
+      ws.addRow([])
+      ws.addRow(['ย้ายข้อมูลจากไฟล์เดิม']).font = { name: FONT, bold: true }
+      ws.addRow(['Sheet เดิม', 'ย้ายไปที่ (sheet ในไฟล์นี้)']).font = { name: FONT, bold: true }
+      LEGACY_SHEETS.forEach((l) => ws.addRow([l.name, l.to]))
       ws.eachRow((row) => row.eachCell((c) => { c.font = { name: FONT, ...(c.font || {}) }; c.alignment = { vertical: 'top', wrapText: true } }))
       continue
     }

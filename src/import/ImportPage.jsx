@@ -5,9 +5,12 @@ import { roleAtLeast } from '../lib/auth.js'
 import { parseWorkbook } from './parse.js'
 import { downloadTemplate } from './template.js'
 import { SECTION_LABEL, SECTION_OF } from './sheets.js'
+import { expectedMap, runImport } from './importRun.js'
+import { STALE_MESSAGE } from '../lib/concurrency.js'
 import '../styles/import.css'
 
 const MAX_ROWS = 30
+const SECTION_KEYS = Object.keys(SECTION_LABEL)
 const hasChanges = (s) => s.added.length + s.changed.length + s.removed.length > 0
 const counts = (s) => [s.added.length && `เพิ่ม ${s.added.length}`, s.changed.length && `แก้ ${s.changed.length}`, s.removed.length && `ลบ ${s.removed.length}`].filter(Boolean).join(' · ')
 
@@ -19,7 +22,7 @@ function Rows({ kind, k, items }) {
 
 export default function ImportPage() {
   const { role, loading: roleLoading } = useAuthRole()
-  const { data, loading } = useCurrent()
+  const { data, loading, meta } = useCurrent()
   const fileRef = useRef(null)
   const [over, setOver] = useState(false)
   const [file, setFile] = useState(null) // {name, size}
@@ -28,12 +31,15 @@ export default function ImportPage() {
   const [status, setStatus] = useState(null) // {kind:'busy'|'ok'|'err', text}
   const [readErr, setReadErr] = useState('')
   const parsed = useMemo(() => {
-    if (!buf) return { result: null, err: '' }
-    try { return { result: parseWorkbook(buf, data), err: '' } } catch (e) {
+    if (!buf) return { result: null, err: '', expected: {} }
+    try {
+      // expected timestamps are captured with the very data the preview is computed from
+      return { result: parseWorkbook(buf, data), err: '', expected: expectedMap(SECTION_KEYS, meta) }
+    } catch (e) {
       console.error('parse failed', e)
-      return { result: null, err: 'อ่านไฟล์ไม่สำเร็จ ตรวจสอบว่าเป็นไฟล์ .xlsx' }
+      return { result: null, err: 'อ่านไฟล์ไม่สำเร็จ ตรวจสอบว่าเป็นไฟล์ .xlsx', expected: {} }
     }
-  }, [buf, data])
+  }, [buf, data, meta])
   const result = parsed.result
 
   if (roleLoading) return <div className="tmo-page tmo-imp"><p className="tmo-imp-lede">กำลังโหลด...</p></div>
@@ -62,20 +68,28 @@ export default function ImportPage() {
   const busy = status?.kind === 'busy'
 
   async function doImport() {
+    // snapshot what the preview was built from: the live data may re-parse while we save
+    const { expected } = parsed
+    const sections = result.sections
+    const picks = chosen
     setStatus({ kind: 'busy', text: '' })
-    const done = []
     try {
-      for (const s of chosen) {
-        setStatus({ kind: 'busy', text: `กำลังบันทึก ${SECTION_LABEL[s]} (${done.length + 1}/${chosen.length})` })
-        await saveSection(s, result.sections[s].next)
-        done.push(s)
+      const r = await runImport({
+        chosen: picks, sections, expected, save: saveSection,
+        onProgress: (sec, i, n) => setStatus({ kind: 'busy', text: `กำลังบันทึก ${SECTION_LABEL[sec]} (${i}/${n})` }),
+      })
+      const parts = []
+      if (r.done.length) parts.push(`นำเข้าสำเร็จ ${r.done.length} section`)
+      if (r.stale.length) parts.push(`${r.stale.map((x) => SECTION_LABEL[x]).join(', ')}: ${STALE_MESSAGE} (ยังไม่ได้นำเข้า)`)
+      if (r.failed) {
+        console.error('import failed', r.failed.error)
+        parts.push(`บันทึกไม่สำเร็จที่ ${SECTION_LABEL[r.failed.section]}: ${r.failed.error?.message || r.failed.error}`)
       }
-      setStatus({ kind: 'ok', text: `นำเข้าสำเร็จ ${done.length} section` })
-      setPicked((p) => ({ ...p, ...Object.fromEntries(done.map((s) => [s, false])) }))
+      setStatus({ kind: r.failed || r.stale.length ? 'err' : 'ok', text: parts.join(' · ') })
+      setPicked((p) => ({ ...p, ...Object.fromEntries(r.done.map((x) => [x, false])) }))
     } catch (e) {
       console.error('import failed', e)
-      setStatus({ kind: 'err', text: `บันทึกไม่สำเร็จที่ ${SECTION_LABEL[chosen[done.length]]}: ${e.message || e} (สำเร็จแล้ว ${done.length} section)` })
-      setPicked((p) => ({ ...p, ...Object.fromEntries(done.map((s) => [s, false])) }))
+      setStatus({ kind: 'err', text: `บันทึกไม่สำเร็จ: ${e.message || e}` })
     }
   }
 
@@ -112,6 +126,12 @@ export default function ImportPage() {
               <div className="tmo-imp-grow" />
               <button className="tmo-imp-btn link" onClick={reset}>เปลี่ยนไฟล์</button>
             </div>
+            {result.notices.length > 0 && (
+              <div className="tmo-imp-notice" role="alert">
+                {result.notices.map((n, i) => <p key={i} className={n.level}>{n.message}</p>)}
+                <button className="tmo-imp-btn" disabled={loading} onClick={() => downloadTemplate(data).catch((e) => setReadErr(`สร้าง template ไม่สำเร็จ: ${e.message}`))}>ดาวน์โหลด Template</button>
+              </div>
+            )}
             {result.errors.length > 0 && (
               <div className="tmo-imp-issue">
                 <b>{blockedSections.map((s) => SECTION_LABEL[s]).join(', ')} จะไม่ถูกนำเข้า</b> เพราะมีข้อผิดพลาด

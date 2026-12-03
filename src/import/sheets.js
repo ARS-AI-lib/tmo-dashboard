@@ -135,3 +135,16 @@ export const SECTION_LABEL = {
   certificates: 'AI Certificate',
   downloads: 'Downloads',
 }
+
+// Sheet names used by the team's original workbook, and where that data goes now.
+// Shown by the import page / parser hint and in the template README ("ย้ายข้อมูลจากไฟล์เดิม").
+export const LEGACY_SHEETS = [
+  { name: 'SDLC2', to: 'TeamStages (และ PilotTeams สำหรับแถวชื่อทีม)' },
+  { name: 'SDLC_Dashboard', to: 'TeamStages (และ PilotTeams สำหรับแถวชื่อทีม)' },
+  { name: 'Metric', to: 'PilotTeams (Maturity / Satisfaction)' },
+  { name: 'Wolfy feature', to: 'WolfyFeatures' },
+  { name: 'Training&Activities', to: 'TrainingPrograms + TrainingSessions' },
+  { name: 'Certificate', to: 'Certificates' },
+  { name: 'Roadmap', to: "ใช้หน้า 'TMO Roadmap' อัปโหลดเป็นรูป" },
+]
+export const NO_KNOWN_SHEET_MESSAGE = 'ไม่พบ sheet ที่ระบบรู้จัก (' + SHEETS.filter((s) => s.name !== 'README').map((s) => s.name).join(', ') + ') กรุณาดาวน์โหลด Template แล้วคัดลอกข้อมูลมาวาง'

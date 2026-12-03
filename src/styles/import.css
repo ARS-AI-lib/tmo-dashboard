@@ -32,3 +32,6 @@
 .tmo-imp-msg.err { color: var(--neg, #C2413A); }
 .tmo-imp-msg.ok { color: var(--st-ready); }
 .tmo-imp-tools { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.tmo-imp-notice { border: 1px solid var(--neg, #C2413A); border-radius: 8px; padding: 14px 16px; background: #FDF5F4; font-size: 13.5px; margin: 0 24px 18px; }
+.tmo-imp-notice p { margin: 0 0 10px; }
+.tmo-imp-notice p.info { color: var(--tx2); }

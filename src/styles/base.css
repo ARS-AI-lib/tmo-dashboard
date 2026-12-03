@@ -28,4 +28,10 @@ button { font: inherit; cursor: pointer; }
 .tmo-btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; }
 .tmo-page { padding: 28px; }
 
-@media (max-width: 860px) { .tmo-nav { padding: 0 16px; } .tmo-page { padding: 24px 16px; } }
+@media (max-width: 860px) {
+  .tmo-nav { padding: 8px 16px 0; height: auto; flex-wrap: wrap; gap: 4px 16px; }
+  .tmo-tabs { order: 3; width: 100%; height: 40px; gap: 18px; }
+  .tmo-user { gap: 8px; }
+  .tmo-user span:nth-child(2) { display: none; }
+  .tmo-page { padding: 24px 16px; }
+}

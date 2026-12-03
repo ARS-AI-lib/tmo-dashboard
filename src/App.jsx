@@ -1,15 +1,45 @@
 import { useState } from 'react'
-import { signInWithPopup, signOut } from 'firebase/auth'
-import { auth, googleProvider } from './lib/firebase.js'
+import { signInWithPopup, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { auth, googleProvider, USING_EMULATOR } from './lib/firebase.js'
 import { useAuthRole } from './hooks/useAuthRole.js'
 import AppNav from './components/AppNav.jsx'
 import { ReportProvider } from './report/ReportContext.jsx'
 import ReportBar from './report/ReportBar.jsx'
+import { useHashRoute } from './lib/route.js'
+import OverviewPage from './pages/OverviewPage.jsx'
+import PilotPage from './pages/PilotPage.jsx'
+import Placeholder from './pages/Placeholder.jsx'
+import './styles/pages.css'
+
+const TITLES = { training: 'Training', wolfy: 'Wolfy Roadmap', tmoRoadmap: 'TMO Roadmap', certificates: 'Certificate' }
+
+function Page({ route, role }) {
+  switch (route.page) {
+    case 'aiSdlc': return <OverviewPage />
+    case 'pilot': return <PilotPage />
+    case 'manage': return <Placeholder title="จัดการข้อมูล" text="จัดการข้อมูล: เร็วๆ นี้" />
+    default: return <Placeholder title={TITLES[route.page]} />
+  }
+}
 
 const IGNORED = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request']
 const DENIED_MSG = {
   domain: 'ใช้อีเมล @arise.tech หรือ @infinitaskt.com เท่านั้น',
   unverified: 'กรุณายืนยันอีเมลก่อน',
+}
+
+// Dev-only (emulator): Google popup is unusable against the Auth emulator. Tree-shaken from prod builds.
+function DevLogin() {
+  const [email, setEmail] = useState('editor@arise.tech')
+  const [pw, setPw] = useState('')
+  const go = (e) => { e.preventDefault(); signInWithEmailAndPassword(auth, email, pw).catch((x) => console.error(x)) }
+  return (
+    <form onSubmit={go} style={{ display: 'flex', gap: 8 }}>
+      <input aria-label="dev email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input aria-label="dev password" type="password" value={pw} onChange={(e) => setPw(e.target.value)} />
+      <button className="tmo-btn" type="submit">Dev sign in</button>
+    </form>
+  )
 }
 
 function Login({ denied }) {
@@ -30,6 +60,7 @@ function Login({ denied }) {
       <button className="tmo-btn" onClick={signIn}>
         Sign in with Google
       </button>
+      {USING_EMULATOR && <DevLogin />}
       {msg && <p role="alert">{msg}</p>}
     </div>
   )
@@ -51,11 +82,17 @@ export default function App() {
   if (loading) return <div className="tmo-center"><p>กำลังโหลด</p></div>
   if (!user) return <Login denied={denied} />
   if (!role) return <NoAccess email={user.email} error={error} />
+  return <Shell user={user} role={role} />
+}
+
+function Shell({ user, role }) {
+  const route = useHashRoute()
+  const showBar = route.page !== 'manage'
   return (
     <ReportProvider role={role}>
-      <AppNav active="aiSdlc" role={role} email={user.email} onSignOut={() => signOut(auth)} />
-      <ReportBar />
-      <main className="tmo-page" />
+      <AppNav active={route.page} role={role} email={user.email} onSignOut={() => signOut(auth)} />
+      {showBar && <ReportBar />}
+      <main className="tmo-page"><Page route={route} role={role} /></main>
     </ReportProvider>
   )
 }

@@ -18,3 +18,11 @@ export function roleAtLeast(role, min) {
   const need = ROLES.indexOf(min)
   return have >= 0 && need >= 0 && have >= need
 }
+
+// Why a signed-in user is rejected by the client gate (null = allowed/no user).
+export function deniedReason(user) {
+  if (!user) return null
+  if (!isAllowedEmail(user.email)) return 'domain'
+  if (user.emailVerified !== true) return 'unverified'
+  return null
+}

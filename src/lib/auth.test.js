@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isAllowedUser, roleAtLeast } from './auth.js'
+import { isAllowedUser, roleAtLeast, deniedReason } from './auth.js'
 
 describe('isAllowedUser', () => {
   it('accepts verified company domains, case-insensitive', () => {
@@ -19,5 +19,15 @@ describe('roleAtLeast', () => {
     expect(roleAtLeast('viewer', 'editor')).toBe(false)
     expect(roleAtLeast('admin', 'admin')).toBe(true)
     expect(roleAtLeast(null, 'viewer')).toBe(false)
+  })
+})
+
+describe('deniedReason', () => {
+  it('maps user to a denial reason', () => {
+    expect(deniedReason(null)).toBe(null)
+    expect(deniedReason({ email: 'a@arise.tech', emailVerified: true })).toBe(null)
+    expect(deniedReason({ email: 'a@krungthai.com', emailVerified: true })).toBe('domain')
+    expect(deniedReason({ email: 'a@krungthai.com', emailVerified: false })).toBe('domain')
+    expect(deniedReason({ email: 'a@arise.tech', emailVerified: false })).toBe('unverified')
   })
 })

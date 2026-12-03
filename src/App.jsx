@@ -12,14 +12,14 @@ import TrainingPage from './pages/TrainingPage.jsx'
 import WolfyPage from './pages/WolfyPage.jsx'
 import TmoRoadmapPage from './pages/TmoRoadmapPage.jsx'
 import CertificatesPage from './pages/CertificatesPage.jsx'
-import Placeholder from './pages/Placeholder.jsx'
+import ManageLayout from './pages/manage/ManageLayout.jsx'
 import './styles/pages.css'
 
 function Page({ route, role }) {
   switch (route.page) {
     case 'aiSdlc': return <OverviewPage />
     case 'pilot': return <PilotPage />
-    case 'manage': return <Placeholder title="จัดการข้อมูล" text="จัดการข้อมูล: เร็วๆ นี้" />
+    case 'manage': return <ManageLayout sub={route.sub} role={role} />
     case 'training': return <TrainingPage sub={route.sub} />
     case 'wolfy': return <WolfyPage />
     case 'tmoRoadmap': return <TmoRoadmapPage />

@@ -1,0 +1,157 @@
+import { useMemo, useState } from 'react'
+import { nanoid } from 'nanoid'
+import { useSectionForm } from '../../hooks/useSectionForm.js'
+import { DEFAULT_STAGES, MATURITY } from '../../import/sheets.js'
+import { adoptionPct } from '../../lib/scores.js'
+import { moveItem } from '../../lib/imageOps.js'
+import { validatePilotTeam } from '../../lib/validators.js'
+import Field from '../../components/forms/Field.jsx'
+import { TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
+import SaveBar from '../../components/forms/SaveBar.jsx'
+import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
+import FormFrame from './FormFrame.jsx'
+
+const withDefaults = (d) => ({ ...d, stages: d?.stages?.length ? d.stages : DEFAULT_STAGES, teams: d?.teams || [] })
+const newStage = (stage) => ({ stage, totalSkills: null, committed: null, using: null, evidence: '', notes: '', owner: '' })
+const pctText = (using, committed) => {
+  if (using == null || !Number.isFinite(using)) return '—'
+  const p = adoptionPct(using, committed)
+  return p == null ? '—' : `${Math.round(p)}%`
+}
+
+export default function PilotForm() {
+  const form = useSectionForm('pilot', withDefaults)
+  const { ask, dialog } = useConfirm()
+  const [activeId, setActiveId] = useState(null)
+  const [open, setOpen] = useState({}) // `${teamId}:${stageIdx}` -> expanded
+  const draft = form.draft
+  const teams = draft?.teams || []
+  const results = useMemo(() => teams.map((t) => validatePilotTeam(t, teams)), [teams])
+  const idx = Math.max(0, teams.findIndex((t) => t.id === activeId))
+  const team = teams[idx]
+  const err = results[idx]
+  const anyError = results.some((r) => r.hasError)
+
+  const setTeam = (fn) => form.update((d) => { fn(d.teams[idx]) })
+  const addTeam = () => {
+    const id = nanoid()
+    form.update((d) => {
+      d.teams.push({
+        id, name: '', order: d.teams.length, maturityBefore: 'Individual uses', maturityAfter: 'Individual uses',
+        actualAdoption: null, packageAdoptionPct: null, satisfaction: { score: null, max: 4 }, stages: d.stages.map(newStage),
+      })
+    })
+    setActiveId(id)
+  }
+  const move = (dir) => form.update((d) => { d.teams = moveItem(d.teams, idx, dir).map((t, i) => ({ ...t, order: i })) })
+  const remove = async () => {
+    if (!(await ask({ title: `ลบทีม ${team.name || 'ที่ยังไม่ตั้งชื่อ'}`, text: 'ข้อมูล stage ของทีมนี้จะถูกลบเมื่อกดบันทึก', confirmLabel: 'ลบทีม', danger: true }))) return
+    form.update((d) => { d.teams.splice(idx, 1); d.teams.forEach((t, i) => { t.order = i }) })
+    setActiveId(null)
+  }
+  const setAdoption = (k, v) => setTeam((t) => {
+    const a = { used: t.actualAdoption?.used ?? null, total: t.actualAdoption?.total ?? null, [k]: v }
+    t.actualAdoption = a.used == null && a.total == null ? null : a
+  })
+  const setSat = (k, v) => setTeam((t) => { t.satisfaction = { score: t.satisfaction?.score ?? null, max: t.satisfaction?.max ?? 4, [k]: v } })
+  const setStage = (i, k, v) => setTeam((t) => { t.stages[i][k] = v })
+  const missing = team ? draft.stages.filter((s) => !team.stages.some((r) => r.stage === s)) : []
+
+  return (
+    <FormFrame title="Pilot Teams" form={form} actions={<button type="button" className="tmo-mb" onClick={addTeam}>เพิ่มทีม</button>}>
+      {form.ready && teams.length === 0 && (
+        <div className="tmo-mpanel">
+          <div className="tmo-msec"><span className="tmo-cnt">ยังไม่มีทีม กด เพิ่มทีม เพื่อเริ่มต้น</span></div>
+          <SaveBar dirty={form.dirty} busy={form.busy} saved={form.saved} error={form.error} meta={form.meta} onSave={() => form.save()} onCancel={form.reset} />
+        </div>
+      )}
+      {team && (
+        <>
+          <div className="tmo-tabs2" role="tablist">
+            {teams.map((t, i) => (
+              <button key={t.id} type="button" role="tab" aria-selected={i === idx} className={`${i === idx ? 'on' : ''} ${results[i].hasError ? 'has-err' : ''}`} onClick={() => setActiveId(t.id)}>{t.name || 'ทีมใหม่'}</button>
+            ))}
+            <span className="tmo-reorder">
+              <span className="tmo-cnt">ลำดับทีม</span>
+              <button type="button" className="tmo-mb sm" aria-label="เลื่อนทีมขึ้น" disabled={idx === 0} onClick={() => move(-1)}>↑</button>
+              <button type="button" className="tmo-mb sm" aria-label="เลื่อนทีมลง" disabled={idx === teams.length - 1} onClick={() => move(1)}>↓</button>
+            </span>
+          </div>
+          <div className="tmo-mpanel">
+            <div className="tmo-msec">
+              <div className="tmo-mform">
+                <Field label="ชื่อทีม" error={err.name}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={team.name} onChange={(v) => setTeam((t) => { t.name = v })} />}</Field>
+                <Field label="Maturity · before">{({ id }) => <Select id={id} value={team.maturityBefore} options={MATURITY} onChange={(v) => setTeam((t) => { t.maturityBefore = v })} />}</Field>
+                <Field label="Maturity · after">{({ id }) => <Select id={id} value={team.maturityAfter} options={MATURITY} onChange={(v) => setTeam((t) => { t.maturityAfter = v })} />}</Field>
+                <Field label="Actual adoption" error={err.adoption}>
+                  <div className="tmo-pair">
+                    <NumberInput aria-label="Actual adoption used" invalid={!!err.adoption} value={team.actualAdoption?.used ?? null} onChange={(v) => setAdoption('used', v)} />
+                    <span>/</span>
+                    <NumberInput aria-label="Actual adoption total" invalid={!!err.adoption} value={team.actualAdoption?.total ?? null} onChange={(v) => setAdoption('total', v)} />
+                    <span>skills</span>
+                  </div>
+                </Field>
+                <Field label="AI Package adoption" error={err.pkg}>
+                  <div className="tmo-pair">
+                    <NumberInput aria-label="AI Package adoption percent" integer={false} invalid={!!err.pkg} value={team.packageAdoptionPct ?? null} onChange={(v) => setTeam((t) => { t.packageAdoptionPct = v })} />
+                    <span>%</span>
+                  </div>
+                </Field>
+                <Field label="Satisfaction" error={err.score || err.max}>
+                  <div className="tmo-pair">
+                    <NumberInput aria-label="Satisfaction score" integer={false} invalid={!!err.score} value={team.satisfaction?.score ?? null} onChange={(v) => setSat('score', v)} />
+                    <span>/</span>
+                    <Select aria-label="Satisfaction max" invalid={!!err.max} value={String(team.satisfaction?.max ?? 4)} options={['4', '5']} onChange={(v) => setSat('max', Number(v))} />
+                  </div>
+                </Field>
+              </div>
+            </div>
+            <div className="tmo-tscroll">
+              <table className="tmo-mtable">
+                <thead><tr><th>SDLC stage</th><th>Total</th><th>Committed</th><th>Using</th><th>Adoption</th><th>Evidence / use case</th><th><span className="tmo-sr">รายละเอียด</span></th></tr></thead>
+                <tbody>
+                  {team.stages.map((r, i) => {
+                    const se = err.stages[i] || {}
+                    const key = `${team.id}:${i}`
+                    return [
+                      <tr key={key}>
+                        <td>{r.stage}</td>
+                        <td><NumberInput aria-label={`${r.stage} total`} invalid={!!se.totalSkills} value={r.totalSkills ?? null} onChange={(v) => setStage(i, 'totalSkills', v)} />{se.totalSkills && <div className="tmo-ferr">{se.totalSkills}</div>}</td>
+                        <td><NumberInput aria-label={`${r.stage} committed`} invalid={!!se.committed} value={r.committed ?? null} onChange={(v) => setStage(i, 'committed', v)} />{se.committed && <div className="tmo-ferr">{se.committed}</div>}</td>
+                        <td><NumberInput aria-label={`${r.stage} using`} invalid={!!se.using} value={r.using ?? null} onChange={(v) => setStage(i, 'using', v)} />{se.using && <div className="tmo-ferr" role="alert">{se.using}</div>}</td>
+                        <td className={pctText(r.using, r.committed) === '—' ? 'off' : ''}>{pctText(r.using, r.committed)}</td>
+                        <td><TextInput aria-label={`${r.stage} evidence`} value={r.evidence} onChange={(v) => setStage(i, 'evidence', v)} /></td>
+                        <td><button type="button" className="tmo-mb link sm" aria-expanded={!!open[key]} onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}>{open[key] ? 'ซ่อน' : 'เพิ่มเติม'}</button></td>
+                      </tr>,
+                      open[key] && (
+                        <tr key={`${key}x`} className="sub">
+                          <td colSpan={7}>
+                            <div className="tmo-mform" style={{ gridTemplateColumns: '1fr 1fr auto' }}>
+                              <Field label="Notes"><TextInput value={r.notes} onChange={(v) => setStage(i, 'notes', v)} /></Field>
+                              <Field label="Owner"><TextInput value={r.owner} onChange={(v) => setStage(i, 'owner', v)} /></Field>
+                              <div className="tmo-rowact"><button type="button" className="tmo-mb sm danger" onClick={() => setTeam((t) => { t.stages.splice(i, 1) })}>ลบ stage นี้</button></div>
+                            </div>
+                          </td>
+                        </tr>
+                      ),
+                    ]
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {missing.length > 0 && (
+              <div className="tmo-msec" style={{ paddingTop: 12, paddingBottom: 12 }}>
+                <span className="tmo-cnt">เพิ่ม stage ที่ยังไม่มี: </span>
+                {missing.map((s) => <button key={s} type="button" className="tmo-mb sm" style={{ marginRight: 6 }} onClick={() => setTeam((t) => { t.stages.push(newStage(s)) })}>{s}</button>)}
+              </div>
+            )}
+            <SaveBar dirty={form.dirty} busy={form.busy} canSave={!anyError} saved={form.saved} error={form.error} meta={form.meta} onSave={() => form.save()} onCancel={form.reset}>
+              <button type="button" className="tmo-mb danger" onClick={remove}>ลบทีม</button>
+            </SaveBar>
+          </div>
+        </>
+      )}
+      {dialog}
+    </FormFrame>
+  )
+}

@@ -35,6 +35,7 @@ afterAll(() => env.cleanup())
 
 beforeEach(async () => {
   await env.clearFirestore()
+  await env.clearStorage() // objects are write-once, so start each test from an empty bucket
   await env.withSecurityRulesDisabled(async (c) => {
     const d = c.firestore()
     await setDoc(doc(d, 'users/viewer@arise.tech'), { role: 'viewer' })
@@ -99,5 +100,19 @@ describe('firestore + storage rules', () => {
     await assertFails(ref(user('editor@arise.tech', false).storage(), 'd/a.png').delete())
     await assertFails(uploadBytes(ref(user('editor@arise.tech', false).storage(), 'd/u.png'), new Uint8Array(10), png))
     await assertSucceeds(ref(ok, 'd/a.png').delete())
+  })
+
+  it('storage objects are write-once: create ok, overwrite denied, read/delete ok', async () => {
+    const png = { contentType: 'image/png' }
+    const ok = user('editor@arise.tech').storage()
+    const noRole = user('norole@arise.tech').storage()
+    await assertSucceeds(uploadBytes(ref(ok, 'w/once.png'), new Uint8Array(10), png))
+    await assertFails(uploadBytes(ref(ok, 'w/once.png'), new Uint8Array(20), png))
+    await assertFails(uploadBytes(ref(noRole, 'w/once.png'), new Uint8Array(20), png))
+    await assertFails(uploadBytes(ref(user('x@krungthai.com').storage(), 'w/once.png'), new Uint8Array(20), png))
+    await assertSucceeds(ref(noRole, 'w/once.png').getMetadata())
+    await assertSucceeds(ref(ok, 'w/once.png').delete())
+    // after delete the path is free again
+    await assertSucceeds(uploadBytes(ref(ok, 'w/once.png'), new Uint8Array(10), png))
   })
 })

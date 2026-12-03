@@ -2,7 +2,9 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     // Storage rules cannot read the named Firestore DB, so roles are NOT checked here
-    // (accepted risk: editor-only upload is enforced client-side).
+    // (accepted risk: editor-only upload/delete is enforced client-side). Objects are write-once:
+    // uploads use unique paths, so overwrite (update) is denied; any verified company user can
+    // still create, read and delete (images are replaced by upload-new, save, delete-old).
     function signedIn() {
       return request.auth != null
         && request.auth.token.email_verified == true
@@ -12,7 +14,8 @@ service firebase.storage {
     }
     match /{allPaths=**} {
       allow read: if signedIn();
-      allow create, update: if signedIn()
+      allow create: if signedIn()
+        && resource == null // explicit write-once guard (the emulator also evaluates overwrites as create)
         && request.resource.contentType.matches('image/(png|jpeg|webp)')
         && request.resource.size < 10 * 1024 * 1024;
       allow delete: if signedIn();

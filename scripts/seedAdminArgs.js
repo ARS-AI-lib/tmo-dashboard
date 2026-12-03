@@ -23,7 +23,12 @@ export function parseSeedAdminArgs(argv, env = {}) {
         i++
       }
       if (!v.trim()) return fail(`--${m[1]} needs a value`)
-      if (m[1] === 'project') project = v.trim(); else db = v.trim()
+      if (m[1] === 'project') project = v.trim()
+      else {
+        // the shared GCP project also hosts other databases (e.g. the AI Library); never write there
+        if (v.trim() !== DEFAULT_DB) return fail(`--db must be exactly ${DEFAULT_DB} (got ${v.trim()})`)
+        db = v.trim()
+      }
       continue
     }
     if (a.startsWith('--')) return fail(`unknown option ${a}`)

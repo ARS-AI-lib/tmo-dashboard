@@ -16,7 +16,16 @@ describe('parseSeedAdminArgs', () => {
     expect(run(['a@arise.tech', 'b@arise.tech']).ok).toBe(false)
   })
   it('parses --project, --db (space and = forms) and --yes', () => {
-    expect(run(['a@arise.tech', '--project', 'p1', '--db=d1', '--yes'])).toMatchObject({ ok: true, project: 'p1', db: 'd1', yes: true })
+    expect(run(['a@arise.tech', '--project', 'p1', '--db=tmo-dashboard', '--yes'])).toMatchObject({ ok: true, project: 'p1', db: 'tmo-dashboard', yes: true })
+    expect(run(['a@arise.tech', '--db', 'tmo-dashboard'])).toMatchObject({ ok: true, db: 'tmo-dashboard' })
+  })
+  it('--db is restricted to tmo-dashboard (never the AI Library database)', () => {
+    for (const bad of ['ai-agent-lib', '(default)', 'tmo-dashboard2', 'TMO-DASHBOARD']) {
+      const r = run(['a@arise.tech', '--db', bad, '--yes'])
+      expect(r.ok).toBe(false)
+      expect(r.error).toMatch(/tmo-dashboard/)
+    }
+    expect(run(['a@arise.tech', '--db=ai-agent-lib', '--yes']).ok).toBe(false)
   })
   it('rejects unknown flags and flags missing a value', () => {
     expect(run(['a@arise.tech', '--force']).ok).toBe(false)

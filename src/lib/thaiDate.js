@@ -42,3 +42,13 @@ export function weekdayText(days) {
   if (d.length >= 3 && contiguous) return `${WD[d[0] - 1]}ถึง${WD[d[d.length - 1] - 1]}`
   return d.map((n) => WD[n - 1]).join(' ')
 }
+
+const WD_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.']
+// '2026-11-30' -> 'จ.'; invalid / non-existent date -> ''
+export function thaiWeekdayShort(s) {
+  const p = parts(s)
+  if (!p || p.d == null) return ''
+  const t = new Date(Date.UTC(p.y, p.m, p.d))
+  if (t.getUTCMonth() !== p.m || t.getUTCDate() !== p.d) return ''
+  return WD_SHORT[t.getUTCDay()]
+}

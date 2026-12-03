@@ -13,6 +13,7 @@ import DownloadsForm from './DownloadsForm.jsx'
 import RoadmapForm from './RoadmapForm.jsx'
 import CertForm from './CertForm.jsx'
 import TrainingForm from './TrainingForm.jsx'
+import ScheduleForm from './ScheduleForm.jsx'
 import Soon from './Soon.jsx'
 import '../../styles/manage.css'
 
@@ -22,6 +23,7 @@ export const MANAGE_GROUPS = [
   { label: 'ข้อมูล', items: [
     { key: 'pilot', label: 'Pilot Teams' },
     { key: 'training', label: 'Training & Community' },
+    { key: 'schedule', label: 'ตารางเรียน' },
     { key: 'wolfy', label: 'Wolfy Roadmap' },
     { key: 'tmoRoadmap', label: 'TMO Roadmap' },
     { key: 'certificates', label: 'AI Certificate' },
@@ -44,6 +46,7 @@ function Body({ k, role }) {
   switch (k) {
     case 'pilot': return <PilotForm />
     case 'training': return <TrainingForm />
+    case 'schedule': return <ScheduleForm />
     case 'wolfy': return <WolfyForm />
     case 'tmoRoadmap': return <RoadmapForm />
     case 'certificates': return <CertForm />

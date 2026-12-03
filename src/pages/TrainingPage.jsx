@@ -39,7 +39,7 @@ export default function TrainingPage({ sub = '' }) {
         )}
         {sub === 'schedule' && <span className="tmo-meta">กรอบนี้คือขนาด 1 สไลด์ 16:9</span>}
         <div className="tmo-sp" />
-        {canEdit && <a className="tmo-link" href="#/manage/training">แก้ไข program</a>}
+        {canEdit && <a className="tmo-link" href={sub === 'schedule' ? '#/manage/schedule' : '#/manage/training'}>{sub === 'schedule' ? 'แก้ไขตารางเรียน' : 'แก้ไข program'}</a>}
       </div>
       {sub === 'schedule' && <TrainingSchedule program={program} globalHolidays={training.globalHolidays} />}
       {sub === 'all' && <TrainingAll training={training} prevTraining={prev?.training || null} />}

@@ -96,6 +96,15 @@
 .tmo-jimg { min-width: 0; }
 .tmo-span2 { grid-column: span 2; }
 
+.tmo-days { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.tmo-day { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.tmo-sum { margin: 0; font-size: 13px; color: var(--tx2); }
+.tmo-warnt { font-size: 12px; color: #8a6516; margin-top: 4px; }
+.tmo-warn { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 12px 16px; border: 1px solid #D9B25A; border-radius: 8px; background: #FBF6EA; font-size: 13px; }
+.tmo-tag { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 10px; font-size: 11.5px; background: var(--sf2); color: var(--tx2); border: 1px solid var(--line); }
+.tmo-tag.bad { color: var(--neg, #C2413A); border-color: var(--neg, #C2413A); background: #FDF5F4; }
+.tmo-mtable tr.tmo-ovr td { background: #FBFAF4; }
+
 .tmo-dlg { border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; max-width: 420px; color: var(--tx); }
 .tmo-dlg::backdrop { background: rgba(26, 33, 56, .4); }
 .tmo-dlg h3 { margin: 0 0 8px; font-size: 16px; }

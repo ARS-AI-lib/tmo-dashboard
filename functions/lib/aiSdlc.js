@@ -1,0 +1,70 @@
+import { getType } from '../shared/tier.js'
+import { phaseForProgress } from '../shared/status.js'
+import { agentProcessIds, normalizeProgress } from '../shared/agentUtils.js'
+
+// Counting rules mirror agent-library DashboardTab: working set = approved && archived !== true,
+// progress via normalizeProgress -> phaseForProgress, type via getType, process coverage via
+// agentProcessIds (a paired sub-skill is counted like any other item, as DashboardTab does).
+// SDLC stage -> dashboard phase (stage values from agent-library sdlc-migrate.cjs).
+const STAGE_PHASE = {
+  initiation: 'DISCOVERY',
+  discovery: 'DISCOVERY',
+  design: 'DEVELOPMENT',
+  build: 'DEVELOPMENT',
+  test: 'DEVELOPMENT',
+  deployment: 'POST DEV',
+  'post development': 'POST DEV',
+  'post dev': 'POST DEV',
+}
+const PHASE_ORDER = ['DISCOVERY', 'DEVELOPMENT', 'POST DEV']
+const phaseOf = (stage) => STAGE_PHASE[String(stage || '').trim().toLowerCase()] || 'DEVELOPMENT'
+
+const idKey = (id) => String(id).split('.').map((p) => parseInt(p, 10) || 0)
+const byId = (a, b) => {
+  const x = idKey(a.id), y = idKey(b.id)
+  return x[0] - y[0] || x[1] - y[1] || String(a.id).localeCompare(String(b.id))
+}
+
+export function summarizeAiSdlc(allAgents, processes) {
+  const agents = (allAgents || []).filter((a) => a?.approvalStatus === 'approved' && a.archived !== true)
+  const status = { ru: 0, pilot: 0, ip: 0, td: 0 }
+  let nSkills = 0
+  const perProc = new Map() // pid -> {ru, pilot, n}
+  for (const a of agents) {
+    const ph = phaseForProgress(normalizeProgress(a.devProgress))
+    status[ph] += 1
+    if (getType(a) === 'skill') nSkills += 1
+    for (const pid of new Set(agentProcessIds(a))) {
+      const e = perProc.get(pid) || { ru: 0, pilot: 0, n: 0 }
+      e.n += 1
+      if (ph === 'ru') e.ru += 1
+      if (ph === 'pilot') e.pilot += 1
+      perProc.set(pid, e)
+    }
+  }
+  const procs = [...(processes || [])].sort(byId)
+  const processesCovered = procs.filter((p) => perProc.has(p.id)).length
+
+  const stageMap = new Map() // stage -> {phase, stage, best, ru, pilot}
+  for (const p of procs) {
+    const stage = String(p.stage || '').trim()
+    if (!stage) continue
+    if (!stageMap.has(stage)) stageMap.set(stage, { phase: phaseOf(stage), stage, sampleProcess: null, ru: 0, pilot: 0, score: -1 })
+    const e = perProc.get(p.id)
+    const s = stageMap.get(stage)
+    const score = e ? e.ru + e.pilot : 0
+    if (e && score > s.score) Object.assign(s, { sampleProcess: p.name || p.processName || p.id, ru: e.ru, pilot: e.pilot, score })
+  }
+  const stages = [...stageMap.values()]
+    .sort((a, b) => PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase)) // stable: keeps id order inside a phase
+    .map(({ phase, stage, sampleProcess, ru, pilot }) => ({ phase, stage, sampleProcess, ru, pilot }))
+
+  return {
+    agents: agents.length - nSkills,
+    skills: nSkills,
+    processes: processesCovered,
+    total: agents.length,
+    status,
+    stages,
+  }
+}

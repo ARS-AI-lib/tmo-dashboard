@@ -1,0 +1,52 @@
+import { describe, it, expect } from 'vitest'
+import { summarizeAiSdlc } from './aiSdlc.js'
+
+const processes = [
+  { id: '1.1', name: 'Kickoff', stage: 'Initiation' },
+  { id: '2.1', name: 'Research', stage: 'Discovery' },
+  { id: '2.2', name: 'High-Level User Story Development', stage: 'Discovery' },
+  { id: '3.1', name: 'Design', stage: 'Design' },
+  { id: '4.1', name: 'Coding', stage: 'Build' },
+  { id: '6.1', name: 'Rollout', stage: 'Deployment' },
+  { id: '7.1', name: 'Support', stage: 'Post Development' },
+]
+const A = (o) => ({ approvalStatus: 'approved', aiAgent: true, skillMd: false, ...o })
+const agents = [
+  A({ id: 'a1', devProgress: '90%', sdlcProcessMapping: '2.2 High-Level User Story Development' }),
+  A({ id: 'a2', devProgress: 100, aiAgent: false, skillMd: true, sdlcProcessMapping: '2.2 High-Level User Story Development' }),
+  A({ id: 'a3', devProgress: 100, sdlcProcessMapping: '2.1 Research, 4.1 Coding' }),
+  A({ id: 'a4', devProgress: 40, aiAgent: false, skillMd: true, sdlcProcessMapping: '4.1 Coding' }),
+  A({ id: 'a5', devProgress: 100, approvalStatus: 'pending', sdlcProcessMapping: '1.1 Kickoff' }),
+  A({ id: 'a6', devProgress: 100, archived: true, sdlcProcessMapping: '6.1 Rollout' }),
+]
+
+describe('summarizeAiSdlc', () => {
+  const r = summarizeAiSdlc(agents, processes)
+  it('counts agents/skills/total excluding pending and archived', () => {
+    expect(r.agents).toBe(2)
+    expect(r.skills).toBe(2)
+    expect(r.total).toBe(4)
+  })
+  it('buckets status with "90%" == 90 (pilot)', () => {
+    expect(r.status).toEqual({ ru: 2, pilot: 1, ip: 1, td: 0 })
+  })
+  it('processes = SDLC processes with >=1 counted agent', () => {
+    expect(r.processes).toBe(3) // 2.1, 2.2, 4.1 (1.1 pending, 6.1 archived excluded)
+  })
+  it('stage card uses process with highest ru+pilot', () => {
+    const d = r.stages.find((s) => s.stage === 'Discovery')
+    expect(d).toEqual({ phase: 'DISCOVERY', stage: 'Discovery', sampleProcess: 'High-Level User Story Development', ru: 1, pilot: 1 })
+    const b = r.stages.find((s) => s.stage === 'Build')
+    expect(b).toMatchObject({ phase: 'DEVELOPMENT', sampleProcess: 'Coding', ru: 1, pilot: 0 })
+  })
+  it('maps phases and keeps empty stages', () => {
+    const ph = Object.fromEntries(r.stages.map((s) => [s.stage, s.phase]))
+    expect(ph).toMatchObject({ Initiation: 'DISCOVERY', Design: 'DEVELOPMENT', Deployment: 'POST DEV', 'Post Development': 'POST DEV' })
+    expect(r.stages.find((s) => s.stage === 'Deployment')).toMatchObject({ sampleProcess: null, ru: 0, pilot: 0 })
+  })
+  it('does not mutate inputs', () => {
+    const copy = JSON.stringify(agents)
+    summarizeAiSdlc(agents, processes)
+    expect(JSON.stringify(agents)).toBe(copy)
+  })
+})

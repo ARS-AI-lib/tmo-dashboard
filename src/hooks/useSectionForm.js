@@ -60,7 +60,10 @@ export function useSectionForm(section, makeDefault = (d) => d) {
   const deleteRef = useRef(null)
   const live = useRef({})
   live.current = { base, draft, dirty }
+  const discarded = useRef(false)
   const discardAll = async () => {
+    if (discarded.current) return
+    discarded.current = true
     const { base: b, draft: d } = live.current
     if (d != null) await discardUploads({ base: b, draft: d, deleteFn: (p) => deleteRef.current(p) })
   }

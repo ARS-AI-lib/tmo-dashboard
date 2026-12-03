@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { navigationGuard } from './navigationGuard.js'
 
 export const PAGES = ['aiSdlc', 'pilot', 'training', 'wolfy', 'tmoRoadmap', 'certificates', 'manage']
 
@@ -16,8 +17,20 @@ export function parseRoute(hash) {
 
 export function useHashRoute() {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash))
+  const prev = useRef(window.location.hash)
   useEffect(() => {
-    const on = () => setRoute(parseRoute(window.location.hash))
+    const on = () => {
+      const to = window.location.hash
+      const from = prev.current
+      if (navigationGuard.evaluate(from, to) === 'block') {
+        // Restore the URL without a new hashchange/history entry; the route state is never touched.
+        window.history.replaceState(null, '', from || window.location.pathname + window.location.search)
+        navigationGuard.notifyBlocked(to)
+        return
+      }
+      prev.current = to
+      setRoute(parseRoute(to))
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])

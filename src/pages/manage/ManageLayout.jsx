@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { DirtyContext } from '../../components/forms/DirtyContext.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
 import { shouldBlockNavigation } from '../../lib/navGuard.js'
+import { navigationGuard } from '../../lib/navigationGuard.js'
 import { roleAtLeast } from '../../lib/auth.js'
 import { useCurrent } from '../../hooks/useCurrent.js'
 import { downloadTemplate } from '../../import/template.js'
@@ -66,25 +67,22 @@ export default function ManageLayout({ sub, role }) {
   const { data } = useCurrent()
   const [tpl, setTpl] = useState(null) // {busy}|{err}
   const dirtyRef = useRef({ dirty: false, discard: null })
-  const prevHash = useRef(window.location.hash)
   const { ask, dialog } = useConfirm()
   useEffect(() => {
-    let reverting = false
-    const on = async () => {
-      const to = window.location.hash
-      if (reverting) { reverting = false; return }
-      const from = prevHash.current
-      if (!shouldBlockNavigation({ dirty: dirtyRef.current.dirty, fromHash: from, toHash: to })) { prevHash.current = to; return }
-      reverting = true
-      window.location.hash = from // synchronous revert; App's listener then sees the old route
+    let asking = false
+    navigationGuard.set((from, to) => shouldBlockNavigation({ dirty: dirtyRef.current.dirty, fromHash: from, toHash: to }))
+    navigationGuard.setOnBlocked(async (to) => {
+      if (asking) return
+      asking = true
       const ok = await ask({ title: 'มีการแก้ไขที่ยังไม่บันทึก', text: 'ออกจากหน้านี้และทิ้งการแก้ไข?', confirmLabel: 'ออกจากหน้านี้', danger: true })
+      asking = false
       if (!ok) return
-      await dirtyRef.current.discard?.()
+      await dirtyRef.current.discard?.() // runs once; marks the form so unmount does not repeat it
       dirtyRef.current = { dirty: false, discard: null }
+      navigationGuard.allowOnce()
       window.location.hash = to
-    }
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
+    })
+    return () => navigationGuard.clear()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   if (!roleAtLeast(role, 'editor')) {

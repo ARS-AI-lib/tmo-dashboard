@@ -1,0 +1,20 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Storage rules cannot read the named Firestore DB, so roles are NOT checked here
+    // (accepted risk: editor-only upload is enforced client-side).
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email != null
+        && (request.auth.token.email.lower().matches('.*@arise[.]tech')
+            || request.auth.token.email.lower().matches('.*@infinitaskt[.]com'));
+    }
+    match /{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if signedIn()
+        && request.resource.contentType.matches('image/(png|jpeg|webp)')
+        && request.resource.size < 10 * 1024 * 1024;
+    }
+  }
+}

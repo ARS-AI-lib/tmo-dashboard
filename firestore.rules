@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email != null
+        && (request.auth.token.email.lower().matches('.*@arise[.]tech')
+            || request.auth.token.email.lower().matches('.*@infinitaskt[.]com'));
+    }
+    function me() { return request.auth.token.email.lower(); }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(me())); }
+    function hasRole() { return signedIn() && exists(/databases/$(database)/documents/users/$(me())); }
+    function role() { return userDoc().data.role; }
+    function isViewer() { return hasRole() && role() in ['viewer', 'editor', 'admin']; }
+    function isEditor() { return hasRole() && role() in ['editor', 'admin']; }
+    function isAdmin() { return hasRole() && role() == 'admin'; }
+
+    match /current/{section} {
+      allow read: if isViewer();
+      allow write: if isEditor();
+    }
+
+    // snapshots are created only by the Admin SDK (Cloud Functions)
+    match /snapshots/{id} {
+      allow read: if isViewer();
+      allow create: if false;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['label']);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{email} {
+      allow read: if signedIn() && (email == me() || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

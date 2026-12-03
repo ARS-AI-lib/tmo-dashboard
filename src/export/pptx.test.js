@@ -1,0 +1,219 @@
+import { describe, expect, it } from 'vitest'
+import JSZip from 'jszip'
+import { buildDeck, collectImagePaths, exportFileName, loadImages, slugLabel } from './pptx.js'
+import { imageSize } from './imageSize.js'
+import { PNG_1PX, sampleView, samplePrev } from './fixture.js'
+
+const FONT = 'IBM Plex Sans Thai'
+async function xmls(pptx) {
+  const buf = await pptx.write({ outputType: 'nodebuffer' })
+  const zip = await JSZip.loadAsync(buf)
+  const names = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/(\d+)\.xml/)[1]) - parseInt(b.match(/(\d+)\.xml/)[1]))
+  return Promise.all(names.map((n) => zip.file(n).async('string')))
+}
+const count = async (opts) => (await buildDeck(opts)).pptx.slides.length
+
+const widen = (view, endDate, total) => {
+  const rule = view.training.programs[0].schedule.rule
+  rule.endDate = endDate
+  rule.totalBatches = total
+  return view
+}
+
+describe('buildDeck slide counts', () => {
+  it('full fixture: 7 slides, roadmap skipped without image', async () => {
+    const { pptx, skipped } = await buildDeck({ view: sampleView(), title: 'ล่าสุด' })
+    expect(pptx.slides.length).toBe(7)
+    expect(skipped.map((s) => s.id)).toEqual(['roadmap'])
+  })
+  it('adds the roadmap slide when the image is loaded', async () => {
+    const view = sampleView()
+    view.tmoRoadmap = { image: { storagePath: 'roadmap/a.png', caption: 'แผนงาน' } }
+    expect(await count({ view, images: { 'roadmap/a.png': PNG_1PX } })).toBe(8)
+  })
+  it('a roadmap image path with failed download is skipped with a reason', async () => {
+    const view = sampleView()
+    view.tmoRoadmap = { image: { storagePath: 'roadmap/a.png' } }
+    const { skipped } = await buildDeck({ view, slides: ['roadmap'], images: {} })
+    expect(skipped[0].id).toBe('roadmap')
+  })
+  it('slides:[pilot] gives exactly one slide', async () => {
+    expect(await count({ view: sampleView(), slides: ['pilot'] })).toBe(1)
+  })
+  it('follows the slide order given', async () => {
+    const x = await xmls((await buildDeck({ view: sampleView(), slides: ['wolfy', 'overview'] })).pptx)
+    expect(x[0]).toContain('Wolfy Roadmap')
+    expect(x[1]).toContain('AI - SDLC')
+  })
+  it('prev null does not throw', async () => {
+    await expect(buildDeck({ view: sampleView(), prev: null })).resolves.toBeTruthy()
+  })
+  it('a 7-month program yields two schedule slides', async () => {
+    const view = widen(sampleView(), '2027-05-31', 60)
+    expect(await count({ view, slides: ['training-schedule'] })).toBe(2)
+  })
+  it('a 5-month program yields one schedule slide', async () => {
+    expect(await count({ view: sampleView(), slides: ['training-schedule'] })).toBe(1)
+  })
+  it('null sections are skipped with reasons', async () => {
+    const view = sampleView()
+    view.pilot = null; view.wolfy = null; view.certificates = null; view.training = null; view.aiSdlc = null
+    const { pptx, skipped } = await buildDeck({ view })
+    expect(pptx.slides.length).toBe(0)
+    expect(skipped.length).toBe(8)
+    expect(skipped.every((s) => s.reason)).toBe(true)
+  })
+  it('null view does not throw and skips everything', async () => {
+    const { pptx, skipped } = await buildDeck({ view: null })
+    expect(pptx.slides.length).toBe(0)
+    expect(skipped.length).toBeGreaterThan(0)
+  })
+  it('two selected programs give two overview slides', async () => {
+    const view = sampleView()
+    view.training.programs.push({ ...structuredClone(view.training.programs[0]), id: 'p2', name: 'Second', order: 1 })
+    expect(await count({ view, slides: ['training-overview'], programIds: ['s-ai4b', 'p2'] })).toBe(2)
+    expect(await count({ view, slides: ['training-overview'] })).toBe(1)
+  })
+})
+
+describe('slide content', () => {
+  it('uses the deck font everywhere and keeps text as native text', async () => {
+    const all = (await xmls((await buildDeck({ view: sampleView(), prev: samplePrev() })).pptx)).join('')
+    expect(all).toContain(`typeface="${FONT}"`)
+    expect(all).not.toMatch(/typeface="Arial"/)
+    expect(all).not.toContain('<p:pic>') // no pictures in a deck without images
+  })
+  it('pilot slide has a team name and a percentage', async () => {
+    const [x] = await xmls((await buildDeck({ view: sampleView(), slides: ['pilot'] })).pptx)
+    expect(x).toContain('OpenAPI')
+    expect(x).toMatch(/\d+%/)
+  })
+  it('shows deltas only in compare mode', async () => {
+    const view = sampleView()
+    const prev = samplePrev()
+    const withPrev = (await xmls((await buildDeck({ view, prev, slides: ['overview'] })).pptx)).join('')
+    const without = (await xmls((await buildDeck({ view, prev: null, slides: ['overview'] })).pptx)).join('')
+    expect(withPrev).toContain('+15')
+    expect(without).not.toContain('+15')
+    expect(withPrev).toContain('1F8A5B')
+  })
+  it('uses the real minus sign for negative deltas', async () => {
+    const view = sampleView()
+    const prev = samplePrev()
+    prev.aiSdlc.agents += 18 // current is now lower than the compared report
+    const x = (await xmls((await buildDeck({ view, prev, slides: ['overview'] })).pptx)).join('')
+    expect(x).toContain('−3')
+    expect(x).toContain('C2413A')
+  })
+  it('heatmap is a native table with filled cells', async () => {
+    const [x] = await xmls((await buildDeck({ view: sampleView(), slides: ['pilot'] })).pptx)
+    expect(x).toContain('<a:tbl>')
+    expect(x).toContain('2550B8') // darkest heat fill used for a 100% cell
+  })
+  it('schedule uses batch fill, holiday and no-class colours', async () => {
+    const [x] = await xmls((await buildDeck({ view: sampleView(), slides: ['training-schedule'] })).pptx)
+    expect(x).toContain('9DB9F2')
+    expect(x).toContain('FBE9E7')
+    expect(x).toContain('B1')
+  })
+  it('certificates carry no credential urls', async () => {
+    const view = sampleView()
+    view.certificates.holders[0].credentialUrl = 'https://example.com/secret-credential'
+    const [x] = await xmls((await buildDeck({ view, slides: ['certificates'] })).pptx)
+    expect(x).not.toContain('secret-credential')
+    expect(x).toContain('Tanyarat')
+  })
+  it('no image covers 90% of a slide (roadmap image excepted)', async () => {
+    const view = sampleView()
+    view.training.programs[0].cover = { storagePath: 'c.png' }
+    view.certificates.holders[0].photo = { storagePath: 'p.png' }
+    const images = { 'c.png': PNG_1PX, 'p.png': PNG_1PX }
+    const xs = await xmls((await buildDeck({ view, images })).pptx)
+    for (const x of xs) {
+      for (const m of x.matchAll(/<p:pic>[\s\S]*?<a:ext cx="(\d+)" cy="(\d+)"/g)) {
+        expect((+m[1] * +m[2]) / (12192000 * 6858000)).toBeLessThan(0.9)
+      }
+    }
+    expect(xs.join('')).toContain('<p:pic>')
+  })
+  it('shapes stay inside the 13.33 x 7.5in slide', async () => {
+    const xs = await xmls((await buildDeck({ view: sampleView(), prev: samplePrev() })).pptx)
+    for (const x of xs) {
+      for (const m of x.matchAll(/<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"/g)) {
+        const [ox, oy, cx, cy] = m.slice(1).map(Number)
+        expect(ox).toBeGreaterThanOrEqual(0)
+        expect(oy).toBeGreaterThanOrEqual(0)
+        expect(ox + cx).toBeLessThanOrEqual(12192000 + 2000)
+        expect(oy + cy).toBeLessThanOrEqual(6858000 + 2000)
+      }
+    }
+  })
+})
+
+describe('collectImagePaths', () => {
+  const view = () => {
+    const v = sampleView()
+    v.tmoRoadmap = { image: { storagePath: 'rm.png' } }
+    v.training.programs[0].cover = { storagePath: 'cover.png' }
+    v.training.programs[0].journey[0].image = { storagePath: 'step.png' }
+    v.certificates.types[0].logo = { storagePath: 'logo.png' }
+    v.certificates.holders[0].photo = { storagePath: 'photo.png' }
+    v.certificates.holders[0].proof = { storagePath: 'proof.png' }
+    return v
+  }
+  it('returns only paths of selected slides, never proofs', () => {
+    expect(collectImagePaths(view(), ['pilot'])).toEqual([])
+    expect(collectImagePaths(view(), ['roadmap'])).toEqual(['rm.png'])
+    expect(collectImagePaths(view(), ['training-overview']).sort()).toEqual(['cover.png', 'step.png'])
+    expect(collectImagePaths(view(), ['certificates']).sort()).toEqual(['logo.png', 'photo.png'])
+    expect(collectImagePaths(view(), undefined)).not.toContain('proof.png')
+  })
+  it('skips unselected programs', () => {
+    const v = view()
+    v.training.programs.push({ ...structuredClone(v.training.programs[0]), id: 'p2', order: 1, cover: { storagePath: 'other.png' } })
+    expect(collectImagePaths(v, ['training-overview'])).not.toContain('other.png')
+    expect(collectImagePaths(v, ['training-overview'], ['p2'])).toContain('other.png')
+  })
+})
+
+describe('loadImages', () => {
+  const resp = { ok: true, blob: async () => new Blob([Uint8Array.from([1, 2, 3])], { type: 'image/png' }) }
+  it('loads, de-dups and tolerates a failing getUrl', async () => {
+    const calls = []
+    const getUrl = async (p) => { calls.push(p); if (p === 'bad') throw new Error('nope'); return `u:${p}` }
+    const { images, failed } = await loadImages(['a', 'bad', 'a', 'b'], { getUrl, fetchFn: async () => resp })
+    expect(Object.keys(images).sort()).toEqual(['a', 'b'])
+    expect(images.a).toMatch(/^data:image\/png;base64,/)
+    expect(failed).toEqual([{ path: 'bad', error: 'nope' }])
+    expect(calls.filter((c) => c === 'a').length).toBe(1)
+  })
+  it('records HTTP failures and limits concurrency to 4', async () => {
+    let live = 0, peak = 0
+    const getUrl = async (p) => p
+    const fetchFn = async (u) => {
+      live++; peak = Math.max(peak, live)
+      await new Promise((r) => setTimeout(r, 5))
+      live--
+      return u === 'x1' ? { ok: false, status: 404 } : resp
+    }
+    const { images, failed } = await loadImages(Array.from({ length: 10 }, (_, i) => `x${i}`), { getUrl, fetchFn })
+    expect(peak).toBeLessThanOrEqual(4)
+    expect(Object.keys(images).length).toBe(9)
+    expect(failed[0].path).toBe('x1')
+  })
+})
+
+describe('file names and image size', () => {
+  it('strips illegal characters, keeps Thai', () => {
+    expect(slugLabel('ล่าสุด')).toBe('ล่าสุด')
+    expect(slugLabel('Q4/2026: "final" <v2>?')).toBe('Q42026-final-v2')
+    expect(exportFileName('พ.ย. 2026 · Manual', new Date('2026-12-03T05:00:00Z'))).toBe('TMO-Dashboard-พ.ย.-2026-·-Manual-2026-12-03.pptx')
+    expect(exportFileName('', new Date('2026-12-03T05:00:00Z'))).toBe('TMO-Dashboard-2026-12-03.pptx')
+    expect(exportFileName('a|b*c', new Date('2026-12-03T05:00:00Z'))).not.toMatch(/[|*]/)
+  })
+  it('reads PNG dimensions from a data url', () => {
+    expect(imageSize(PNG_1PX)).toEqual({ w: 1, h: 1 })
+    expect(imageSize('data:image/png;base64,AAAA')).toBeNull()
+    expect(imageSize('nope')).toBeNull()
+  })
+})

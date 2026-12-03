@@ -1,0 +1,104 @@
+// Shared constants and drawing helpers for the PPTX export. Pure: only calls PptxGenJS slide methods.
+import { imageSize } from './imageSize.js'
+
+export const FONT = 'IBM Plex Sans Thai'
+export const W = 13.33
+export const H = 7.5
+export const MX = 0.6 // side margin
+export const CW = W - MX * 2 // content width
+
+export const C = {
+  bg: 'F4F6FB', sf: 'FFFFFF', sf2: 'EEF1F8', line: 'DDE3F0', line2: 'E8ECF5',
+  tx: '1A2138', tx2: '5B6680', mu: '66718C', accent: '3B6FE0', navy: '1A2138',
+  h0: 'EEF1F8', h1: 'D6E2FB', h2: '9DB9F2', h3: '5B86E6', h4: '2550B8',
+  ready: '1F8A5B', pilot: '3B6FE0', progress: 'E0A82F', todo: 'B4BCCE',
+  up: '1F8A5B', down: 'C2413A', holBg: 'FBE9E7',
+}
+export const STATUS_COLOR = { ru: C.ready, pilot: C.pilot, ip: C.progress, td: C.todo }
+export const HEAT_FILL = { b0: C.h0, b1: C.h1, b2: C.h2, b3: C.h3, b4: C.h4, na: 'F7F8FC' }
+export const HEAT_TEXT = { b0: C.tx, b1: C.tx, b2: C.tx, b3: 'FFFFFF', b4: 'FFFFFF', na: C.mu }
+
+export const MINUS = '−'
+
+// text run with the deck font
+export const run = (text, o = {}) => ({ text: String(text), options: { fontFace: FONT, ...o } })
+
+// '+15' / '−3' text for a numeric delta; null when absent or zero.
+export function deltaText(d, unit = '') {
+  if (typeof d !== 'number' || !Number.isFinite(d) || d === 0) return null
+  const n = Math.abs(Math.round(d * 10) / 10)
+  return `${d > 0 ? '+' : MINUS}${n}${unit}`
+}
+// Run for a delta (leading space included) or null. `light` = readable on dark fills.
+export function deltaRun(d, o = {}) {
+  const t = deltaText(d, o.unit)
+  if (!t) return null
+  const { light, unit, ...rest } = o
+  const color = light ? (d > 0 ? 'B8F2D3' : 'FFC9C5') : d > 0 ? C.up : C.down
+  return run(` ${t}`, { bold: true, color, fontSize: 10, ...rest })
+}
+export const compact = (arr) => arr.filter(Boolean)
+
+export function addText(slide, content, o = {}) {
+  const runs = typeof content === 'string' ? [run(content, o.run || {})] : content
+  const { run: _r, ...opts } = o
+  slide.addText(runs, { fontFace: FONT, fontSize: 11, color: C.tx, margin: 0, valign: 'top', fit: 'none', ...opts })
+}
+
+// Standard slide frame: page background, eyebrow, title, accent rule, footer + slide number.
+export function frame(pptx, { eyebrow, title, lede, footer }) {
+  const s = pptx.addSlide()
+  s.background = { color: C.bg }
+  if (eyebrow) addText(s, eyebrow.toUpperCase(), { x: MX, y: 0.38, w: CW, h: 0.25, fontSize: 10, bold: true, color: C.accent, charSpacing: 2 })
+  addText(s, title, { x: MX, y: 0.64, w: CW, h: 0.6, fontSize: 28, bold: true, color: C.tx, valign: 'middle' })
+  s.addShape(pptx.ShapeType.rect, { x: MX, y: 1.34, w: 0.6, h: 0.05, fill: { color: C.accent }, line: { type: 'none' } })
+  if (lede) addText(s, lede, { x: MX, y: 1.46, w: CW, h: 0.3, fontSize: 12, color: C.tx2 })
+  addText(s, footer || '', { x: MX, y: 7.08, w: 9, h: 0.24, fontSize: 9, color: C.mu })
+  s.slideNumber = { x: W - MX - 0.8, y: 7.08, w: 0.8, h: 0.24, fontFace: FONT, fontSize: 9, color: C.mu, align: 'right' }
+  return s
+}
+
+// White rounded card
+export function card(slide, pptx, x, y, w, h, o = {}) {
+  slide.addShape(pptx.ShapeType.roundRect, { x, y, w, h, rectRadius: 0.06, fill: { color: o.fill || C.sf }, line: { color: o.line || C.line, width: 0.75 } })
+}
+
+// KPI row of cards: items [{label, value, unit?, caption?, delta?, hero?}]
+export function kpiRow(slide, pptx, items, y, h = 1.05) {
+  const gap = 0.18
+  const w = (CW - gap * (items.length - 1)) / items.length
+  items.forEach((k, i) => {
+    const x = MX + i * (w + gap)
+    card(slide, pptx, x, y, w, h, k.hero ? { fill: 'EEF3FF', line: C.h2 } : {})
+    addText(slide, k.label, { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: 0.22, fontSize: 10, color: C.tx2 })
+    addText(slide, compact([
+      run(k.value ?? '—', { fontSize: 24, bold: true, color: k.hero ? C.accent : C.tx }),
+      k.unit ? run(` ${k.unit}`, { fontSize: 12, color: C.tx2 }) : null,
+      deltaRun(k.delta, { fontSize: 11 }),
+    ]), { x: x + 0.15, y: y + 0.32, w: w - 0.3, h: 0.45, valign: 'middle' })
+    if (k.caption) addText(slide, k.caption, { x: x + 0.15, y: y + h - 0.3, w: w - 0.3, h: 0.22, fontSize: 9, color: C.mu })
+  })
+}
+
+// Place an image inside a box. contain = letterboxed (exact rect when the natural size is known), cover = cropped.
+export function placeImage(slide, data, box, { mode = 'contain', rounding = false } = {}) {
+  const dim = imageSize(data)
+  if (!dim) {
+    slide.addImage({ data, x: box.x, y: box.y, w: box.w, h: box.h, sizing: { type: mode, w: box.w, h: box.h }, rounding })
+    return
+  }
+  const ratio = dim.h / dim.w
+  if (mode === 'cover') {
+    slide.addImage({ data, x: box.x, y: box.y, w: box.w, h: box.w * ratio, sizing: { type: 'cover', w: box.w, h: box.h }, rounding })
+    return
+  }
+  const w = Math.min(box.w, box.h / ratio)
+  const h = w * ratio
+  slide.addImage({ data, x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h, rounding })
+}
+
+export const initials = (name) => {
+  const w = String(name || '').trim().split(/\s+/).filter(Boolean)
+  if (!w.length) return '?'
+  return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase()
+}

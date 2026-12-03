@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { signInWithPopup, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth, googleProvider, USING_EMULATOR } from './lib/firebase.js'
 import { useAuthRole } from './hooks/useAuthRole.js'
 import AppNav from './components/AppNav.jsx'
 import { ReportProvider } from './report/ReportContext.jsx'
 import ReportBar from './report/ReportBar.jsx'
+const ExportModal = lazy(() => import('./export/ExportModal.jsx'))
 import { useHashRoute } from './lib/route.js'
 import OverviewPage from './pages/OverviewPage.jsx'
 import PilotPage from './pages/PilotPage.jsx'
@@ -94,10 +95,12 @@ export default function App() {
 function Shell({ user, role }) {
   const route = useHashRoute()
   const showBar = route.page !== 'manage'
+  const [exporting, setExporting] = useState(false)
   return (
     <ReportProvider role={role}>
       <AppNav active={route.page} role={role} email={user.email} onSignOut={() => signOut(auth)} />
-      {showBar && <ReportBar />}
+      {showBar && <ReportBar onExport={() => setExporting(true)} />}
+      {exporting && <Suspense fallback={null}><ExportModal onClose={() => setExporting(false)} /></Suspense>}
       <main className="tmo-page"><Page route={route} role={role} /></main>
     </ReportProvider>
   )

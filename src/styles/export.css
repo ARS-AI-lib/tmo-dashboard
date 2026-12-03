@@ -1,0 +1,20 @@
+.tmo-exp { border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; width: min(520px, 92vw); max-height: 90vh; overflow: auto; background: var(--sf); color: var(--tx); font-family: inherit; }
+.tmo-exp::backdrop { background: rgba(26, 33, 56, .55); }
+.tmo-exp h2 { margin: 0 0 4px; font-size: 18px; }
+.tmo-exp-ctx { margin: 0 0 16px; font-size: 13px; color: var(--tx2); }
+.tmo-exp-set { border: 1px solid var(--line2); border-radius: 8px; padding: 10px 14px 12px; margin: 0 0 12px; display: grid; gap: 6px; }
+.tmo-exp-set legend { font-size: 12px; font-weight: 600; color: var(--tx2); padding: 0 6px; }
+.tmo-exp-set label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.tmo-exp-set label.off { color: var(--mu); cursor: default; }
+.tmo-exp-set small { color: var(--mu); font-size: 12px; margin-left: auto; }
+.tmo-exp-set input { accent-color: var(--accent); }
+.tmo-exp-set input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tmo-exp-warn { color: var(--neg, #c62828) !important; margin-left: 0 !important; }
+.tmo-exp-sum { margin: 12px 0 4px; font-size: 14px; }
+.tmo-exp-note { margin: 0 0 12px; font-size: 12px; color: var(--tx2); }
+.tmo-exp-st { min-height: 20px; font-size: 13px; color: var(--tx2); }
+.tmo-exp-err { margin: 6px 0; font-size: 13px; color: var(--neg, #c62828); }
+.tmo-exp-fail { margin: 8px 0; font-size: 12.5px; color: var(--tx2); background: var(--sf2); border-radius: 8px; padding: 8px 12px; }
+.tmo-exp-fail p { margin: 0 0 4px; }
+.tmo-exp-fail ul { margin: 0; padding-left: 18px; word-break: break-all; }
+.tmo-exp-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

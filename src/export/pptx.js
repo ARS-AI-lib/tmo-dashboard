@@ -5,7 +5,7 @@ import { pilotSlide } from './slides/pilot.js'
 import { trainingAllSlide, trainingOverviewSlide, trainingScheduleSlides } from './slides/training.js'
 import { wolfySlide } from './slides/wolfy.js'
 import { roadmapSlide } from './slides/roadmap.js'
-import { certificatesSlides } from './slides/certificates.js'
+import { certificatesSlides, packCertificates } from './slides/certificates.js'
 
 export const SLIDE_IDS = ['overview', 'pilot', 'training-all', 'training-overview', 'training-schedule', 'wolfy', 'roadmap', 'certificates']
 export const SLIDE_LABEL = {
@@ -157,4 +157,18 @@ export async function exportDeck({ view, prev, title, slides = SLIDE_IDS, progra
   await pptx.writeFile({ fileName })
   onStatus?.('done')
   return { fileName, failed, skipped }
+}
+
+// Number of slides the selection will produce (mirrors buildDeck without rendering).
+export function countSlides(view, slides = SLIDE_IDS, programIds) {
+  const programs = selectPrograms(view, programIds)
+  let n = 0
+  for (const id of slides) {
+    if (!slideAvailability(view, id).ok) continue
+    if (id === 'training-overview') n += programs.length
+    else if (id === 'training-schedule') n += programs.reduce((a, p) => a + trainingVM(p, view.training.globalHolidays).pages.length, 0)
+    else if (id === 'certificates') n += packCertificates(certVM(view.certificates).groups).length
+    else n += 1
+  }
+  return n
 }

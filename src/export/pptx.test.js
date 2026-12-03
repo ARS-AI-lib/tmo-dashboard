@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
-import { buildDeck, collectImagePaths, exportFileName, loadImages, slugLabel } from './pptx.js'
+import { buildDeck, collectImagePaths, countSlides, exportFileName, loadImages, slugLabel } from './pptx.js'
 import { imageSize } from './imageSize.js'
 import { PNG_1PX, sampleView, samplePrev } from './fixture.js'
 
@@ -73,6 +73,17 @@ describe('buildDeck slide counts', () => {
     view.training.programs.push({ ...structuredClone(view.training.programs[0]), id: 'p2', name: 'Second', order: 1 })
     expect(await count({ view, slides: ['training-overview'], programIds: ['s-ai4b', 'p2'] })).toBe(2)
     expect(await count({ view, slides: ['training-overview'] })).toBe(1)
+  })
+})
+
+describe('countSlides', () => {
+  it('matches what buildDeck produces', async () => {
+    const view = widen(sampleView(), '2027-05-31', 60)
+    view.tmoRoadmap = { image: { storagePath: 'r.png' } }
+    for (const slides of [undefined, ['pilot'], ['training-schedule', 'certificates']]) {
+      const { pptx } = await buildDeck({ view, slides, images: { 'r.png': PNG_1PX } })
+      expect(countSlides(view, slides)).toBe(pptx.slides.length)
+    }
   })
 })
 

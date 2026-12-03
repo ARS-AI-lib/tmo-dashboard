@@ -19,7 +19,45 @@ for (const [email, role] of [['admin@arise.tech', 'admin'], ['editor@arise.tech'
   await tmo.collection('users').doc(email).set({ role, email })
 }
 
-for (const [k, v] of Object.entries(SAMPLE)) await tmo.doc(`current/${k}`).set({ ...v, updatedAt: Timestamp.now(), updatedBy: 'editor@arise.tech' })
+// 8b: richer training / wolfy / certificates fixtures (images omitted: Storage emulator not running)
+const ai4b = SAMPLE.training.programs[0]
+ai4b.targetLearners = '490'
+ai4b.headline = 'From AI Skills to Business Impact'
+ai4b.sessions = [{ id: 's-1', date: '2026-11-12', attendees: 21, respondents: 12, score: 4.83 }, { id: 's-2', date: '2026-11-13', attendees: 33, respondents: 18, score: 4.1 }]
+ai4b.schedule.overrides = { B1: { status: 'Done' } }
+ai4b.journey = [
+  ['Build skill', 'Onsite Skill Training', 'ฝึกเขียน prompt ใช้ AI อย่างมีวิจารณญาณ และเตรียม use case ก่อนเข้าเรียน', '1 วัน', 'onsite'],
+  ['Reinforce', 'Online Training', 'ทบทวนหลังเรียน ฝึกต่อด้วยตนเอง และนำทักษะไปใช้กับงานจริง', '2 วัน', 'online'],
+  ['Apply', 'Team Use Case Workshop', 'TA และ Lead ช่วยเลือกโจทย์ map AS-IS เป็น TO-BE และทดลองใช้', '', 'ทำกับโจทย์ของทีม'],
+  ['Scale', 'AI Clinic & Library', 'Showcase ปรึกษา วัดผล และอัปเดต skill ขึ้น AI Agent Library', '', 'Measure · Improve · Share'],
+  ['Decision', 'จุดตัดสินใจหลัง Step 1', 'Grant license ทันที (USD 10 ต่อคน) หรือใช้เครื่องมือเดิมแล้วพิจารณาหลังจบ Step 2', '', ''],
+].map(([phase, title, description, duration, format], i) => ({ id: `s-j${i + 1}`, stepNo: i + 1, phase, title, description, duration, format, image: null }))
+const prog = (id, name, subtitle, dateText, scoreMax, scores) => ({ id, name, subtitle, dateText, order: 0, scoreMax, headline: '', targetLearners: '', cover: null, journey: [], schedule: { rule: null, holidays: [], overrides: {} }, sessions: scores.map(([a, r, sc], i) => ({ id: `${id}-${i}`, date: '2026-0' + (i + 1) + '-10', attendees: a, respondents: r, score: sc })) })
+SAMPLE.training.programs.push(
+  prog('s-agile', 'Agile Fundamental', 'Class 1-3', 'Jul - Sep 2026', 4, [[24, 20, 3.9], [22, 18, 3.8], [25, 20, 3.9]]),
+  prog('s-talent', 'Workshop for Talent', 'One-day workshop', 'Oct 2026', 5, [[30, 25, 4.6]]),
+)
+SAMPLE.training.programs.forEach((p, i) => { p.order = i })
+const rel = (r, status, quarter, names) => names.map(([name, description = '']) => ({ id: `s-${name}`, release: r, name, description, status, quarter }))
+SAMPLE.wolfy = {
+  currentVersion: '1.5.6', highlight: 'Integrate with Curator',
+  features: [
+    ...rel('MVP 1.0', 'Released', '', [['Epic & User Story generation'], ['Knowledge Base Management']]),
+    ...rel('Version 1.5', 'Released', '', [['AI Chat Assistant'], ['Confluence & JIRA integration'], ['Session History'], ['Basic Access Control']]),
+    ...rel('Version 2.0', 'Developing', 'Q1 2027', [['User Story Curator', 'Interactive chat & canvas สำหรับ refine PRD และ requirement'], ['Product-Level Access Control', 'จำกัดการเข้าถึงข้อมูล product ตามสิทธิ์ผู้ใช้']]),
+    ...rel('', 'Upcoming', '', [['Cross Product Impact Analysis'], ['Task Splitter']]),
+  ],
+}
+SAMPLE.certificates = {
+  types: [{ id: 's-c1', name: 'AI Practitioner', provider: 'AWS', logo: null }, { id: 's-c2', name: 'Generative AI Leader', provider: 'Google Cloud', logo: null }],
+  holders: [
+    ['s-c2', 'Pisit Piamwattanamongkol', '2026-08-10'], ['s-c2', 'Supakit Chawchumnum', '2026-09-12'], ['s-c2', 'Tinnapat Pongtongmuang', '2026-11-05'], ['s-c2', 'Pornpan Thongwithan', '2026-11-18'],
+    ['s-c1', 'Saranya Kaewsaard', '2026-07-09'], ['s-c1', 'Tanyarat Ruedeesirichot', '2026-10-15'],
+  ].map(([typeId, holder, date], i) => ({ id: `s-h${i + 1}`, typeId, holder, date, credentialUrl: '', photo: null, proof: null })),
+}
+SAMPLE.tmoRoadmap = null
+
+for (const [k, v] of Object.entries(SAMPLE)) await tmo.doc(`current/${k}`).set({ ...(v || { image: null }), updatedAt: Timestamp.now(), updatedBy: 'editor@arise.tech' })
 
 // Snapshots: Oct (older: Next absent, lower numbers) and Nov.
 const clone = (v) => JSON.parse(JSON.stringify(v))
@@ -28,6 +66,8 @@ oct.pilot.teams[1].packageAdoptionPct = 18; oct.pilot.teams[1].maturityBefore = 
 oct.pilot.teams[1].actualAdoption = { used: 10, total: 20 }
 oct.pilot.teams[2].satisfaction = { score: 3.7, max: 4 }
 oct.pilot.teams[2].stages.find((s) => s.stage === 'Design (HLD, requirement)').using = 4
+oct.wolfy.features = oct.wolfy.features.filter((f) => f.name !== 'User Story Curator'); oct.certificates.holders = oct.certificates.holders.slice(0, 4)
+oct.training.programs.pop()
 const nov = clone(SAMPLE)
 const aiOct = { agents: 70, skills: 250, processes: 50, total: 320, status: { ru: 120, pilot: 50, ip: 110, td: 40 }, stages: [] }
 await tmo.collection('snapshots').doc('snap-oct').set({ takenAt: Timestamp.fromDate(new Date('2026-10-30T11:00:00Z')), takenBy: 'system', label: 'Auto W44 2026', kind: 'auto', data: { ...oct, tmoRoadmap: null, aiSdlc: aiOct } })

@@ -1,0 +1,82 @@
+import { trainingVM } from '../lib/viewModels8b.js'
+import { thaiShortBE, weekdayText } from '../lib/thaiDate.js'
+import EmptyState from '../components/EmptyState.jsx'
+
+const HEAD = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
+
+function Day({ c }) {
+  if (!c) return <div className="day e" />
+  const { batches, holiday } = c
+  const conflict = batches.some((b) => b.conflict)
+  let cls = 'day'
+  if (batches.length) cls += ' b'
+  else if (holiday) cls += holiday.type === 'NoClass' ? ' v' : ' h'
+  if (conflict) cls += ' x'
+  const title = [holiday && `${holiday.type === 'NoClass' ? 'ไม่มีเรียน' : 'วันหยุด'}${holiday.label ? ` ${holiday.label}` : ''}`, ...batches.map((b) => `${b.code} · ${b.seats} คน${b.status !== 'Scheduled' ? ` · ${b.status}` : ''}`)].filter(Boolean).join(' / ')
+  return (
+    <div className={cls} title={title || undefined} aria-label={title ? `วันที่ ${c.day} ${title}` : undefined}>
+      {c.day}
+      {batches.length > 0 && <b>{batches[0].code}{batches.length > 1 ? ` +${batches.length - 1}` : ''}</b>}
+    </div>
+  )
+}
+
+function Cal({ m }) {
+  return (
+    <div className="cal">
+      <h5>{m.labelBE}<span>{m.count} batch</span></h5>
+      <div className="cg">
+        {HEAD.map((x) => <i key={x}>{x}</i>)}
+        {m.cells.map((c, i) => <Day key={i} c={c} />)}
+      </div>
+    </div>
+  )
+}
+
+export default function TrainingSchedule({ program, globalHolidays }) {
+  const vm = trainingVM(program, globalHolidays)
+  const rule = program.schedule?.rule
+  if (!vm.pages.length || !rule) {
+    return <div className="tmo-pg"><EmptyState title="ยังไม่มีตารางเรียน">กำหนดช่วงเรียน วันในสัปดาห์ และจำนวน batch ที่หน้าจัดการข้อมูล</EmptyState></div>
+  }
+  const noClassLabel = vm.months.flatMap((m) => m.cells).find((c) => c?.holiday?.type === 'NoClass')?.holiday.label
+  const hasConflict = vm.schedule.batches.some((b) => b.conflict)
+  const f = vm.footer
+  const meta = [
+    `${thaiShortBE(rule.startDate)} ถึง ${thaiShortBE(rule.endDate)}`,
+    `${weekdayText(rule.weekdays)} ${rule.batchesPerDay || 1} batch ต่อวัน`,
+    `${rule.seatsPerBatch} คนต่อ batch`,
+  ].join(' · ')
+
+  return (
+    <div className="tmo-pg wide">
+      {vm.pages.map((months, pi) => (
+        <section className="tmo-slidebox" key={months[0].key} aria-label={`ตารางเรียน ${program.name}${vm.pages.length > 1 ? ` หน้า ${pi + 1}` : ''}`}>
+          <div className="top">
+            <div>
+              <div className="tmo-eyebrow">{program.name} · Delivery timeline{vm.pages.length > 1 ? ` ${pi + 1}/${vm.pages.length}` : ''}</div>
+              <div className="ttl">ตารางเรียน {vm.kpis.batches.total} batch</div>
+              <div className="tmo-meta2">{meta}</div>
+            </div>
+            <div className="tmo-sp" />
+            <div className="lg">
+              <span><i className="b" />มี batch</span>
+              <span><i className="h" />วันหยุด</span>
+              {noClassLabel !== undefined && <span><i className="v" />ไม่มีเรียน{noClassLabel ? ` · ${noClassLabel}` : ''}</span>}
+              {hasConflict && <span><i className="x" />ชนวันหยุด</span>}
+            </div>
+          </div>
+          <div className="cals">{months.map((m) => <Cal key={m.key} m={m} />)}</div>
+          {pi === vm.pages.length - 1 && (
+            <div className="sfoot">
+              <span>เรียนแล้ว <b>{f.done} batch</b></span>
+              {f.busiestMonth && <span>เดือนที่หนาแน่นที่สุด <b>{f.busiestMonth.label} · {f.busiestMonth.count} batch</b></span>}
+              <span>ที่นั่งที่จองแล้ว <b>{f.seatsBooked.toLocaleString('en-US')} / {f.seatsTotal.toLocaleString('en-US')}</b></span>
+              <span>วันหยุดที่ข้าม <b>{f.holidays} วัน{f.noClass ? ` · ไม่มีเรียน ${f.noClass} วัน` : ''}</b></span>
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+  )
+}

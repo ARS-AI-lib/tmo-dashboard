@@ -32,3 +32,13 @@ export function thaiShortBE(s) {
   const p = parts(s)
   return p && p.d ? `${p.d} ${MONTH_SHORT[p.m]} ${p.y + 543}` : ''
 }
+
+const WD = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']
+// [1,2,3] -> 'จันทร์ถึงพุธ'; [1,3,5] -> 'จันทร์ พุธ ศุกร์'; [] -> ''
+export function weekdayText(days) {
+  const d = [...new Set(days || [])].filter((n) => n >= 1 && n <= 7).sort((a, b) => a - b)
+  if (!d.length) return ''
+  const contiguous = d.every((n, i) => i === 0 || n === d[i - 1] + 1)
+  if (d.length >= 3 && contiguous) return `${WD[d[0] - 1]}ถึง${WD[d[d.length - 1] - 1]}`
+  return d.map((n) => WD[n - 1]).join(' ')
+}

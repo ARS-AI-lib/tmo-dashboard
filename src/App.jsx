@@ -8,17 +8,23 @@ import ReportBar from './report/ReportBar.jsx'
 import { useHashRoute } from './lib/route.js'
 import OverviewPage from './pages/OverviewPage.jsx'
 import PilotPage from './pages/PilotPage.jsx'
+import TrainingPage from './pages/TrainingPage.jsx'
+import WolfyPage from './pages/WolfyPage.jsx'
+import TmoRoadmapPage from './pages/TmoRoadmapPage.jsx'
+import CertificatesPage from './pages/CertificatesPage.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 import './styles/pages.css'
-
-const TITLES = { training: 'Training', wolfy: 'Wolfy Roadmap', tmoRoadmap: 'TMO Roadmap', certificates: 'Certificate' }
 
 function Page({ route, role }) {
   switch (route.page) {
     case 'aiSdlc': return <OverviewPage />
     case 'pilot': return <PilotPage />
     case 'manage': return <Placeholder title="จัดการข้อมูล" text="จัดการข้อมูล: เร็วๆ นี้" />
-    default: return <Placeholder title={TITLES[route.page]} />
+    case 'training': return <TrainingPage sub={route.sub} />
+    case 'wolfy': return <WolfyPage />
+    case 'tmoRoadmap': return <TmoRoadmapPage />
+    case 'certificates': return <CertificatesPage />
+    default: return null
   }
 }
 

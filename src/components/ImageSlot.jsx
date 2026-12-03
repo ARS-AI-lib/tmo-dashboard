@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getImageUrl, uploadImage, validateImage } from '../lib/images.js'
 import '../styles/report.css'
 
-export default function ImageSlot({ image, path, onChange, editable = false, aspect = '16 / 9' }) {
+export default function ImageSlot({ image, path, onChange, editable = false, aspect = '16 / 9', alt = '', className = '' }) {
   const [url, setUrl] = useState(null)
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -29,8 +29,8 @@ export default function ImageSlot({ image, path, onChange, editable = false, asp
   }
 
   return (
-    <div className="tmo-img" style={{ aspectRatio: aspect }}>
-      {sp && url ? <img src={url} alt="" /> : <span>{sp ? 'กำลังโหลดรูป' : 'ยังไม่มีรูป'}</span>}
+    <div className={`tmo-img ${className}`.trim()} style={{ aspectRatio: aspect }}>
+      {sp && url ? <img src={url} alt={alt} /> : <span>{sp ? 'กำลังโหลดรูป' : 'ยังไม่มีรูป'}</span>}
       {editable && (
         <>
           <button type="button" className="tmo-img-up" disabled={busy} onClick={() => input.current?.click()}>

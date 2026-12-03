@@ -89,4 +89,15 @@ describe('firestore + storage rules', () => {
     await assertFails(uploadBytes(ref(s, 'a/x.pdf'), new Uint8Array(1024), { contentType: 'application/pdf' }))
     await assertFails(uploadBytes(ref(user('editor@krungthai.com').storage(), 'a/k.png'), new Uint8Array(10), png))
   })
+
+  it('storage allows delete and read for allowed users only', async () => {
+    const png = { contentType: 'image/png' }
+    const ok = user('editor@arise.tech').storage()
+    await assertSucceeds(uploadBytes(ref(ok, 'd/a.png'), new Uint8Array(10), png))
+    await assertSucceeds(ref(ok, 'd/a.png').getMetadata())
+    await assertFails(ref(user('x@krungthai.com').storage(), 'd/a.png').delete())
+    await assertFails(ref(user('editor@arise.tech', false).storage(), 'd/a.png').delete())
+    await assertFails(uploadBytes(ref(user('editor@arise.tech', false).storage(), 'd/u.png'), new Uint8Array(10), png))
+    await assertSucceeds(ref(ok, 'd/a.png').delete())
+  })
 })

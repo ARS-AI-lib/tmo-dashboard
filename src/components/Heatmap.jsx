@@ -5,11 +5,12 @@ const MINUS = '−'
 
 function Cell({ c, team, stage, tot, onTip }) {
   const d = c.delta ? Math.abs(Math.round(c.delta)) : 0
+  const naText = c.reason === 'no-data' ? 'ยังไม่มีข้อมูลการใช้งาน' : 'ยังไม่มี skill ที่ commit'
   const label = c.bin === 'na'
-    ? `${team}, ${stage}, ยังไม่มี skill ที่ commit`
+    ? `${team}, ${stage}, ${naText}`
     : `${team}, ${stage}, ใช้งาน ${c.using} จาก ${c.committed} skill, ${fmtPct(c.pct)}${d ? `, ${c.delta > 0 ? 'เพิ่มขึ้น' : 'ลดลง'} ${d} จุด` : ''}`
   const tip = c.bin === 'na'
-    ? [`${team} · ${stage}`, 'ยังไม่มี skill ที่ commit']
+    ? [`${team} · ${stage}`, naText]
     : [`${team} · ${stage}`, `ใช้งาน ${c.using} จาก ${c.committed} skill (${fmtPct(c.pct)})`, ...(d ? [`${c.delta > 0 ? '+' : MINUS}${d} จุดจากรอบก่อน`] : [])]
   const show = (e) => {
     const r = e.currentTarget.getBoundingClientRect()

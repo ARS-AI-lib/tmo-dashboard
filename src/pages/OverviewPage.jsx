@@ -12,9 +12,10 @@ export default function OverviewPage() {
   if (loading && !view?.aiSdlc) return <p className="tmo-loading">กำลังโหลด</p>
   if (!view) return <EmptyState title="ยังไม่มี snapshot ในงวดนี้">เลือกงวดอื่นหรือกลับไปที่ล่าสุด</EmptyState>
   if (!view.aiSdlc) {
-    return !isSnapshot && aiSdlcError
+    if (isSnapshot) return <EmptyState title="Snapshot นี้ไม่มีข้อมูล AI-SDLC">snapshot ที่บันทึกก่อนเพิ่มส่วนนี้จะไม่มีตัวเลข AI Library</EmptyState>
+    return aiSdlcError
       ? <EmptyState title="โหลดข้อมูล AI Library ไม่สำเร็จ">กรุณาลองใหม่อีกครั้ง หรือติดต่อทีม TMO</EmptyState>
-      : <EmptyState title="Snapshot นี้ไม่มีข้อมูล AI-SDLC">snapshot ที่บันทึกก่อนเพิ่มส่วนนี้จะไม่มีตัวเลข AI Library</EmptyState>
+      : <EmptyState title="ยังไม่มีข้อมูลจาก AI Library">เมื่อมีรายการที่ approved แล้ว ตัวเลขจะแสดงที่นี่</EmptyState>
   }
   const vm = overviewVM(view.aiSdlc, view.downloads)
   const pv = prev?.aiSdlc ? overviewVM(prev.aiSdlc, prev.downloads) : null

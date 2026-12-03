@@ -99,4 +99,23 @@ describe('pilotVM', () => {
     expect(e.teams).toEqual([])
     expect(e.summary).toEqual({ leader: null, emptyStage: null, watch: null })
   })
+  it('using null with committed>0: na/no-data, excluded from totals; committed null excluded too', () => {
+    const p = JSON.parse(JSON.stringify(pilot))
+    const va = p.teams[0]
+    va.stages.find((s) => s.stage === 'Development').using = null // committed 10
+    va.stages.find((s) => s.stage === 'Discovery').committed = null // using 2
+    const e = pilotVM(p)
+    const dev = e.heat.find((r) => r.stage === 'Development').cells[0]
+    expect(dev.pct).toBeNull()
+    expect(dev.bin).toBe('na')
+    expect(dev.reason).toBe('no-data')
+    const disc = e.heat.find((r) => r.stage === 'Discovery').cells[0]
+    expect(disc.bin).toBe('na')
+    expect(disc.reason).toBe('no-commit')
+    // remaining VA cells: Design 2/2 only (Initiation/Test committed 0)
+    expect(e.totals[0].committed).toBe(2)
+    expect(e.totals[0].using).toBe(2)
+    expect(e.heat.find((r) => r.stage === 'Test').cells[0].reason).toBe('no-commit')
+    expect(vm.heat.find((r) => r.stage === 'Design (HLD, requirement)').cells[0].reason).toBeNull()
+  })
 })

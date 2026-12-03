@@ -79,9 +79,10 @@ export function pilotVM(pilot, prevPilot) {
       const committed = num(r?.committed)
       const using = num(r?.using)
       const pct = using == null ? null : adoptionPct(using, committed)
+      const reason = pct != null ? null : committed > 0 ? 'no-data' : 'no-commit'
       const pt = comparing ? findTeam(prevPilot, t) : null
       return {
-        teamId: t.id, pct, using, committed, bin: heatBin(pct),
+        teamId: t.id, pct, using, committed, bin: heatBin(pct), reason,
         delta: pt ? diffNumber(pct, prevPct(pt, stage))?.delta ?? null : null,
       }
     }),
@@ -91,11 +92,12 @@ export function pilotVM(pilot, prevPilot) {
     let using = 0, committed = 0
     for (const row of heat) {
       const c = row.cells[i]
-      if (c.committed != null) committed += c.committed
-      if (c.using != null) using += c.using
+      if (c.pct == null) continue // no data / no commit: excluded from both sums
+      committed += c.committed
+      using += c.using
     }
     const pct = adoptionPct(using, committed)
-    return { teamId: t.id, pct, using, committed, bin: heatBin(pct) }
+    return { teamId: t.id, pct, using, committed, bin: heatBin(pct), reason: pct == null ? 'no-commit' : null }
   })
 
   let leader = null, watch = null

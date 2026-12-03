@@ -7,6 +7,15 @@ export function validateImage(file) {
   return null
 }
 
+// Pure: insert -<id> before the extension of the last path segment (or append if none).
+export function uniqueStoragePath(path, id) {
+  const slash = path.lastIndexOf('/')
+  const dot = path.lastIndexOf('.')
+  return dot > slash + 1 ? `${path.slice(0, dot)}-${id}${path.slice(dot)}` : `${path}-${id}`
+}
+
+// `path` is a stem: a unique suffix is added so re-uploads never overwrite objects
+// that older snapshots still reference. The returned Image has the ACTUAL storagePath.
 export async function uploadImage(path, file) {
   const err = validateImage(file)
   if (err) throw new Error(err)
@@ -14,8 +23,9 @@ export async function uploadImage(path, file) {
     import('firebase/storage'),
     import('./firebase.js'),
   ])
-  await uploadBytes(ref(storage, path), file, { contentType: file.type })
-  return { storagePath: path, uploadedAt: new Date().toISOString(), uploadedBy: auth.currentUser?.email ?? null }
+  const full = uniqueStoragePath(path, crypto.randomUUID().replace(/-/g, '').slice(0, 8))
+  await uploadBytes(ref(storage, full), file, { contentType: file.type })
+  return { storagePath: full, uploadedAt: new Date().toISOString(), uploadedBy: auth.currentUser?.email ?? null }
 }
 
 export async function getImageUrl(path) {

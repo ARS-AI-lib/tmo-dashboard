@@ -30,3 +30,11 @@ describe('safeDeleteImage', () => {
     await expect(safeDeleteImage(P, [], del)).rejects.toBeTruthy()
   })
 })
+
+import { uniqueStoragePath } from './images.js'
+describe('uniqueStoragePath', () => {
+  it('inserts id before extension', () => expect(uniqueStoragePath('training/p1/cover.png', 'a1b2c3d4')).toBe('training/p1/cover-a1b2c3d4.png'))
+  it('appends when no extension', () => expect(uniqueStoragePath('a/b/cover', 'x1')).toBe('a/b/cover-x1'))
+  it('ignores dots in directories', () => expect(uniqueStoragePath('v1.2/cover', 'x1')).toBe('v1.2/cover-x1'))
+  it('different ids differ', () => expect(uniqueStoragePath('a/c.png', 'one')).not.toBe(uniqueStoragePath('a/c.png', 'two')))
+})

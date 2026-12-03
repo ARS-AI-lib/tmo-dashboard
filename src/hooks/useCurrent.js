@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore'
 import { auth, db } from '../lib/firebase.js'
 
-export const SECTIONS = ['pilot', 'training', 'wolfy', 'tmoRoadmap', 'certificates', 'downloads']
+import { SECTIONS, assertSection } from '../lib/sections.js'
+
+export { SECTIONS }
 
 export function useCurrent() {
   const [state, setState] = useState({ data: {}, loading: true })
@@ -24,9 +26,12 @@ export function useCurrent() {
 const strip = (v) => JSON.parse(JSON.stringify(v ?? {})) // drops undefined
 
 export function saveSection(section, value) {
+  assertSection(section)
+  const email = auth.currentUser?.email
+  if (!email) throw new Error('Not signed in')
   return setDoc(doc(db, 'current', section), {
     ...strip(value),
     updatedAt: serverTimestamp(),
-    updatedBy: auth.currentUser.email,
+    updatedBy: email,
   })
 }

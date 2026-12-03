@@ -1,6 +1,6 @@
 // Shared constants and drawing helpers for the PPTX export. Pure: only calls PptxGenJS slide methods.
 import { imageSize } from './imageSize.js'
-import { LINE, fitText, truncateRuns } from './fit.js'
+import { FLOOR_PT, LINE, fitText, truncateRuns } from './fit.js'
 
 export const FONT = 'IBM Plex Sans Thai'
 export const W = 13.33
@@ -65,9 +65,13 @@ export function addText(slide, content, o = {}) {
     const full = runs.map((r) => r.text).join('')
     const sizes = runs.map((r) => r.options.fontSize || base)
     const ref = Math.max(...sizes)
-    const r = fitText(full, { widthIn: opts.w, heightIn: opts.h, fontPt: ref, minPt: Math.min(minPt, ref) })
+    // the smallest run may not drop below the floor, so the whole text can shrink only as far as that allows
+    const low = Math.min(...sizes)
+    const refMin = low > FLOOR_PT ? Math.max(FLOOR_PT, (ref * FLOOR_PT) / low) : ref
+    const r = fitText(full, { widthIn: opts.w, heightIn: opts.h, fontPt: ref, minPt: Math.min(ref, Math.max(minPt, refMin)) })
     const k = r.fontPt / ref
-    if (k !== 1) runs = runs.map((x) => ({ ...x, options: { ...x.options, fontSize: Math.round((x.options.fontSize || base) * k * 2) / 2 } }))
+    const size = (orig) => Math.min(orig, Math.max(FLOOR_PT, Math.floor(orig * k * 2 + 1e-9) / 2))
+    if (k !== 1) runs = runs.map((x) => ({ ...x, options: { ...x.options, fontSize: size(x.options.fontSize || base) } }))
     if (r.truncated) { runs = truncateRuns(runs, r.text.length); addNote(slide, full) }
   }
   slide.addText(runs, { fontFace: FONT, fontSize: 11, color: C.tx, margin: 0, valign: 'top', fit: 'none', ...opts })

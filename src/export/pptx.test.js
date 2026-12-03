@@ -3,6 +3,7 @@ import JSZip from 'jszip'
 import { buildDeck, collectImagePaths, countSlides, exportFileName, loadImages, slugLabel } from './pptx.js'
 import { imageSize } from './imageSize.js'
 import { PNG_1PX, sampleView, samplePrev, stressView } from './fixture.js'
+import { addText } from './theme.js'
 
 const FONT = 'IBM Plex Sans Thai'
 async function xmls(pptx) {
@@ -392,5 +393,39 @@ describe('legibility floor in the stress deck', () => {
     const { pptx } = await buildDeck({ view: v, prev, slides: ['pilot'] })
     const notes = (await notesOf(pptx)).join('')
     expect(notes).toContain('12345/12345')
+  })
+})
+
+describe('round 3: floor in addText and whole-deck guard', () => {
+  const sizesOf = (x) => [...x.matchAll(/ sz="(\d+)"/g)].map((m) => +m[1])
+  it('addText never scales any run below 7pt, truncating instead', () => {
+    const calls = []
+    const slide = { addText: (runs, o) => calls.push({ runs, o }), addNotes: () => {} }
+    const mk = (t, fontSize) => ({ text: t, options: { fontFace: 'F', fontSize } })
+    addText(slide, [mk('ก'.repeat(16), 11), mk(' ใหม่', 8)], { w: 1.4, h: 0.25, fontSize: 11, minPt: 7 }) // fits at ~8pt: k < 0.8
+    for (const r of calls[0].runs) expect(r.options.fontSize).toBeGreaterThanOrEqual(7)
+    addText(slide, [mk('ก'.repeat(300), 9), mk(' x', 7)], { w: 1.2, h: 0.2, fontSize: 11, minPt: 7 })
+    for (const r of calls[1].runs) expect(r.options.fontSize).toBeGreaterThanOrEqual(7)
+    expect(calls[1].runs.map((r) => r.text).join('').endsWith('…')).toBe(true)
+  })
+  it('records the full text in notes when truncating at the floor', () => {
+    const notes = []
+    const slide = { addText: () => {}, addNotes: (t) => notes.push(t) }
+    addText(slide, [{ text: 'ก'.repeat(300), options: { fontSize: 9 } }], { w: 1.2, h: 0.2, fontSize: 9, minPt: 7 })
+    expect(notes.join('')).toContain('ก'.repeat(300))
+  })
+  it('every run of every slide is >= 7pt in the stress deck, compare mode, long names + new tags', async () => {
+    const view = stressView({ steps: 10, programs: 12 })
+    view.certificates.holders.forEach((h, i) => { h.holder = 'ชื่อพนักงานที่ยาวมากเป็นพิเศษ'.repeat(4) + i })
+    const { pptx } = await buildDeck({ view, prev: samplePrev(), title: THAI_LONG.slice(0, 40), cmpLabel: 'x' })
+    const xs = await xmls(pptx)
+    const all = xs.flatMap(sizesOf)
+    expect(xs.length).toBeGreaterThan(6)
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(700)
+  })
+  it('pilot header and maturity cells record cut text in the notes', async () => {
+    const view = stressView()
+    const { pptx } = await buildDeck({ view, slides: ['pilot'] })
+    expect((await notesOf(pptx)).join('')).toContain(view.pilot.teams[0].name)
   })
 })

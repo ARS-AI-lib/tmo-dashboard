@@ -26,3 +26,21 @@ export function samplePrev() {
 
 // 1x1 PNG
 export const PNG_1PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+
+const THAI_LONG = 'ระบบผู้ช่วยอัจฉริยะสำหรับการพัฒนาซอฟต์แวร์ที่ช่วยวิเคราะห์ความต้องการและสร้างเอกสารอัตโนมัติสำหรับทีมงานทั้งองค์กร '.repeat(6)
+// Long Thai strings, 9 teams x 7 stages, many features: stress fixture for layout checks
+export function stressView({ steps = 4, programs = 1 } = {}) {
+  const v = sampleView()
+  const L = (n) => THAI_LONG.slice(0, n)
+    const stages = ['Initiation', 'Discovery', 'Design (HLD, requirement)', 'Development', 'Test', 'Deployment', 'Contribution']
+    v.pilot = { stages, teams: Array.from({ length: 9 }, (_, i) => ({ id: `t${i}`, name: `ทีม${L(25)}${i}`, order: i, maturityBefore: 'Individual uses', maturityAfter: 'Team uses', actualAdoption: { used: 123, total: 456 }, packageAdoptionPct: 55, satisfaction: { score: 3.8, max: 4 }, stages: stages.map((st) => ({ stage: st, totalSkills: 20, committed: 20, using: 20, evidence: '', notes: '', owner: '' })) })) }
+    v.training.programs[0].journey = Array.from({ length: steps }, (_, i) => ({ id: `j${i}`, stepNo: i + 1, phase: 'Learn', title: L(60), description: L(400), duration: L(30), format: L(30), image: null }))
+    v.training.programs[0].name = L(80); v.training.programs[0].headline = L(120); v.training.programs[0].subtitle = L(80)
+    v.wolfy.highlight = L(300)
+    v.wolfy.features = Array.from({ length: 14 }, (_, i) => ({ id: `f${i}`, release: i < 5 ? 'Release 1.0' : 'Release 2.0', name: L(60), description: L(160), status: ['Released', 'Developing', 'Upcoming'][i % 3], quarter: 'Q1 2027' }))
+    v.certificates.holders = Array.from({ length: 5 }, (_, i) => ({ id: `h${i}`, typeId: 's-c1', holder: L(70), date: '2026-10-15', credentialUrl: '', photo: null, proof: null }))
+    v.aiSdlc.stages = stages.map((st, i) => ({ phase: i < 2 ? 'DISCOVERY' : i < 5 ? 'DEVELOPMENT' : 'POST DEV', stage: `${st} ${L(40)}`, sampleProcess: L(120), ru: 1, pilot: 1 }))
+    v.downloads.items = [{ name: L(100), count: 5 }, ...v.downloads.items]
+  for (let i = 1; i < programs; i++) v.training.programs.push({ ...structuredClone(v.training.programs[0]), id: `px${i}`, name: `Program ${i + 1} ${L(30)}`, order: i })
+  return v
+}

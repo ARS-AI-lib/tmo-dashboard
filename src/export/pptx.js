@@ -64,7 +64,8 @@ export function slugLabel(title) {
   return String(title ?? '').replace(NAME_BAD, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 60)
 }
 export function exportFileName(title, now = new Date()) {
-  const d = now.toISOString().slice(0, 10)
+  // local Asia/Bangkok calendar date (en-CA formats as YYYY-MM-DD)
+  const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
   const slug = slugLabel(title)
   return `TMO-Dashboard-${slug ? `${slug}-` : ''}${d}.pptx`
 }

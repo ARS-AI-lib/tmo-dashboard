@@ -5,7 +5,8 @@ import { sampleView, samplePrev, PNG_1PX } from '../src/export/fixture.js'
 
 const [out, ...ids] = process.argv.slice(2)
 if (!out) { console.error('usage: node scripts/export-sample.mjs <out.pptx> [slideId ...]'); process.exit(1) }
-const view = sampleView()
+import { stressView } from '../src/export/fixture.js'
+const view = process.env.STRESS ? stressView({ steps: 10, programs: 12 }) : sampleView()
 view.tmoRoadmap = { image: { storagePath: 'roadmap/sample.png', caption: 'TMO Roadmap 2026' } }
 const { pptx, skipped } = await buildDeck({
   view, prev: process.env.NO_PREV ? null : samplePrev(), title: 'ล่าสุด', cmpLabel: 'Manual',

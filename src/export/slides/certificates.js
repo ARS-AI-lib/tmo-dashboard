@@ -60,8 +60,8 @@ export function certificatesSlides(pptx, { view, prev, images, footer }) {
         const logo = images?.[ch.group.type.logo?.storagePath]
         if (logo) placeImage(s, logo, { x: x + 0.12, y: y + 0.1, w: 0.42, h: 0.42 }, { mode: 'contain' })
         else addText(s, abbr(ch.group.type.provider || ch.group.type.name), { x: x + 0.12, y: y + 0.1, w: 0.42, h: 0.42, shape: pptx.ShapeType.ellipse, fill: { color: C.h1 }, fontSize: 9, bold: true, color: C.h4, align: 'center', valign: 'middle' })
-        addText(s, compact([run(ch.group.type.name, { bold: true, fontSize: 11 }), ch.cont ? run(' (ต่อ)', { color: C.mu, fontSize: 9 }) : null]), { x: x + 0.65, y: y + 0.1, w: colW - 1.35, h: 0.26, valign: 'middle' })
-        addText(s, ch.group.type.provider, { x: x + 0.65, y: y + 0.36, w: colW - 1.35, h: 0.2, fontSize: 9, color: C.mu })
+        addText(s, compact([run(ch.group.type.name, { bold: true, fontSize: 11 }), ch.cont ? run(' (ต่อ)', { color: C.mu, fontSize: 9 }) : null]), { x: x + 0.65, y: y + 0.1, w: colW - 1.35, h: 0.26, valign: 'middle', minPt: 7 })
+        addText(s, ch.group.type.provider, { x: x + 0.65, y: y + 0.36, w: colW - 1.35, h: 0.2, fontSize: 9, color: C.mu, minPt: 7 })
         addText(s, String(ch.group.holders.length), { x: x + colW - 0.65, y: y + 0.1, w: 0.5, h: 0.42, fontSize: 18, bold: true, color: C.accent, align: 'right', valign: 'middle' })
         ch.holders.forEach((hd, ri) => {
           const ry = y + HEAD_H + ri * ROW_H
@@ -69,7 +69,7 @@ export function certificatesSlides(pptx, { view, prev, images, footer }) {
           const box = { x: x + 0.14, y: ry + 0.02, w: 0.28, h: 0.28 }
           if (photo) placeImage(s, photo, box, { mode: 'cover', rounding: true })
           else addText(s, initials(hd.holder), { ...box, shape: pptx.ShapeType.ellipse, fill: { color: C.sf2 }, fontSize: 7, bold: true, color: C.tx2, align: 'center', valign: 'middle' })
-          addText(s, compact([run(hd.holder, { fontSize: 10 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 8 }) : null]), { x: x + 0.52, y: ry, w: colW - 1.6, h: 0.32, valign: 'middle' })
+          addText(s, compact([run(hd.holder, { fontSize: 10 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 8 }) : null]), { x: x + 0.52, y: ry, w: colW - 1.6, h: 0.32, valign: 'middle', minPt: 7 })
           addText(s, thaiMonthYear(hd.date), { x: x + colW - 1.1, y: ry, w: 0.95, h: 0.32, fontSize: 9, color: C.mu, align: 'right', valign: 'middle' })
         })
         y += h + 0.15

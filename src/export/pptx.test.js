@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { buildDeck, collectImagePaths, countSlides, exportFileName, loadImages, slugLabel } from './pptx.js'
 import { imageSize } from './imageSize.js'
-import { PNG_1PX, sampleView, samplePrev } from './fixture.js'
+import { PNG_1PX, sampleView, samplePrev, stressView } from './fixture.js'
 
 const FONT = 'IBM Plex Sans Thai'
 async function xmls(pptx) {
@@ -226,5 +226,147 @@ describe('file names and image size', () => {
     expect(imageSize(PNG_1PX)).toEqual({ w: 1, h: 1 })
     expect(imageSize('data:image/png;base64,AAAA')).toBeNull()
     expect(imageSize('nope')).toBeNull()
+  })
+})
+
+// ---- review fixes: fitting, caps, eyebrows, counts, dates ----
+import { ALL_NOTE_Y, ALL_TOP, allMaxRows } from './slides/training.js'
+
+const EMU = 914400
+const THAI_LONG = 'ระบบผู้ช่วยอัจฉริยะสำหรับการพัฒนาซอฟต์แวร์ที่ช่วยวิเคราะห์ความต้องการและสร้างเอกสารอัตโนมัติสำหรับทีมงานทั้งองค์กร '.repeat(6)
+const cwOf = (sz) => (0.55 * sz) / 72
+function paraHeights(body, widthIn) {
+  let h = 0
+  for (const p of body.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)) {
+    let w = 0, maxSz = 0
+    for (const r of p[1].matchAll(/<a:r>([\s\S]*?)<\/a:r>/g)) {
+      const sz = +(/sz="(\d+)"/.exec(r[1])?.[1] || 1800) / 100
+      const t = (/<a:t>([\s\S]*?)<\/a:t>/.exec(r[1])?.[1] || '').replace(/&[a-z]+;/g, 'x')
+      w += t.length * cwOf(sz); maxSz = Math.max(maxSz, sz)
+    }
+    if (!maxSz) continue
+    h += (Math.max(1, Math.ceil(w / widthIn - 1e-9)) * maxSz * 1.6) / 72
+  }
+  return h
+}
+// every text box and table row must hold its text by the estimator, and every table must end above the footer
+function overflows(xml) {
+  const bad = []
+  for (const m of xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)) {
+    const sp = m[0]
+    const ext = /<a:ext cx="(\d+)" cy="(\d+)"/.exec(sp)
+    const body = /<p:txBody>([\s\S]*?)<\/p:txBody>/.exec(sp)
+    if (!ext || !body || !/<a:t>/.test(body[1])) continue
+    const ins = (k) => +(new RegExp(`${k}="(\\d+)"`).exec(body[1])?.[1] ?? 0) / EMU
+    const w = +ext[1] / EMU - ins('lIns') - ins('rIns'), h = +ext[2] / EMU - ins('tIns') - ins('bIns')
+    const need = paraHeights(body[1], w)
+    if (need > h + 0.02) bad.push(`box need ${need.toFixed(2)} > ${h.toFixed(2)}: ${(/<a:t>([^<]*)/.exec(body[1])?.[1] || '').slice(0, 30)}`)
+  }
+  for (const m of xml.matchAll(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/g)) {
+    const gf = m[0]
+    const y = +/<a:off x="-?\d+" y="(\d+)"/.exec(gf)[1] / EMU
+    const cols = [...gf.matchAll(/<a:gridCol w="(\d+)"/g)].map((c) => +c[1] / EMU)
+    let bottom = y
+    for (const tr of gf.matchAll(/<a:tr h="(\d+)">([\s\S]*?)<\/a:tr>/g)) {
+      const rh = +tr[1] / EMU
+      bottom += rh
+      let ci = 0
+      for (const tc of tr[2].matchAll(/<a:tc( [^>]*)?>([\s\S]*?)<\/a:tc>/g)) {
+        const mar = (k) => +(new RegExp(`${k}="(\\d+)"`).exec(tc[2])?.[1] ?? (k.startsWith('marT') || k.startsWith('marB') ? 45720 : 91440)) / EMU
+        const w = cols[ci++] - mar('marL') - mar('marR')
+        const need = paraHeights(tc[2], w) + mar('marT') + mar('marB')
+        if (need > rh + 0.02) bad.push(`row need ${need.toFixed(2)} > ${rh.toFixed(2)}: ${(/<a:t>([^<]*)/.exec(tc[2])?.[1] || '').slice(0, 30)}`)
+      }
+    }
+    if (bottom > 7.05) bad.push(`table bottom ${bottom.toFixed(2)}`)
+  }
+  return bad
+}
+const notesOf = async (pptx) => {
+  const zip = await JSZip.loadAsync(await pptx.write({ outputType: 'nodebuffer' }))
+  return Promise.all(Object.keys(zip.files).filter((n) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(n)).map((n) => zip.file(n).async('string')))
+}
+const progs = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Program ${i + 1} ${'ชื่อยาวมาก'.repeat(8)}`, subtitle: THAI_LONG.slice(0, 150), dateText: 'Nov 2026 - Mar 2027', order: i, scoreMax: 4, sessions: [{ id: 's', date: '2026-11-12', attendees: 20, respondents: 10, score: 3.5 }], journey: [], schedule: null }))
+
+describe('training-all cap', () => {
+  it('table ends above the note and footer with 12 programs, note lists the rest', async () => {
+    const view = sampleView()
+    view.training.programs = progs(12)
+    const { pptx } = await buildDeck({ view, slides: ['training-all'] })
+    const [x] = await xmls(pptx)
+    const rows = (x.match(/<a:tr /g) || []).length - 1
+    expect(rows).toBe(allMaxRows())
+    const trs = [...x.matchAll(/<a:tr h="(\d+)"/g)].map((m) => +m[1] / EMU)
+    expect(ALL_TOP + trs.reduce((a, b) => a + b, 0)).toBeLessThan(ALL_NOTE_Y)
+    expect(x).toContain(`และอีก ${12 - rows} program`)
+    expect(x).toContain('Program 2 ชื่อยาว') // clipped, but not down to one character
+    expect(overflows(x)).toEqual([])
+    expect((await notesOf(pptx)).join('')).toContain('Program 12')
+  })
+})
+
+describe('journey truncation', () => {
+  it('shows a visible note and keeps the rest in the notes when steps are dropped', async () => {
+    const view = sampleView()
+    const j = (n) => ({ id: `j${n}`, stepNo: n, phase: 'Learn', title: `ขั้นตอน ${n}`, description: 'รายละเอียด', duration: '1 วัน', format: 'Workshop', image: null })
+    view.training.programs[0].journey = Array.from({ length: 10 }, (_, i) => j(i + 1))
+    const { pptx } = await buildDeck({ view, slides: ['training-overview'] })
+    const [x] = await xmls(pptx)
+    expect(x).toContain('และอีก 2 ขั้นตอน')
+    expect((await notesOf(pptx)).join('')).toContain('ขั้นตอน 10')
+  })
+  it('no note when everything fits', async () => {
+    const [x] = await xmls((await buildDeck({ view: sampleView(), slides: ['training-overview'] })).pptx)
+    expect(x).not.toContain('ขั้นตอน')
+  })
+})
+
+describe('stress fixture does not overflow', () => {
+  const stress = () => stressView()
+  it('has no box or table row taller than its allotted height, and no table past the footer', async () => {
+    const { pptx } = await buildDeck({ view: stress(), prev: samplePrev(), title: THAI_LONG.slice(0, 40) })
+    for (const [i, x] of (await xmls(pptx)).entries()) expect({ slide: i + 1, bad: overflows(x) }).toEqual({ slide: i + 1, bad: [] })
+  })
+  it('keeps the full text in the notes when it had to be truncated', async () => {
+    const { pptx } = await buildDeck({ view: stress(), slides: ['training-overview'] })
+    expect((await notesOf(pptx)).join('').length).toBeGreaterThan(100)
+  })
+  it('heatmap cells never wrap: a single paragraph each', async () => {
+    const [x] = await xmls((await buildDeck({ view: stress(), prev: samplePrev(), slides: ['pilot'] })).pptx)
+    expect(overflows(x)).toEqual([])
+  })
+})
+
+describe('eyebrows', () => {
+  it('uppercase + tracking only for Latin eyebrows', async () => {
+    const view = sampleView()
+    view.training.programs[0].name = 'โปรแกรมทดสอบ'
+    view.training.programs[0].subtitle = 'Hands-on'
+    const [x] = await xmls((await buildDeck({ view, slides: ['training-overview'] })).pptx)
+    expect(x).toContain('โปรแกรมทดสอบ · Hands-on')
+    expect(x).not.toContain('HANDS-ON')
+    const [y] = await xmls((await buildDeck({ view: sampleView(), slides: ['pilot'] })).pptx)
+    expect(y).toContain('AI ADOPTION COACHING')
+    expect(y).toContain('spc="200"')
+  })
+})
+
+describe('countSlides agrees with buildDeck', () => {
+  it('a program without a schedule rule counts and builds zero schedule slides', async () => {
+    const view = sampleView()
+    view.training.programs[0].schedule = null
+    const { pptx } = await buildDeck({ view, slides: ['training-schedule', 'training-overview'] })
+    expect(countSlides(view, ['training-schedule', 'training-overview'])).toBe(pptx.slides.length)
+    view.training.programs[0].schedule = { rule: null, holidays: [], overrides: {} }
+    const b = await buildDeck({ view, slides: ['training-schedule'] })
+    expect(countSlides(view, ['training-schedule'])).toBe(b.pptx.slides.length)
+    expect(b.pptx.slides.length).toBe(0)
+  })
+})
+
+describe('file-name date', () => {
+  it('uses the Asia/Bangkok calendar date', () => {
+    expect(exportFileName('x', new Date('2026-12-02T20:00:00Z'))).toBe('TMO-Dashboard-x-2026-12-03.pptx')
+    expect(exportFileName('x', new Date('2026-12-02T16:59:00Z'))).toBe('TMO-Dashboard-x-2026-12-02.pptx')
   })
 })

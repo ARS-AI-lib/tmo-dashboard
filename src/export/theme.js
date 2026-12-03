@@ -1,5 +1,6 @@
 // Shared constants and drawing helpers for the PPTX export. Pure: only calls PptxGenJS slide methods.
 import { imageSize } from './imageSize.js'
+import { LINE, fitText, truncateRuns } from './fit.js'
 
 export const FONT = 'IBM Plex Sans Thai'
 export const W = 13.33
@@ -39,9 +40,36 @@ export function deltaRun(d, o = {}) {
 }
 export const compact = (arr) => arr.filter(Boolean)
 
+const THAI = /[\u0E00-\u0E7F]/
+
+// Keep the full text of anything cut short in the slide notes so nothing is silently lost.
+export function addNote(slide, text) {
+  slide.__notes = [...(slide.__notes || []), text]
+  slide.addNotes(slide.__notes.join('\n\n'))
+}
+
+// One-line clip for table cells: truncates with '…' (full text goes to the notes).
+export function clipLine(slide, text, widthIn, pt) {
+  const t = String(text ?? '')
+  const r = fitText(t, { widthIn, heightIn: (pt * LINE) / 72, fontPt: pt, minPt: pt })
+  if (r.truncated) addNote(slide, t)
+  return r.text
+}
+
+// With `minPt` the text is fitted to the box (shrink, then truncate + full text in notes).
 export function addText(slide, content, o = {}) {
-  const runs = typeof content === 'string' ? [run(content, o.run || {})] : content
-  const { run: _r, ...opts } = o
+  const { run: runOpts, minPt, ...opts } = o
+  let runs = typeof content === 'string' ? [run(content, runOpts || {})] : content
+  if (minPt != null && opts.w && opts.h) {
+    const base = opts.fontSize || 11
+    const full = runs.map((r) => r.text).join('')
+    const sizes = runs.map((r) => r.options.fontSize || base)
+    const ref = Math.max(...sizes)
+    const r = fitText(full, { widthIn: opts.w, heightIn: opts.h, fontPt: ref, minPt: Math.min(minPt, ref) })
+    const k = r.fontPt / ref
+    if (k !== 1) runs = runs.map((x) => ({ ...x, options: { ...x.options, fontSize: Math.round((x.options.fontSize || base) * k * 2) / 2 } }))
+    if (r.truncated) { runs = truncateRuns(runs, r.text.length); addNote(slide, full) }
+  }
   slide.addText(runs, { fontFace: FONT, fontSize: 11, color: C.tx, margin: 0, valign: 'top', fit: 'none', ...opts })
 }
 
@@ -49,11 +77,14 @@ export function addText(slide, content, o = {}) {
 export function frame(pptx, { eyebrow, title, lede, footer }) {
   const s = pptx.addSlide()
   s.background = { color: C.bg }
-  if (eyebrow) addText(s, eyebrow.toUpperCase(), { x: MX, y: 0.38, w: CW, h: 0.25, fontSize: 10, bold: true, color: C.accent, charSpacing: 2 })
-  addText(s, title, { x: MX, y: 0.64, w: CW, h: 0.6, fontSize: 28, bold: true, color: C.tx, valign: 'middle' })
+  if (eyebrow) {
+    const latin = !THAI.test(eyebrow) // tracked uppercase is for English eyebrows only
+    addText(s, latin ? eyebrow.toUpperCase() : eyebrow, { x: MX, y: 0.38, w: CW, h: 0.25, fontSize: 10, bold: true, color: C.accent, minPt: 8, ...(latin ? { charSpacing: 2 } : {}) })
+  }
+  addText(s, title, { x: MX, y: 0.64, w: CW, h: 0.6, fontSize: 28, bold: true, color: C.tx, valign: 'middle', minPt: 18 })
   s.addShape(pptx.ShapeType.rect, { x: MX, y: 1.34, w: 0.6, h: 0.05, fill: { color: C.accent }, line: { type: 'none' } })
-  if (lede) addText(s, lede, { x: MX, y: 1.46, w: CW, h: 0.3, fontSize: 12, color: C.tx2 })
-  addText(s, footer || '', { x: MX, y: 7.08, w: 9, h: 0.24, fontSize: 9, color: C.mu })
+  if (lede) addText(s, lede, { x: MX, y: 1.46, w: CW, h: 0.3, fontSize: 12, color: C.tx2, minPt: 9 })
+  addText(s, footer || '', { x: MX, y: 7.08, w: 9, h: 0.24, fontSize: 9, color: C.mu, minPt: 7 })
   s.slideNumber = { x: W - MX - 0.8, y: 7.08, w: 0.8, h: 0.24, fontFace: FONT, fontSize: 9, color: C.mu, align: 'right' }
   return s
 }
@@ -70,13 +101,13 @@ export function kpiRow(slide, pptx, items, y, h = 1.05) {
   items.forEach((k, i) => {
     const x = MX + i * (w + gap)
     card(slide, pptx, x, y, w, h, k.hero ? { fill: 'EEF3FF', line: C.h2 } : {})
-    addText(slide, k.label, { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: 0.22, fontSize: 10, color: C.tx2 })
+    addText(slide, k.label, { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: 0.22, fontSize: 10, color: C.tx2, minPt: 8 })
     addText(slide, compact([
-      run(k.value ?? '—', { fontSize: 24, bold: true, color: k.hero ? C.accent : C.tx }),
+      run(k.value ?? '—', { fontSize: 22, bold: true, color: k.hero ? C.accent : C.tx }),
       k.unit ? run(` ${k.unit}`, { fontSize: 12, color: C.tx2 }) : null,
       deltaRun(k.delta, { fontSize: 11 }),
-    ]), { x: x + 0.15, y: y + 0.32, w: w - 0.3, h: 0.45, valign: 'middle' })
-    if (k.caption) addText(slide, k.caption, { x: x + 0.15, y: y + h - 0.3, w: w - 0.3, h: 0.22, fontSize: 9, color: C.mu })
+    ]), { x: x + 0.15, y: y + 0.27, w: w - 0.3, h: 0.5, valign: 'middle' })
+    if (k.caption) addText(slide, k.caption, { x: x + 0.15, y: y + h - 0.27, w: w - 0.3, h: 0.22, fontSize: 9, color: C.mu, minPt: 7 })
   })
 }
 

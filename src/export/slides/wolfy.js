@@ -1,5 +1,5 @@
 import { wolfyVM } from '../../lib/viewModels8b.js'
-import { C, MX, CW, addText, card, compact, deltaRun, frame, run } from '../theme.js'
+import { C, MX, CW, addNote, addText, card, compact, deltaRun, frame, run } from '../theme.js'
 
 const COL = {
   Released: { c: C.ready, soft: 'E6F4EC', meta: (col) => `${col.count} features` },
@@ -20,9 +20,9 @@ export function wolfySlide(pptx, { view, prev, footer }) {
   // current version strip
   card(s, pptx, MX, 1.5, CW, 0.9)
   addText(s, 'เวอร์ชันปัจจุบัน', { x: MX + 0.2, y: 1.6, w: 3, h: 0.2, fontSize: 9, bold: true, color: C.mu })
-  addText(s, current.version || '—', { x: MX + 0.2, y: 1.82, w: 3, h: 0.4, fontSize: 18, bold: true })
+  addText(s, current.version || '—', { x: MX + 0.2, y: 1.82, w: 3, h: 0.4, fontSize: 18, bold: true, minPt: 12 })
   addText(s, 'ไฮไลต์รอบนี้', { x: 4.0, y: 1.6, w: 4, h: 0.2, fontSize: 9, bold: true, color: C.mu })
-  addText(s, current.highlight || '—', { x: 4.0, y: 1.82, w: 4.1, h: 0.45, fontSize: 11, color: C.tx })
+  addText(s, current.highlight || '—', { x: 4.0, y: 1.82, w: 4.1, h: 0.45, fontSize: 11, color: C.tx, minPt: 8 })
   addText(s, compact([run(`ความคืบหน้า ${p.total} features`, { color: C.mu, bold: true, fontSize: 9 }), deltaRun(diff(p.total, pv?.progress.total), { fontSize: 9 })]), { x: 8.4, y: 1.6, w: 4.1, h: 0.2 })
   let x = 8.4
   const bw = 4.1
@@ -47,19 +47,32 @@ export function wolfySlide(pptx, { view, prev, footer }) {
     addText(s, compact([run(col.status, { bold: true, color: 'FFFFFF', fontSize: 12 }), run(`   ${st.meta(col)}`, { color: 'FFFFFF', fontSize: 9 })]), { x: cx + 0.15, y: top, w: cw - 0.3, h: hh, valign: 'middle' })
     s.addShape(pptx.ShapeType.rect, { x: cx, y: top + hh, w: cw, h: bodyH, fill: { color: st.soft }, line: { color: C.line, width: 0.5 } })
     if (!col.releases.length) { addText(s, 'ยังไม่มีรายการ', { x: cx + 0.15, y: top + hh + 0.12, w: cw - 0.3, h: 0.25, fontSize: 10, color: C.mu }); return }
-    // choose the largest font where the estimated content height fits
+    // choose the largest font where the estimated content height fits (min 8pt); if still too tall, drop trailing features
     const inner = cw - 0.3
+    const avail = bodyH - 0.2
+    const sp = 3 / 72 // paraSpaceAfter
+    const height = (rels, f, extra) => rels.reduce((h, r) => h + (r.release ? f * 1.6 / 72 + sp : 0) + r.features.reduce((a, ft) => a + wrapLines(ft.name, inner, f) * f * 1.6 / 72 + sp + (ft.description ? wrapLines(ft.description, inner, f - 1.5) * (f - 1.5) * 1.6 / 72 + sp : 0), 0), 0) + (extra ? f * 1.6 / 72 + sp : 0)
+    let rels = col.releases.map((r) => ({ ...r, features: [...r.features] }))
     let fs = 14
-    const height = (f) => col.releases.reduce((h, r) => h + (r.release ? f * 1.5 / 72 : 0) + r.features.reduce((a, ft) => a + wrapLines(ft.name, inner, f) * f * 1.4 / 72 + (ft.description ? wrapLines(ft.description, inner, f - 1.5) * (f - 1.5) * 1.4 / 72 : 0) + 0.06, 0) + 0.06, 0)
-    while (fs > 7 && height(fs) > bodyH - 0.2) fs -= 0.5
+    while (fs > 8 && height(rels, fs) > avail) fs -= 0.5
+    const dropped = []
+    while (height(rels, fs, dropped.length > 0) > avail && rels.length) {
+      const last = rels[rels.length - 1]
+      dropped.unshift(last.features.pop())
+      if (!last.features.length) rels.pop()
+    }
     const runs = []
-    for (const r of col.releases) {
+    for (const r of rels) {
       if (r.release) runs.push(run(r.release, { bold: true, color: st.c === C.todo ? C.tx2 : st.c, fontSize: fs, breakLine: true }))
       for (const ft of r.features) {
         runs.push(run(ft.name, { bold: true, fontSize: fs, breakLine: !ft.isNew }))
         if (ft.isNew) runs.push(run('  ใหม่', { bold: true, color: C.accent, fontSize: fs - 1.5, breakLine: true }))
         if (ft.description) runs.push(run(ft.description, { color: C.tx2, fontSize: fs - 1.5, breakLine: true }))
       }
+    }
+    if (dropped.length) {
+      runs.push(run(`และอีก ${dropped.length} รายการ`, { color: C.mu, fontSize: fs - 1.5 }))
+      addNote(s, `${col.status}: ${dropped.map((f) => f.name).join(', ')}`)
     }
     // trailing breakLine would add an empty paragraph; drop it from the last run
     if (runs.length) delete runs[runs.length - 1].options.breakLine

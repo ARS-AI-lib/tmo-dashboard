@@ -1,0 +1,52 @@
+const OK_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const MAX = 10 * 1024 * 1024
+
+export function validateImage(file) {
+  if (!file || !OK_TYPES.includes(file.type)) return 'รองรับเฉพาะไฟล์ PNG, JPG, WebP'
+  if (file.size > MAX) return 'ไฟล์ต้องไม่เกิน 10 MB'
+  return null
+}
+
+export async function uploadImage(path, file) {
+  const err = validateImage(file)
+  if (err) throw new Error(err)
+  const [{ ref, uploadBytes }, { storage, auth }] = await Promise.all([
+    import('firebase/storage'),
+    import('./firebase.js'),
+  ])
+  await uploadBytes(ref(storage, path), file, { contentType: file.type })
+  return { storagePath: path, uploadedAt: new Date().toISOString(), uploadedBy: auth.currentUser?.email ?? null }
+}
+
+export async function getImageUrl(path) {
+  const [{ ref, getDownloadURL }, { storage }] = await Promise.all([import('firebase/storage'), import('./firebase.js')])
+  return getDownloadURL(ref(storage, path))
+}
+
+async function defaultDeleteObject(path) {
+  const [{ ref, deleteObject }, { storage }] = await Promise.all([import('firebase/storage'), import('./firebase.js')])
+  return deleteObject(ref(storage, path))
+}
+
+function references(node, path) {
+  if (node == null) return false
+  if (typeof node === 'string') return node === path
+  if (Array.isArray(node)) return node.some((n) => references(n, path))
+  if (typeof node === 'object') {
+    if (node.storagePath === path) return true
+    return Object.values(node).some((n) => references(n, path))
+  }
+  return false
+}
+
+// deleteFn receives the storage path. Returns false (no delete) if any snapshot references it.
+export async function safeDeleteImage(storagePath, snapshots, deleteFn = defaultDeleteObject) {
+  if ((snapshots || []).some((s) => references(s?.data, storagePath))) return false
+  try {
+    await deleteFn(storagePath)
+  } catch (e) {
+    if (e?.code === 'storage/object-not-found') return true
+    throw e
+  }
+  return true
+}

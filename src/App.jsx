@@ -3,6 +3,8 @@ import { signInWithPopup, signOut } from 'firebase/auth'
 import { auth, googleProvider } from './lib/firebase.js'
 import { useAuthRole } from './hooks/useAuthRole.js'
 import AppNav from './components/AppNav.jsx'
+import { ReportProvider } from './report/ReportContext.jsx'
+import ReportBar from './report/ReportBar.jsx'
 
 const IGNORED = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request']
 const DENIED_MSG = {
@@ -50,9 +52,10 @@ export default function App() {
   if (!user) return <Login denied={denied} />
   if (!role) return <NoAccess email={user.email} error={error} />
   return (
-    <>
+    <ReportProvider role={role}>
       <AppNav active="aiSdlc" role={role} email={user.email} onSignOut={() => signOut(auth)} />
+      <ReportBar />
       <main className="tmo-page" />
-    </>
+    </ReportProvider>
   )
 }

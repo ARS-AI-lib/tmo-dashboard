@@ -1,0 +1,32 @@
+import { describe, it, expect, vi } from 'vitest'
+import { validateImage, safeDeleteImage } from './images.js'
+
+const P = 'tmo/a.png'
+describe('validateImage', () => {
+  it('rejects pdf', () => expect(validateImage({ type: 'application/pdf', size: 10 })).toBe('รองรับเฉพาะไฟล์ PNG, JPG, WebP'))
+  it('rejects 11MB', () => expect(validateImage({ type: 'image/png', size: 11 * 1024 * 1024 })).toBe('ไฟล์ต้องไม่เกิน 10 MB'))
+  it('accepts small png', () => expect(validateImage({ type: 'image/png', size: 1024 })).toBeNull())
+})
+describe('safeDeleteImage', () => {
+  it('refuses when referenced deep (incl. arrays)', async () => {
+    const del = vi.fn()
+    const snaps = [{ data: { pilot: { teams: [{ shots: [{ storagePath: P }] }] } } }]
+    expect(await safeDeleteImage(P, snaps, del)).toBe(false)
+    const snaps2 = [{ data: { x: [[P]] } }]
+    expect(await safeDeleteImage(P, snaps2, del)).toBe(false)
+    expect(del).not.toHaveBeenCalled()
+  })
+  it('deletes when unreferenced', async () => {
+    const del = vi.fn().mockResolvedValue()
+    expect(await safeDeleteImage(P, [{ data: { a: 'other' } }], del)).toBe(true)
+    expect(del).toHaveBeenCalledWith(P)
+  })
+  it('not-found counts as success', async () => {
+    const del = vi.fn().mockRejectedValue({ code: 'storage/object-not-found' })
+    expect(await safeDeleteImage(P, [], del)).toBe(true)
+  })
+  it('other errors propagate', async () => {
+    const del = vi.fn().mockRejectedValue({ code: 'storage/unauthorized' })
+    await expect(safeDeleteImage(P, [], del)).rejects.toBeTruthy()
+  })
+})

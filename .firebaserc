@@ -1,0 +1,9 @@
+{
+  "projects": { "default": "wolfy-481609" },
+  "targets": {
+    "wolfy-481609": {
+      "hosting": { "tmo": ["wolfy-tmo"] },
+      "storage": { "assets": ["wolfy-tmo-assets"] }
+    }
+  }
+}

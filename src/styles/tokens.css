@@ -1,0 +1,23 @@
+:root {
+  --bg: #F4F6FB;
+  --sf: #FFFFFF;
+  --sf2: #EEF1F8;
+  --line: #DDE3F0;
+  --line2: #E8ECF5;
+  --tx: #1A2138;
+  --tx2: #5B6680;
+  --mu: #66718C;
+  --accent: #3B6FE0;
+  --navy: #1A2138;
+
+  --h0: #EEF1F8;
+  --h1: #D6E2FB;
+  --h2: #9DB9F2;
+  --h3: #5B86E6;
+  --h4: #2550B8;
+
+  --st-ready: #1F8A5B;
+  --st-pilot: #3B6FE0;
+  --st-progress: #E0A82F;
+  --st-todo: #B4BCCE;
+}

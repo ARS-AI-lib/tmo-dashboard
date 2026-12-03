@@ -30,6 +30,8 @@ function readSheet(wb, def, errors) {
   const ws = wb.Sheets[def.name]
   if (!ws) return { state: 'absent', rows: [] }
   const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true })
+  const rng = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']) : { s: { r: 0, c: 0 } }
+  const r0 = rng.s.r, c0 = rng.s.c
   const header = (aoa[0] || []).map((h) => (h == null ? '' : String(h).trim()))
   const idx = {}
   const missing = []
@@ -47,8 +49,13 @@ function readSheet(wb, def, errors) {
     const cells = aoa[r] || []
     if (cells.every(isBlank)) continue
     const v = {}
-    for (const k of Object.keys(idx)) v[k] = cells[idx[k]] ?? null
-    rows.push({ n: r + 1, v })
+    const z = {}
+    for (const k of Object.keys(idx)) {
+      v[k] = cells[idx[k]] ?? null
+      const c = ws[XLSX.utils.encode_cell({ r: r0 + r, c: c0 + idx[k] })]
+      if (c && c.z) z[k] = c.z
+    }
+    rows.push({ n: r + 1, v, z })
   }
   return { state: 'ok', rows }
 }
@@ -72,6 +79,7 @@ function makeCell(sheet, errors) {
       if (pct) s = s.replace(/%$/, '').trim()
       x = /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN
     }
+    if (pct && typeof raw === 'number' && String(r.z?.[k] || '').includes('%')) x = Math.round(raw * 100 * 1e6) / 1e6
     if (typeof x !== 'number' || !Number.isFinite(x)) { err(r, `${k} ต้องเป็นตัวเลข (พบ "${raw}")`); return undefined }
     if (x < 0) { err(r, `${k} ต้องไม่ติดลบ`); return undefined }
     return x
@@ -99,12 +107,14 @@ function makeCell(sheet, errors) {
     return hit
   }
   // score with explicit/implicit max; range-checked against max
-  const score = (r, k, max) => {
+  const score = (r, k, max, strict = false) => {
     const raw = r.v[k]
     if (isBlank(raw)) return null
     const p = parseScore(raw, max || 4)
     if (!p) { err(r, `${k} อ่านเป็นคะแนนไม่ได้ (พบ "${raw}")`); return undefined }
     const useMax = typeof raw === 'string' && raw.includes('/') ? p.max : max || 4
+    if (strict && useMax !== (max || 4)) { err(r, `${k} ระบุคะแนนเต็ม ${useMax} ไม่ตรงกับ ScoreMax ของหลักสูตร (${max || 4})`); return undefined }
+    if (strict && p.score > useMax) { err(r, `${k} ${p.score} เกิน ScoreMax ${useMax}`); return undefined }
     if (![4, 5].includes(useMax)) { err(r, `คะแนนเต็มต้องเป็น 4 หรือ 5 (พบ ${useMax})`); return undefined }
     if (p.score < 0 || p.score > useMax) { err(r, `${k} ${p.score} เกินคะแนนเต็ม ${useMax}`); return undefined }
     return { score: p.score, max: useMax }
@@ -217,7 +227,7 @@ function buildPilot(ctx, cur) {
       if (!list || !stage) return
       if (cell.dup(r, seen, `${norm(tn)}|${norm(stage)}`, `Stage "${stage}" ของทีม "${tn}"`)) return
       list.push({
-        stage, totalSkills: totalSkills ?? 0, committed: committed ?? 0, using: using ?? 0,
+        stage, totalSkills: totalSkills ?? null, committed: committed ?? null, using: using ?? null,
         evidence: cell.str(r, 'Evidence'), notes: cell.str(r, 'Notes'), owner: cell.str(r, 'Owner'),
       })
     })
@@ -295,7 +305,7 @@ function buildTraining(ctx, cur) {
       const p = progOf(cell, r)
       const date = cell.date(r, 'Date', { required: true })
       const att = cell.num(r, 'Attendees'), resp = cell.num(r, 'Respondents')
-      const sc = cell.score(r, 'Score', p?.scoreMax || 4)
+      const sc = cell.score(r, 'Score', p?.scoreMax || 4, true)
       if (att != null && resp != null && resp > att) cell.err(r, `Respondents ${resp} มากกว่า Attendees ${att}`)
       if (!p || !date) return
       if (cell.dup(r, seen, `${norm(p.name)}|${date}`, `Session ${date}`)) return
@@ -368,6 +378,7 @@ function buildTraining(ctx, cur) {
       const date = cell.date(r, 'Date')
       const seats = cell.num(r, 'Seats')
       const status = cell.oneOf(r, 'Status', OVERRIDE_STATUS)
+      if (['__proto__', 'constructor', 'prototype'].includes(norm(code))) { cell.err(r, `Batch "${code}" ใช้ไม่ได้`); return }
       if (!p || !code) return
       if (cell.dup(r, seen, `${norm(p.name)}|${norm(code)}`, `Batch ${code}`)) return
       const o = {}
@@ -543,11 +554,30 @@ const SHEETS_BY = Object.fromEntries(SHEETS.map((s) => [s.name, s]))
 const BUILDERS = { pilot: buildPilot, training: buildTraining, wolfy: buildWolfy, certificates: buildCertificates, downloads: buildDownloads }
 
 export function parseWorkbook(buf, current = {}) {
-  const wb = XLSX.read(buf, { type: 'array', cellDates: true })
+  const wb = XLSX.read(buf, { type: 'array', cellDates: true, cellNF: true })
   const errors = [], warnings = []
   const sections = {}
   const blocked = []
   const cur = current || {}
+  const count = {
+    PilotTeams: (c) => c.pilot?.teams?.length,
+    TeamStages: (c) => (c.pilot?.teams || []).reduce((a, t) => a + (t.stages?.length || 0), 0),
+    TrainingPrograms: (c) => c.training?.programs?.length,
+    TrainingSessions: (c) => (c.training?.programs || []).reduce((a, p) => a + (p.sessions?.length || 0), 0),
+    JourneySteps: (c) => (c.training?.programs || []).reduce((a, p) => a + (p.journey?.length || 0), 0),
+    ScheduleRules: (c) => (c.training?.programs || []).filter((p) => p.schedule?.rule).length,
+    ScheduleHolidays: (c) => (c.training?.globalHolidays?.length || 0) + (c.training?.programs || []).reduce((a, p) => a + (p.schedule?.holidays?.length || 0), 0),
+    ScheduleOverrides: (c) => (c.training?.programs || []).reduce((a, p) => a + Object.keys(p.schedule?.overrides || {}).length, 0),
+    WolfyFeatures: (c) => c.wolfy?.features?.length,
+    Certificates: (c) => c.certificates?.types?.length,
+    Downloads: (c) => c.downloads?.items?.length,
+  }
+  for (const [name, fn] of Object.entries(count)) {
+    const probe = readSheet(wb, SHEETS_BY[name], [])
+    if (probe.state === 'ok' && probe.rows.length === 0 && fn(cur) > 0) {
+      warnings.push({ sheet: name, message: `sheet ${name} ไม่มีข้อมูลเลย การนำเข้าจะลบรายการเดิมทั้งหมดของส่วนนี้ (${fn(cur)} รายการ) ถ้าไม่ต้องการ ให้ลบ sheet นี้ออกจากไฟล์` })
+    }
+  }
   for (const [section, build] of Object.entries(BUILDERS)) {
     const mine = SHEETS.filter((s) => s.section === section)
     if (!mine.some((s) => wb.Sheets[s.name])) continue

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useAuthRole } from '../hooks/useAuthRole.js'
 import { useCurrent, saveSection } from '../hooks/useCurrent.js'
 import { roleAtLeast } from '../lib/auth.js'
@@ -23,35 +23,42 @@ export default function ImportPage() {
   const fileRef = useRef(null)
   const [over, setOver] = useState(false)
   const [file, setFile] = useState(null) // {name, size}
-  const [result, setResult] = useState(null)
+  const [buf, setBuf] = useState(null)
   const [picked, setPicked] = useState({})
   const [status, setStatus] = useState(null) // {kind:'busy'|'ok'|'err', text}
   const [readErr, setReadErr] = useState('')
+  const parsed = useMemo(() => {
+    if (!buf) return { result: null, err: '' }
+    try { return { result: parseWorkbook(buf, data), err: '' } } catch (e) {
+      console.error('parse failed', e)
+      return { result: null, err: 'อ่านไฟล์ไม่สำเร็จ ตรวจสอบว่าเป็นไฟล์ .xlsx' }
+    }
+  }, [buf, data])
+  const result = parsed.result
 
   if (roleLoading) return <div className="tmo-page tmo-imp"><p className="tmo-imp-lede">กำลังโหลด...</p></div>
   if (!roleAtLeast(role, 'editor')) {
     return <div className="tmo-page tmo-imp"><h1>Import Excel</h1><p className="tmo-imp-lede">เฉพาะผู้ใช้สิทธิ์ editor ขึ้นไปเท่านั้นที่นำเข้าข้อมูลได้</p></div>
   }
 
-  const reset = () => { setFile(null); setResult(null); setPicked({}); setStatus(null); setReadErr(''); if (fileRef.current) fileRef.current.value = '' }
+  const reset = () => { setFile(null); setBuf(null); setPicked({}); setStatus(null); setReadErr(''); if (fileRef.current) fileRef.current.value = '' }
 
   async function handleFile(f) {
-    if (!f) return
+    if (!f || loading) return
     setStatus(null); setReadErr('')
     try {
-      const buf = await f.arrayBuffer()
-      const res = parseWorkbook(buf, data)
+      setBuf(await f.arrayBuffer())
       setFile({ name: f.name, size: f.size })
-      setResult(res)
-      setPicked(Object.fromEntries(Object.entries(res.sections).map(([k, s]) => [k, hasChanges(s)])))
+      setPicked({})
     } catch (e) {
-      console.error('parse failed', e)
-      setFile(null); setResult(null)
+      console.error('read failed', e)
+      setFile(null); setBuf(null)
       setReadErr('อ่านไฟล์ไม่สำเร็จ ตรวจสอบว่าเป็นไฟล์ .xlsx')
     }
   }
 
-  const chosen = result ? Object.keys(result.sections).filter((k) => picked[k]) : []
+  const isOn = (k) => picked[k] ?? (hasChanges(result.sections[k]) && result.sections[k].removed.length === 0)
+  const chosen = result ? Object.keys(result.sections).filter((k) => isOn(k) && hasChanges(result.sections[k])) : []
   const busy = status?.kind === 'busy'
 
   async function doImport() {
@@ -88,11 +95,12 @@ export default function ImportPage() {
           className={`tmo-imp-drop${over ? ' over' : ''}`}
           onDragOver={(e) => { e.preventDefault(); setOver(true) }}
           onDragLeave={() => setOver(false)}
-          onDrop={(e) => { e.preventDefault(); setOver(false); handleFile(e.dataTransfer.files[0]) }}
+          onDrop={(e) => { e.preventDefault(); setOver(false); if (!loading) handleFile(e.dataTransfer.files[0]) }}
         >
           <p><b>ลากไฟล์ .xlsx มาวางที่นี่</b></p>
-          <button className="tmo-imp-btn" onClick={() => fileRef.current?.click()}>เลือกไฟล์</button>
-          {readErr && <p className="tmo-imp-msg err">{readErr}</p>}
+          <button className="tmo-imp-btn" disabled={loading} onClick={() => fileRef.current?.click()}>เลือกไฟล์</button>
+          {loading && <p className="tmo-imp-msg">กำลังโหลดข้อมูลปัจจุบัน...</p>}
+          {(readErr || parsed.err) && <p className="tmo-imp-msg err">{readErr || parsed.err}</p>}
         </div>
       )}
       {result && (
@@ -119,7 +127,7 @@ export default function ImportPage() {
             return (
               <div key={key} className="tmo-imp-panel">
                 <label className={`tmo-imp-head${hasChanges(s) ? '' : ' off'}`}>
-                  <input type="checkbox" checked={!!picked[key]} disabled={busy || !hasChanges(s)}
+                  <input type="checkbox" checked={isOn(key)} disabled={busy || !hasChanges(s)}
                     onChange={(e) => setPicked((p) => ({ ...p, [key]: e.target.checked }))} />
                   <b>{SECTION_LABEL[key]}</b>
                   <span className="tmo-imp-cnt">{hasChanges(s) ? counts(s) : 'ไม่มีการเปลี่ยนแปลง'}</span>
@@ -128,6 +136,7 @@ export default function ImportPage() {
                 <Rows kind="mod" k="~" items={s.changed} />
                 <Rows kind="del" k={'−'} items={s.removed} />
                 {Math.max(s.added.length, s.changed.length, s.removed.length) > MAX_ROWS && <div className="tmo-imp-more">แสดงแต่ละกลุ่มไม่เกิน {MAX_ROWS} รายการ</div>}
+                {s.removed.length > 0 && <div className="tmo-imp-warn">รายการที่ถูกลบจะไม่แสดงอีก และรูปของรายการเหล่านั้นจะไม่ถูกผูกกับข้อมูลอีก (ต้องติ๊กเลือกเองก่อนนำเข้า)</div>}
                 {warns.map((w, i) => <div key={i} className="tmo-imp-warn">{w.message}</div>)}
               </div>
             )

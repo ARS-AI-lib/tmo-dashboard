@@ -164,4 +164,47 @@ describe('parseWorkbook', () => {
     const r = parseWorkbook(book({ WolfyFeatures: [['R', 'F', '', 'Done', 'Q']], PilotTeams: [['VA', 'Solo', '', null, null, null, null, null]] }), cur())
     expect(r.errors.map((e) => e.sheet).sort()).toEqual(['PilotTeams', 'WolfyFeatures'])
   })
+  describe('review fixes', () => {
+    const pctBook = (cell) => {
+      const wb = XLSX.utils.book_new()
+      const ws = XLSX.utils.aoa_to_sheet([H.PilotTeams, ['VA', '', '', null, null, 0, null, null]])
+      ws.F2 = cell
+      XLSX.utils.book_append_sheet(wb, ws, 'PilotTeams')
+      return XLSX.write(wb, { type: 'array', bookType: 'xlsx', cellStyles: true })
+    }
+    it('percent-formatted numeric cell 0.58 -> 58, plain 58 -> 58', () => {
+      const a = parseWorkbook(pctBook({ t: 'n', v: 0.58, z: '0%' }), cur())
+      expect(a.sections.pilot.next.teams[0].packageAdoptionPct).toBe(58)
+      const b = parseWorkbook(pctBook({ t: 'n', v: 58 }), cur())
+      expect(b.sections.pilot.next.teams[0].packageAdoptionPct).toBe(58)
+    })
+    it('header-only sheet warns when current has items', () => {
+      const c = cur(); c.pilot.teams[0].stages = [{ stage: 'Test', totalSkills: 1, committed: 1, using: 1, evidence: '', notes: '', owner: '' }]
+      const r = parseWorkbook(book({ TeamStages: [] }), c)
+      expect(r.warnings.some((w) => w.sheet === 'TeamStages')).toBe(true)
+      expect(r.sections.pilot.removed).toHaveLength(1)
+      const r2 = parseWorkbook(book({ TrainingPrograms: [] }), cur())
+      expect(r2.warnings.some((w) => w.sheet === 'TrainingPrograms')).toBe(true)
+      const r3 = parseWorkbook(book({ Downloads: [] }), cur())
+      expect(r3.warnings).toEqual([])
+    })
+    it('blank stage counts stay null without error', () => {
+      const r = parseWorkbook(book({ PilotTeams: [['OpenAPI', '', '', null, null, null, null, null]], TeamStages: [['OpenAPI', 'Test', null, null, null, '', '', '']] }), cur())
+      expect(r.errors).toEqual([])
+      expect(r.sections.pilot.next.teams[0].stages[0]).toMatchObject({ totalSkills: null, committed: null, using: null })
+    })
+    it('session score is validated against the program ScoreMax', () => {
+      const a = parseWorkbook(book({ TrainingPrograms: [['AI for Business', '', '', 4, '', '']], TrainingSessions: [['AI for Business', '2026-11-12', 10, 5, 4.9]] }), cur())
+      expect(a.errors[0]).toMatchObject({ sheet: 'TrainingSessions', row: 2 })
+      expect(a.errors[0].message).toContain('ScoreMax')
+      const b = parseWorkbook(book({ TrainingPrograms: [['AI for Business', '', '', 4, '', '']], TrainingSessions: [['AI for Business', '2026-11-12', 10, 5, '4.9/5']] }), cur())
+      expect(b.errors).toHaveLength(1)
+      const c = parseWorkbook(book({ TrainingSessions: [['AI for Business', '2026-11-12', 10, 5, 4.9]] }), cur())
+      expect(c.errors).toEqual([])
+    })
+    it('rejects prototype-like batch codes', () => {
+      const r = parseWorkbook(book({ ScheduleOverrides: [['AI for Business', '__proto__', null, 5, '', '']] }), cur())
+      expect(r.errors).toHaveLength(1)
+    })
+  })
 })

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { trainingVM, trainingSummaryVM, wolfyVM, certVM } from './viewModels8b.js'
+import { trainingVM, targetLearnersText, trainingSummaryVM, wolfyVM, certVM } from './viewModels8b.js'
 
 const hol = (type, label, ...dates) => dates.map((date) => ({ date, type, label }))
 const AI4B = () => ({
@@ -13,6 +13,24 @@ const AI4B = () => ({
   },
 })
 const cell = (m, day) => m.cells.find((c) => c && c.day === day)
+
+describe('targetLearners', () => {
+  it('numeric value feeds the KPI, legacy strings still parse their first number', () => {
+    expect(trainingVM({ ...AI4B(), targetLearners: 1200 }, []).kpis.learners).toBe(1200)
+    expect(trainingVM({ ...AI4B(), targetLearners: 0 }, []).kpis.learners).toBe(0)
+    expect(trainingVM({ ...AI4B(), targetLearners: '1,200 คน' }, []).kpis.learners).toBe(1200)
+    expect(trainingVM({ ...AI4B(), targetLearners: 'Business, Product' }, []).kpis.learners).toBeNull()
+    expect(trainingVM({ ...AI4B(), targetLearners: null }, []).kpis.learners).toBeNull()
+  })
+  it('targetLearnersText formats numbers and passes legacy text', () => {
+    expect(targetLearnersText(490)).toBe('490 คน')
+    expect(targetLearnersText(1200)).toBe('1,200 คน')
+    expect(targetLearnersText(0)).toBe('0 คน')
+    expect(targetLearnersText('Business, Ops')).toBe('Business, Ops')
+    expect(targetLearnersText(null)).toBe('')
+    expect(targetLearnersText('  ')).toBe('')
+  })
+})
 
 describe('trainingVM', () => {
   const vm = trainingVM(AI4B(), [])

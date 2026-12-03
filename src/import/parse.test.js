@@ -19,7 +19,7 @@ const img = (n) => ({ storagePath: `p/${n}`, uploadedAt: 1, uploadedBy: 'a@arise
 const cur = () => ({
   pilot: { stages: SAMPLE.pilot.stages, teams: [{ id: 't1', name: 'OpenAPI', order: 0, maturityBefore: 'Individual uses', maturityAfter: 'Team uses',
     actualAdoption: { used: 13, total: 20 }, packageAdoptionPct: 20, satisfaction: { score: 3.8, max: 4 }, stages: [] }] },
-  training: { programs: [{ id: 'p1', name: 'AI for Business', subtitle: 's', dateText: 'd', order: 0, scoreMax: 5, headline: 'h', targetLearners: 'l', cover: img('cover'),
+  training: { programs: [{ id: 'p1', name: 'AI for Business', subtitle: 's', dateText: 'd', order: 0, scoreMax: 5, headline: 'h', targetLearners: 490, cover: img('cover'),
     sessions: [{ id: 's1', date: '2026-11-12', attendees: 10, respondents: 5, score: 4.5 }],
     journey: [{ id: 'j1', stepNo: 1, phase: 'Learn', title: 'T', description: 'D', duration: '1d', format: 'W', image: img('j1') }],
     schedule: { rule: null, holidays: [], overrides: {} } }], globalHolidays: [] },
@@ -116,9 +116,20 @@ describe('parseWorkbook', () => {
     const r = parseWorkbook(await buildTemplateBuffer(), {})
     expect(r.errors).toEqual([])
   })
+  it('TargetLearners must be a non-negative integer', () => {
+    const ok = parseWorkbook(book({ TrainingPrograms: [['AI for Business', 'x', 'd', 5, 'h', '1,200']] }), cur())
+    expect(ok.errors).toEqual([])
+    expect(ok.sections.training.next.programs[0].targetLearners).toBe(1200)
+    const empty = parseWorkbook(book({ TrainingPrograms: [['AI for Business', 'x', 'd', 5, 'h', '']] }), cur())
+    expect(empty.sections.training.next.programs[0].targetLearners).toBeNull()
+    for (const bad of ['Business, Product', 12.5, -3]) {
+      const r = parseWorkbook(book({ TrainingPrograms: [['AI for Business', 'x', 'd', 5, 'h', bad]] }), cur())
+      expect(r.errors.some((e) => e.sheet === 'TrainingPrograms' && /TargetLearners/.test(e.message))).toBe(true)
+    }
+  })
   it('preserves image fields on name match', () => {
     const r = parseWorkbook(book({
-      TrainingPrograms: [[' ai for business', 'new sub', 'd', 5, 'h', 'l']],
+      TrainingPrograms: [[' ai for business', 'new sub', 'd', 5, 'h', 490]],
       JourneySteps: [['AI for Business', 1, 'Learn', 'T2', 'D', '1d', 'W']],
       Certificates: [['aws ai practitioner', 'AWS', 'Tanyart Ruedeesirichot', '2026-10-15', 'https://x']],
     }), cur())
@@ -128,7 +139,7 @@ describe('parseWorkbook', () => {
     expect(c.types[0].logo).toEqual(img('logo')); expect(c.holders[0].photo).toEqual(img('photo')); expect(c.holders[0].proof).toEqual(img('proof')); expect(c.holders[0].id).toBe('h1')
   })
   it('absent child sheet keeps existing sessions', () => {
-    const r = parseWorkbook(book({ TrainingPrograms: [['AI for Business', 'x', 'd', 5, 'h', 'l']] }), cur())
+    const r = parseWorkbook(book({ TrainingPrograms: [['AI for Business', 'x', 'd', 5, 'h', 490]] }), cur())
     expect(r.sections.training.next.programs[0].sessions[0].id).toBe('s1')
     expect(r.sections.training.removed).toEqual([])
   })

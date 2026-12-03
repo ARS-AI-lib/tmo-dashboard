@@ -278,13 +278,15 @@ function buildTraining(ctx, cur) {
       const name = cell.req(r, 'Program')
       if (name && cell.dup(r, seen, norm(name), `Program "${name}"`)) return
       const sm = cell.num(r, 'ScoreMax')
+      const tl = cell.num(r, 'TargetLearners')
+      if (typeof tl === 'number' && !Number.isInteger(tl)) cell.err(r, `TargetLearners ต้องเป็นจำนวนเต็ม (พบ ${tl})`)
       if (sm != null && ![4, 5].includes(sm)) cell.err(r, `ScoreMax ต้องเป็น 4 หรือ 5 (พบ ${sm})`)
       const prev = oldPrograms.find((p) => norm(p.name) === norm(name))
       programs.push({
         ...cloneP(prev || { id: nanoid(), cover: null }),
         name, order: programs.length,
         subtitle: cell.str(r, 'Subtitle'), dateText: cell.str(r, 'DateText'), scoreMax: sm ?? 4,
-        headline: cell.str(r, 'Headline'), targetLearners: cell.str(r, 'TargetLearners'),
+        headline: cell.str(r, 'Headline'), targetLearners: Number.isInteger(tl) ? tl : null,
         cover: prev?.cover ?? null,
       })
     })

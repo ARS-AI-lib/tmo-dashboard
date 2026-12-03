@@ -1,4 +1,4 @@
-import { trainingVM } from '../lib/viewModels8b.js'
+import { trainingVM, targetLearnersText } from '../lib/viewModels8b.js'
 import { thaiShort } from '../lib/thaiDate.js'
 import { diff } from './gate.jsx'
 import KpiRow from '../components/KpiRow.jsx'
@@ -19,7 +19,7 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays,
         <div className="tx">
           <div className="tmo-eyebrow">{program.name}{program.subtitle ? ` · ${program.subtitle}` : ''}</div>
           <h1 className="tmo-h1">{program.headline || program.name}</h1>
-          {program.targetLearners && <p>กลุ่มเป้าหมาย {program.targetLearners}</p>}
+          {targetLearnersText(program.targetLearners) && <p>กลุ่มเป้าหมาย {targetLearnersText(program.targetLearners)}</p>}
         </div>
         <div className="pic">
           <ImageSlot image={program.cover} aspect="auto" alt={`รูปปก ${program.name}`} />

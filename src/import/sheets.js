@@ -42,7 +42,7 @@ export const SHEETS = [
       c('DateText', 'ข้อความช่วงเวลา เช่น Nov 2026 - Mar 2027', 22),
       c('ScoreMax', 'คะแนนเต็มของ feedback: 4 หรือ 5', 12, ['4', '5']),
       c('Headline', 'หัวข้อใหญ่ของหลักสูตร', 36),
-      c('TargetLearners', 'กลุ่มผู้เรียน', 28),
+      c('TargetLearners', 'จำนวนผู้เรียนเป้าหมาย (จำนวนเต็ม)', 28),
     ],
   },
   {

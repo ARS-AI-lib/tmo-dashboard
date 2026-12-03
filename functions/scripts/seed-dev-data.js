@@ -21,7 +21,7 @@ for (const [email, role] of [['admin@arise.tech', 'admin'], ['editor@arise.tech'
 
 // 8b: richer training / wolfy / certificates fixtures (images omitted: Storage emulator not running)
 const ai4b = SAMPLE.training.programs[0]
-ai4b.targetLearners = '490'
+ai4b.targetLearners = 490
 ai4b.headline = 'From AI Skills to Business Impact'
 ai4b.sessions = [{ id: 's-1', date: '2026-11-12', attendees: 21, respondents: 12, score: 4.83 }, { id: 's-2', date: '2026-11-13', attendees: 33, respondents: 18, score: 4.1 }]
 ai4b.schedule.overrides = { B1: { status: 'Done' } }
@@ -32,7 +32,7 @@ ai4b.journey = [
   ['Scale', 'AI Clinic & Library', 'Showcase ปรึกษา วัดผล และอัปเดต skill ขึ้น AI Agent Library', '', 'Measure · Improve · Share'],
   ['Decision', 'จุดตัดสินใจหลัง Step 1', 'Grant license ทันที (USD 10 ต่อคน) หรือใช้เครื่องมือเดิมแล้วพิจารณาหลังจบ Step 2', '', ''],
 ].map(([phase, title, description, duration, format], i) => ({ id: `s-j${i + 1}`, stepNo: i + 1, phase, title, description, duration, format, image: null }))
-const prog = (id, name, subtitle, dateText, scoreMax, scores) => ({ id, name, subtitle, dateText, order: 0, scoreMax, headline: '', targetLearners: '', cover: null, journey: [], schedule: { rule: null, holidays: [], overrides: {} }, sessions: scores.map(([a, r, sc], i) => ({ id: `${id}-${i}`, date: '2026-0' + (i + 1) + '-10', attendees: a, respondents: r, score: sc })) })
+const prog = (id, name, subtitle, dateText, scoreMax, scores) => ({ id, name, subtitle, dateText, order: 0, scoreMax, headline: '', targetLearners: null, cover: null, journey: [], schedule: { rule: null, holidays: [], overrides: {} }, sessions: scores.map(([a, r, sc], i) => ({ id: `${id}-${i}`, date: '2026-0' + (i + 1) + '-10', attendees: a, respondents: r, score: sc })) })
 SAMPLE.training.programs.push(
   prog('s-agile', 'Agile Fundamental', 'Class 1-3', 'Jul - Sep 2026', 4, [[24, 20, 3.9], [22, 18, 3.8], [25, 20, 3.9]]),
   prog('s-talent', 'Workshop for Talent', 'One-day workshop', 'Oct 2026', 5, [[30, 25, 4.6]]),

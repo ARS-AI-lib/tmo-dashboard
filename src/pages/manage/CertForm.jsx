@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { nanoid } from 'nanoid'
 import { useSectionForm } from '../../hooks/useSectionForm.js'
-import ImageSlot from '../../components/ImageSlot.jsx'
+import ImgControl from '../../components/forms/ImgControl.jsx'
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, Select } from '../../components/forms/inputs.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
@@ -12,16 +12,6 @@ import FormFrame from './FormFrame.jsx'
 const NEW_TYPE = '__new__'
 const withDefaults = (d) => ({ ...d, types: d?.types || [], holders: d?.holders || [] })
 const norm = (s) => String(s ?? '').trim().toLowerCase()
-
-function ImgControl({ label, image, path, aspect, onChange, alt }) {
-  return (
-    <div>
-      <span className="tmo-fl">{label}</span>
-      <ImageSlot image={image} path={path} aspect={aspect} editable alt={alt} onChange={onChange} />
-      {image && <div className="tmo-imgact"><button type="button" className="tmo-mb sm" onClick={() => onChange(null)}>ลบรูป</button></div>}
-    </div>
-  )
-}
 
 export default function CertForm() {
   const form = useSectionForm('certificates', withDefaults)

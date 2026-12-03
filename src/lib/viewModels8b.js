@@ -40,6 +40,17 @@ function buildMonth(key, byDate, holByDate) {
 
 const EMPTY_FOOTER = { done: 0, busiestMonth: null, seatsBooked: 0, seatsTotal: 0, holidays: 0, noClass: 0 }
 
+// targetLearners is a non-negative integer; legacy free-text values keep working (first number in the text).
+export function learnersCount(v) {
+  if (typeof v === 'number') return Number.isInteger(v) && v >= 0 ? v : null
+  const lm = /\d[\d,]*/.exec(String(v ?? ''))
+  return lm ? parseInt(lm[0].replace(/,/g, ''), 10) : null
+}
+export function targetLearnersText(v) {
+  if (typeof v === 'number') return Number.isInteger(v) && v >= 0 ? `${v.toLocaleString('en-US')} คน` : ''
+  return String(v ?? '').trim()
+}
+
 export function trainingVM(program, globalHolidays) {
   const p = program || {}
   const sch = p.schedule || null
@@ -62,8 +73,7 @@ export function trainingVM(program, globalHolidays) {
       attendees: sum(sessions.map((s) => num(s.attendees) || 0)),
     }
     : null
-  const lm = /\d[\d,]*/.exec(String(p.targetLearners ?? ''))
-  const learners = lm ? parseInt(lm[0].replace(/,/g, ''), 10) : null
+  const learners = learnersCount(p.targetLearners)
 
   const journeyAll = [...(p.journey || [])].sort((a, b) => (a.stepNo ?? 0) - (b.stepNo ?? 0))
   const isGate = (j) => /decision/i.test(`${j.phase || ''} ${j.title || ''}`)

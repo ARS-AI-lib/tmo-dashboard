@@ -12,6 +12,7 @@ import WolfyForm from './WolfyForm.jsx'
 import DownloadsForm from './DownloadsForm.jsx'
 import RoadmapForm from './RoadmapForm.jsx'
 import CertForm from './CertForm.jsx'
+import TrainingForm from './TrainingForm.jsx'
 import Soon from './Soon.jsx'
 import '../../styles/manage.css'
 
@@ -42,7 +43,7 @@ export const resolveManageKey = (sub) => ROUTE_ALIAS[sub] ?? sub
 function Body({ k, role }) {
   switch (k) {
     case 'pilot': return <PilotForm />
-    case 'training': return <Soon title="Training & Community" />
+    case 'training': return <TrainingForm />
     case 'wolfy': return <WolfyForm />
     case 'tmoRoadmap': return <RoadmapForm />
     case 'certificates': return <CertForm />

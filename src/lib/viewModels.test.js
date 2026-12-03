@@ -1,0 +1,102 @@
+import { describe, it, expect } from 'vitest'
+import { overviewVM, pilotVM } from './viewModels.js'
+import { SAMPLE } from '../import/template.js'
+
+const ai = {
+  agents: 79, skills: 278, processes: 58, total: 357,
+  status: { ru: 152, pilot: 63, ip: 107, td: 35 },
+  stages: [
+    { phase: 'POST DEV', stage: 'Deployment', sampleProcess: 'Runbook', ru: 2, pilot: 0 },
+    { phase: 'DISCOVERY', stage: 'Initiation', sampleProcess: 'Research', ru: 0, pilot: 1 },
+    { phase: 'DEVELOPMENT', stage: 'Test', sampleProcess: 'Test Case', ru: 11, pilot: 10 },
+  ],
+}
+
+describe('overviewVM', () => {
+  it('computes kpis and status percentages', () => {
+    const vm = overviewVM(ai, null)
+    expect(vm.kpis).toEqual({ agents: 79, skills: 278, processes: 58, pilotUpPct: 60, pilotUpCount: 215, total: 357 })
+    expect(vm.statusBar.map((s) => s.pct)).toEqual([42.6, 17.6, 30, 9.8])
+    expect(vm.statusBar.map((s) => s.key)).toEqual(['ru', 'pilot', 'ip', 'td'])
+  })
+  it('groups phases in order', () => {
+    expect(overviewVM(ai, null).phases.map((p) => p.phase)).toEqual(['DISCOVERY', 'DEVELOPMENT', 'POST DEV'])
+  })
+  it('top 5 downloads sorted desc with bar pct relative to max', () => {
+    const items = [['a', 10], ['b', 312], ['c', 5], ['d', 100], ['e', 50], ['f', 1]].map(([name, count]) => ({ name, count }))
+    const vm = overviewVM(ai, { items })
+    expect(vm.downloads.top.map((t) => t.name)).toEqual(['b', 'd', 'e', 'a', 'c'])
+    expect(vm.downloads.top[0].pct).toBe(100)
+    expect(vm.downloads.top[1].pct).toBeCloseTo(32.05, 1)
+    expect(vm.downloads.total).toBe(478)
+  })
+  it('is safe on null inputs', () => {
+    const vm = overviewVM(null, null)
+    expect(vm.kpis.total).toBe(0)
+    expect(vm.kpis.pilotUpPct).toBe(0)
+    expect(vm.phases).toEqual([])
+    expect(vm.downloads).toEqual({ total: 0, top: [] })
+    expect(vm.statusBar.every((s) => s.pct === 0)).toBe(true)
+  })
+})
+
+describe('pilotVM', () => {
+  const pilot = SAMPLE.pilot
+  const vm = pilotVM(pilot)
+  const cell = (stage, name) => {
+    const i = pilot.teams.findIndex((t) => t.name === name)
+    return vm.heat.find((r) => r.stage === stage).cells[i]
+  }
+  it('totals are sum using / sum committed', () => {
+    const va = vm.totals[0]
+    expect(va.using).toBe(8)
+    expect(va.committed).toBe(14)
+    expect(va.pct).toBeCloseTo(57.14, 1)
+  })
+  it('committed 0 or missing -> na', () => {
+    expect(cell('Initiation', 'VA').bin).toBe('na')
+    expect(cell('Initiation', 'VA').pct).toBeNull()
+    expect(cell('Test', 'OpenAPI').pct).toBe(0)
+    expect(cell('Test', 'OpenAPI').bin).toBe('b0')
+    expect(cell('Contribution', 'SME').bin).toBe('na')
+  })
+  it('summary: emptyStage, leader, watch', () => {
+    expect(vm.summary.emptyStage).toEqual({ stage: 'Initiation' })
+    expect(vm.summary.leader.name).toBe('SME')
+    expect(vm.summary.watch.name).toBe('Next')
+  })
+  it('team rows', () => {
+    expect(vm.teams[1].maturityUp).toBe(true)
+    expect(vm.teams[0].maturityUp).toBe(false)
+    expect(vm.teams[4].actual).toBeNull()
+    expect(vm.teams[3].satisfaction.level).toBe('good')
+    expect(vm.teams[2].satisfaction.level).toBe('ok')
+    expect(vm.teams[0].actual).toEqual({ pct: 50, used: 3, total: 6, delta: null })
+  })
+  it('without prev: no isNew, no deltas', () => {
+    expect(vm.teams.every((t) => !t.isNew)).toBe(true)
+    expect(vm.heat.every((r) => r.cells.every((c) => c.delta === null))).toBe(true)
+  })
+  it('compare: new team flagged, deltas only when both sides exist', () => {
+    const prev = JSON.parse(JSON.stringify(pilot))
+    prev.teams = prev.teams.filter((t) => t.name !== 'Next')
+    prev.teams[1].stages.find((s) => s.stage === 'Design (HLD, requirement)').using = 0
+    prev.teams[1].packageAdoptionPct = 18
+    prev.teams[1].actualAdoption = { used: 10, total: 20 }
+    const c = pilotVM(pilot, prev)
+    expect(c.teams[4].isNew).toBe(true)
+    expect(c.teams[4].packageDelta).toBeNull()
+    expect(c.teams[1].packageDelta).toBe(2)
+    expect(c.teams[1].actual.delta).toBe(15)
+    const i = 1
+    expect(c.heat.find((r) => r.stage === 'Design (HLD, requirement)').cells[i].delta).toBeCloseTo(33.33, 1)
+    expect(c.heat.find((r) => r.stage === 'Development').cells[4].delta).toBeNull()
+    // stage missing in prev for team -> no delta
+    expect(c.heat.find((r) => r.stage === 'Deployment').cells[i].delta).toBeNull()
+  })
+  it('null pilot is safe', () => {
+    const e = pilotVM(null)
+    expect(e.teams).toEqual([])
+    expect(e.summary).toEqual({ leader: null, emptyStage: null, watch: null })
+  })
+})

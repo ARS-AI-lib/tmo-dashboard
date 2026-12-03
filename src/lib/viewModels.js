@@ -1,0 +1,117 @@
+import { adoptionPct, heatBin, satisfactionLevel } from './scores.js'
+import { diffNumber } from './compare.js'
+import { DEFAULT_STAGES } from '../import/sheets.js'
+
+const round1 = (n) => Math.round(n * 10) / 10
+const PHASES = ['DISCOVERY', 'DEVELOPMENT', 'POST DEV']
+const STATUS = [['ru', 'Ready to Use'], ['pilot', 'Pilot'], ['ip', 'In Progress'], ['td', 'To Do']]
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
+export function overviewVM(aiSdlc, downloads) {
+  const a = aiSdlc || {}
+  const st = a.status || {}
+  const total = a.total ?? STATUS.reduce((s, [k]) => s + (st[k] || 0), 0)
+  const pilotUpCount = (st.ru || 0) + (st.pilot || 0)
+  const pct = (n) => (total ? round1((n / total) * 100) : 0)
+  const phases = PHASES.map((phase) => ({
+    phase,
+    items: (a.stages || []).filter((s) => s.phase === phase).map(({ stage, sampleProcess, ru, pilot }) => ({ stage, sampleProcess, ru: ru || 0, pilot: pilot || 0 })),
+  })).filter((p) => p.items.length)
+  const items = (downloads?.items || []).filter((i) => i && num(i.count) != null)
+  const sorted = [...items].sort((x, y) => y.count - x.count)
+  const max = sorted[0]?.count || 0
+  return {
+    kpis: {
+      agents: a.agents || 0, skills: a.skills || 0, processes: a.processes || 0,
+      pilotUpPct: total ? Math.round((pilotUpCount / total) * 100) : 0, pilotUpCount, total,
+    },
+    statusBar: STATUS.map(([key, label]) => ({ key, label, count: st[key] || 0, pct: pct(st[key] || 0) })),
+    phases,
+    downloads: {
+      total: items.reduce((s, i) => s + i.count, 0),
+      top: sorted.slice(0, 5).map((i) => ({ name: i.name, count: i.count, pct: max ? (i.count / max) * 100 : 0 })),
+    },
+  }
+}
+
+const findTeam = (prev, t) => (prev?.teams || []).find((p) => p.id === t.id) || (prev?.teams || []).find((p) => p.name === t.name)
+
+export function pilotVM(pilot, prevPilot) {
+  const p = pilot || {}
+  const rawTeams = [...(p.teams || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  const stages = p.stages?.length ? p.stages : DEFAULT_STAGES
+  const comparing = !!prevPilot
+  const prevPct = (pt, stage) => {
+    const r = (pt?.stages || []).find((s) => s.stage === stage)
+    return r ? adoptionPct(num(r.using) == null ? null : r.using, r.committed) : null
+  }
+  const actualOf = (t) => {
+    const ad = t?.actualAdoption
+    if (!ad || num(ad.used) == null || !ad.total) return null
+    return { pct: Math.round((ad.used / ad.total) * 100), used: ad.used, total: ad.total }
+  }
+
+  const teams = rawTeams.map((t) => {
+    const pt = comparing ? findTeam(prevPilot, t) : null
+    const isNew = comparing && !pt
+    const a = actualOf(t)
+    const pa = actualOf(pt)
+    const sat = t.satisfaction && num(t.satisfaction.score) != null && t.satisfaction.max
+    return {
+      id: t.id, name: t.name, isNew,
+      maturityBefore: t.maturityBefore, maturityAfter: t.maturityAfter,
+      maturityUp: t.maturityBefore === 'Individual uses' && t.maturityAfter === 'Team uses',
+      actual: a && { ...a, delta: pa ? diffNumber(a.pct, pa.pct)?.delta ?? null : null },
+      packagePct: num(t.packageAdoptionPct),
+      packageDelta: pt ? diffNumber(num(t.packageAdoptionPct), num(pt.packageAdoptionPct))?.delta ?? null : null,
+      satisfaction: sat ? {
+        score: t.satisfaction.score, max: t.satisfaction.max, level: satisfactionLevel(t.satisfaction),
+        delta: pt?.satisfaction ? diffNumber(t.satisfaction.score, num(pt.satisfaction.score))?.delta ?? null : null,
+      } : null,
+    }
+  })
+
+  const heat = stages.map((stage) => ({
+    stage,
+    totalSkills: Math.max(0, ...rawTeams.map((t) => (t.stages || []).find((s) => s.stage === stage)?.totalSkills || 0)),
+    cells: rawTeams.map((t) => {
+      const r = (t.stages || []).find((s) => s.stage === stage)
+      const committed = num(r?.committed)
+      const using = num(r?.using)
+      const pct = using == null ? null : adoptionPct(using, committed)
+      const pt = comparing ? findTeam(prevPilot, t) : null
+      return {
+        teamId: t.id, pct, using, committed, bin: heatBin(pct),
+        delta: pt ? diffNumber(pct, prevPct(pt, stage))?.delta ?? null : null,
+      }
+    }),
+  }))
+
+  const totals = rawTeams.map((t, i) => {
+    let using = 0, committed = 0
+    for (const row of heat) {
+      const c = row.cells[i]
+      if (c.committed != null) committed += c.committed
+      if (c.using != null) using += c.using
+    }
+    const pct = adoptionPct(using, committed)
+    return { teamId: t.id, pct, using, committed, bin: heatBin(pct) }
+  })
+
+  let leader = null, watch = null
+  totals.forEach((tt, i) => {
+    if (!tt.committed) return
+    const name = teams[i].name
+    if (!leader || tt.pct > leader.pct) leader = { name, ...tt }
+    if (!watch || tt.pct <= watch.pct) watch = { name, ...tt }
+  })
+  const empty = heat.find((r) => r.cells.every((c) => !c.committed))
+  return {
+    teams, heat, totals,
+    summary: {
+      leader,
+      emptyStage: rawTeams.length && empty ? { stage: empty.stage } : null,
+      watch: watch ? { name: watch.name, using: watch.using, committed: watch.committed, pct: watch.pct } : null,
+    },
+  }
+}

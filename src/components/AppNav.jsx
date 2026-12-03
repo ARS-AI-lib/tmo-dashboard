@@ -6,7 +6,7 @@ export const TABS = [
   { key: 'training', label: 'Training' },
   { key: 'wolfy', label: 'Wolfy Roadmap' },
   { key: 'tmoRoadmap', label: 'TMO Roadmap' },
-  { key: 'certificate', label: 'Certificate' },
+  { key: 'certificates', label: 'Certificate' },
 ]
 
 export default function AppNav({ active, role, email, onSignOut }) {

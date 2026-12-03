@@ -10,7 +10,7 @@ const MODES = [['live', 'ล่าสุด'], ['week', 'สัปดาห์']
 const fmt = (d, opts) => new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', ...opts }).format(d)
 
 export default function ReportBar({ onExport = () => {} }) {
-  const { state, setMode, setPeriodKey, setCompareKey, snapshots, isSnapshot, view, role } = useReport()
+  const { state, setMode, setPeriodKey, setCompareKey, snapshots, isSnapshot, snapshot, role } = useReport()
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
   const periods = state.mode === 'live' ? [] : listPeriods(state.mode, snapshots)
@@ -34,17 +34,17 @@ export default function ReportBar({ onExport = () => {} }) {
       <span className="tmo-lbl">รายงาน</span>
       <div className="tmo-seg">
         {MODES.map(([k, l]) => (
-          <button key={k} type="button" className={state.mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>
+          <button key={k} type="button" aria-pressed={state.mode === k} className={state.mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>
         ))}
       </div>
       {state.mode !== 'live' && (
-        <select className="tmo-field" aria-label="งวด" value={state.periodKey || ''} onChange={(e) => setPeriodKey(e.target.value || null)}>
-          <option value="">เลือกงวด</option>
+        <select className="tmo-field" aria-label="งวด" disabled={!periods.length} value={state.periodKey || ''} onChange={(e) => setPeriodKey(e.target.value || null)}>
+          {!periods.length && <option value="">ไม่มีงวด</option>}
           {periods.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
         </select>
       )}
-      <span className="tmo-meta">เทียบกับ</span>
-      <select className="tmo-field" aria-label="เทียบกับ" value={state.compareKey || ''} onChange={(e) => setCompareKey(e.target.value || null)}>
+      <label className="tmo-meta" htmlFor="tmo-compare">เทียบกับ</label>
+      <select id="tmo-compare" className="tmo-field" value={state.compareKey || ''} onChange={(e) => setCompareKey(e.target.value || null)}>
         <option value="">ไม่เทียบ</option>
         {snapshots.map((s) => (
           <option key={s.id} value={s.id}>{s.label} ({s.takenAt ? fmt(s.takenAt, { day: 'numeric', month: 'short' }) : ''})</option>
@@ -52,9 +52,9 @@ export default function ReportBar({ onExport = () => {} }) {
       </select>
       {isSnapshot && (
         <span className="tmo-note">
-          {view && selected
-            ? `Snapshot ${fmt(snapshots.find((s) => s.data === view)?.takenAt ?? selected.end, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })} · อ่านอย่างเดียว`
-            : 'ไม่มี snapshot ในงวดนี้'}
+          {snapshot
+            ? `Snapshot ${fmt(snapshot.takenAt?.toDate ? snapshot.takenAt.toDate() : snapshot.takenAt ?? selected?.end, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })} · อ่านอย่างเดียว`
+            : periods.length ? 'ไม่มี snapshot ในงวดนี้' : 'ยังไม่มี snapshot ในโหมดนี้'}
         </span>
       )}
       <div className="tmo-sp" />

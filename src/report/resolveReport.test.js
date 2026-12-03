@@ -33,4 +33,15 @@ describe('resolveReport', () => {
     expect(r.prev).toEqual({ pilot: { n: 1 } })
     expect(resolveReport({ mode: 'live', compareKey: 'zzz' }, current, ai, snaps).prev).toBeNull()
   })
+  it('returns the picked snapshot object (null for live / empty period)', () => {
+    expect(resolveReport({ mode: 'live' }, current, ai, snaps).snapshot).toBeNull()
+    expect(resolveReport({ mode: 'month', periodKey: '2026-11' }, current, ai, snaps).snapshot).toBe(snaps[2])
+    expect(resolveReport({ mode: 'month', periodKey: '2026-09' }, current, ai, snaps).snapshot).toBeNull()
+  })
+  it('mode with no periods at all gives null view and snapshot', () => {
+    const r = resolveReport({ mode: 'year', periodKey: null }, current, ai, [])
+    expect(r.view).toBeNull()
+    expect(r.snapshot).toBeNull()
+    expect(r.isSnapshot).toBe(true)
+  })
 })

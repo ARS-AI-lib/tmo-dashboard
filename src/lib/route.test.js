@@ -16,4 +16,11 @@ describe('parseRoute', () => {
     expect(parseRoute('#/manage/downloads')).toEqual({ page: 'manage', sub: 'downloads' })
     expect(parseRoute('#/manage')).toEqual({ page: 'manage', sub: '' })
   })
+  it('parses training view sub route', () => {
+    expect(parseRoute('#/training')).toEqual({ page: 'training', sub: '' })
+    expect(parseRoute('#/training/schedule')).toEqual({ page: 'training', sub: 'schedule' })
+    expect(parseRoute('#/training/all')).toEqual({ page: 'training', sub: 'all' })
+    expect(parseRoute('#/training/bogus')).toEqual({ page: 'training', sub: '' })
+    expect(parseRoute('#/pilot/schedule')).toEqual({ page: 'pilot', sub: '' })
+  })
 })

@@ -5,8 +5,10 @@ import { useCurrent, saveSection } from './useCurrent.js'
 import { isStale } from '../lib/concurrency.js'
 import { commitWithCleanup, discardUploads } from '../lib/imageOps.js'
 import { safeDeleteImage } from '../lib/images.js'
+import { cloneDraft } from '../lib/cloneDraft.js'
+import { useRegisterDirty } from '../components/forms/DirtyContext.jsx'
 
-const clone = (v) => JSON.parse(JSON.stringify(v ?? null))
+const clone = cloneDraft
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 async function loadSnapshots() {
@@ -55,6 +57,17 @@ export function useSectionForm(section, makeDefault = (d) => d) {
   const liveAt = meta[section]?.updatedAt ?? null
   const stale = staleHit || (draft != null && !busy && isStale(baseAt, liveAt))
 
+  const deleteRef = useRef(null)
+  const live = useRef({})
+  live.current = { base, draft, dirty }
+  const discardAll = async () => {
+    const { base: b, draft: d } = live.current
+    if (d != null) await discardUploads({ base: b, draft: d, deleteFn: (p) => deleteRef.current(p) })
+  }
+  useRegisterDirty(dirty, discardAll)
+  // Safety net: unmounted while dirty -> remove files uploaded in this unsaved draft.
+  useEffect(() => () => { if (live.current.dirty) discardAll() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   const update = (fn) => { setSaved(false); setDraft((d) => { const n = clone(d); fn(n); return n }) }
 
   const deleteFn = async (path) => {
@@ -62,6 +75,8 @@ export function useSectionForm(section, makeDefault = (d) => d) {
     try { snaps = await loadSnapshots() } catch { return false } // cannot prove it is unreferenced: keep the file
     return safeDeleteImage(path, snaps)
   }
+
+  deleteRef.current = deleteFn
 
   const save = async (prepare = (d) => d) => {
     setBusy(true); setError(null); setSaved(false)

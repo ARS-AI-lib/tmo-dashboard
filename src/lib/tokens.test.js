@@ -45,7 +45,7 @@ export const HEX_ALLOW = {
   pages: ['#c2413a', '#fff', '#eef3ff', '#8a5a0c', '#e6f4ec', '#14613f', '#2a54b3', '#fbf1de', '#7a520f'],
   report: [],
   training: [],
-  manage: ['#fff', '#c2413a', '#c9d8f8', '#fdf3f2', '#8a6516', '#fdf5f4', '#d9b25a', '#fbf6ea', '#fbfaf4'],
+  manage: [],
 }
 
 const definitions = (css) => {

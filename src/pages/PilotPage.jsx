@@ -6,8 +6,17 @@ import EmptyState from '../components/EmptyState.jsx'
 import '../styles/pages.css'
 
 const SAT_WORD = { good: 'ดีมาก', ok: 'ดี', warn: 'ควรปรับ' }
-const short = (v) => (v ? v.replace(/ uses$/, '') : '\u2014')
+const short = (v) => (v ? v.replace(/ uses$/, '') : '—')
 const LV = (v) => (v === 'Team uses' ? 'team' : 'ind')
+const initial = (name) => (name ? name.trim().charAt(0) : '?')
+
+// ไอคอน stroke path อย่างเดียว (ตามสไตล์ nav) สำหรับ 3 insight cards
+const SUM_ICON = {
+  leader: 'M4 17l5-5 3 3 8-8 M16 5h5v5',
+  empty: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12h8',
+  watch: 'M12 9v4 M12 17h.01 M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+}
+const KIND = { 'นำอยู่': 'leader', 'ยังว่าง': 'empty', 'ต้องติดตาม': 'watch' }
 
 function Summary({ s }) {
   const cols = []
@@ -16,8 +25,23 @@ function Summary({ s }) {
   if (s.watch) cols.push(['ต้องติดตาม', <><b className="w">{s.watch.name}</b> ใช้งาน {s.watch.using} จาก {s.watch.committed} skill</>])
   if (!cols.length) return null
   return (
-    <div className="tmo-summary" style={{ gridTemplateColumns: `repeat(${cols.length}, 1fr)` }}>
-      {cols.map(([l, body]) => <div key={l}><span className="tmo-lbl2">{l}</span><p>{body}</p></div>)}
+    <div className="tmo-insights">
+      {cols.map(([l, body]) => {
+        const kind = KIND[l]
+        return (
+          <div className="tmo-insight" key={l}>
+            <span className={`tmo-insight-ic tmo-ic-${kind}`}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={SUM_ICON[kind]} />
+              </svg>
+            </span>
+            <div className="tmo-insight-tx">
+              <div className="tmo-insight-label">{l}</div>
+              <div className="tmo-insight-body">{body}</div>
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -33,6 +57,7 @@ export default function PilotPage() {
   const cmpLabel = cmpSnap?.label ?? null
   const vm = pilotVM(view.pilot, prev?.pilot ?? null)
   const { teams } = vm
+  const gridStyle = { gridTemplateColumns: `200px repeat(${teams.length}, minmax(124px, 1fr))` }
 
   return (
     <div className="tmo-pg">
@@ -42,70 +67,97 @@ export default function PilotPage() {
       <p className="tmo-lede">{title}{cmpLabel ? ` เทียบกับ ${cmpLabel}` : ''} · {teams.length} ทีม</p>
       <Summary s={vm.summary} />
 
-      <div className="tmo-panel tmo-pilot">
+      <section className="tmo-panel">
         <div className="tmo-scrollx">
-          <table className="tmo-pt">
-            <thead>
-              <tr>
-                <th scope="col"><span className="tmo-lbl2">Team</span></th>
-                {teams.map((t) => (
-                  <th scope="col" key={t.id}><div className="chip">{t.name}{t.isNew && <span className="tmo-tag">ใหม่</span>}</div></th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row" className="m">AI Maturity <div className="tmo-meta2">ก่อน → หลัง</div></th>
-                {teams.map((t) => (
-                  <td key={t.id}>
-                    <span className="mat"><span className={`lv ${LV(t.maturityBefore)}`} title={t.maturityBefore}>{short(t.maturityBefore)}</span><span className="arrow" aria-label="เป็น">{'→'}</span><span className={`lv ${LV(t.maturityAfter)}`} title={t.maturityAfter}>{short(t.maturityAfter)}</span></span>
-                    {t.maturityUp && <div className="tmo-delta up note">ขยับขึ้น</div>}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <th scope="row" className="m">Actual adoption</th>
-                {teams.map((t) => (
-                  <td key={t.id}>
-                    {t.actual ? (
-                      <>
-                        <span className="big">{t.actual.pct}%</span><span className="frac">{t.actual.used}/{t.actual.total}</span><Delta value={t.actual.delta} />
-                        <div className="meter"><i style={{ width: `${Math.min(100, t.actual.pct)}%` }} /></div>
-                      </>
-                    ) : <span className="off">ยังไม่มีข้อมูล</span>}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <th scope="row" className="m">AI Package adoption</th>
-                {teams.map((t) => (
-                  <td key={t.id}>
-                    {t.packagePct == null ? <span className="off">ยังไม่มีข้อมูล</span> : <><span className="big acc">{t.packagePct}%</span><Delta value={t.packageDelta} /></>}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <th scope="row" className="m">AI Satisfaction</th>
-                {teams.map((t) => (
-                  <td key={t.id}>
-                    {t.satisfaction ? (
-                      <>
-                        <span className={`sat ${t.satisfaction.level}`}>{SAT_WORD[t.satisfaction.level]}</span> <b className="big">{t.satisfaction.score}</b><span className="frac">/ {t.satisfaction.max}</span><Delta value={t.satisfaction.delta} />
-                      </>
-                    ) : <span className="off">ยังไม่มีข้อมูล</span>}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
+          <div className="tmo-team-grid" style={{ minWidth: 200 + teams.length * 124 }}>
+            <div className="tmo-tg-row tmo-tg-head" style={gridStyle}>
+              <div className="tmo-tg-lab">ตัวชี้วัด</div>
+              {teams.map((t, i) => (
+                <div className="tmo-tg-team" key={t.id}>
+                  <span className="tmo-avatar" style={{ background: `var(--avatar-${i % 5})` }} aria-hidden="true">{initial(t.name)}</span>
+                  <span className="tmo-tg-name">{t.name}</span>
+                  {t.isNew && <span className="tmo-chip-new">ใหม่</span>}
+                </div>
+              ))}
+            </div>
+
+            <div className="tmo-tg-row" style={gridStyle}>
+              <div className="tmo-tg-lab">AI Maturity<span className="tmo-tg-sub">ก่อน → หลัง</span></div>
+              {teams.map((t) => (
+                <div className="tmo-tg-cell" key={t.id}>
+                  <span className="tmo-mat">
+                    <span className={`tmo-pill ${LV(t.maturityBefore)}`} title={t.maturityBefore}>{short(t.maturityBefore)}</span>
+                    <span className="arrow" aria-label="เป็น">{'→'}</span>
+                    <span className={`tmo-pill ${LV(t.maturityAfter)}`} title={t.maturityAfter}>{short(t.maturityAfter)}</span>
+                  </span>
+                  {t.maturityUp && <div className="tmo-delta up note">ขยับขึ้น</div>}
+                </div>
+              ))}
+            </div>
+
+            <div className="tmo-tg-row" style={gridStyle}>
+              <div className="tmo-tg-lab">Actual adoption</div>
+              {teams.map((t) => (
+                <div className="tmo-tg-cell" key={t.id}>
+                  {t.actual ? (
+                    <>
+                      <div className="tmo-val-line">
+                        <span className="tmo-adopt-main">{t.actual.pct}%</span>
+                        <span className="tmo-adopt-sub">{t.actual.used}/{t.actual.total}</span>
+                        {t.actual.delta != null && <span className="tmo-dchip"><Delta value={t.actual.delta} /></span>}
+                      </div>
+                      <div className="tmo-bar"><i style={{ width: `${Math.min(100, t.actual.pct)}%` }} /></div>
+                    </>
+                  ) : <span className="tmo-off">ยังไม่มีข้อมูล</span>}
+                </div>
+              ))}
+            </div>
+
+            <div className="tmo-tg-row" style={gridStyle}>
+              <div className="tmo-tg-lab">AI Package adoption</div>
+              {teams.map((t) => (
+                <div className="tmo-tg-cell" key={t.id}>
+                  {t.packagePct == null ? <span className="tmo-off">ยังไม่มีข้อมูล</span> : (
+                    <div className="tmo-val-line">
+                      <span className="tmo-adopt-main">{t.packagePct}%</span>
+                      {t.packageDelta != null && <span className="tmo-dchip"><Delta value={t.packageDelta} /></span>}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="tmo-tg-row" style={gridStyle}>
+              <div className="tmo-tg-lab">AI Satisfaction</div>
+              {teams.map((t) => (
+                <div className="tmo-tg-cell" key={t.id}>
+                  {t.satisfaction ? (
+                    <div className="tmo-val-line">
+                      <span className="tmo-sat-score">{t.satisfaction.score}</span>
+                      <span className="tmo-adopt-sub">/ {t.satisfaction.max}</span>
+                      <span className={`tmo-sat ${t.satisfaction.level}`}>{SAT_WORD[t.satisfaction.level]}</span>
+                      {t.satisfaction.delta != null && <span className="tmo-dchip"><Delta value={t.satisfaction.delta} /></span>}
+                    </div>
+                  ) : <span className="tmo-off">ยังไม่มีข้อมูล</span>}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="tmo-sh2">
-          <h3>SDLC stages</h3><span className="tmo-meta2">using / committed</span><div className="tmo-sp" />
+      </section>
+
+      <section className="tmo-panel">
+        <div className="tmo-heat-head">
+          <div>
+            <div className="tmo-heat-title">ความคืบหน้าตาม SDLC stage</div>
+            <div className="tmo-heat-sub">ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก</div>
+          </div>
           <HeatLegend />
         </div>
         <div className="tmo-scrollx"><Heatmap teams={teams} heat={vm.heat} totals={vm.totals} /></div>
-      </div>
-      <div className="tmo-foot">ป้ายสีเขียวมุมขวาบน = เพิ่มขึ้นจากรอบที่เทียบ (จุด %) · สีความพึงพอใจ: เขียว ≥ 90% ของคะแนนเต็ม · ฟ้า ≥ 80% · ส้ม &lt; 80%</div>
+      </section>
+
+      <div className="tmo-foot">{cmpLabel ? 'ส่วนต่างในแถบม่วงคือผลต่างจากรอบที่เทียบ (จุด %) · ' : ''}Deployment นับรวมใน Development</div>
     </div>
   )
 }

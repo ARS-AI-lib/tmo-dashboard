@@ -41,7 +41,7 @@ export const CLASS_ALLOW = {
 // hex ที่ยังอนุญาตต่อไฟล์ — เริ่มต้น = hex เดิมทั้งหมด (baseline แช่แข็ง)
 // แต่ละ task ที่ restyle ไฟล์นั้นต้องหดรายการของไฟล์นั้นจนว่าง; hex ใหม่ห้ามเข้า allowlist
 export const HEX_ALLOW = {
-  base: ['#fff'],
+  base: [],
   pages: ['#c2413a', '#fff', '#eef3ff', '#8a5a0c', '#e6f4ec', '#14613f', '#2a54b3', '#fbf1de', '#7a520f'],
   report: ['#fff', '#2e7d32', '#c62828'],
   training: ['#fff', '#c3cbe0', '#26304d', '#9aa6c4', '#fbf6ea', '#6d4d0e', '#e9c9c5', '#c2413a'],

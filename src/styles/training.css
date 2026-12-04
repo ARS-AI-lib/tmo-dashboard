@@ -85,22 +85,22 @@
 .tmo-pcard dd small { font-size: 12px; color: var(--tx2); font-weight: 500; }
 
 /* wolfy */
-.tmo-cur { display: flex; gap: 28px; align-items: center; padding: 18px 24px; margin-bottom: 20px; flex-wrap: wrap; }
-.tmo-cur .v { font-size: 26px; font-weight: 600; }
-.tmo-cur .hl { font-weight: 500; }
+.tmo-cur { display: flex; gap: 28px; align-items: center; padding: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+.tmo-cur .v { font-size: 26px; font-weight: 600; color: var(--tx); }
+.tmo-cur .hl { font-weight: 500; color: var(--tx); }
 .tmo-cur .grow { flex: 1; min-width: 220px; }
 .tmo-cur .prog { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 8px; background: var(--h0); }
 .tmo-cur .pm { margin-top: 6px; }
 .tmo-rm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
-.tmo-rmc { background: var(--sf); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.tmo-rmc .rmh { display: flex; align-items: baseline; gap: 10px; padding: 16px 20px; border-top: 4px solid var(--c); }
+.tmo-rmc { background: var(--sf); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 24px; }
+.tmo-rmc .rmh { display: flex; align-items: baseline; gap: 10px; padding: 0 0 14px; border-bottom: 1px solid var(--line2); }
 .tmo-rmc .rmh h3 { margin: 0; font-size: 18px; font-weight: 600; }
 .tmo-rmc .rmh .tmo-meta2 { margin-left: auto; }
-.tmo-rmc .rel { padding: 4px 20px 16px; }
-.tmo-rmc .rel + .rel { border-top: 1px solid var(--line2); padding-top: 14px; }
+.tmo-rmc .rel { padding: 14px 0 0; }
+.tmo-rmc .rel + .rel { border-top: 1px solid var(--line2); margin-top: 14px; padding-top: 14px; }
 .tmo-rmc .ver { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 6px; }
-.tmo-rmc .ver b { font-size: 13px; color: var(--c2); background: var(--cs); padding: 1px 8px; border-radius: 4px; }
-.tmo-rmc .ft { padding: 7px 0 7px 12px; }
+.tmo-rmc .ver b { font-size: 12.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: var(--r-pill); }
+.tmo-rmc .ft { padding: 7px 0; }
 .tmo-rmc .ft .n { font-weight: 500; }
 .tmo-rmc .ft .d { color: var(--tx2); font-size: 12.5px; }
 .tmo-rmc .ft.big .n { font-weight: 600; font-size: 14.5px; }
@@ -108,8 +108,8 @@
 /* tmo roadmap */
 .tmo-rmhead { display: flex; align-items: flex-end; margin-bottom: 18px; }
 .tmo-rmhead .tmo-h1 { font-size: 24px; margin: 0; }
-.tmo-rmfig { margin: 0; background: var(--sf); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
-.tmo-rmfig img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.tmo-rmfig { margin: 0; background: var(--sf); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 24px; }
+.tmo-rmfig img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .tmo-rmfig figcaption { margin-top: 12px; color: var(--tx2); font-size: 13px; }
 
 /* certificates */

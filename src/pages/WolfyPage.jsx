@@ -5,10 +5,11 @@ import Delta from '../components/Delta.jsx'
 import '../styles/pages.css'
 import '../styles/training.css'
 
+// สีของแต่ละคอลัมน์มาจาก token โดยตรง (Released/Developing/Upcoming) — ไม่ต้องเก็บ hex ที่นี่แล้ว
 const COL = {
-  Released: { c: 'var(--st-ready)', c2: '#14613f', cs: '#E6F4EC', meta: (col) => `${col.count} features` },
-  Developing: { c: 'var(--accent)', c2: '#2a54b3', cs: '#EEF3FF', meta: (col) => (col.target ? `เป้า ${col.target}` : `${col.count} features`) },
-  Upcoming: { c: 'var(--st-todo)', c2: 'var(--tx2)', cs: 'var(--sf2)', meta: () => 'ยังไม่กำหนดเวอร์ชัน' },
+  Released: { meta: (col) => `${col.count} features` },
+  Developing: { meta: (col) => (col.target ? `เป้า ${col.target}` : `${col.count} features`) },
+  Upcoming: { meta: () => 'ยังไม่กำหนดเวอร์ชัน' },
 }
 
 export default function WolfyPage() {
@@ -31,9 +32,9 @@ export default function WolfyPage() {
         <div className="grow">
           <span className="tmo-lbl2">ความคืบหน้า {p.total} features<Delta value={diff(p.total, pv?.progress.total)} /></span>
           <div className="prog" role="img" aria-label={`Released ${p.Released}, Developing ${p.Developing}, Upcoming ${p.Upcoming}`}>
-            <i style={{ width: `${pct(p.Released)}%`, background: 'var(--st-ready)' }} />
+            <i style={{ width: `${pct(p.Released)}%`, background: 'var(--ok)' }} />
             <i style={{ width: `${pct(p.Developing)}%`, background: 'var(--accent)' }} />
-            <i style={{ width: `${pct(p.Upcoming)}%`, background: 'var(--st-todo)' }} />
+            <i style={{ width: `${pct(p.Upcoming)}%`, background: 'var(--mu)' }} />
           </div>
           <div className="tmo-meta2 pm">Released {p.Released} · Developing {p.Developing} · Upcoming {p.Upcoming}</div>
         </div>
@@ -44,7 +45,7 @@ export default function WolfyPage() {
         {vm.columns.map((col) => {
           const s = COL[col.status]
           return (
-            <section className="tmo-rmc" key={col.status} style={{ '--c': s.c, '--c2': s.c2, '--cs': s.cs }}>
+            <section className="tmo-rmc" key={col.status}>
               <div className="rmh"><h3>{col.status}</h3><span className="tmo-meta2">{s.meta(col)}</span></div>
               {col.releases.length === 0 && <div className="rel"><div className="tmo-meta2">ยังไม่มีรายการ</div></div>}
               {col.releases.map((r) => (

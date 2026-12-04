@@ -42,7 +42,7 @@ export const CLASS_ALLOW = {
 // แต่ละ task ที่ restyle ไฟล์นั้นต้องหดรายการของไฟล์นั้นจนว่าง; hex ใหม่ห้ามเข้า allowlist
 export const HEX_ALLOW = {
   base: [],
-  pages: ['#c2413a', '#fff', '#eef3ff', '#8a5a0c', '#e6f4ec', '#14613f', '#2a54b3', '#fbf1de', '#7a520f'],
+  pages: [],
   report: [],
   training: [],
   manage: [],

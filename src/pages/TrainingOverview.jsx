@@ -12,16 +12,24 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays,
   const rule = program.schedule?.rule
   const sat = kpis.satisfaction
   const range = rule?.startDate && rule?.endDate ? `${thaiShort(rule.startDate)} ถึง ${thaiShort(rule.endDate)}` : null
+  const formats = [...new Set((program.journey || []).map((j) => j.format).filter(Boolean))]
+  const formatText = formats.join(' · ')
+  const targetText = targetLearnersText(program.targetLearners)
 
   return (
     <div className="tmo-pg">
-      <div className="tmo-thero">
-        <div className="tx">
+      <div className="tmo-warm">
+        <div className="tmo-warm-tx">
           <div className="tmo-eyebrow">{program.name}{program.subtitle ? ` · ${program.subtitle}` : ''}</div>
           <h1 className="tmo-h1">{program.headline || program.name}</h1>
-          {targetLearnersText(program.targetLearners) && <p>กลุ่มเป้าหมาย {targetLearnersText(program.targetLearners)}</p>}
+          {targetText && <p className="tmo-warm-sub">กลุ่มเป้าหมาย {targetText}</p>}
+          <div className="tmo-warm-tags">
+            {formatText && <span className="tmo-wtag tmo-wtag-fmt">{formatText}</span>}
+            {kpis.durationWeeks != null && <span className="tmo-wtag tmo-wtag-dur">ระยะเวลา {kpis.durationWeeks} สัปดาห์</span>}
+            <span className="tmo-wtag tmo-wtag-batch">{kpis.batches.total} batch</span>
+          </div>
         </div>
-        <div className="pic">
+        <div className="tmo-warm-pic">
           <ImageSlot image={program.cover} aspect="auto" alt={`รูปปก ${program.name}`} />
           {canEdit && <a className="tmo-link tmo-imgedit" href="#/manage/training">แก้ไข</a>}
         </div>
@@ -45,17 +53,27 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays,
       {vm.journey.length === 0 && !vm.gate ? (
         <EmptyState title="ยังไม่มี learning journey">เพิ่มขั้นตอนได้ที่หน้าจัดการข้อมูล</EmptyState>
       ) : (
-        <div className="tmo-journey">
+        <div className="tmo-journey2">
           {vm.journey.map((j) => (
-            <div className="st" key={j.id}>
-              <ImageSlot image={j.image} alt={`รูปประกอบ ${j.title}`} className="light" />
-              <div className="no">Step {j.stepNo}{j.phase ? ` · ${j.phase}` : ''}</div>
+            <div className="tmo-jstep" key={j.id}>
+              <span className="tmo-jstep-no">Step {j.stepNo}{j.phase ? ` · ${j.phase}` : ''}</span>
               <h4>{j.title}</h4>
               {j.description && <p>{j.description}</p>}
-              {(j.duration || j.format) && <div className="k"><b>{j.duration}</b>{j.duration && j.format ? ' · ' : ''}{j.format}</div>}
+              {(j.duration || j.format) && <div className="tmo-jstep-k"><b>{j.duration}</b>{j.duration && j.format ? ' · ' : ''}{j.format}</div>}
             </div>
           ))}
-          {vm.gate && <div className="gate"><b>{vm.gate.title}</b> {vm.gate.description}</div>}
+          {vm.gate && (
+            <div className="tmo-gate">
+              <span className="tmo-gate-ic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3 4 6v6c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3z" />
+                </svg>
+              </span>
+              <span className="tmo-gate-t">ผ่านเกณฑ์</span>
+              <span className="tmo-gate-title">{vm.gate.title}</span>
+              {vm.gate.description && <span className="tmo-gate-d">{vm.gate.description}</span>}
+            </div>
+          )}
         </div>
       )}
       {canEdit && <div className="tmo-foot">เปลี่ยนรูปทุกช่องได้ที่ <a className="tmo-link" href="#/manage/training">หน้าจัดการข้อมูล</a></div>}

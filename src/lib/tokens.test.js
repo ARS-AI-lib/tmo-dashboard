@@ -44,7 +44,7 @@ export const HEX_ALLOW = {
   base: [],
   pages: ['#c2413a', '#fff', '#eef3ff', '#8a5a0c', '#e6f4ec', '#14613f', '#2a54b3', '#fbf1de', '#7a520f'],
   report: [],
-  training: ['#fff', '#c3cbe0', '#26304d', '#9aa6c4', '#fbf6ea', '#6d4d0e', '#e9c9c5', '#c2413a'],
+  training: [],
   manage: ['#fff', '#c2413a', '#c9d8f8', '#fdf3f2', '#8a6516', '#fdf5f4', '#d9b25a', '#fbf6ea', '#fbfaf4'],
 }
 

@@ -6,7 +6,7 @@ export default function KpiRow({ items }) {
   return (
     <div className="tmo-kpi-row">
       {items.map((k) => (
-        <div key={k.label} className="tmo-kpi-tile">
+        <div key={k.label} className={`tmo-kpi-tile${k.hero ? ' tmo-kpi-hero' : ''}`}>
           <div className="tmo-kpi-head">
             {k.icon && (
               <span className="tmo-kpi-ic">

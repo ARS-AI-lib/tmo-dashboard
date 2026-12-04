@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>TMO · ผลการ Pilot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F6FB}
+.num{font-family:'Inter','Anuphan',sans-serif;font-variant-numeric:tabular-nums}
+.card{background:#fff;border:1px solid #E6ECF4;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(15,27,45,.04),0 10px 28px rgba(31,91,224,.05)}
+a{color:#1F5BE0}
+</style>
+</helmet>
+<div style="min-height:1160px;background:#F3F6FB;display:flex;flex-wrap:wrap;font-family:'Anuphan','Inter',sans-serif;color:#0F1B2D">
+
+<aside style="flex:1 1 248px;max-width:248px;min-width:220px;background:#fff;border-right:1px solid #E6ECF4;padding:28px 16px;display:flex;flex-direction:column;gap:28px;box-sizing:border-box">
+  <div style="display:flex;align-items:center;gap:12px;padding:0 8px">
+    <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#4F8DF7,#1A4FD1);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:9px;box-sizing:border-box"><span style="width:5px;height:9px;background:#fff;border-radius:2px;opacity:.7"></span><span style="width:5px;height:15px;background:#fff;border-radius:2px;opacity:.85"></span><span style="width:5px;height:21px;background:#fff;border-radius:2px"></span></div>
+    <div><div style="font-weight:700;font-size:16px;line-height:1.1">TMO</div><div style="font-size:12px;color:#8392A8">Performance Dashboard</div></div>
+  </div>
+  <nav style="display:flex;flex-direction:column;gap:4px">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="6"><a href="#" style="{{n.style}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.d}}"/></svg><span>{{n.label}}</span></a></sc-for>
+  </nav>
+  <div style="height:1px;background:#E6ECF4;margin:0 8px"></div>
+  <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:#4A5B73;text-decoration:none;font-size:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>จัดการข้อมูล</span></a>
+  <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:#F3F6FB"><div style="width:34px;height:34px;border-radius:50%;background:#DCE9FF;color:#1F5BE0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">TP</div><div style="line-height:1.25"><div style="font-size:13px;font-weight:600">tinnapat.p</div><div style="font-size:12px;color:#8392A8">ผู้ดูแลระบบ</div></div></div>
+</aside>
+
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px 48px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
+
+  <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <div style="font-size:13px;color:#8392A8;margin-bottom:4px">AI Adoption Coaching · รายทีม</div>
+      <h1 style="margin:0;font-size:30px;font-weight:700;line-height:1.15">ผลการ Pilot ด้วย AI Library</h1>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+      <div style="display:flex;background:#fff;border:1px solid #E6ECF4;border-radius:12px;padding:4px;gap:2px"><button style="height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#4A5B73;font:500 13px Anuphan,sans-serif">ล่าสุด</button><button style="height:34px;padding:0 14px;border:0;border-radius:9px;background:#EAF2FF;color:#1F5BE0;font:600 13px Anuphan,sans-serif">เดือน</button><button style="height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#4A5B73;font:500 13px Anuphan,sans-serif">ไตรมาส</button></div>
+      <button style="display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:12px;border:1px solid #E6ECF4;background:#fff;font:500 14px Anuphan,sans-serif;color:#0F1B2D">พ.ย. 2026<span style="color:#8392A8">เทียบ</span>ต.ค. 2026<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8392A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button style="display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:0;background:#1F5BE0;color:#fff;font:600 14px Anuphan,sans-serif;box-shadow:0 6px 16px rgba(31,91,224,.28)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5"/></svg>Export PPTX</button>
+    </div>
+  </header>
+
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4A5B73"><span style="width:8px;height:8px;border-radius:50%;background:#F5A524"></span>Snapshot 28 พ.ย. 18:00 · อ่านอย่างเดียว</div>
+
+  <!-- insights -->
+  <section style="display:flex;flex-wrap:wrap;gap:16px">
+    <sc-for list="{{insights}}" as="i" hint-placeholder-count="3">
+      <div class="card" style="flex:1 1 260px;padding:20px;display:flex;gap:16px;align-items:flex-start">
+        <div style="{{i.iconStyle}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{i.d}}"/></svg></div>
+        <div><div style="font-size:12px;font-weight:600;color:#8392A8">{{i.label}}</div><div style="font-size:18px;font-weight:700;margin:2px 0 4px">{{i.title}}</div><div style="font-size:13px;color:#4A5B73;line-height:1.5">{{i.body}}</div></div>
+      </div>
+    </sc-for>
+  </section>
+
+  <!-- team comparison -->
+  <section class="card" style="padding:0;overflow:hidden">
+    <div style="overflow-x:auto">
+      <div style="min-width:860px">
+        <div style="display:grid;grid-template-columns:200px repeat(5,minmax(124px,1fr));align-items:center;padding:20px 24px 12px;gap:8px">
+          <div style="font-size:12px;font-weight:600;color:#8392A8">ตัวชี้วัด</div>
+          <sc-for list="{{teams}}" as="t" hint-placeholder-count="5">
+            <div style="display:flex;align-items:center;gap:10px"><div style="{{t.avStyle}}">{{t.initial}}</div><div style="font-weight:700;font-size:14px">{{t.name}}</div><sc-if value="{{t.isNew}}" hint-placeholder-val="{{false}}"><span style="background:#DCE9FF;color:#1847B8;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px">ใหม่</span></sc-if></div>
+          </sc-for>
+        </div>
+        <sc-for list="{{metrics}}" as="m" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:200px repeat(5,minmax(124px,1fr));align-items:center;padding:16px 24px;gap:8px;border-top:1px solid #EEF2F8">
+            <div style="font-size:14px;font-weight:500;color:#4A5B73">{{m.label}}</div>
+            <sc-for list="{{m.cells}}" as="c" hint-placeholder-count="5">
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0">
+                <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><span class="num" style="{{c.mainStyle}}">{{c.main}}</span><span class="num" style="font-size:12px;color:#8392A8">{{c.sub}}</span><span class="num" style="{{c.deltaStyle}}">{{c.delta}}</span></div>
+                <sc-if value="{{c.hasBar}}" hint-placeholder-val="{{false}}"><div style="width:100%;max-width:130px;height:6px;border-radius:3px;background:#EEF2F8"><div style="{{c.barStyle}}"></div></div></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- heatmap -->
+  <section class="card" style="padding:0;overflow:hidden">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:22px 24px 8px">
+      <div><b style="font-size:16px">ความคืบหน้าตาม SDLC stage</b><div style="font-size:13px;color:#8392A8;margin-top:2px">ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก</div></div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#4A5B73">0%<span style="display:flex;gap:3px"><i style="width:28px;height:12px;border-radius:4px;background:#EEF2F8"></i><i style="width:28px;height:12px;border-radius:4px;background:#D9E8FF"></i><i style="width:28px;height:12px;border-radius:4px;background:#A9C8FF"></i><i style="width:28px;height:12px;border-radius:4px;background:#4F8DF7"></i><i style="width:28px;height:12px;border-radius:4px;background:#1A4FD1"></i></span>100%<span style="width:28px;height:12px;border-radius:4px;border:1.5px dashed #C3CEDC;margin-left:8px"></span>ยังไม่ commit</div>
+    </div>
+    <div style="overflow-x:auto"><div style="min-width:860px;padding:8px 24px 24px;display:flex;flex-direction:column;gap:6px">
+      <sc-for list="{{heat}}" as="r" hint-placeholder-count="7">
+        <div style="display:grid;grid-template-columns:200px repeat(5,minmax(124px,1fr));gap:6px;align-items:stretch">
+          <div style="display:flex;flex-direction:column;justify-content:center"><div style="font-size:14px;font-weight:600">{{r.stage}}</div><div style="font-size:12px;color:#8392A8">{{r.skills}}</div></div>
+          <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5">
+            <div style="{{c.style}}"><span class="num" style="font-size:15px;font-weight:700">{{c.pct}}</span><span class="num" style="font-size:11.5px;opacity:.85">{{c.frac}}</span><span class="num" style="{{c.deltaStyle}}">{{c.delta}}</span></div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div></div>
+  </section>
+
+  <footer style="font-size:12px;color:#8392A8">ตัวเลขเขียว/แดงคือส่วนต่างจากรอบที่เทียบ (จุด %) · ข้อมูลในภาพเป็นตัวอย่าง</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const navBase = 'display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-decoration:none;font-size:14px;';
+    const on = navBase + 'background:#EAF2FF;color:#1F5BE0;font-weight:600;';
+    const off = navBase + 'color:#4A5B73;font-weight:500;';
+    const nav = [
+      ['ภาพรวม AI-SDLC','M4 4h7v7H4z M13 4h7v4h-7z M13 10h7v10h-7z M4 13h7v7H4z'],
+      ['ผลการ Pilot','M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M21 20v-1a4 4 0 0 0-3-3.9 M16 4.1a3.5 3.5 0 0 1 0 6.8'],
+      ['Training','M22 10 12 5 2 10l10 5 10-5z M6 12v5c3 2 9 2 12 0v-5'],
+      ['Wolfy Roadmap','M5 19c1-4 3-6 7-8 M15 9l-6 6 M14 4c4 0 6 2 6 6-1 4-4 7-9 9l-6-6c2-5 5-8 9-9z'],
+      ['TMO Roadmap','M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14'],
+      ['AI Certificate','M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.2 13.9 7 22l5-3 5 3-1.2-8.1']
+    ].map((n, i) => ({ label: n[0], d: n[1], style: i === 1 ? on : off }));
+    const ic = (bg, fg) => 'flex:0 0 auto;width:44px;height:44px;border-radius:14px;background:' + bg + ';color:' + fg + ';display:flex;align-items:center;justify-content:center;';
+    const insights = [
+      { label: 'นำอยู่', title: 'OpenAPI', body: 'ใช้งานแล้ว 46% ของ skill ที่ commit และขยับเป็น Team uses เดือนนี้', d: 'M3 17l6-6 4 4 8-8 M15 7h6v6', iconStyle: ic('#EAF2FF', '#1F5BE0') },
+      { label: 'ยังว่าง', title: 'Initiation', body: 'ยังไม่มีทีมไหน commit skill ใน stage นี้', d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12h8', iconStyle: ic('#EEF2F8', '#6B7A90') },
+      { label: 'ต้องติดตาม', title: 'Next', body: 'ทีมใหม่ ใช้งาน 2 จาก 18 skill', d: 'M12 9v4 M12 17h.01 M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', iconStyle: ic('#FFF3DC', '#C77D0A') }
+    ];
+    const avs = ['#DCE9FF','#CFE0FF','#C2D8FF','#B5D0FF','#A9C8FF'];
+    const names = ['VA','OpenAPI','Capybara','SME','Next'];
+    const teams = names.map((n, i) => ({ name: n, initial: n[0], isNew: n === 'Next', avStyle: 'width:32px;height:32px;border-radius:10px;background:' + avs[i] + ';color:#0F2A6B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 auto' }));
+    const plain = (main, sub, delta, dir, bar) => ({
+      main, sub: sub || '', delta: delta || '', hasBar: !!bar,
+      mainStyle: 'font-size:18px;font-weight:700;color:#0F1B2D;',
+      deltaStyle: 'font-size:12px;font-weight:600;color:' + (dir === 'dn' ? '#D93A40' : '#0E8A45') + ';',
+      barStyle: 'height:6px;border-radius:3px;background:#3374F5;width:' + (bar || 0) + '%;'
+    });
+    const pill = (txt, kind) => ({ main: txt, sub: '', delta: '', hasBar: false, deltaStyle: '',
+      mainStyle: 'font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;font-family:Anuphan,sans-serif;' + (kind === 'team' ? 'background:#1F5BE0;color:#fff;' : 'background:#EEF2F8;color:#4A5B73;'), barStyle: '' });
+    const level = (score, max) => { const r = score / max; return r >= .9 ? ['ดีมาก', '#E3F7EB', '#0E8A45'] : r >= .8 ? ['ดี', '#DCE9FF', '#1847B8'] : ['ควรปรับ', '#FFF3DC', '#9A5B00']; };
+    const sat = (score, max) => { const l = level(score, max); return { main: score.toFixed(1), sub: '/ ' + max, delta: l[0], hasBar: false, barStyle: '',
+      mainStyle: 'font-size:18px;font-weight:700;', deltaStyle: 'font-size:11.5px;font-weight:600;font-family:Anuphan,sans-serif;padding:2px 8px;border-radius:999px;background:' + l[1] + ';color:' + l[2] + ';' }; };
+    const metrics = [
+      { label: 'AI Maturity', cells: [pill('Team uses','team'), pill('Team uses','team'), pill('Individual'), pill('Individual'), pill('Individual')] },
+      { label: 'Actual adoption', cells: [plain('50%','3/6','',null,50), plain('65%','13/20','+15','up',65), plain('67%','20/30','+7','up',67), plain('50%','10/20','',null,50), plain('—','','',null,0)] },
+      { label: 'AI Package adoption', cells: [plain('12%','','+2','up',12), plain('20%','','',null,20), plain('6%','','−1','dn',6), plain('3%','','',null,3), plain('5%','','',null,5)] },
+      { label: 'Satisfaction', cells: [sat(3.8,4), sat(3.8,4), sat(3.5,4), sat(4.6,5), sat(4.9,5)] }
+    ];
+    const bins = [
+      ['#EEF2F8', '#7B8AA0'], ['#D9E8FF', '#0F2A6B'], ['#A9C8FF', '#0F2A6B'], ['#4F8DF7', '#FFFFFF'], ['#1A4FD1', '#FFFFFF']
+    ];
+    const cell = (u, c, d) => {
+      if (c == null || c === 0) return { pct: '—', frac: 'ยังไม่ commit', delta: '', style: 'min-height:58px;border-radius:12px;border:1.5px dashed #D3DCE8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9AA7BA;font-size:12px', deltaStyle: '' };
+      const p = Math.round(u / c * 100);
+      const b = p === 0 ? 0 : p < 34 ? 1 : p < 67 ? 2 : p < 100 ? 3 : 4;
+      return { pct: p + '%', frac: u + '/' + c, delta: d ? '+' + d : '', deltaStyle: 'font-size:11px;font-weight:700;background:#fff;color:#0E8A45;border-radius:6px;padding:0 5px;',
+        style: 'min-height:58px;border-radius:12px;background:' + bins[b][0] + ';color:' + bins[b][1] + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px' };
+    };
+    const raw = [
+      ['Initiation','10 skills',[[0,0],[0,0],[0,0],[0,0],[0,0]]],
+      ['Discovery','2 skills',[[2,2],[1,1],[1,1],[1,1],[2,2]]],
+      ['Design','20 skills',[[2,3],[2,6,33],[6,12],[4,5],[0,3]]],
+      ['Development','13 skills',[[2,10],[7,12,8],[15,33],[15,26],[0,10]]],
+      ['Test','6 skills',[[0,0],[0,4],[0,4],[3,3],[0,2]]],
+      ['Deployment','1 skill',[[0,0],[1,1],[0,0],[0,0],[0,1]]]
+    ];
+    const heat = raw.map(r => ({ stage: r[0], skills: r[1], cells: r[2].map(c => cell(c[0], c[1], c[2])) }));
+    return { nav, insights, teams, metrics, heat };
+  }
+}
+</script>
+</body>
+</html>

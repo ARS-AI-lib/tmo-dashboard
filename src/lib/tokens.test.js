@@ -25,7 +25,7 @@ export const CLASS_ALLOW = {
     '.proc', '.r', '.rank', '.rl', '.s', '.sat', '.sep', '.sum', '.t', '.team',
     '.tot', '.up', '.v', '.w', '.warn',
   ],
-  report: ['.on'],
+  report: ['.on', '.cmp'],
   training: [
     '.b', '.badge', '.big', '.cal', '.cals', '.cg', '.cgh', '.d', '.day', '.e',
     '.ft', '.gate', '.grow', '.h', '.hd', '.hl', '.holders', '.k', '.lg', '.n',
@@ -43,7 +43,7 @@ export const CLASS_ALLOW = {
 export const HEX_ALLOW = {
   base: [],
   pages: ['#c2413a', '#fff', '#eef3ff', '#8a5a0c', '#e6f4ec', '#14613f', '#2a54b3', '#fbf1de', '#7a520f'],
-  report: ['#fff', '#2e7d32', '#c62828'],
+  report: [],
   training: ['#fff', '#c3cbe0', '#26304d', '#9aa6c4', '#fbf6ea', '#6d4d0e', '#e9c9c5', '#c2413a'],
   manage: ['#fff', '#c2413a', '#c9d8f8', '#fdf3f2', '#8a6516', '#fdf5f4', '#d9b25a', '#fbf6ea', '#fbfaf4'],
 }

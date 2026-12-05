@@ -4,12 +4,13 @@ import { sdlcBars } from '../lib/sdlcBars.js'
 import { downloadsVM } from '../lib/downloadsVM.js'
 import Delta from '../components/Delta.jsx'
 import KpiRow from '../components/KpiRow.jsx'
-import StatusBar from '../components/StatusBar.jsx'
+import SegmentBar from '../components/SegmentBar.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import NumPair from '../components/NumPair.jsx'
 import '../styles/pages.css'
 
 const diff = (a, b) => (a == null || b == null ? null : a - b)
+const ST_VAR = { ru: '--st-ready', pilot: '--st-pilot', ip: '--st-progress', td: '--st-todo' }
 
 // ไอคอน KPI (stroke path อย่างเดียวตามสไตล์ nav)
 const ICON = {
@@ -20,7 +21,7 @@ const ICON = {
 }
 
 export default function OverviewPage() {
-  const { view, prev, loading, canEdit, isSnapshot, aiSdlcError } = useReport()
+  const { view, prev, loading, isSnapshot, aiSdlcError } = useReport()
   if (loading && !view?.aiSdlc) return <p className="tmo-loading">กำลังโหลด</p>
   if (!view) return <EmptyState title="ยังไม่มี snapshot ในงวดนี้">เลือกงวดอื่นหรือกลับไปที่ล่าสุด</EmptyState>
   if (!view.aiSdlc) {
@@ -36,7 +37,6 @@ export default function OverviewPage() {
   const dl = downloadsVM(view.downloads)
   const pdl = prev ? downloadsVM(prev.downloads) : null
   const fmt = (n) => n.toLocaleString('en-US')
-  const top3Max = dl.top3[0]?.count || 0
   const upd = view.downloads?.updatedBy
 
   const R = 48
@@ -77,57 +77,75 @@ export default function OverviewPage() {
 
       <section className="tmo-status-card">
         <div className="tmo-sh"><h3>สถานะรวม</h3></div>
-        <StatusBar items={vm.statusBar.map((s, i) => ({ ...s, delta: diff(s.count, pv?.statusBar[i].count) }))} />
+        <SegmentBar size="lg" ariaLabel="สัดส่วนสถานะ" segments={vm.statusBar.map((s, i) => ({ key: s.key, label: s.label, value: s.count, colorVar: ST_VAR[s.key], delta: diff(s.count, pv?.statusBar[i].count) }))} />
       </section>
 
       <div className="tmo-cols">
         <section className="tmo-panel tmo-sec tmo-stg" aria-labelledby="tmo-stg-h">
           <div className="tmo-stg-hd">
-            <div>
-              <h3 id="tmo-stg-h">ความคืบหน้าตาม SDLC stage</h3>
-              <div className="tmo-stg-sub">process ตัวอย่างที่ Ready + Pilot สูงสุดในแต่ละ stage</div>
-            </div>
-            <div className="tmo-stg-lg" aria-hidden="true">
-              <span><i className="tmo-stg-sw tmo-stg-ready" />Ready</span>
-              <span><i className="tmo-stg-sw tmo-stg-pilot" />Pilot</span>
-            </div>
+            <h3 id="tmo-stg-h">ความคืบหน้าตาม SDLC stage</h3>
+            <div className="tmo-stg-sub">ความยาวแถบ = จำนวน agent/skill (สเกลเดียวกันทุกแถว) · process ตัวอย่างที่ Ready + Pilot สูงสุด</div>
           </div>
-          {sdlc.groups.length === 0 ? <p className="tmo-meta2">ยังไม่มีข้อมูล stage</p> : sdlc.groups.map((g) => (
-            <div className="tmo-stg-grp" key={g.phase}>
-              <div className="tmo-stg-ph">
-                <span className="tmo-stg-code">{g.code}</span>
-                <span className="tmo-stg-name">{g.phase}</span>
-                <span className="tmo-stg-n">{g.total} รายการ</span>
+          {sdlc.groups.length === 0 ? <p className="tmo-meta2">ยังไม่มีข้อมูล stage</p> : (
+            <>
+              <div className="tmo-stg-sum">
+                <div className="tmo-stg-cap">รวมทุก stage (แถบนี้ = สัดส่วนจากยอดรวม)</div>
+                <SegmentBar height={8} ariaLabel="Ready และ Pilot รวมทุก stage" segments={[
+                  { key: 'ready', label: 'Ready', value: sdlc.totals.ready, colorVar: '--st-ready' },
+                  { key: 'pilot', label: 'Pilot', value: sdlc.totals.pilot, colorVar: '--st-pilot' },
+                ]} />
               </div>
-              <div className="tmo-stg-rows">
-                {g.rows.map((r) => (
-                  <div className="tmo-stg-row" key={`${g.phase}-${r.stage}`}>
-                    <div className="tmo-stg-tx">
-                      <div className="tmo-stg-st">{r.stage}</div>
-                      <div className="tmo-stg-pr" title={r.process}>{r.process || 'ยังไม่มี process ที่ Ready หรือ Pilot'}</div>
-                    </div>
+              <div className="tmo-stg-grp tmo-stg-scale" aria-hidden="true">
+                <div className="tmo-stg-ph" />
+                <div className="tmo-stg-rows">
+                  <div className="tmo-stg-row">
+                    <div className="tmo-stg-tx" />
                     <div className="tmo-stg-val">
-                      <div className="tmo-stg-bar" role="img" aria-label={r.label} title={`Ready ${r.ready} · Pilot ${r.pilot}`}>
-                        {r.readyPct > 0 && <div className="tmo-stg-ready" style={{ width: `${r.readyPct}%` }} />}
-                        {r.pilotPct > 0 && <div className="tmo-stg-pilot" style={{ width: `${r.pilotPct}%` }} />}
-                      </div>
-                      <span className="tmo-stg-num" aria-hidden="true">{r.ready}<span className="tmo-np-sep"> · </span>{r.pilot}</span>
+                      <div className="tmo-stg-ticks"><span>0</span><span>{sdlc.max} รายการ</span></div>
+                      <span className="tmo-stg-num" />
                     </div>
                   </div>
-                ))}
+                </div>
               </div>
-            </div>
-          ))}
+              {sdlc.groups.map((g) => (
+                <div className="tmo-stg-grp" key={g.phase}>
+                  <div className="tmo-stg-ph">
+                    <span className="tmo-stg-code">{g.code}</span>
+                    <span className="tmo-stg-name">{g.phase}</span>
+                    <span className="tmo-stg-n">{g.total} รายการ</span>
+                  </div>
+                  <div className="tmo-stg-rows">
+                    {g.rows.map((r) => (
+                      <div className="tmo-stg-row" key={`${g.phase}-${r.stage}`}>
+                        <div className="tmo-stg-tx">
+                          <div className="tmo-stg-st">{r.stage}</div>
+                          <div className="tmo-stg-pr" title={r.process}>{r.process || 'ยังไม่มี process ที่ Ready หรือ Pilot'}</div>
+                        </div>
+                        <div className="tmo-stg-val">
+                          {r.empty ? <span className="tmo-stg-none">ยังไม่มี</span> : (
+                            <>
+                              <div className="tmo-stg-bar" role="img" aria-label={r.label} title={r.label}>
+                                {r.readyPct > 0 && <div className="tmo-stg-ready" style={{ width: `${r.readyPct}%` }} />}
+                                {r.pilotPct > 0 && <div className="tmo-stg-pilot" style={{ width: `${r.pilotPct}%` }} />}
+                              </div>
+                              <span className="tmo-stg-num" aria-hidden="true">Ready <b>{r.ready}</b><span className="tmo-np-sep"> · </span>Pilot <b>{r.pilot}</b></span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
           {sdlc.deploymentNote && <div className="tmo-stg-note">Deployment นับเป็นส่วนหนึ่งของ Development</div>}
         </section>
 
         <section className="tmo-panel tmo-sec tmo-dl-panel" aria-labelledby="tmo-dl-h">
           <div className="tmo-dl-hd">
-            <div>
-              <h3 id="tmo-dl-h">Portal downloads</h3>
-              <div className="tmo-stg-sub">แยกตาม Area ของรอบนี้</div>
-            </div>
-            {canEdit && <a className="tmo-link" href="#/manage/downloads">แก้ไข</a>}
+            <h3 id="tmo-dl-h">Portal downloads</h3>
+            <div className="tmo-stg-sub">ยอดดาวน์โหลดจาก Portal ของรอบนี้ แยกตาม Area</div>
           </div>
           {dl.top3.length === 0 ? <p className="tmo-meta2">ยังไม่มีข้อมูลดาวน์โหลด</p> : (
             <>
@@ -135,40 +153,33 @@ export default function OverviewPage() {
                 <span className="tmo-dl-total">{fmt(dl.total)}</span><span className="tmo-meta2">ครั้ง</span>
                 {pdl && <Delta value={diff(dl.total, pdl.total)} />}
               </div>
-              <div className="tmo-dl-box">
-                <div className="tmo-dl-cap">Top 3 ยอดดาวน์โหลด</div>
-                <ol className="tmo-dl-top">
-                  {dl.top3.map((d, i) => (
-                    <li key={d.name}>
-                      <div className="tmo-dl-line">
-                        <span className="tmo-dl-rk">{i + 1}</span>
-                        <span className="tmo-dl-nm">
-                          <span className="tmo-dl-name">{d.name}</span>
-                          {d.area && <span className="tmo-dl-area">{d.area}</span>}
-                        </span>
-                        <b>{fmt(d.count)}</b>
-                      </div>
-                      <div className="tmo-dl-track"><i style={{ width: `${top3Max ? (d.count / top3Max) * 100 : 0}%` }} /></div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <div>
-                <div className="tmo-dl-cap">Top 5 Area</div>
-                <ul className="tmo-dl-areas">
-                  {dl.areas.map((a) => (
-                    <li key={a.area}>
-                      <div className="tmo-dl-line">
-                        <span className="tmo-dl-name">{a.area}</span>
-                        <NumPair size="sm" main={fmt(a.total)} sub={`${a.share}%`} label={`${fmt(a.total)} ครั้ง, ${a.share} เปอร์เซ็นต์ของทั้งหมด`} />
-                      </div>
-                      <div className="tmo-dl-track" aria-hidden="true"><i style={{ width: `${a.share}%` }} /></div>
-                      <div className="tmo-dl-best">อันดับ 1: {a.top.name} · {fmt(a.top.count)}</div>
-                    </li>
-                  ))}
-                </ul>
-                {dl.otherAreasCount > 0 && <div className="tmo-meta2 tmo-dl-more">และอีก {dl.otherAreasCount} Area</div>}
-              </div>
+              <div className="tmo-dl-cap">Top 3 รายการ</div>
+              <ol className="tmo-dl-top">
+                {dl.top3.map((d, i) => (
+                  <li key={d.name}>
+                    <span className={`tmo-dl-rk${i === 0 ? ' tmo-dl-rk1' : ''}`} aria-label={`อันดับ ${i + 1}`}>{i + 1}</span>
+                    <span className="tmo-dl-nm">
+                      <span className="tmo-dl-name" title={d.name}>{d.name}</span>
+                      {d.area && <span className="tmo-dl-area">{d.area}</span>}
+                    </span>
+                    <span className="tmo-dl-cnt">{fmt(d.count)}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="tmo-dl-cap">Top 5 Area<span>แถบ = % ของยอดรวม</span></div>
+              <ul className="tmo-dl-areas">
+                {dl.areas.map((a) => (
+                  <li key={a.area}>
+                    <div className="tmo-dl-line">
+                      <span className="tmo-dl-name">{a.area}</span>
+                      <NumPair size="sm" main={fmt(a.total)} sub={`${a.share}%`} label={`${fmt(a.total)} ครั้ง, ${a.share} เปอร์เซ็นต์ของทั้งหมด`} />
+                    </div>
+                    <div className="tmo-dl-share" aria-hidden="true"><i style={{ width: `${a.share}%` }} /></div>
+                    <div className="tmo-dl-best">อันดับ 1 · {a.top.name} · {fmt(a.top.count)}</div>
+                  </li>
+                ))}
+              </ul>
+              {dl.otherAreasCount > 0 && <div className="tmo-meta2 tmo-dl-more">และอีก {dl.otherAreasCount} Area</div>}
               {upd && <div className="tmo-foot">กรอกโดย {String(upd).split('@')[0]}</div>}
             </>
           )}

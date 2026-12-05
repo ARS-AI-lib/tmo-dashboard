@@ -29,8 +29,8 @@ describe('sdlcBars', () => {
   it('all zero gives 0% widths, empty input gives no groups', () => {
     const r = sdlcBars([{ phase: 'DISCOVERY', items: [it2('Discovery', 0, 0, null)] }])
     expect(r.groups[0].rows[0]).toMatchObject({ readyPct: 0, pilotPct: 0, process: '' })
-    expect(sdlcBars([])).toEqual({ groups: [], deploymentNote: false })
-    expect(sdlcBars(undefined)).toEqual({ groups: [], deploymentNote: false })
+    expect(sdlcBars([])).toMatchObject({ groups: [], deploymentNote: false, max: 0 })
+    expect(sdlcBars(undefined)).toMatchObject({ groups: [], deploymentNote: false, max: 0 })
   })
   it('phase emptied by folding is dropped and codes renumber', () => {
     const r = sdlcBars([{ phase: 'DEVELOPMENT', items: [it2('Build', 1, 0)] }, { phase: 'POST DEV', items: [it2('Deployment', 1, 0)] }])
@@ -40,5 +40,12 @@ describe('sdlcBars', () => {
     const r = sdlcBars([{ phase: 'POST DEV', items: [it2('Deployment', 1, 0)] }])
     expect(r.groups[0].phase).toBe('POST DEV')
     expect(r.deploymentNote).toBe(false)
+  })
+  it('exposes the shared scale max and per-phase totals for the scale hint and summary bar', () => {
+    const r = sdlcBars([{ phase: 'A', items: [{ stage: 'x', ru: 3, pilot: 2 }, { stage: 'y', ru: 0, pilot: 0 }] }, { phase: 'B', items: [{ stage: 'z', ru: 1, pilot: 7 }] }])
+    expect(r.max).toBe(8)
+    expect(r.totals).toEqual({ ready: 4, pilot: 9 })
+    expect(r.groups[0].rows[1].empty).toBe(true)
+    expect(r.groups[0].rows[0].empty).toBe(false)
   })
 })

@@ -24,7 +24,6 @@
 .tmo-wtag-batch { background: var(--watch-bg); color: var(--watch-fg); }
 .tmo-warm-pic { position: relative; min-width: 0; }
 .tmo-warm-pic .tmo-img { border-radius: 12px; background: var(--tile-mute); color: var(--tile-mute-fg); }
-.tmo-imgedit { position: absolute; right: 12px; bottom: 12px; background: rgba(255, 255, 255, .92); color: var(--tx); border-radius: 6px; padding: 4px 10px; font-size: 12px; }
 
 /* journey + gate — v2 flex cards */
 .tmo-journey2 { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -99,18 +98,8 @@
 .tmo-cur .v { font-size: 26px; font-weight: 600; color: var(--tx); }
 .tmo-cur .hl { font-weight: 500; color: var(--tx); }
 .tmo-cur .grow { flex: 1; min-width: 220px; }
+.tmo-wprog { margin-top: 8px; }
 .tmo-cur-hl { min-width: 0; max-width: 320px; }
-.tmo-cur .prog { display: flex; gap: 2px; height: 10px; margin-top: 8px; }
-.tmo-cur .prog i { display: block; height: 100%; flex: 0 1 auto; min-width: 2px; }
-.tmo-cur .prog i:first-child { border-radius: 4px 0 0 4px; }
-.tmo-cur .prog i:last-child { border-radius: 0 4px 4px 0; }
-.tmo-cur .prog i:only-child { border-radius: 4px; }
-.tmo-wst-rel { background: var(--st-ready); }
-.tmo-wst-dev { background: var(--st-progress); }
-.tmo-wst-up { background: var(--st-todo); }
-.tmo-wlg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12.5px; color: var(--tx2); }
-.tmo-wlg > span { display: inline-flex; align-items: baseline; gap: 6px; }
-.tmo-wsw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; align-self: center; }
 .tmo-wchip { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; }
 .tmo-wchip-rel { background: var(--ok-bg); color: var(--ok); }
 .tmo-wchip-dev { background: var(--watch-bg); color: var(--watch-fg); }
@@ -172,7 +161,7 @@
 .tmo-cholder .proof { margin-left: auto; width: 52px; height: 38px; border-radius: 8px; border: 1px solid var(--line2); background: var(--sf); display: grid; place-items: center; font: inherit; font-size: 10px; color: var(--tx2); flex: none; cursor: pointer; padding: 0; overflow: hidden; transition: border-color .15s; }
 .tmo-cholder .proof img { width: 100%; height: 100%; object-fit: cover; }
 .tmo-cholder .proof:hover { border-color: var(--accent); }
-.tmo-cholder .proof.none { border-style: dashed; color: var(--accent); background: none; font-size: 11px; }
+.tmo-cholder .proof.none { border-style: dashed; color: var(--mu); background: none; font-size: 10.5px; cursor: default; }
 .tmo-cholder .proof:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tmo-lightbox { border: 0; border-radius: 10px; padding: 0; max-width: min(92vw, 1100px); max-height: 92vh; background: var(--sf); overflow: auto; }
 .tmo-lightbox::backdrop { background: rgba(26, 33, 56, .6); }

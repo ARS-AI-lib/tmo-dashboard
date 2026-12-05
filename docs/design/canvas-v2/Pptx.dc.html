@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>TMO · PPTX (Cover + Overall)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EDF5}
+.num{font-family:'Inter','Anuphan',sans-serif;font-variant-numeric:tabular-nums}
+/* 1 นิ้วของสไลด์ = 72px · ขนาดตัวอักษรในสไลด์คือ pt ตรงๆ */
+.slide{position:relative;width:960px;height:540px;overflow:hidden;box-shadow:0 2px 6px rgba(15,27,45,.14),0 18px 44px rgba(15,27,45,.14);border-radius:2px}
+.slabel{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+.slabel b{font:700 15px 'Anuphan',sans-serif;color:#0F1B2D}
+.slabel span{font:400 12.5px 'Anuphan',sans-serif;color:#8392A8}
+.tcell{box-sizing:border-box;padding:0 6px;display:flex;align-items:center;font:400 9px 'Anuphan',sans-serif;color:#1A2138}
+.thead{background:#EEF1F8;font-weight:700;color:#5B6680}
+.spec{width:960px;box-sizing:border-box;background:#fff;border:1px solid #DDE3F0;border-radius:14px;padding:22px 24px}
+.spec h4{margin:0 0 12px;font:700 14px 'Anuphan',sans-serif;color:#0F1B2D}
+.spec ul{margin:0;padding-left:18px;font:400 13px/1.75 'Anuphan',sans-serif;color:#4A5B73}
+.spec code{font-family:'Inter',monospace;font-size:12px;color:#0F2A6B;background:#F3F6FB;padding:1px 5px;border-radius:4px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+</style>
+</helmet>
+<div style="width:1000px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:34px;font-family:'Anuphan','Inter',sans-serif">
+
+<!-- ══════════════ SLIDE 1 · COVER (ใหม่ ยังไม่มีใน deck ปัจจุบัน) ══════════════ -->
+<div>
+  <div class="slabel"><b>สไลด์ 1 · ปก</b><span>13.33 × 7.5 นิ้ว · เพิ่มใหม่ (deck ปัจจุบันไม่มีหน้าปก เริ่มที่ AI-SDLC เลย)</span></div>
+  <div class="slide" style="background:#0E1F4E">
+    <!-- พื้นไล่สี ขาว → ฟ้า → ม่วง -->
+    <div style="position:absolute;inset:0;background:linear-gradient(122deg,#0E1F4E 0%,#1F5BE0 52%,#6B4FD8 100%)"></div>
+    <!-- แสงส้มจางมุมล่างขวา ใช้เท่าที่จำเป็น -->
+    <div style="position:absolute;width:620px;height:620px;right:-190px;bottom:-300px;border-radius:50%;background:radial-gradient(circle,rgba(245,166,35,.22),rgba(245,166,35,0) 66%)"></div>
+    <!-- เส้นกราฟจาง สื่อ SDLC -->
+    <svg style="position:absolute;inset:0;width:960px;height:540px;opacity:.16" viewBox="0 0 960 540" fill="none">
+      <path d="M0 400 L160 400 L160 330 L330 330 L330 250 L520 250 L520 176 L700 176 L700 118 L960 118" stroke="#fff" stroke-width="2"/>
+      <g fill="#fff">
+        <circle cx="160" cy="400" r="5"/><circle cx="330" cy="330" r="5"/><circle cx="520" cy="250" r="5"/><circle cx="700" cy="176" r="5"/>
+      </g>
+    </svg>
+
+    <!-- โลโก้ + ชื่อระบบ -->
+    <div style="position:absolute;left:43px;top:43px;display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:8px;box-sizing:border-box">
+        <span style="width:4px;height:8px;background:#fff;border-radius:2px;opacity:.7"></span>
+        <span style="width:4px;height:13px;background:#fff;border-radius:2px;opacity:.85"></span>
+        <span style="width:4px;height:18px;background:#fff;border-radius:2px"></span>
+      </div>
+      <div style="color:#fff"><div style="font-size:14px;font-weight:700;line-height:1.1">TMO Performance Dashboard</div><div style="font-size:10.5px;opacity:.72;margin-top:2px">wolfy-tmo.web.app</div></div>
+    </div>
+
+    <!-- หัวปก -->
+    <div style="position:absolute;left:43px;top:150px;width:600px">
+      <div style="color:#B9D3FF;font-size:11px;font-weight:700;letter-spacing:2px">AI-SDLC ADOPTION REPORT</div>
+      <div style="color:#fff;font-size:46px;font-weight:700;line-height:1.12;margin-top:12px">รายงานผลการดำเนินงาน<br>Transformation Management Office</div>
+      <div style="width:56px;height:4px;border-radius:2px;background:#F5A623;margin-top:22px"></div>
+      <div style="color:rgba(255,255,255,.86);font-size:13px;line-height:1.7;margin-top:20px;max-width:52ch">สรุปความคืบหน้าการนำ AI มาใช้ตลอดวงจรพัฒนาซอฟต์แวร์ ผลการ Pilot ทีม การอบรม AI Roadmap และ certificate ที่ทีมได้รับ</div>
+    </div>
+
+    <!-- งวดรายงาน + แถบม่วงเมื่อเทียบรอบ -->
+    <div style="position:absolute;left:43px;bottom:78px;display:flex;align-items:center;gap:10px">
+      <div style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:9px 15px;color:#fff">
+        <div style="font-size:9.5px;opacity:.72">งวดรายงาน</div>
+        <div style="font-size:15px;font-weight:700;margin-top:2px">พฤศจิกายน 2569</div>
+      </div>
+      <div style="background:rgba(214,203,250,.22);border:1px solid rgba(214,203,250,.55);border-radius:10px;padding:9px 15px;color:#fff">
+        <div style="font-size:9.5px;color:#D6CBFA">เปรียบเทียบกับ</div>
+        <div style="font-size:15px;font-weight:700;margin-top:2px">ตุลาคม 2569</div>
+      </div>
+      <div style="color:rgba(255,255,255,.7);font-size:10.5px;line-height:1.5;max-width:20ch">สร้างจากข้อมูล ณ 5 ธ.ค. 2569 09:12 น.</div>
+    </div>
+
+    <!-- สารบัญสไลด์ (เป็นลำดับจริง จึงใช้ตัวเลขกำกับได้) -->
+    <div style="position:absolute;right:43px;top:150px;width:270px;display:flex;flex-direction:column;gap:9px">
+      <div style="color:#B9D3FF;font-size:10px;font-weight:700;margin-bottom:2px">เนื้อหาในเอกสารนี้</div>
+      <sc-for list="{{toc}}" as="t" hint-placeholder-count="8">
+        <div style="display:flex;align-items:baseline;gap:10px;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:7px">
+          <span class="num" style="color:rgba(255,255,255,.5);font-size:10px;width:16px;flex:0 0 auto">{{t.no}}</span>
+          <span style="color:#fff;font-size:12px;font-weight:500;flex:1">{{t.label}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- footer -->
+    <div style="position:absolute;left:43px;bottom:32px;right:43px;display:flex;justify-content:space-between;color:rgba(255,255,255,.55);font-size:9px">
+      <span>จัดทำโดย Transformation Management Office</span>
+      <span class="num">1 / 9</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SLIDE 2 · OVERALL ══════════════ -->
+<div>
+  <div class="slabel"><b>สไลด์ 2 · ภาพรวม AI-SDLC</b><span>แก้คอลัมน์ Phase ไม่ให้ซ้ำ (rowSpan) และรวม Deployment ไว้ใน Development</span></div>
+  <div class="slide" style="background:#F4F6FB">
+    <!-- frame: eyebrow / title / accent rule / lede -->
+    <div style="position:absolute;left:43px;top:27px;width:873px;color:#3B6FE0;font-size:10px;font-weight:700;letter-spacing:2px">AI AGENT LIBRARY · SDLC AI ADOPTION</div>
+    <div style="position:absolute;left:43px;top:45px;width:873px;height:49px;display:flex;align-items:center;font-size:28px;font-weight:700;color:#1A2138">AI - SDLC</div>
+    <div style="position:absolute;left:43px;top:96px;width:43px;height:4px;background:linear-gradient(90deg,#3B6FE0,#6B4FD8)"></div>
+    <div style="position:absolute;left:43px;top:105px;width:873px;font-size:12px;color:#5B6680;line-height:1.5">ความก้าวหน้าการนำ AI Agent มาใช้ตลอดวงจรพัฒนาซอฟต์แวร์ · 31% ของรายการอยู่ในระดับ Pilot ขึ้นไป (44 จาก 144)</div>
+
+    <!-- KPI row · y1.85in h1.05in -->
+    <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+      <div style="{{k.box}}">
+        <div style="font-size:10px;color:#5B6680;padding:0 11px;margin-top:7px">{{k.label}}</div>
+        <div style="padding:0 11px;margin-top:4px;display:flex;align-items:baseline;gap:5px">
+          <span class="num" style="{{k.valStyle}}">{{k.value}}</span>
+          <sc-if value="{{k.hasUnit}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;color:#5B6680">{{k.unit}}</span></sc-if>
+          <sc-if value="{{k.hasDelta}}" hint-placeholder-val="{{false}}"><span class="num" style="font-size:11px;font-weight:700;{{k.deltaColor}}">{{k.delta}}</span></sc-if>
+        </div>
+        <sc-if value="{{k.hasCaption}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:11px;right:11px;bottom:7px;font-size:9px;color:#66718C">{{k.caption}}</div></sc-if>
+      </div>
+    </sc-for>
+
+    <!-- สถานะรวม -->
+    <div style="position:absolute;left:43px;top:220px;font-size:12px;font-weight:700;color:#1A2138">สถานะรวม</div>
+    <div style="position:absolute;left:43px;top:241px;width:873px;height:22px;display:flex">
+      <sc-for list="{{bar}}" as="b" hint-placeholder-count="4"><div style="{{b.style}}"></div></sc-for>
+    </div>
+    <div style="position:absolute;left:43px;top:275px;width:873px;display:flex">
+      <sc-for list="{{legend}}" as="l" hint-placeholder-count="4">
+        <div style="flex:1;display:flex;align-items:center;gap:6px">
+          <span style="width:10px;height:10px;background:{{l.color}};flex:0 0 auto"></span>
+          <span style="font-size:11px;color:#5B6680">{{l.label}}</span>
+          <span class="num" style="font-size:11px;font-weight:700;color:#1A2138">{{l.count}}</span>
+          <span class="num" style="font-size:9px;color:#66718C">({{l.pct}}%)</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- ตาม SDLC Stage · Phase merge ด้วย rowSpan -->
+    <div style="position:absolute;left:43px;top:306px;font-size:12px;font-weight:700;color:#1A2138">ตาม SDLC Stage</div>
+    <div style="position:absolute;left:43px;top:328px;width:547px;background:#fff;border:0.5px solid #E8ECF5;box-sizing:border-box">
+      <!-- header -->
+      <div style="display:flex;height:19px;border-bottom:0.5px solid #E8ECF5">
+        <div class="tcell thead" style="flex:0 0 101px">Phase</div>
+        <div class="tcell thead" style="flex:0 0 158px">Stage</div>
+        <div class="tcell thead" style="flex:1">Process ตัวอย่าง</div>
+        <div class="tcell thead" style="flex:0 0 47px;justify-content:flex-end">Ready</div>
+        <div class="tcell thead" style="flex:0 0 47px;justify-content:flex-end">Pilot</div>
+      </div>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;border-bottom:0.5px solid #E8ECF5">
+          <!-- เซลล์ Phase ครอบทุกแถวของกลุ่ม (rowSpan) -->
+          <div style="flex:0 0 101px;box-sizing:border-box;padding:0 8px;border-right:0.5px solid #E8ECF5;background:#F7F9FD;display:flex;flex-direction:column;justify-content:center;gap:2px">
+            <span class="num" style="font-size:8px;font-weight:700;color:#98A6BD">{{g.code}}</span>
+            <span style="font-size:9.5px;font-weight:700;color:#3B6FE0;line-height:1.2">{{g.phase}}</span>
+            <span class="num" style="font-size:8px;color:#66718C">{{g.total}} รายการ</span>
+          </div>
+          <div style="flex:1;min-width:0">
+            <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;height:22px;border-bottom:0.5px solid #F1F4FA">
+                <div class="tcell" style="flex:0 0 158px;font-weight:600">{{r.stage}}</div>
+                <div class="tcell" style="flex:1;color:#5B6680;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{r.process}}</div>
+                <div class="tcell num" style="flex:0 0 47px;justify-content:flex-end;font-weight:700;color:#15803d">{{r.ru}}</div>
+                <div class="tcell num" style="flex:0 0 47px;justify-content:flex-end;font-weight:700;color:#4a6fa5">{{r.pilot}}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      <div style="padding:5px 8px;font-size:8px;color:#66718C">Deployment นับเป็นส่วนหนึ่งของ Development</div>
+    </div>
+
+    <!-- Portal Downloads -->
+    <div style="position:absolute;left:612px;top:306px;width:305px;display:flex;align-items:baseline;gap:10px">
+      <span style="font-size:12px;font-weight:700;color:#1A2138">Portal Downloads</span>
+      <span class="num" style="font-size:10px;color:#5B6680">12,480 ครั้ง</span>
+    </div>
+    <div style="position:absolute;left:612px;top:328px;width:305px;background:#fff;border:0.5px solid #E8ECF5;box-sizing:border-box">
+      <div style="display:flex;height:19px;border-bottom:0.5px solid #E8ECF5">
+        <div class="tcell thead" style="flex:0 0 29px;justify-content:center">#</div>
+        <div class="tcell thead" style="flex:1">Skill / Agent</div>
+        <div class="tcell thead" style="flex:0 0 79px;justify-content:flex-end">Downloads</div>
+      </div>
+      <sc-for list="{{downloads}}" as="d" hint-placeholder-count="5">
+        <div style="display:flex;height:22px;border-bottom:0.5px solid #F1F4FA">
+          <div class="tcell num" style="flex:0 0 29px;justify-content:center;color:#66718C">{{d.no}}</div>
+          <div class="tcell" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{d.name}}</div>
+          <div class="tcell num" style="flex:0 0 79px;justify-content:flex-end;font-weight:700">{{d.count}}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- footer + slide number -->
+    <div style="position:absolute;left:43px;bottom:22px;width:648px;font-size:9px;color:#66718C">TMO Performance Dashboard · งวด พ.ย. 2569 · เทียบกับ ต.ค. 2569</div>
+    <div style="position:absolute;right:43px;bottom:22px;width:58px;text-align:right;font-size:9px;color:#66718C" class="num">2 / 9</div>
+  </div>
+</div>
+
+<!-- ══════════════ SPEC ══════════════ -->
+<div class="spec">
+  <h4>สิ่งที่ต้องแก้ในโค้ด export</h4>
+  <ul>
+    <li><b>เพิ่มสไลด์ปก</b> ยังไม่มีใน <code>src/export/pptx.js</code> (ปัจจุบันเริ่มที่ overview) · เพิ่ม id <code>cover</code> เป็นแผ่นแรก ไล่พื้น <code>#0E1F4E → #3B6FE0 → #6B4FD8</code> พร้อมสารบัญ 8 หน้า · pptxgenjs ไล่สีได้ด้วย <code>fill: { type: 'gradient' }</code> ถ้าเวอร์ชันรองรับ ไม่อย่างนั้นใช้แถบสีซ้อนกัน 3 ชั้น</li>
+    <li><b>Phase ไม่ซ้ำ</b> ใน <code>slides/overview.js:42</code> ตอนนี้ส่ง <code>i === 0 ? ph.phase : ''</code> ทำให้คอลัมน์ Phase เป็นเซลล์ว่างซ้ำกัน ให้เปลี่ยนเป็นเซลล์เดียวที่มี <code>rowSpan: ph.items.length</code> (pptxgenjs รองรับใน options ของ cell)</li>
+    <li><b>Deployment รวมใน Development</b> ที่ join ใน <code>src/lib/viewModels.js</code> (overviewVM) ไม่ใช่ที่สไลด์อย่างเดียว ต้องแก้จุดเดียวแล้วหน้าเว็บกับ PPTX ตรงกันทั้งคู่</li>
+    <li><b>สีสถานะ</b> <code>theme.js</code> <code>C.ready/pilot/progress/todo</code> เปลี่ยนเป็นชุดเดียวกับ AI Agent Library: <span class="sw" style="background:#9ca3af"></span>To Do <code>#9ca3af</code> · <span class="sw" style="background:#f5a623"></span>In Progress <code>#f5a623</code> · <span class="sw" style="background:#4a6fa5"></span>Pilot <code>#4a6fa5</code> · <span class="sw" style="background:#15803d"></span>Ready <code>#15803d</code> · ตัวเลข Ready/Pilot ในตารางข้างบนใช้สีเดียวกันนี้แล้ว</li>
+    <li><b>สีม่วง</b> ใช้ 2 บทบาทเท่านั้น คือเป็นสีรองของแบรนด์ (แถบใต้หัวข้อ, gradient ปก, โลโก้) และเป็น identity ของการเทียบรอบ (กล่อง "เปรียบเทียบกับ", ตัวเลขส่วนต่าง) ห้ามใช้เป็นสีของชุดข้อมูล</li>
+    <li><b>สีส้ม</b> ใช้เท่าที่จำเป็น: แถบสั้นใต้หัวข้อปก, สีของสถานะ In Progress, และพื้น/ตัวอักษรของสิ่งที่ต้องติดตามเท่านั้น</li>
+    <li><b>ฟอนต์</b> <code>FONT = 'IBM Plex Sans Thai'</code> คงไว้ก่อน เพราะเครื่องผู้รับไฟล์อาจไม่มี Anuphan ติดตั้ง ถ้าจะเปลี่ยนฟอนต์เป็น Anuphan ต้องฝังฟอนต์ไปกับไฟล์หรือยอมรับ fallback</li>
+    <li><b>กฎพื้น 7pt</b> ทุก <code>addText</code> ผ่าน <code>minPt</code> อยู่แล้ว ตัวเลขเล็กสุดในหน้านี้คือ 8pt (รหัส phase) ยังไม่ต่ำกว่าพื้น</li>
+  </ul>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1000,"height":1780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const toc = [
+      'ภาพรวม AI-SDLC', 'ผลการ Pilot ทีม', 'Training · ภาพรวม', 'Training · ตารางเรียน',
+      'Wolfy Roadmap', 'TMO Roadmap', 'AI Certificate', 'ภาคผนวก'
+    ].map((label, i) => ({ no: String(i + 2).padStart(2, '0'), label }));
+
+    // 1 นิ้ว = 72px · y 1.85in = 133px, สูง 1.05in = 76px
+    const kbox = 'position:absolute;top:133px;height:76px;box-sizing:border-box;background:#fff;border:0.75px solid #DDE3F0;border-radius:5px;';
+    const kpi = (o, box) => ({
+      ...o, box, unit: o.unit || '', caption: o.caption || '', delta: o.delta || '',
+      hasUnit: !!o.unit, hasCaption: !!o.caption, hasDelta: !!o.delta,
+      deltaColor: 'color:#1F8A5B;'
+    });
+    const kpis = [
+      kpi({ label: 'AI Agents', value: '96', delta: '+6' }, kbox + 'left:43px;width:205px;'),
+      kpi({ label: 'Skills', value: '48', delta: '+3' }, kbox + 'left:261px;width:205px;'),
+      kpi({ label: 'Processes covered', value: '34', delta: '+2', caption: 'มี agent อย่างน้อย 1 ตัว จาก 57 process' }, kbox + 'left:479px;width:205px;'),
+      kpi({ label: 'Pilot ขึ้นไป', value: '31', unit: '%', delta: '+4', caption: '44 จาก 144 รายการ' }, kbox + 'left:697px;width:219px;background:#EEF3FF;border-color:#9DB9F2;')
+    ].map(k => ({ ...k, valStyle: 'font-size:22px;font-weight:700;color:' + (k.label === 'Pilot ขึ้นไป' ? '#3B6FE0' : '#1A2138') + ';' }));
+
+    // แถบสถานะรวม: กว้างตามสัดส่วนของ 144 รายการ
+    const col = { ru: '#15803d', pilot: '#4a6fa5', ip: '#f5a623', td: '#9ca3af' };
+    const counts = [['td', 'To Do', 40], ['ip', 'In Progress', 60], ['pilot', 'Pilot', 15], ['ru', 'Ready', 29]];
+    const total = counts.reduce((a, c) => a + c[2], 0);
+    const bar = counts.map(c => ({ style: 'height:100%;background:' + col[c[0]] + ';width:' + (c[2] / total * 100).toFixed(2) + '%;border-right:1px solid #fff;' }));
+    const legend = counts.map(c => ({ color: col[c[0]], label: c[1], count: c[2], pct: Math.round(c[2] / total * 100) }));
+
+    const mk = (stage, process, ru, pilot) => ({ stage, process, ru, pilot });
+    const groups = [
+      { code: '01', phase: 'DISCOVERY', rows: [mk('Initiation', 'Deep Research & Benchmark', 0, 1), mk('Discovery', 'Requirement Gathering', 5, 1)] },
+      { code: '02', phase: 'DEVELOPMENT', rows: [mk('Design', 'High-level Design', 6, 1), mk('Build', 'Development Support', 5, 1), mk('Test', 'Test Case Development', 11, 10), mk('Deployment', 'Runbook Development', 2, 0)] },
+      { code: '03', phase: 'POST DEV', rows: [mk('Post Dev', 'Capacity Monitoring', 0, 1)] }
+    ].map(g => ({ ...g, total: g.rows.reduce((a, r) => a + r.ru + r.pilot, 0) }));
+
+    const downloads = [
+      ['Code Review Assistant', '3,120'], ['Test Case Generator', '2,486'], ['Requirement Parser', '1,940'],
+      ['Runbook Writer', '1,305'], ['API Doc Builder', '872']
+    ].map((d, i) => ({ no: i + 1, name: d[0], count: d[1] }));
+
+    return { toc, kpis, bar, legend, groups, downloads };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>TMO · Design language v2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F6FB}
+.num{font-family:'Inter','Anuphan',sans-serif;font-variant-numeric:tabular-nums}
+.card{background:#fff;border:1px solid #E6ECF4;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(15,27,45,.04),0 10px 28px rgba(31,91,224,.05)}
+.lbl{font-size:12px;font-weight:600;color:#8392A8;margin-bottom:12px}
+.note{margin:0;padding-left:18px;font-size:13px;color:#4A5B73;line-height:1.8}
+</style>
+</helmet>
+<div style="min-height:1200px;background:#F3F6FB;font-family:'Anuphan','Inter',sans-serif;color:#0F1B2D;padding:40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+    <div>
+      <div style="font-size:13px;color:#8392A8;margin-bottom:4px">Design language · v2 (แก้ตามคอมเมนต์ 6 ข้อ)</div>
+      <h1 style="margin:0;font-size:30px;font-weight:700">Data Studio × Calm Clarity</h1>
+    </div>
+    <div style="font-size:14px;color:#4A5B73;max-width:560px;line-height:1.65">ขาวนำ ฟ้าเป็นสีหลักของข้อมูล เพิ่มม่วงเป็น identity ของแบรนด์และการเทียบรอบ ส้มใช้เท่าที่จำเป็น สีความหมาย 3 อย่างคงเดิม และทุกสีมีตัวเลขหรือคำกำกับเสมอ</div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:16px">
+
+    <!-- 1 status legend -->
+    <section class="card" style="flex:1.35 1 520px">
+      <div class="lbl">1 · สถานะความคืบหน้า (ใช้ชุดสีเดียวกับ AI Agent Library ทั้งเว็บและ PPTX)</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <sc-for list="{{ramp}}" as="r" hint-placeholder-count="4">
+          <div style="flex:1 1 112px">
+            <div style="{{r.chip}}"></div>
+            <div style="font-size:14px;font-weight:600;margin-top:10px">{{r.name}}</div>
+            <div class="num" style="font-size:12px;color:#8392A8">{{r.hex}}</div>
+            <div style="font-size:12px;color:#4A5B73;margin-top:2px">{{r.use}}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top:16px;background:#FFF9F1;border:1px dashed #E3B98A;border-radius:12px;padding:12px 14px;font-size:12.5px;color:#7A5320;line-height:1.65">เลิกใช้ฟ้าไล่เฉดเดียวแบบ v1 เพราะ In Progress กับ Pilot แยกกันยากบนจอโปรเจกเตอร์ ตอนนี้ใช้ 4 สี 4 hue ตามที่ทีมคุ้นจาก AI Agent Library อยู่แล้ว</div>
+      <div class="lbl" style="margin-top:24px">ความหนาแน่น (heatmap, แถบ adoption) ยังไล่เฉดฟ้าเดียว เพราะเป็นปริมาณ ไม่ใช่สถานะ</div>
+      <div style="display:flex;gap:4px"><sc-for list="{{heat}}" as="h" hint-placeholder-count="5"><div style="{{h.style}}">{{h.label}}</div></sc-for></div>
+    </section>
+
+    <!-- 2 brand + purple -->
+    <section class="card" style="flex:1 1 380px">
+      <div class="lbl">2 · สีม่วงและส้ม (เพิ่มเข้ามาแก้ความ "น้ำเงินไปหมด")</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{brand}}" as="b" hint-placeholder-count="6">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="{{b.chip}}"></span>
+            <div style="flex:1"><div style="font-size:13.5px;font-weight:600">{{b.name}}</div><div style="font-size:12.5px;color:#4A5B73;line-height:1.55">{{b.use}}</div></div>
+            <span class="num" style="font-size:12px;color:#8392A8">{{b.hex}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div class="lbl" style="margin-top:24px">กฎ</div>
+      <ul class="note">
+        <li>ม่วง = identity ของโหมดเทียบรอบและรอบที่บันทึกไว้ (snapshot) ทำให้เห็นทันทีว่ากำลังดูข้อมูลย้อนหลัง ไม่ใช่ข้อมูลสด</li>
+        <li>ห้ามใช้ม่วงเป็นสีของชุดข้อมูลหรือกราฟ</li>
+        <li>ส้มใช้ได้ 3 ที่เท่านั้น: สี In Progress, สิ่งที่ "ต้องติดตาม", และแถบ/แสงสั้นๆ บนพื้นไล่สี ห้ามใช้เป็น series หรือสีพื้นการ์ดใหญ่</li>
+      </ul>
+    </section>
+
+    <!-- 3 semantic -->
+    <section class="card" style="flex:1 1 340px">
+      <div class="lbl">3 · สีความหมาย (สงวนไว้ 3 อย่าง ไม่เปลี่ยนจาก v1)</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{semantic}}" as="s" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:14px">
+            <span style="{{s.pill}}">{{s.sample}}</span>
+            <div><div style="font-size:14px;font-weight:600">{{s.name}}</div><div style="font-size:12.5px;color:#4A5B73">{{s.use}}</div></div>
+          </div>
+        </sc-for>
+      </div>
+      <div class="lbl" style="margin-top:24px">กฎ</div>
+      <ul class="note">
+        <li>สีไม่ใช่สัญญาณเดียว มีตัวเลข คำ หรือไอคอนกำกับเสมอ</li>
+        <li>ตัวหนังสือใช้สีหมึก ไม่ใช้สีของ series</li>
+        <li>เขียวแดงใช้กับส่วนต่างและสถานะเท่านั้น ไม่ใช้ตกแต่ง</li>
+      </ul>
+    </section>
+
+    <!-- 4 gradients -->
+    <section class="card" style="flex:1.2 1 420px">
+      <div class="lbl">4 · การไล่สี (ขาว ฟ้า ม่วง แซมส้มได้นิดหน่อย)</div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <sc-for list="{{gradients}}" as="g" hint-placeholder-count="4">
+          <div>
+            <div style="{{g.style}}"></div>
+            <div style="display:flex;justify-content:space-between;gap:12px;margin-top:8px"><span style="font-size:13px;font-weight:600">{{g.name}}</span><span style="font-size:12.5px;color:#4A5B73">{{g.use}}</span></div>
+          </div>
+        </sc-for>
+      </div>
+      <ul class="note" style="margin-top:18px"><li>ใช้กับพื้นการ์ด hero และโลโก้เท่านั้น การ์ดข้อมูลทั่วไปยังเป็นขาวล้วน</li><li>มุมไล่ 120 ถึง 155 องศา เริ่มจากขาวเสมอ เพื่อให้ตัวหนังสือซ้ายบนยังอ่านง่าย</li></ul>
+    </section>
+
+    <!-- 5 neutrals -->
+    <section class="card" style="flex:1 1 340px">
+      <div class="lbl">5 · โทนขาว เทา และเส้น</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{neutrals}}" as="n" hint-placeholder-count="8">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="{{n.chip}}"></span>
+            <span style="font-size:13px;font-weight:600;width:92px">{{n.name}}</span>
+            <span class="num" style="font-size:12px;color:#8392A8;width:62px">{{n.hex}}</span>
+            <span style="font-size:12.5px;color:#4A5B73">{{n.use}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- 6 type -->
+    <section class="card" style="flex:1 1 340px">
+      <div class="lbl">6 · ตัวอักษร: Anuphan (ไทย) + Inter (ตัวเลข)</div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div><span class="num" style="font-size:56px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#0F2A6B">60<span style="color:#6B4FD8;font-size:28px">%</span></span><div style="font-size:12px;color:#8392A8">Display · Inter 700 · 56/1</div></div>
+        <div><div style="font-size:30px;font-weight:700;line-height:1.2">ภาพรวม AI-SDLC</div><div style="font-size:12px;color:#8392A8">H1 · Anuphan 700 · 30</div></div>
+        <div><div style="font-size:16px;font-weight:700">ความคืบหน้าตาม SDLC stage</div><div style="font-size:12px;color:#8392A8">H3 · 16 / 700</div></div>
+        <div><div style="font-size:14px;color:#4A5B73;line-height:1.6">เนื้อหาปกติใช้ 14px ความสูงบรรทัด 1.6 อ่านสบาย ไม่ใส่ letter-spacing กับภาษาไทย</div><div style="font-size:12px;color:#8392A8">Body · 14 / 400</div></div>
+      </div>
+    </section>
+
+    <!-- 7 components -->
+    <section class="card" style="flex:2 1 560px">
+      <div class="lbl">7 · องค์ประกอบหลัก</div>
+      <div style="display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:#8392A8">ปุ่ม</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button style="height:42px;padding:0 20px;border-radius:12px;border:0;background:#1F5BE0;color:#fff;font:600 14px Anuphan,sans-serif;box-shadow:0 6px 16px rgba(31,91,224,.26)">หลัก</button>
+            <button style="height:42px;padding:0 20px;border-radius:12px;border:1px solid #E6ECF4;background:#fff;color:#0F1B2D;font:500 14px Anuphan,sans-serif">รอง</button>
+            <button style="height:42px;padding:0 20px;border-radius:12px;border:1px solid #D6CBFA;background:#F5F1FE;color:#4C31A8;font:600 14px Anuphan,sans-serif">โหมดเทียบรอบ</button>
+            <button style="height:42px;padding:0 14px;border-radius:12px;border:0;background:transparent;color:#1F5BE0;font:600 14px Anuphan,sans-serif">ข้อความ</button>
+          </div></div>
+
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:#8392A8">เลือกรอบรายงาน (สด / เทียบรอบ)</span>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;background:#F3F6FB;border-radius:12px;padding:4px;gap:2px;width:max-content"><span style="height:32px;padding:0 13px;border-radius:9px;background:#fff;color:#1F5BE0;font:600 13px Anuphan,sans-serif;display:flex;align-items:center;box-shadow:0 1px 2px rgba(15,27,45,.10)">เดือน</span><span style="height:32px;padding:0 13px;color:#4A5B73;font:500 13px Anuphan,sans-serif;display:flex;align-items:center">ไตรมาส</span><span style="height:32px;padding:0 13px;color:#4A5B73;font:500 13px Anuphan,sans-serif;display:flex;align-items:center">ปี</span></div>
+            <div style="display:flex;background:#F5F1FE;border-radius:12px;padding:4px;gap:2px;width:max-content"><span style="height:32px;padding:0 13px;border-radius:9px;color:#5A4B78;font:500 13px Anuphan,sans-serif;display:flex;align-items:center">เดือน</span><span style="height:32px;padding:0 13px;border-radius:9px;background:#fff;color:#4C31A8;font:600 13px Anuphan,sans-serif;display:flex;align-items:center;box-shadow:0 1px 2px rgba(84,49,160,.16)">ไตรมาส</span><span style="height:32px;padding:0 13px;color:#5A4B78;font:500 13px Anuphan,sans-serif;display:flex;align-items:center">ปี</span></div>
+          </div></div>
+
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:#8392A8">ป้ายและส่วนต่าง</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <span style="background:#EFEAFD;color:#4C31A8;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px">ใหม่</span>
+            <span style="background:#DCE9FF;color:#1847B8;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px">นำร่อง</span>
+            <span class="num" style="background:#E3F7EB;color:#0E8A45;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px">+15</span>
+            <span class="num" style="background:#FDE8E9;color:#D93A40;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px">−3</span>
+            <span style="background:#FFF3DC;color:#9A5B00;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px">ควรปรับ</span>
+          </div></div>
+
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:#8392A8">ช่องกรอก (ปกติ / ผิดพลาด / อ่านอย่างเดียว)</span>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input value="13" class="num" style="width:88px;height:42px;border:1px solid #D9E2EE;border-radius:12px;padding:0 14px;font-size:14px">
+            <input value="14" class="num" style="width:88px;height:42px;border:1px solid #D93A40;background:#FFF6F6;border-radius:12px;padding:0 14px;font-size:14px">
+            <input value="12" class="num" readonly style="width:88px;height:42px;border:1px solid #E6D9F7;background:#F5F1FE;color:#5A4B78;border-radius:12px;padding:0 14px;font-size:14px">
+          </div></div>
+      </div>
+
+      <div class="lbl" style="margin-top:24px">ไอคอน: Lucide เส้น 1.75px ขนาด 18 ถึง 22 อยู่ในพื้นสีอ่อน (ฟ้า ม่วง หรือเหลืองอ่อนตามความหมายของการ์ด) ไม่มี emoji และไม่มีไอคอนวาดมือ</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <sc-for list="{{icons}}" as="i" hint-placeholder-count="9">
+          <div style="width:44px;height:44px;border-radius:14px;background:{{i.bg}};color:{{i.fg}};display:flex;align-items:center;justify-content:center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{i.d}}"/></svg>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- 8 spacing -->
+    <section class="card" style="flex:1 1 340px">
+      <div class="lbl">8 · ระยะ มุม เงา และตาราง</div>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:#4A5B73">
+        <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:20px;background:#fff;border:1px solid #E6ECF4;box-shadow:0 10px 28px rgba(31,91,224,.08);flex:0 0 auto"></span>การ์ด · มุม 20 · เงานุ่มโทนฟ้า · padding 24</div>
+        <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:32px;border-radius:12px;background:#EAF2FF;flex:0 0 auto"></span>ปุ่มและช่องกรอก · มุม 12 · สูง 42</div>
+        <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:24px;border-radius:999px;background:#DCE9FF;flex:0 0 auto"></span>ป้าย · มุมเต็ม</div>
+        <div style="display:flex;align-items:center;gap:12px"><span class="num" style="width:44px;font-weight:600;color:#1F5BE0;flex:0 0 auto">8 · 16 · 24</span>ระยะฐาน 8px ช่องระหว่างการ์ด 16px</div>
+        <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:center"><span style="width:22px;height:22px;background:#F7F9FC;border:1px solid #E6ECF4"></span></span>ตาราง · หัวพื้น <span class="num" style="margin:0 3px">#F7F9FC</span> เส้น 1px ไม่มีแถบสีขอบซ้าย</div>
+      </div>
+      <div class="lbl" style="margin-top:24px">คอลัมน์ที่ซ้ำกันให้ merge</div>
+      <div style="font-size:12.5px;color:#4A5B73;line-height:1.7">คอลัมน์ Phase ในตารางความคืบหน้าใช้เซลล์เดียวครอบหลายแถว (rowSpan) พร้อมรหัสและยอดรวม ไม่พิมพ์ชื่อ phase ซ้ำทุกแถว และ Deployment ถูกรวมไว้ใน Development ทั้งหน้าเว็บ ตาราง manage และสไลด์ PPTX</div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // ชุดสีเดียวกับ agent-library/src/lib/status.js ST_DEF
+    const chip = c => 'height:56px;border-radius:14px;background:' + c + ';';
+    const ramp = [
+      { name: 'To Do', hex: '#9ca3af', use: 'ยังไม่เริ่ม', chip: chip('#9ca3af') },
+      { name: 'In Progress', hex: '#f5a623', use: 'กำลังพัฒนา', chip: chip('#f5a623') },
+      { name: 'Pilot', hex: '#4a6fa5', use: 'ทดลองใช้จริง', chip: chip('#4a6fa5') },
+      { name: 'Ready', hex: '#15803d', use: 'พร้อมใช้งาน', chip: chip('#15803d') }
+    ];
+
+    const hs = [['#EEF2F8', '#7B8AA0', '0%'], ['#D9E8FF', '#0F2A6B', '1–33'], ['#A9C8FF', '#0F2A6B', '34–66'], ['#4F8DF7', '#fff', '67–99'], ['#1A4FD1', '#fff', '100']];
+    const heat = hs.map(h => ({ label: h[2], style: 'flex:1;height:44px;border-radius:10px;background:' + h[0] + ';color:' + h[1] + ';font:600 12px Inter,sans-serif;display:flex;align-items:center;justify-content:center;' }));
+
+    const bc = c => 'width:36px;height:36px;border-radius:10px;border:1px solid #E6ECF4;background:' + c + ';flex:0 0 auto;';
+    const brand = [
+      { name: 'ม่วงหลัก', hex: '#6B4FD8', use: 'แถบใต้หัวข้อ ปลาย gradient โลโก้', chip: bc('#6B4FD8') },
+      { name: 'ม่วงเข้ม', hex: '#4C31A8', use: 'ตัวหนังสือบนพื้นม่วงอ่อน', chip: bc('#4C31A8') },
+      { name: 'ม่วงอ่อน', hex: '#EFEAFD', use: 'พื้น chip และแท็บในโหมดเทียบรอบ', chip: bc('#EFEAFD') },
+      { name: 'เส้นม่วง', hex: '#E6D9F7', use: 'ขอบแถบรายงานตอนเทียบรอบ', chip: bc('#E6D9F7') },
+      { name: 'ส้ม (น้อย)', hex: '#F5A623', use: 'สถานะ In Progress เท่านั้น', chip: bc('#F5A623') },
+      { name: 'ส้มอ่อน', hex: '#FFF3DC', use: 'พื้นสิ่งที่ต้องติดตาม', chip: bc('#FFF3DC') }
+    ];
+
+    const pill = (bg, fg) => 'min-width:54px;text-align:center;font:600 13px Inter,sans-serif;padding:6px 12px;border-radius:999px;background:' + bg + ';color:' + fg + ';';
+    const semantic = [
+      { name: 'ดีขึ้น / ผ่าน', use: 'ส่วนต่างเพิ่ม ความพึงพอใจ "ดีมาก"', sample: '+15', pill: pill('#E3F7EB', '#0E8A45') },
+      { name: 'แย่ลง / เสี่ยง', use: 'ส่วนต่างลด ข้อผิดพลาดในฟอร์ม', sample: '−3', pill: pill('#FDE8E9', '#D93A40') },
+      { name: 'ต้องติดตาม', use: 'ควรปรับ ทีมที่ยังไม่เริ่มใช้', sample: '!', pill: pill('#FFF3DC', '#9A5B00') }
+    ];
+
+    const gs = 'height:64px;border-radius:14px;border:1px solid #E6ECF4;background:';
+    const gradients = [
+      { name: 'Hero หลัก', use: 'การ์ดหัวหน้ารายงาน', style: gs + 'linear-gradient(155deg,#FFFFFF 0%,#EEF4FF 46%,#F2EDFE 100%)' },
+      { name: 'Hero อุ่น', use: 'การ์ดหัว Training', style: gs + 'linear-gradient(150deg,#FFFFFF 0%,#F1F5FF 52%,#FAF2EA 100%)' },
+      { name: 'ปกสไลด์', use: 'หน้าปก PPTX ตัวหนังสือขาว', style: gs + 'linear-gradient(122deg,#0E1F4E 0%,#1F5BE0 52%,#6B4FD8 100%)' },
+      { name: 'โลโก้', use: 'สี่เหลี่ยม 38px มุม 12', style: gs + 'linear-gradient(145deg,#4F8DF7 0%,#1F5BE0 48%,#6B4FD8 100%)' }
+    ];
+
+    const nc = c => 'width:36px;height:36px;border-radius:10px;border:1px solid #E6ECF4;background:' + c + ';flex:0 0 auto;';
+    const neutrals = [
+      { name: 'พื้นหลังแอป', hex: '#F3F6FB', use: 'ด้านหลังการ์ด', chip: nc('#F3F6FB') },
+      { name: 'พื้นผิว', hex: '#FFFFFF', use: 'การ์ด แถบข้าง', chip: nc('#FFFFFF') },
+      { name: 'พื้นตารางหัว', hex: '#F7F9FC', use: 'หัวตาราง แถวกางออก', chip: nc('#F7F9FC') },
+      { name: 'เส้นแบ่ง', hex: '#E6ECF4', use: 'ขอบบาง', chip: nc('#E6ECF4') },
+      { name: 'เส้นช่องกรอก', hex: '#D9E2EE', use: 'ขอบ input ปุ่มรอง', chip: nc('#D9E2EE') },
+      { name: 'ตัวหนังสือรอง', hex: '#4A5B73', use: 'คำอธิบาย', chip: nc('#4A5B73') },
+      { name: 'ตัวหนังสือจาง', hex: '#8392A8', use: 'ป้ายกำกับ', chip: nc('#8392A8') },
+      { name: 'หมึก', hex: '#0F1B2D', use: 'หัวข้อ ตัวเลข', chip: nc('#0F1B2D') },
+      { name: 'primary', hex: '#1F5BE0', use: 'ปุ่มหลัก ลิงก์ nav ที่เลือก', chip: nc('#1F5BE0') }
+    ];
+
+    const icons = [
+      ['M4 4h7v7H4z M13 4h7v4h-7z M13 10h7v10h-7z M4 13h7v7H4z', '#EAF2FF', '#1F5BE0'],
+      ['M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', '#EAF2FF', '#1F5BE0'],
+      ['M22 10 12 5 2 10l10 5 10-5z M6 12v5c3 2 9 2 12 0v-5', '#EFEAFD', '#6B4FD8'],
+      ['M5 19c1-4 3-6 7-8 M15 9l-6 6 M14 4c4 0 6 2 6 6-1 4-4 7-9 9l-6-6c2-5 5-8 9-9z', '#EAF2FF', '#1F5BE0'],
+      ['M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14', '#EAF2FF', '#1F5BE0'],
+      ['M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.2 13.9 7 22l5-3 5 3-1.2-8.1', '#FFF3DC', '#9A5B00'],
+      ['M12 3v12 M7 10l5 5 5-5 M4 21h16', '#EFEAFD', '#6B4FD8'],
+      ['M12 6v6l4 2 M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', '#EFEAFD', '#6B4FD8'],
+      ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5', '#EAF2FF', '#1F5BE0']
+    ].map(i => ({ d: i[0], bg: i[1], fg: i[2] }));
+
+    return { ramp, heat, brand, semantic, gradients, neutrals, icons };
+  }
+}
+</script>
+</body>
+</html>

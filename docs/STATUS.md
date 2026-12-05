@@ -32,7 +32,13 @@
 - Repo ตั้งเป็น Public (ไม่มี secret ใน repo) ตัดสินใจเปลี่ยนเป็น Private ได้ที่ Settings
 - Minor ที่เลื่อนไว้ ดู `.superpowers/sdd/.../progress.md` (git-ignored) สรุปหลัก: a11y ของ heatmap, ขอบเขตบนของ totalBatches, snapshot ไม่มี retention
 
-## 5. Design Redesign (กำลังทำ)
+## 5. Design Redesign v2 (deploy แล้ว 2026-12-05)
+
+**สถานะ:** ทิศทาง v2 (canvas-v2, 7 บอร์ด; PPTX ยังไม่ปรับตาม design ใหม่ เลื่อนตามคำสั่งผู้ใช้) implement ครบ 9 task ตามแผน `docs/superpowers/plans/2026-12-04-tmo-redesign-v2.md` รีวิวแล้วแก้ 7 จุดสำคัญ (CSS class ชนกัน, รูป journey หาย, sign-out บนมือถือ, contrast, table semantics, letter-spacing ภาษาไทย) merge เข้า main แล้ว
+
+**ที่ผู้ใช้ควรตัดสินใจ:** สีม่วง/ลาเวนเดอร์ที่ยังปรากฏในโหมดล่าสุด (`--grad-hero`, `--grad-cert`, ป้ายโลโก้, ช่อง readonly) ตามแผนเดิม · `--mu` ใกล้ `--tx2` มากขึ้นหลังปรับ contrast
+
+### ประวัติแนวทางแรก (v1, อ้างอิงเท่านั้น)
 **โจทย์:** ออกแบบใหม่ทั้งเว็บ ดูทันสมัย ไม่รก สีสื่อความหมายและเป็นมาตรฐานเดียวกันทั้งเว็บ โทนขาว ฟ้า เทา ใช้ graphics/icon ได้แต่ไม่ล้น ไม่ให้เหมือนงาน default ของ AI
 
 **ทิศทางที่ผู้ใช้เลือก:** **B (Data Studio, แผงข้อมูลแบบ bento) เป็นแกนหลัก + A (Calm Clarity, ขาวสะอาด)**

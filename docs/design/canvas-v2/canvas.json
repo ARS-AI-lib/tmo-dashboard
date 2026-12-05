@@ -1,0 +1,22 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-04T18:00:00Z" },
+  "title": "TMO Dashboard Redesign v2",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1200, "title": "1 · ภาพรวม AI-SDLC", "expand": "fill" },
+    "Pilot.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 1200, "title": "2 · ผลการ Pilot (โหมดเทียบรอบ)", "expand": "fill" },
+    "Training.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 1240, "title": "3 · Training ภาพรวม", "expand": "fill" },
+    "Certificate.dc.html": { "x": 0, "y": 1360, "w": 1440, "h": 1200, "title": "4 · AI Certificate", "expand": "fill" },
+    "Manage.dc.html": { "x": 1520, "y": 1360, "w": 1440, "h": 1180, "title": "5 · จัดการข้อมูล (Pilot Teams)", "expand": "fill" },
+    "Pptx.dc.html": { "x": 3040, "y": 1360, "w": 1000, "h": 1780, "title": "6 · สไลด์ PPTX ปก + ภาพรวม", "expand": "fill" },
+    "System.dc.html": { "x": 4120, "y": 1360, "w": 1440, "h": 1200, "title": "7 · Design language v2", "expand": "fill" }
+  },
+  "order": ["Main.dc.html", "Pilot.dc.html", "Training.dc.html", "Certificate.dc.html", "Manage.dc.html", "Pptx.dc.html", "System.dc.html"],
+  "notes": {
+    "title": { "x": 0, "y": -300, "text": "TMO Dashboard · Redesign v2 (แก้ตามคอมเมนต์ 6 ข้อ: เพิ่มม่วงและส้มแบบจำกัด · gradient หลายสี · legend ตาม AI Agent Library · merge คอลัมน์ Phase รวม Deployment ใน Development · เพิ่มหน้า Training และ AI Certificate · เพิ่มสไลด์ PPTX)", "kind": "title1", "maxW": 5560 },
+    "legend": { "x": 0, "y": -180, "text": "ม่วง = โหมดเทียบรอบและรอบที่บันทึกไว้ (identity) ไม่ใช่สีของข้อมูล · ส้ม = สถานะ In Progress และสิ่งที่ต้องติดตามเท่านั้น · สีความร้อนยังไล่เฉดฟ้า", "kind": "text", "maxW": 2960 }
+  },
+  "designSystems": []
+}

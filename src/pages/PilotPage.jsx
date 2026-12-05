@@ -3,9 +3,10 @@ import { pilotVM } from '../lib/viewModels.js'
 import Delta from '../components/Delta.jsx'
 import Heatmap, { HeatLegend } from '../components/Heatmap.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import NumPair from '../components/NumPair.jsx'
+import { SAT_WORD } from '../lib/satLabel.js'
 import '../styles/pages.css'
 
-const SAT_WORD = { good: 'ดีมาก', ok: 'ดี', warn: 'ควรปรับ' }
 const short = (v) => (v ? v.replace(/ uses$/, '') : '—')
 const LV = (v) => (v === 'Team uses' ? 'team' : 'ind')
 const initial = (name) => (name ? name.trim().charAt(0) : '?')
@@ -57,7 +58,7 @@ export default function PilotPage() {
   const cmpLabel = cmpSnap?.label ?? null
   const vm = pilotVM(view.pilot, prev?.pilot ?? null)
   const { teams } = vm
-  const gridStyle = { gridTemplateColumns: `200px repeat(${teams.length}, minmax(124px, 1fr))` }
+  const gridStyle = { gridTemplateColumns: `var(--tmo-lab-w, 200px) repeat(${teams.length}, minmax(124px, 1fr))` }
 
   return (
     <div className="tmo-pg">
@@ -102,11 +103,10 @@ export default function PilotPage() {
                   {t.actual ? (
                     <>
                       <div className="tmo-val-line">
-                        <span className="tmo-adopt-main">{t.actual.pct}%</span>
-                        <span className="tmo-adopt-sub">{t.actual.used}/{t.actual.total}</span>
+                        <NumPair main={`${t.actual.pct}%`} sub={`${t.actual.used}/${t.actual.total}`} label={`${t.actual.pct} เปอร์เซ็นต์, ใช้ ${t.actual.used} จาก ${t.actual.total}`} />
                         {t.actual.delta != null && <span className="tmo-dchip"><Delta value={t.actual.delta} /></span>}
                       </div>
-                      <div className="tmo-adopt-bar"><i style={{ width: `${Math.min(100, t.actual.pct)}%` }} /></div>
+                      <div className="tmo-adopt-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, t.actual.pct))}%` }} /></div>
                     </>
                   ) : <span className="tmo-off">ยังไม่มีข้อมูล</span>}
                 </div>
@@ -118,10 +118,13 @@ export default function PilotPage() {
               {teams.map((t) => (
                 <div className="tmo-tg-cell" role="cell" key={t.id}>
                   {t.packagePct == null ? <span className="tmo-off">ยังไม่มีข้อมูล</span> : (
-                    <div className="tmo-val-line">
-                      <span className="tmo-adopt-main">{t.packagePct}%</span>
-                      {t.packageDelta != null && <span className="tmo-dchip"><Delta value={t.packageDelta} /></span>}
-                    </div>
+                    <>
+                      <div className="tmo-val-line">
+                        <NumPair main={`${t.packagePct}%`} label={`${t.packagePct} เปอร์เซ็นต์`} />
+                        {t.packageDelta != null && <span className="tmo-dchip"><Delta value={t.packageDelta} /></span>}
+                      </div>
+                      <div className="tmo-adopt-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, t.packagePct))}%` }} /></div>
+                    </>
                   )}
                 </div>
               ))}

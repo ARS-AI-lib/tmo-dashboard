@@ -24,7 +24,7 @@ function Cell({ c, team, stage, tot, onTip }) {
     >
       {c.bin === 'na' ? (
         <>
-          <span>—</span>
+          <span aria-hidden="true">—</span>
           <small>ยังไม่ commit</small>
         </>
       ) : (
@@ -59,7 +59,9 @@ export default function Heatmap({ teams, heat, totals }) {
   const [tip, setTip] = useState(null)
   return (
     <div className="tmo-hmwrap">
-      <div className="tmo-hm" style={{ gridTemplateColumns: `200px repeat(${teams.length}, minmax(124px, 1fr))` }}>
+      <div className="tmo-hm" style={{ gridTemplateColumns: `var(--tmo-lab-w, 200px) repeat(${teams.length}, minmax(124px, 1fr))` }}>
+        <div className="tmo-hm-corner" aria-hidden="true" />
+        {teams.map((t) => <div key={`h-${t.id}`} className="tmo-hm-colh" title={t.name}>{t.name}</div>)}
         {heat.map((r) => [
           <div key={`${r.stage}-l`} className="rl">{r.stage}<small>{r.totalSkills} skills ใน library</small></div>,
           ...r.cells.map((c, i) => <Cell key={`${r.stage}-${c.teamId}`} c={c} team={teams[i].name} stage={r.stage} onTip={setTip} />),

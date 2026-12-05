@@ -62,10 +62,12 @@ export default function PilotPage() {
 
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow tmo-eyebrow-en">AI Adoption Coaching · By Team</div>
-      <h1 className="tmo-h1">ผลการ Pilot ด้วย AI Library</h1>
-      <div className="tmo-rule" />
-      <p className="tmo-lede">{title}{cmpLabel ? ` เทียบกับ ${cmpLabel}` : ''} · {teams.length} ทีม</p>
+      <header className="tmo-pghead">
+        <div className="tmo-eyebrow tmo-eyebrow-en">AI Adoption Coaching · By Team</div>
+        <h1 className="tmo-h1">ผลการ Pilot ด้วย AI Library</h1>
+        <div className="tmo-rule" />
+        <p className="tmo-lede">{title}{cmpLabel ? ` เทียบกับ ${cmpLabel}` : ''} · {teams.length} ทีม</p>
+      </header>
       <Summary s={vm.summary} />
 
       <section className="tmo-panel">

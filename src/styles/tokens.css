@@ -51,7 +51,7 @@
   --lh-body: 1.5; --lh-head: 1.3; --lh-num: 1.2;
   --fw-reg: 400; --fw-med: 500; --fw-semi: 600; --fw-bold: 700;
   /* geometry */
-  --r-card: 20px; --r-ctl: 12px; --r-pill: 999px; --h-ctl: 40px; --gap: 16px;
+  --r-card: 20px; --r-ctl: 12px; --r-pill: 999px; --h-ctl: 40px; --gap: 16px; --gap-sec: 24px;
   --shadow-card: 0 1px 2px rgba(15,27,45,.04), 0 10px 28px rgba(31,91,224,.05);
   --shadow-primary: 0 6px 16px rgba(31,91,224,.26);
   --shadow-rbar: 0 10px 28px rgba(84,49,160,.06);

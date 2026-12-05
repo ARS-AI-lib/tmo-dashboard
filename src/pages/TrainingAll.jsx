@@ -42,9 +42,11 @@ export default function TrainingAll({ training, prevTraining }) {
   const k = vm.kpis
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow tmo-eyebrow-en">Training & Community</div>
-      <h1 className="tmo-h1">ทุก program</h1>
-      <div className="tmo-rule" />
+      <header className="tmo-pghead">
+        <div className="tmo-eyebrow tmo-eyebrow-en">Training & Community</div>
+        <h1 className="tmo-h1">ทุก program</h1>
+        <div className="tmo-rule" />
+      </header>
       <KpiRow items={[
         { label: 'Programs', value: k.programs, delta: diff(k.programs, pv?.kpis.programs) },
         { label: 'Sessions', value: k.sessions, delta: diff(k.sessions, pv?.kpis.sessions) },

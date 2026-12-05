@@ -76,10 +76,12 @@ export default function CertificatesPage() {
 
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow tmo-eyebrow-en">Certificate</div>
-      <h1 className="tmo-h1">AI Certificate</h1>
-      <div className="tmo-rule" />
-      <p className="tmo-lede">พนักงานที่ได้รับ certificate ด้าน AI{vm.byProvider.length ? ` จาก ${vm.byProvider.map((p) => p.provider).filter(Boolean).join(' และ ')}` : ''}</p>
+      <header className="tmo-pghead">
+        <div className="tmo-eyebrow tmo-eyebrow-en">Certificate</div>
+        <h1 className="tmo-h1">AI Certificate</h1>
+        <div className="tmo-rule" />
+        <p className="tmo-lede">พนักงานที่ได้รับ certificate ด้าน AI{vm.byProvider.length ? ` จาก ${vm.byProvider.map((p) => p.provider).filter(Boolean).join(' และ ')}` : ''}</p>
+      </header>
 
       <section className="tmo-panel tmo-csum" aria-label="สรุป certificate">
         <div className="tmo-csum-cell">

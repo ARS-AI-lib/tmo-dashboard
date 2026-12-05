@@ -1,5 +1,11 @@
 /* Dashboard pages. Class prefix .tmo-; tokens come from tokens.css / base.css. */
-.tmo-pg { max-width: 1160px; margin: 0 auto; padding: 8px 0 32px; font-variant-numeric: tabular-nums; }
+/* ทุกหน้ารายงาน: คอลัมน์เดียว ระยะห่างระหว่างบล็อกบนสุดทุกใบ = --gap-sec (ไม่ใช้ margin เฉพาะจุด) */
+.tmo-pg { max-width: 1160px; margin: 0 auto; padding: 8px 0 32px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: var(--gap-sec); }
+.tmo-pg > * { min-width: 0; }
+.tmo-pg > .tmo-foot, .tmo-ov > .tmo-foot { margin-top: 0; }
+.tmo-pghead { display: block; }
+.tmo-pghead .tmo-lede { margin-bottom: 0; }
+.tmo-pghead > .tmo-rule:last-child { margin-bottom: 0; }
 .tmo-loading { color: var(--tx2); text-align: center; padding: 40px 0; }
 .tmo-eyebrow { font-size: var(--fs-2xs); color: var(--accent); font-weight: var(--fw-semi); }
 /* tracking/uppercase ใช้เฉพาะข้อความอังกฤษคงที่ ห้ามใช้กับข้อความที่ผู้ใช้กรอก (อาจเป็นไทย) */
@@ -27,7 +33,7 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-delta.note { margin: 4px 0 0; }
 
 /* Overview — v2 */
-.tmo-ov { display: flex; flex-direction: column; gap: var(--gap); }
+.tmo-ov { display: flex; flex-direction: column; gap: var(--gap-sec); }
 .tmo-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--grad-hero); border-radius: var(--r-card); padding: 28px; box-shadow: var(--shadow-card); }
 .tmo-hero-tx { min-width: 0; }
 .tmo-hero .tmo-lede { margin: 10px 0 0; }
@@ -57,7 +63,8 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-sgb-bar i:last-child { border-radius: 0 4px 4px 0; }
 .tmo-sgb-bar i:only-child { border-radius: 4px; }
 .tmo-sgb-bar i:hover, .tmo-sgb-bar i:focus-visible { filter: brightness(1.12); outline: none; box-shadow: 0 0 0 2px var(--sf), 0 0 0 3.5px var(--tx2); }
-.tmo-sgb-lg { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px 20px; margin-top: 12px; }
+.tmo-sgb-lg { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; }
+.tmo-sgb-lg > .tmo-sgb-item { flex: 1 1 140px; }
 .tmo-sgb-lg-al { display: block; position: relative; }
 .tmo-sgb-lg-al .tmo-sgb-item { position: absolute; width: max-content; }
 .tmo-sgb-item { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -84,7 +91,7 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 
 .tmo-cols { display: grid; grid-template-columns: 1.9fr 1fr; gap: var(--gap); }
 
-/* SDLC stage progress: แถบ Ready + Pilot บนสเกลจำนวนเดียวกันทุกแถว (ไม่มีราง) */
+/* SDLC stage progress: แถบของแต่ละแถวเต็ม 100% ของคอลัมน์แถบ แบ่ง Ready : Pilot ตามสัดส่วนของแถวนั้นเอง */
 .tmo-stg { display: flex; flex-direction: column; padding: 24px; }
 .tmo-stg-hd, .tmo-dl-hd { margin-bottom: 14px; }
 .tmo-stg-hd h3, .tmo-dl-hd h3 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--tx); }
@@ -105,8 +112,10 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-stg-pr { font-size: var(--fs-sm); color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tmo-stg-val { flex: 0 0 300px; display: flex; align-items: center; gap: 12px; }
 .tmo-stg-bar { flex: 1; display: flex; gap: 2px; height: 8px; min-width: 0; }
-.tmo-stg-bar > div { height: 8px; min-width: 2px; }
+.tmo-stg-bar > div { height: 8px; min-width: 2px; flex: 1 1 0; }
+.tmo-stg-bar > div:first-child { border-radius: 4px 0 0 4px; }
 .tmo-stg-bar > div:last-child { border-radius: 0 4px 4px 0; }
+.tmo-stg-bar > div:only-child { border-radius: 4px; }
 .tmo-stg-ready { background: var(--st-ready); }
 .tmo-stg-pilot { background: var(--st-pilot); }
 .tmo-stg-num { flex: 0 0 128px; font-size: var(--fs-xs); color: var(--mu); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -146,7 +155,7 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-ntag { font-size: var(--fs-2xs); color: var(--h2); border: 1px solid var(--h2); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; font-weight: var(--fw-semi); }
 
 /* Pilot — v2: insight tiles + team grid */
-.tmo-insights { display: flex; flex-wrap: wrap; gap: var(--gap); margin: 0 0 28px; }
+.tmo-insights { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .tmo-insight { flex: 1 1 260px; min-width: 0; display: flex; gap: 16px; align-items: flex-start; background: var(--sf); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 20px; }
 .tmo-insight-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; }
 .tmo-ic-leader { background: var(--accent-soft); color: var(--accent); }
@@ -222,6 +231,7 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 
 @media (max-width: 860px) {
   .tmo-kpi-row { grid-template-columns: 1fr 1fr; }
+  .tmo-kpi-row > .tmo-kpi-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .tmo-cols { grid-template-columns: 1fr; }
   .tmo-hero { flex-direction: column; align-items: flex-start; gap: 18px; }
   .tmo-donut { align-self: flex-end; }

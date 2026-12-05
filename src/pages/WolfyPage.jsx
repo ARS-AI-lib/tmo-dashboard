@@ -27,9 +27,11 @@ export default function WolfyPage() {
 
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow tmo-eyebrow-en">Wolfy · AI SmartFlow</div>
-      <h1 className="tmo-h1">Wolfy Roadmap</h1>
-      <div className="tmo-rule" />
+      <header className="tmo-pghead">
+        <div className="tmo-eyebrow tmo-eyebrow-en">Wolfy · AI SmartFlow</div>
+        <h1 className="tmo-h1">Wolfy Roadmap</h1>
+        <div className="tmo-rule" />
+      </header>
       <div className="tmo-panel tmo-cur">
         <div><span className="tmo-lbl2">เวอร์ชันปัจจุบัน</span><div className="v">{current.version || '—'}</div></div>
         <div className="tmo-cur-hl"><span className="tmo-lbl2">ไฮไลต์รอบนี้</span><div className="hl">{current.highlight || '—'}</div></div>

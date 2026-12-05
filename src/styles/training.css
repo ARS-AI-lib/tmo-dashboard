@@ -1,6 +1,5 @@
 /* Training, Wolfy, TMO Roadmap, Certificate pages. Class prefix .tmo-; tokens from tokens.css. */
 .tmo-pg.wide { max-width: 1240px; }
-.tmo-gap { margin-top: 32px; }
 
 /* training view switch (context bar) — v2 pill toggle + program ctl */
 .tmo-tctx { display: flex; align-items: center; gap: 16px; padding: 0 0 14px; margin: -8px 0 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -12,7 +11,7 @@
 .tmo-selwrap { display: inline-flex; }
 
 /* training overview — v2 warm hero */
-.tmo-warm { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: center; background: var(--grad-warm); border-radius: var(--r-card); padding: 28px; box-shadow: var(--shadow-card); margin-bottom: 20px; }
+.tmo-warm { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: center; background: var(--grad-warm); border-radius: var(--r-card); padding: 28px; box-shadow: var(--shadow-card); }
 .tmo-warm-tx { min-width: 0; }
 .tmo-warm .tmo-eyebrow { color: var(--accent); }
 .tmo-warm .tmo-h1 { font-size: var(--fs-display); color: var(--tx); margin: 6px 0 0; }
@@ -26,8 +25,10 @@
 .tmo-warm-pic .tmo-img { border-radius: 12px; background: var(--tile-mute); color: var(--tile-mute-fg); }
 
 /* journey + gate — v2 flex cards */
-.tmo-journey2 { display: flex; flex-wrap: wrap; gap: 16px; }
-.tmo-jstep { flex: 1 1 200px; min-width: 0; max-width: 260px; padding: 16px; background: var(--sf); border: 1px solid var(--line); box-shadow: var(--shadow-card); border-radius: var(--r-ctl); display: flex; flex-direction: column; }
+.tmo-jsec > .tmo-sh { margin-bottom: 16px; }
+/* แถวเต็มความกว้างเสมอ: flex-grow ให้การ์ด N ใบ (รวม gate) แบ่งความกว้างเท่ากัน, ความสูงเท่ากันด้วย stretch */
+.tmo-journey2 { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.tmo-jstep { flex: 1 1 200px; min-width: 0; padding: 16px; background: var(--sf); border: 1px solid var(--line); box-shadow: var(--shadow-card); border-radius: var(--r-ctl); display: flex; flex-direction: column; }
 .tmo-jstep .tmo-img { margin-top: 12px; border-radius: 8px; background: var(--tile-mute); }
 .tmo-jstep-hd { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tmo-jstep-no { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--sf); background: var(--accent); font-variant-numeric: tabular-nums; }
@@ -37,7 +38,7 @@
 .tmo-jstep p { margin: 0; font-size: var(--fs-xs); color: var(--tx2); flex: 1; }
 .tmo-jstep-k { margin-top: 10px; font-size: var(--fs-xs); color: var(--tx2); }
 .tmo-jstep-k b { color: var(--tx); font-weight: var(--fw-semi); }
-.tmo-gate { flex: 0 0 190px; padding: 14px; background: var(--gate-bg); border: 1.5px dashed var(--gate-line); border-radius: var(--r-ctl); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tmo-gate { flex: 1 1 200px; padding: 14px; background: var(--gate-bg); border: 1.5px dashed var(--gate-line); border-radius: var(--r-ctl); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tmo-gate-ic { width: 34px; height: 34px; border-radius: 10px; background: var(--watch-bg); color: var(--watch-fg); display: grid; place-items: center; }
 .tmo-gate-t { font-size: var(--fs-2xs); font-weight: var(--fw-semi); color: var(--watch-fg); text-transform: none; margin-top: 2px; }
 .tmo-gate-title { font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--tx); }
@@ -45,10 +46,10 @@
 
 /* schedule slide — v2 skin */
 .tmo-slidebox { aspect-ratio: 16 / 9; background: var(--sf); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 24px; display: flex; flex-direction: column; }
-.tmo-slidebox + .tmo-slidebox { margin-top: 20px; }
 .tmo-slidebox .top { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
 .tmo-slidebox .ttl { font-size: var(--fs-xl); font-weight: var(--fw-bold); margin-top: 4px; }
-.tmo-slidebox .cals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 28px; flex: 1; margin-top: 14px; align-content: start; }
+.tmo-slidebox .cals { display: flex; flex-wrap: wrap; gap: 14px 28px; flex: 1; margin-top: 14px; align-content: start; }
+.tmo-slidebox .cals > .cal { flex: 1 1 calc((100% - 56px) / 3); min-width: 0; }
 .tmo-slidebox .cal h5 { margin: 0 0 6px; font-size: var(--fs-sm); display: flex; justify-content: space-between; }
 .tmo-slidebox .cal h5 span { color: var(--tx2); font-weight: var(--fw-reg); font-size: var(--fs-xs); }
 .tmo-slidebox .cg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
@@ -75,7 +76,8 @@
 .tmo-slidebox .sfoot b { color: var(--tx); font-weight: var(--fw-semi); }
 
 /* all programs */
-.tmo-pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
+.tmo-pcards { display: flex; flex-wrap: wrap; gap: var(--gap-sec); }
+.tmo-pcards > .tmo-pcard { flex: 1 1 280px; }
 .tmo-pcard { background: var(--sf); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 20px 22px; display: flex; flex-direction: column; min-width: 0; }
 .tmo-pcard-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .tmo-pcard h3 { margin: 0; font-size: var(--fs-lg); min-width: 0; }
@@ -94,7 +96,7 @@
 .tmo-pcard dd small { font-size: var(--fs-xs); color: var(--tx2); font-weight: var(--fw-med); }
 
 /* wolfy */
-.tmo-cur { display: flex; gap: 28px; align-items: center; padding: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+.tmo-cur { display: flex; gap: 28px; align-items: center; padding: 20px; flex-wrap: wrap; }
 .tmo-cur .v { font-size: var(--fs-num); font-weight: var(--fw-semi); color: var(--tx); }
 .tmo-cur .hl { font-weight: var(--fw-med); color: var(--tx); }
 .tmo-cur .grow { flex: 1; min-width: 220px; }
@@ -128,7 +130,7 @@
 .tmo-rmfig figcaption { margin-top: 12px; color: var(--tx2); font-size: var(--fs-sm); }
 
 /* certificates: summary panel (ช่องแบ่งภายใน) + กลุ่มเต็มความกว้าง + holder เป็นการ์ดเล็กใน grid */
-.tmo-csum { display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; margin-bottom: 20px; }
+.tmo-csum { display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; }
 .tmo-csum-cell { padding: 20px 24px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .tmo-csum-cell + .tmo-csum-cell { border-left: 1px solid var(--line2); }
 .tmo-csum .tmo-kpi-val { font-size: var(--fs-num); }
@@ -140,7 +142,7 @@
 .tmo-csum-pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); }
 .tmo-csum-proof { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tmo-csum-meter { max-width: none; }
-.tmo-certs { display: flex; flex-direction: column; gap: 20px; }
+.tmo-certs { display: flex; flex-direction: column; gap: var(--gap-sec); }
 .tmo-cgrp { background: var(--sf); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; min-width: 0; box-shadow: var(--shadow-card); }
 .tmo-cgrp .cgh { display: flex; align-items: center; gap: 14px; padding: 18px 24px; border-bottom: 1px solid var(--line2); }
 .tmo-cgrp .badge { width: 44px; height: 44px; border-radius: 13px; border: 1px solid var(--line2); background: var(--sf); display: grid; place-items: center; font-size: var(--fs-2xs); font-weight: var(--fw-semi); color: var(--tx2); flex: none; overflow: hidden; }
@@ -149,7 +151,8 @@
 .tmo-cgrp .cgh .tmo-meta2 { display: block; }
 .tmo-cgrp .cgh .n { margin-left: auto; font-size: var(--fs-num); font-weight: var(--fw-bold); color: var(--tx); font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 4px; }
 .tmo-cgrp .cgh .n small { font-size: var(--fs-sm); font-weight: var(--fw-med); color: var(--tx2); }
-.tmo-cgrp .holders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 20px 20px; }
+.tmo-cgrp .holders { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px 20px 20px; }
+.tmo-cgrp .holders > .tmo-cholder { flex: 1 1 260px; }
 .tmo-cholder { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line2); border-radius: var(--r-ctl); background: var(--sf); min-width: 0; }
 .tmo-cholder-tx { min-width: 0; flex: 1; }
 .tmo-cholder .pic { width: 38px; height: 38px; border-radius: 50%; background: var(--tile-mute); display: grid; place-items: center; font-weight: var(--fw-semi); color: var(--ink-deep); font-size: var(--fs-sm); flex: none; border: 1px solid var(--line); overflow: hidden; }
@@ -176,21 +179,18 @@
   .tmo-warm-pic { max-width: 420px; }
   .tmo-warm { padding: 22px; }
   .tmo-slidebox { aspect-ratio: auto; padding: 20px 16px; }
-  .tmo-slidebox .cals { grid-template-columns: 1fr 1fr; gap: 14px 16px; }
-}
-@media (max-width: 1100px) {
-  .tmo-cgrp .holders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tmo-slidebox .cals { gap: 14px 16px; }
+  .tmo-slidebox .cals > .cal { flex-basis: calc((100% - 16px) / 2); }
 }
 @media (max-width: 860px) {
   .tmo-csum { grid-template-columns: 1fr; }
   .tmo-csum-cell + .tmo-csum-cell { border-left: 0; border-top: 1px solid var(--line2); }
 }
 @media (max-width: 560px) {
-  .tmo-cgrp .holders { grid-template-columns: 1fr; padding: 12px; }
+  .tmo-cgrp .holders { padding: 12px; }
   .tmo-cgrp .cgh { padding: 16px; }
-  .tmo-jstep { max-width: none; flex-basis: 100%; }
-  .tmo-gate { flex-basis: 100%; }
+  .tmo-jstep, .tmo-gate { flex-basis: 100%; }
 }
 @media (max-width: 560px) {
-  .tmo-slidebox .cals { grid-template-columns: 1fr; }
+  .tmo-slidebox .cals > .cal { flex-basis: 100%; }
 }

@@ -57,42 +57,44 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays 
           },
       ]} />
 
-      <div className="tmo-sh tmo-gap"><h3>Learning journey</h3></div>
-      {vm.journey.length === 0 && !vm.gate ? (
-        <EmptyState title="ยังไม่มี learning journey">เพิ่มขั้นตอนได้ที่หน้าจัดการข้อมูล</EmptyState>
-      ) : (
-        <div className="tmo-journey2">
-          {vm.journey.map((j) => (
-            <div className="tmo-jstep" key={j.id}>
-              <div className="tmo-jstep-hd">
-                <span className="tmo-jstep-no" aria-label={`ขั้นที่ ${j.stepNo}`}>{j.stepNo}</span>
-                {j.phase && <span className="tmo-jstep-ph">{j.phase}</span>}
-                {formatIcon(j.format) && (
-                  <span className="tmo-jstep-ic">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={formatIcon(j.format)} /></svg>
-                  </span>
-                )}
+      <section className="tmo-jsec" aria-label="Learning journey">
+        <div className="tmo-sh"><h3>Learning journey</h3></div>
+        {vm.journey.length === 0 && !vm.gate ? (
+          <EmptyState title="ยังไม่มี learning journey">เพิ่มขั้นตอนได้ที่หน้าจัดการข้อมูล</EmptyState>
+        ) : (
+          <div className="tmo-journey2">
+            {vm.journey.map((j) => (
+              <div className="tmo-jstep" key={j.id}>
+                <div className="tmo-jstep-hd">
+                  <span className="tmo-jstep-no" aria-label={`ขั้นที่ ${j.stepNo}`}>{j.stepNo}</span>
+                  {j.phase && <span className="tmo-jstep-ph">{j.phase}</span>}
+                  {formatIcon(j.format) && (
+                    <span className="tmo-jstep-ic">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={formatIcon(j.format)} /></svg>
+                    </span>
+                  )}
+                </div>
+                {j.image?.storagePath && <ImageSlot image={j.image} aspect="16 / 9" alt={`รูปประกอบ ${j.title}`} />}
+                <h4>{j.title}</h4>
+                {j.description && <p>{j.description}</p>}
+                {(j.duration || j.format) && <div className="tmo-jstep-k"><b>{j.duration}</b>{j.duration && j.format ? ' · ' : ''}{j.format}</div>}
               </div>
-              {j.image?.storagePath && <ImageSlot image={j.image} aspect="16 / 9" alt={`รูปประกอบ ${j.title}`} />}
-              <h4>{j.title}</h4>
-              {j.description && <p>{j.description}</p>}
-              {(j.duration || j.format) && <div className="tmo-jstep-k"><b>{j.duration}</b>{j.duration && j.format ? ' · ' : ''}{j.format}</div>}
-            </div>
-          ))}
-          {vm.gate && (
-            <div className="tmo-gate">
-              <span className="tmo-gate-ic">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 3 4 6v6c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3z" />
-                </svg>
-              </span>
-              <span className="tmo-gate-t">ผ่านเกณฑ์</span>
-              <span className="tmo-gate-title">{vm.gate.title}</span>
-              {vm.gate.description && <span className="tmo-gate-d">{vm.gate.description}</span>}
-            </div>
-          )}
-        </div>
-      )}
+            ))}
+            {vm.gate && (
+              <div className="tmo-gate">
+                <span className="tmo-gate-ic">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3 4 6v6c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3z" />
+                  </svg>
+                </span>
+                <span className="tmo-gate-t">ผ่านเกณฑ์</span>
+                <span className="tmo-gate-title">{vm.gate.title}</span>
+                {vm.gate.description && <span className="tmo-gate-d">{vm.gate.description}</span>}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
     </div>
   )
 }

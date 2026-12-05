@@ -66,7 +66,8 @@ export const SAMPLE = {
     ],
   },
   downloads: {
-    items: [['Daily Scrum', 312], ['Daily Scrum Detail', 268], ['Drawio Solution Design', 215], ['ConfigRadar', 187], ['Test Case Generator', 142]].map(([name, count]) => ({ name, count })),
+    items: [['Daily Scrum', 312, 'Delivery Management'], ['Daily Scrum Detail', 268, 'Delivery Management'], ['Drawio Solution Design', 215, 'Architecture'],
+      ['ConfigRadar', 187, 'Platform, DevOps & Operations'], ['Test Case Generator', 142, 'SIT']].map(([name, count, area]) => ({ name, count, area })),
   },
 }
 
@@ -111,7 +112,7 @@ export function toRows(current) {
     if (!hs.length) return [{ Certificate: t.name, Provider: nz(t.provider), Holder: '', Date: '', CredentialUrl: '' }]
     return hs.map((h) => ({ Certificate: t.name, Provider: nz(t.provider), Holder: h.holder, Date: nz(h.date), CredentialUrl: nz(h.credentialUrl) }))
   })
-  rows.Downloads = (downloads.items || []).map((i) => ({ Name: i.name, Count: i.count }))
+  rows.Downloads = (downloads.items || []).map((i) => ({ Name: i.name, Count: i.count, Area: nz(i.area) }))
   return rows
 }
 

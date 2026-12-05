@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useId } from 'react'
 import { useSectionForm } from '../../hooks/useSectionForm.js'
 import { validateDownloads } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
@@ -14,18 +14,24 @@ export default function DownloadsForm() {
   const v = useMemo(() => (d ? validateDownloads(d) : { items: [], hasError: false }), [d])
   const valid = (d?.items || []).filter((i) => Number.isInteger(i.count) && i.count >= 0)
   const total = valid.reduce((s, i) => s + i.count, 0)
+  const listId = useId()
+  const areas = useMemo(() => [...new Set((d?.items || []).map((i) => (i.area || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th')), [d])
   const top = [...valid].sort((a, b) => b.count - a.count).slice(0, 5)
   return (
-    <FormFrame title="Portal Downloads" form={form} lede="จำนวนดาวน์โหลดของแต่ละ skill บน portal · ยอดรวมและ Top 5 คำนวณให้อัตโนมัติ"
+    <FormFrame title="Portal Downloads" form={form} lede="จำนวนดาวน์โหลดของแต่ละ skill บน portal · Area ใช้จัดกลุ่มในหน้าภาพรวม · ยอดรวมและ Top 5 คำนวณให้อัตโนมัติ"
       actions={<button type="button" className="tmo-mb" onClick={() => form.update((x) => { x.items.push({ name: '', count: 0 }) })}>เพิ่มรายการ</button>}>
       {d && (
         <div className="tmo-mpanel">
+          <datalist id={listId}>{areas.map((a) => <option key={a} value={a} />)}</datalist>
           {d.items.length === 0 && <div className="tmo-msec"><span className="tmo-cnt">ยังไม่มีรายการ</span></div>}
           {d.items.map((it, i) => {
             const e = v.items[i] || {}
             return (
               <div key={i} className="tmo-row dl">
                 <Field label="ชื่อ" error={e.name}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={it.name} onChange={(val) => form.update((x) => { x.items[i].name = val })} />}</Field>
+                <Field label="Area (ไม่บังคับ)" error={e.area}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} list={listId} maxLength={80} value={it.area ?? ''}
+                  onChange={(val) => form.update((x) => { x.items[i].area = val })}
+                  onBlur={() => form.update((x) => { const t = (x.items[i].area || '').trim(); if (t) x.items[i].area = t; else delete x.items[i].area })} />}</Field>
                 <Field label="จำนวน" error={e.count}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={it.count ?? null} onChange={(val) => form.update((x) => { x.items[i].count = val })} />}</Field>
                 <div className="tmo-rowact"><button type="button" className="tmo-mb sm danger" onClick={() => form.update((x) => { x.items.splice(i, 1) })}>ลบ</button></div>
               </div>

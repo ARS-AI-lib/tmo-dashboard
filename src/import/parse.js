@@ -38,8 +38,8 @@ function readSheet(wb, def, errors) {
   const missing = []
   for (const col of def.columns) {
     const i = header.indexOf(col.header)
-    if (i < 0) missing.push(col.header)
-    else idx[col.key] = i
+    if (i >= 0) idx[col.key] = i
+    else if (!col.optional) missing.push(col.header)
   }
   if (missing.length) {
     errors.push({ sheet: def.name, row: r0 + 1, message: `หัวคอลัมน์ไม่ถูกต้อง ไม่พบ: ${missing.join(', ')}` })
@@ -544,16 +544,18 @@ function buildDownloads(ctx, cur) {
   sh.rows.forEach((r) => {
     const name = cell.req(r, 'Name')
     const count = cell.num(r, 'Count')
+    const area = cell.str(r, 'Area')
     if (count == null) cell.err(r, 'ต้องระบุ Count')
-    if (!name || count == null) return
+    if (area.length > 60) cell.err(r, 'Area ยาวเกิน 60 ตัวอักษร')
+    if (!name || count == null || area.length > 60) return
     if (cell.dup(r, seen, norm(name), `"${name}"`)) return
-    items.push({ name, count })
+    items.push(area ? { name, count, area } : { name, count })
   })
   if (errors.length > startErrors) return null
   const out = newOut()
   diffCollection({
     sheet: 'Downloads', oldArr: old.items || [], newArr: items, key: (i) => norm(i.name), label: (i) => i.name, warnings: ctx.warnings,
-    fields: [['Count', (i) => i.count]],
+    fields: [['Count', (i) => i.count], ['Area', (i) => i.area || '']],
   }, out)
   return { next: { ...withoutMeta(old), items }, ...out }
 }

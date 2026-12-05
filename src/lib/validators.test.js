@@ -85,6 +85,17 @@ describe('validateDownloads', () => {
     expect(r.items[2].name).toBeTruthy()
     expect(r.items[2].count).toBeTruthy()
   })
+  it('area optional, trimmed length <= 60', () => {
+    const r = validateDownloads({ items: [{ name: 'A', count: 1 }, { name: 'B', count: 1, area: '  QA  ' }, { name: 'C', count: 1, area: 'x'.repeat(61) }, { name: 'D', count: 1, area: ` ${'y'.repeat(60)} ` }] })
+    expect(r.items[0].area).toBeUndefined()
+    expect(r.items[1].area).toBeUndefined()
+    expect(r.items[2].area).toBeTruthy()
+    expect(r.items[3].area).toBeUndefined()
+    expect(r.hasError).toBe(true)
+  })
+  it('non-string area is an error', () => {
+    expect(validateDownloads({ items: [{ name: 'A', count: 1, area: 5 }] }).items[0].area).toBeTruthy()
+  })
 })
 
 describe('isIsoDate', () => {

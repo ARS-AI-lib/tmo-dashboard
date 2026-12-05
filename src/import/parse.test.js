@@ -161,6 +161,22 @@ describe('parseWorkbook', () => {
     const r = parseWorkbook(book({ TrainingSessions: [['AI for Business', '2026-02-31', 10, 5, 4.5]] }), cur())
     expect(r.errors).toHaveLength(1)
   })
+  it('Downloads Area column is optional (old files without it still import)', () => {
+    const r = parseWorkbook(book({ Downloads: ['RAW', ['Name', 'Count'], ['A', 1]] }), cur())
+    expect(r.errors).toEqual([])
+    expect(r.sections.downloads.next.items).toEqual([{ name: 'A', count: 1 }])
+  })
+  it('Downloads Area is read and trimmed; blank area omitted; >60 chars is an error', () => {
+    const r = parseWorkbook(book({ Downloads: [['A', 1, '  QA  '], ['B', 2, '']] }), cur())
+    expect(r.sections.downloads.next.items).toEqual([{ name: 'A', count: 1, area: 'QA' }, { name: 'B', count: 2 }])
+    const bad = parseWorkbook(book({ Downloads: [['A', 1, 'x'.repeat(61)]] }), cur())
+    expect(bad.errors).toHaveLength(1)
+  })
+  it('Downloads Area change is reported as a change', () => {
+    const c = cur(); c.downloads = { items: [{ name: 'A', count: 1, area: 'QA' }] }
+    const r = parseWorkbook(book({ Downloads: [['A', 1, 'SIT']] }), c)
+    expect(r.sections.downloads.changed).toHaveLength(1)
+  })
   it('extra columns are ignored', () => {
     const r = parseWorkbook(book({ Downloads: ['RAW', ['Name', 'Count', 'Extra'], ['A', 1, 'zzz']] }), cur())
     expect(r.errors).toEqual([])

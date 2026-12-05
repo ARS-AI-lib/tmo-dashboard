@@ -90,6 +90,8 @@ export function validateWolfy(w) {
   return { features: rows, hasError: rows.some((r) => Object.keys(r).length > 0) }
 }
 
+export const AREA_MAX = 60
+
 export function validateDownloads(d) {
   const items = d?.items || []
   const dups = dupFlags(items.map((i) => i.name))
@@ -98,6 +100,8 @@ export function validateDownloads(d) {
     if (!norm(it.name)) r.name = 'ต้องระบุชื่อ'
     else if (dups[i]) r.name = 'ชื่อซ้ำ'
     if (!isCount(it.count)) r.count = COUNT_MSG
+    if (it.area != null && typeof it.area !== 'string') r.area = 'Area ต้องเป็นข้อความ'
+    else if ((it.area || '').trim().length > AREA_MAX) r.area = `Area ยาวได้ไม่เกิน ${AREA_MAX} ตัวอักษร`
     return r
   })
   return { items: rows, hasError: rows.some((r) => Object.keys(r).length > 0) }

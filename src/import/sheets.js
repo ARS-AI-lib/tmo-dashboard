@@ -8,6 +8,8 @@ export const PROVIDERS = ['AWS', 'Google Cloud', 'Microsoft', 'Databricks', 'Ant
 export const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const c = (key, note, width = 18, list) => ({ key, header: key, note, width, ...(list ? { list } : {}) })
+// optional column: a file without this header still imports (older templates)
+const opt = (col) => ({ ...col, optional: true })
 
 export const SHEETS = [
   { name: 'README', section: null, columns: [] },
@@ -122,6 +124,7 @@ export const SHEETS = [
     name: 'Downloads', section: 'downloads', columns: [
       c('Name', 'ชื่อ skill / agent (ใช้จับคู่) ห้ามซ้ำ', 32),
       c('Count', 'จำนวนดาวน์โหลด', 12),
+      opt(c('Area', 'Area ของ skill / agent (ไม่บังคับ) เว้นว่างได้', 24)),
     ],
   },
 ]

@@ -73,7 +73,7 @@
 .tmo-row { display: grid; gap: 10px 14px; align-items: start; padding: 14px 24px; border-top: 1px solid var(--line2); }
 .tmo-row:first-child { border-top: 0; }
 .tmo-row.wf { grid-template-columns: 120px minmax(180px, 1.6fr) minmax(160px, 1.4fr) 120px 100px auto; }
-.tmo-row.dl { grid-template-columns: minmax(160px, 1fr) 120px auto; }
+.tmo-row.dl { grid-template-columns: minmax(160px, 1.3fr) minmax(140px, 1fr) 120px auto; }
 .tmo-row.ct { grid-template-columns: minmax(160px, 1.4fr) 150px 120px auto; }
 .tmo-rowact { display: flex; gap: 6px; padding-top: 24px; }
 .tmo-row.dl .tmo-rowact, .tmo-row.ct .tmo-rowact { padding-top: 24px; }

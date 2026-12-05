@@ -1,6 +1,39 @@
 import { trainingSummaryVM } from '../lib/viewModels8b.js'
+import { satChip, ratioPct } from '../lib/satLabel.js'
 import { diff } from './gate.jsx'
 import KpiRow from '../components/KpiRow.jsx'
+import NumPair from '../components/NumPair.jsx'
+
+function ProgramCard({ c, isNew }) {
+  const idle = c.sessionCount === 0
+  const chip = c.score ? satChip(c.score.value, c.score.max) : null
+  const resp = ratioPct(c.respondents, c.attendees)
+  return (
+    <article className={`tmo-pcard${idle ? ' tmo-pcard-idle' : ''}`}>
+      <div className="tmo-pcard-hd">
+        <h3>{c.name}{isNew && <span className="tmo-ntag">ใหม่</span>}</h3>
+        {idle ? <span className="tmo-pstate">ยังไม่เริ่ม</span> : chip && <span className={`tmo-sat ${chip.level}`}>{chip.word}</span>}
+      </div>
+      {c.subtitle && <div className="sub">{c.subtitle}</div>}
+      {c.dateText && <div className="tmo-meta2">{c.dateText}</div>}
+      <dl>
+        <div><dt>Sessions</dt><dd>{c.sessionCount}</dd></div>
+        <div><dt>ผู้เข้าร่วม</dt><dd>{c.attendees ?? '—'}{c.attendees != null && <small> คน</small>}</dd></div>
+        <div><dt>ความพึงพอใจ</dt><dd>{c.score ? <>{c.score.value}<small> / {c.score.max}</small></> : '—'}</dd></div>
+      </dl>
+      {resp != null && (
+        <div className="tmo-pcard-resp">
+          <div className="tmo-pcard-resp-l">
+            <span className="tmo-meta2">ตอบแบบประเมิน</span>
+            <NumPair size="sm" main={`${c.respondents}/${c.attendees}`} sub={`${resp}%`} label={`ตอบแบบประเมิน ${c.respondents} จาก ${c.attendees} คน, ${resp} เปอร์เซ็นต์`} />
+          </div>
+          <div className="tmo-adopt-bar tmo-pcard-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, resp)}%` }} /></div>
+        </div>
+      )}
+      {c.sessionScores.length > 1 && <div className="tmo-meta2 tmo-pcard-ss">คะแนนรายรอบ {c.sessionScores.join(' · ')}</div>}
+    </article>
+  )
+}
 
 export default function TrainingAll({ training, prevTraining }) {
   const vm = trainingSummaryVM(training)
@@ -12,28 +45,14 @@ export default function TrainingAll({ training, prevTraining }) {
       <div className="tmo-eyebrow tmo-eyebrow-en">Training & Community</div>
       <h1 className="tmo-h1">ทุก program</h1>
       <div className="tmo-rule" />
-      <div className="tmo-panel">
-        <KpiRow items={[
-          { label: 'Programs', value: k.programs, delta: diff(k.programs, pv?.kpis.programs) },
-          { label: 'Sessions', value: k.sessions, delta: diff(k.sessions, pv?.kpis.sessions) },
-          { label: 'ผู้เข้าร่วม', value: k.attendees, unit: 'คน', delta: diff(k.attendees, pv?.kpis.attendees) },
-          { label: 'ความพึงพอใจเฉลี่ย', value: k.avgScore4 ?? '—', unit: k.avgScore4 != null ? '/ 4' : undefined, hero: true, delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
-        ]} />
-      </div>
+      <KpiRow items={[
+        { label: 'Programs', value: k.programs, delta: diff(k.programs, pv?.kpis.programs) },
+        { label: 'Sessions', value: k.sessions, delta: diff(k.sessions, pv?.kpis.sessions) },
+        { label: 'ผู้เข้าร่วม', value: k.attendees, unit: 'คน', delta: diff(k.attendees, pv?.kpis.attendees) },
+        { label: 'ความพึงพอใจเฉลี่ย', value: k.avgScore4 ?? '—', unit: k.avgScore4 != null ? '/ 4' : undefined, chip: satChip(k.avgScore4, 4), delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
+      ]} />
       <div className="tmo-pcards">
-        {vm.cards.map((c) => (
-          <article className="tmo-pcard" key={c.id}>
-            <h3>{c.name}{prevIds && !prevIds.has(c.id) && <span className="tmo-ntag">ใหม่</span>}</h3>
-            {c.subtitle && <div className="sub">{c.subtitle}</div>}
-            {c.dateText && <div className="tmo-meta2">{c.dateText}</div>}
-            <dl>
-              <div><dt>Sessions</dt><dd>{c.sessionCount}</dd></div>
-              <div><dt>ผู้เข้าร่วม</dt><dd>{c.attendees ?? '—'}</dd></div>
-              <div><dt>ความพึงพอใจ</dt><dd>{c.score ? <>{c.score.value} <small>/ {c.score.max}</small></> : '—'}</dd></div>
-            </dl>
-            {c.sessionScores.length > 0 && <div className="tmo-meta2">คะแนนรายรอบ {c.sessionScores.join(' · ')}</div>}
-          </article>
-        ))}
+        {vm.cards.map((c) => <ProgramCard key={c.id} c={c} isNew={!!prevIds && !prevIds.has(c.id)} />)}
       </div>
     </div>
   )

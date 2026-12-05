@@ -56,9 +56,9 @@ export default function SnapshotsAdmin() {
       <div className="tmo-mpanel">
         <div className="tmo-subh"><h3>บันทึกรอบ</h3></div>
         <div className="tmo-msec">
-          <div className="tmo-typeadd" style={{ marginTop: 0, gridTemplateColumns: '1fr auto' }}>
+          <div className="tmo-typeadd two">
             <Field label="ชื่อรอบ" error={labelErr}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={label} onChange={setLabel} />}</Field>
-            <div className="tmo-rowact" style={{ paddingTop: 0 }}><button type="button" className="tmo-mb pri" disabled={busy === 'new'} onClick={take}>{busy === 'new' ? 'กำลังบันทึก' : 'บันทึกรอบ'}</button></div>
+            <div className="tmo-rowact"><button type="button" className="tmo-mb pri" disabled={busy === 'new'} onClick={take}>{busy === 'new' ? 'กำลังบันทึก' : 'บันทึกรอบ'}</button></div>
           </div>
           {msg?.id === 'new' && <p className={msg.ok ? 'tmo-saved' : 'tmo-bad'} role={msg.ok ? 'status' : 'alert'} style={{ margin: '10px 0 0' }}>{msg.text}</p>}
         </div>
@@ -67,14 +67,14 @@ export default function SnapshotsAdmin() {
         <div className="tmo-subh"><h3>รอบที่บันทึกไว้</h3><span className="tmo-cnt">{snaps.length} รอบ</span></div>
         {snaps.length === 0 ? <div className="tmo-msec"><span className="tmo-cnt">ยังไม่มี snapshot</span></div> : (
           <div className="tmo-tscroll">
-            <table className="tmo-mtable">
+            <table className="tmo-mtable tmo-stack">
               <thead><tr><th>ชื่อรอบ</th><th>ประเภท</th><th>เวลา</th><th>โดย</th><th><span className="tmo-sr">จัดการ</span></th></tr></thead>
               <tbody>
                 {snaps.map((s) => {
                   const editing = edit?.id === s.id
                   return (
                     <tr key={s.id}>
-                      <td>
+                      <td data-label="ชื่อรอบ" className="tmo-wrap">
                         {editing ? (
                           <>
                             <TextInput aria-label={`ชื่อรอบของ ${s.label}`} invalid={!!edit.err} value={edit.text} onChange={(x) => setEdit((e) => ({ ...e, text: x, err: null }))} />
@@ -83,11 +83,11 @@ export default function SnapshotsAdmin() {
                         ) : s.label}
                         {msg?.id === s.id && <div className="tmo-ferr" role="alert">{msg.text}</div>}
                       </td>
-                      <td>{s.kind === 'auto' ? 'อัตโนมัติ' : 'เอง'}</td>
-                      <td>{fmt(s.takenAt)}</td>
-                      <td>{s.takenBy || '-'}</td>
+                      <td data-label="ประเภท">{s.kind === 'auto' ? 'อัตโนมัติ' : 'เอง'}</td>
+                      <td data-label="เวลา" className="tmo-nowrap">{fmt(s.takenAt)}</td>
+                      <td data-label="โดย" className="tmo-wrap">{s.takenBy || '-'}</td>
                       <td>
-                        <div className="tmo-imgact" style={{ marginTop: 0 }}>
+                        <div className="tmo-imgact tmo-imgact-cell">
                           {editing ? (
                             <>
                               <button type="button" className="tmo-mb sm pri" disabled={busy === s.id} onClick={saveLabel}>บันทึกชื่อ</button>

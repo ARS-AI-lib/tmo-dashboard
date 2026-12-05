@@ -92,7 +92,7 @@ export default function ManageLayout({ sub, role }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   if (!roleAtLeast(role, 'editor')) {
-    return <div className="tmo-admin" style={{ gridTemplateColumns: '1fr' }}><NoPerm text="บัญชีของคุณดูข้อมูลได้อย่างเดียว ติดต่อทีม TMO หากต้องการสิทธิ์แก้ไข" /></div>
+    return <div className="tmo-admin tmo-admin-one"><NoPerm text="บัญชีของคุณดูข้อมูลได้อย่างเดียว ติดต่อทีม TMO หากต้องการสิทธิ์แก้ไข" /></div>
   }
   const k = resolveManageKey(sub)
   const onTemplate = async () => {

@@ -7,6 +7,7 @@ import { moveItem } from '../../lib/imageOps.js'
 import { validatePilotTeam } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
+import RowActions from '../../components/forms/RowActions.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
 import FormFrame from './FormFrame.jsx'
@@ -73,8 +74,7 @@ export default function PilotForm() {
             ))}
             <span className="tmo-reorder">
               <span className="tmo-cnt">ลำดับทีม</span>
-              <button type="button" className="tmo-mb sm" aria-label="เลื่อนทีมขึ้น" disabled={idx === 0} onClick={() => move(-1)}>↑</button>
-              <button type="button" className="tmo-mb sm" aria-label="เลื่อนทีมลง" disabled={idx === teams.length - 1} onClick={() => move(1)}>↓</button>
+              <RowActions subject="ทีม" upDisabled={idx === 0} downDisabled={idx === teams.length - 1} onUp={() => move(-1)} onDown={() => move(1)} />
             </span>
           </div>
           <div className="tmo-mpanel">
@@ -107,7 +107,7 @@ export default function PilotForm() {
               </div>
             </div>
             <div className="tmo-tscroll">
-              <table className="tmo-mtable">
+              <table className="tmo-mtable tmo-stack">
                 <thead><tr><th>SDLC stage</th><th>Total</th><th>Committed</th><th>Using</th><th>Adoption</th><th>Evidence / use case</th><th><span className="tmo-sr">รายละเอียด</span></th></tr></thead>
                 <tbody>
                   {team.stages.map((r, i) => {
@@ -115,18 +115,18 @@ export default function PilotForm() {
                     const key = `${team.id}:${i}`
                     return [
                       <tr key={key}>
-                        <td>{r.stage}</td>
-                        <td><NumberInput aria-label={`${r.stage} total`} invalid={!!se.totalSkills} value={r.totalSkills ?? null} onChange={(v) => setStage(i, 'totalSkills', v)} />{se.totalSkills && <div className="tmo-ferr">{se.totalSkills}</div>}</td>
-                        <td><NumberInput aria-label={`${r.stage} committed`} invalid={!!se.committed} value={r.committed ?? null} onChange={(v) => setStage(i, 'committed', v)} />{se.committed && <div className="tmo-ferr">{se.committed}</div>}</td>
-                        <td><NumberInput aria-label={`${r.stage} using`} invalid={!!se.using} value={r.using ?? null} onChange={(v) => setStage(i, 'using', v)} />{se.using && <div className="tmo-ferr" role="alert">{se.using}</div>}</td>
-                        <td className={pctText(r.using, r.committed) === '—' ? 'off' : ''}>{pctText(r.using, r.committed)}</td>
-                        <td><TextInput aria-label={`${r.stage} evidence`} value={r.evidence} onChange={(v) => setStage(i, 'evidence', v)} /></td>
+                        <td data-label="SDLC stage" className="tmo-nowrap">{r.stage}</td>
+                        <td data-label="Total"><NumberInput aria-label={`${r.stage} total`} invalid={!!se.totalSkills} value={r.totalSkills ?? null} onChange={(v) => setStage(i, 'totalSkills', v)} />{se.totalSkills && <div className="tmo-ferr">{se.totalSkills}</div>}</td>
+                        <td data-label="Committed"><NumberInput aria-label={`${r.stage} committed`} invalid={!!se.committed} value={r.committed ?? null} onChange={(v) => setStage(i, 'committed', v)} />{se.committed && <div className="tmo-ferr">{se.committed}</div>}</td>
+                        <td data-label="Using"><NumberInput aria-label={`${r.stage} using`} invalid={!!se.using} value={r.using ?? null} onChange={(v) => setStage(i, 'using', v)} />{se.using && <div className="tmo-ferr" role="alert">{se.using}</div>}</td>
+                        <td data-label="Adoption" className={pctText(r.using, r.committed) === '—' ? 'off' : ''}>{pctText(r.using, r.committed)}</td>
+                        <td data-label="Evidence / use case"><TextInput aria-label={`${r.stage} evidence`} value={r.evidence} onChange={(v) => setStage(i, 'evidence', v)} /></td>
                         <td><button type="button" className="tmo-mb link sm" aria-expanded={!!open[key]} onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}>{open[key] ? 'ซ่อน' : 'เพิ่มเติม'}</button></td>
                       </tr>,
                       open[key] && (
                         <tr key={`${key}x`} className="sub">
                           <td colSpan={7}>
-                            <div className="tmo-mform" style={{ gridTemplateColumns: '1fr 1fr auto' }}>
+                            <div className="tmo-mform ov">
                               <Field label="Notes"><TextInput value={r.notes} onChange={(v) => setStage(i, 'notes', v)} /></Field>
                               <Field label="Owner"><TextInput value={r.owner} onChange={(v) => setStage(i, 'owner', v)} /></Field>
                               <div className="tmo-rowact"><button type="button" className="tmo-mb sm danger" onClick={() => setTeam((t) => { t.stages.splice(i, 1) })}>ลบ stage นี้</button></div>
@@ -140,9 +140,9 @@ export default function PilotForm() {
               </table>
             </div>
             {missing.length > 0 && (
-              <div className="tmo-msec" style={{ paddingTop: 12, paddingBottom: 12 }}>
+              <div className="tmo-msec tmo-chips">
                 <span className="tmo-cnt">เพิ่ม stage ที่ยังไม่มี: </span>
-                {missing.map((s) => <button key={s} type="button" className="tmo-mb sm" style={{ marginRight: 6 }} onClick={() => setTeam((t) => { t.stages.push(newStage(s)) })}>{s}</button>)}
+                {missing.map((s) => <button key={s} type="button" className="tmo-mb sm" onClick={() => setTeam((t) => { t.stages.push(newStage(s)) })}>{s}</button>)}
               </div>
             )}
             <SaveBar dirty={form.dirty} busy={form.busy} canSave={!anyError} saved={form.saved} error={form.error} meta={form.meta} onSave={() => form.save()} onCancel={form.reset}>

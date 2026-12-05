@@ -29,12 +29,12 @@ export default function RoadmapForm() {
               className="tmo-roadimg" image={img} path="roadmap/image" editable alt={img?.caption || 'TMO Roadmap'}
               onChange={(next) => form.update((x) => { x.image = { ...next, caption: x.image?.caption || '' } })}
             />
-            <div className="tmo-mform two" style={{ marginTop: 16, gridTemplateColumns: '2fr 1fr' }}>
+            <div className="tmo-mform tmo-capform">
               <Field label="คำบรรยายใต้รูป">
                 <TextInput value={img?.caption || ''} disabled={!img} placeholder={img ? '' : 'อัปโหลดรูปก่อน'} onChange={(val) => form.update((x) => { if (x.image) x.image.caption = val })} />
               </Field>
               <Field label="ไฟล์">
-                <div className="tmo-mm" style={{ paddingTop: 8 }}>{img ? `${file}${when ? ` · อัปโหลด ${when}` : ''}${img.uploadedBy ? ` โดย ${img.uploadedBy}` : ''}` : 'ยังไม่มีรูป'}</div>
+                <div className="tmo-mm tmo-filemeta">{img ? `${file}${when ? ` · อัปโหลด ${when}` : ''}${img.uploadedBy ? ` โดย ${img.uploadedBy}` : ''}` : 'ยังไม่มีรูป'}</div>
               </Field>
             </div>
           </div>

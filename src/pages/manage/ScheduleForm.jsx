@@ -7,6 +7,7 @@ import { applyOverrideField, sanitizeSchedule, removeOrphanOverrides } from '../
 import { normalizeTraining, validateSchedule, validateTraining, validateHolidays, BATCH_STATUS, HOLIDAY_TYPES } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
+import RowActions from '../../components/forms/RowActions.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
 import FormFrame from './FormFrame.jsx'
@@ -21,24 +22,24 @@ function HolidayTable({ title, hint, rows, errs, onChange, onAdd, onRemove }) {
   return (
     <div className="tmo-mpanel">
       <div className="tmo-subh"><h3>{title}</h3><span className="tmo-cnt">{rows.length} items</span><div className="tmo-sp" /><button type="button" className="tmo-mb sm" onClick={onAdd}>เพิ่มวัน</button></div>
-      {hint && <div className="tmo-msec" style={{ paddingTop: 4, paddingBottom: 8 }}><span className="tmo-cnt">{hint}</span></div>}
+      {hint && <div className="tmo-msec tmo-msec-sm"><span className="tmo-cnt">{hint}</span></div>}
       {rows.length === 0 ? <div className="tmo-msec"><span className="tmo-cnt">ยังไม่มีวันหยุด</span></div> : (
         <div className="tmo-tscroll">
-          <table className="tmo-mtable">
+          <table className="tmo-mtable tmo-stack">
             <thead><tr><th>วันที่</th><th>ประเภท</th><th>ชื่อวัน</th><th><span className="tmo-sr">ลบ</span></th></tr></thead>
             <tbody>
               {rows.map((h, i) => {
                 const e = errs[i] || {}
                 return (
                   <tr key={i}>
-                    <td>
-                      <TextInput aria-label={`${title} แถว ${i + 1} วันที่`} style={{ width: 130 }} invalid={!!e.date} placeholder="yyyy-mm-dd" value={h.date} onChange={(x) => onChange(i, 'date', x)} />
+                    <td data-label="วันที่">
+                      <TextInput aria-label={`${title} แถว ${i + 1} วันที่`} className="tmo-in-d" invalid={!!e.date} placeholder="yyyy-mm-dd" value={h.date} onChange={(x) => onChange(i, 'date', x)} />
                       {e.date && <div className="tmo-ferr" role="alert">{e.date}</div>}
                       {e.warn && <div className="tmo-warnt" role="status">{e.warn}</div>}
                     </td>
-                    <td><Select aria-label={`${title} แถว ${i + 1} ประเภท`} invalid={!!e.type} value={h.type} options={TYPE_OPTS} onChange={(x) => onChange(i, 'type', x)} /></td>
-                    <td><TextInput aria-label={`${title} แถว ${i + 1} ชื่อวัน`} value={h.label} onChange={(x) => onChange(i, 'label', x)} /></td>
-                    <td><button type="button" className="tmo-mb sm danger" onClick={() => onRemove(i)}>ลบ</button></td>
+                    <td data-label="ประเภท"><Select aria-label={`${title} แถว ${i + 1} ประเภท`} invalid={!!e.type} value={h.type} options={TYPE_OPTS} onChange={(x) => onChange(i, 'type', x)} /></td>
+                    <td data-label="ชื่อวัน"><TextInput aria-label={`${title} แถว ${i + 1} ชื่อวัน`} value={h.label} onChange={(x) => onChange(i, 'label', x)} /></td>
+                    <td><RowActions className="tmo-rowact-cell" subject={`วันหยุดแถว ${i + 1}`} onDelete={() => onRemove(i)} /></td>
                   </tr>
                 )
               })}
@@ -160,7 +161,7 @@ export default function ScheduleForm() {
                   <Field label="จำนวน batch ทั้งหมด" error={sv.rule.totalBatches}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={rule.totalBatches ?? null} onChange={(x) => setRule('totalBatches', x)} />}</Field>
                   <Field label="ที่นั่งต่อ batch" error={sv.rule.seatsPerBatch}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={rule.seatsPerBatch ?? null} onChange={(x) => setRule('seatsPerBatch', x)} />}</Field>
                 </div>
-                <div className="tmo-fld" style={{ marginTop: 18 }}>
+                <div className="tmo-fld tmo-gap-top-lg">
                   <span className="tmo-fl" id="wd-label">วันที่เรียน</span>
                   <div className="tmo-days" role="group" aria-labelledby="wd-label">
                     {DAYS.map(([n, label]) => (
@@ -169,7 +170,7 @@ export default function ScheduleForm() {
                   </div>
                   {sv.rule.weekdays && <span className="tmo-ferr" role="alert">{sv.rule.weekdays}</span>}
                 </div>
-                <div style={{ marginTop: 14 }}><button type="button" className="tmo-mb sm danger" onClick={dropRule}>ลบกฎตารางเรียน</button></div>
+                <div className="tmo-gap-top"><button type="button" className="tmo-mb sm danger" onClick={dropRule}>ลบกฎตารางเรียน</button></div>
               </div>
             )}
           </div>
@@ -190,7 +191,7 @@ export default function ScheduleForm() {
             {rule && !ruleOk && <div className="tmo-msec"><span className="tmo-cnt">กรอกกฎให้ถูกต้องเพื่อดูตาราง batch</span></div>}
             {model && (
               <>
-                <div className="tmo-msec" style={{ paddingTop: 4, paddingBottom: 8 }}>{summary}</div>
+                <div className="tmo-msec tmo-msec-sm">{summary}</div>
                 <div className="tmo-tscroll">
                   <table className="tmo-mtable">
                     <thead><tr><th>Batch</th><th>วันที่</th><th>ที่นั่ง</th><th>สถานะ</th><th>หมายเหตุ</th><th>ข้อสังเกต</th><th><span className="tmo-sr">แก้ไข</span></th></tr></thead>

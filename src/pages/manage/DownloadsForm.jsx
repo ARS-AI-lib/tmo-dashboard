@@ -3,6 +3,7 @@ import { useSectionForm } from '../../hooks/useSectionForm.js'
 import { validateDownloads } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, NumberInput } from '../../components/forms/inputs.jsx'
+import RowActions from '../../components/forms/RowActions.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
 import FormFrame from './FormFrame.jsx'
 
@@ -33,13 +34,13 @@ export default function DownloadsForm() {
                   onChange={(val) => form.update((x) => { x.items[i].area = val })}
                   onBlur={() => form.update((x) => { const t = (x.items[i].area || '').trim(); if (t) x.items[i].area = t; else delete x.items[i].area })} />}</Field>
                 <Field label="จำนวน" error={e.count}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={it.count ?? null} onChange={(val) => form.update((x) => { x.items[i].count = val })} />}</Field>
-                <div className="tmo-rowact"><button type="button" className="tmo-mb sm danger" onClick={() => form.update((x) => { x.items.splice(i, 1) })}>ลบ</button></div>
+                <RowActions subject={it.name || `รายการ ${i + 1}`} onDelete={() => form.update((x) => { x.items.splice(i, 1) })} />
               </div>
             )
           })}
           <div className="tmo-msec">
             <div className="tmo-preview"><span className="tmo-cnt">ยอดรวม</span><b>{total.toLocaleString('en-US')}</b></div>
-            <div style={{ marginTop: 12 }}>
+            <div className="tmo-gap-top">
               <span className="tmo-fl">Top 5</span>
               {top.length === 0 ? <div className="tmo-cnt">ยังไม่มีข้อมูล</div> : top.map((t, i) => (
                 <div key={`${t.name}${i}`} className="tmo-rank"><span className="i">{i + 1}</span><span>{t.name || '(ยังไม่ตั้งชื่อ)'}</span><b>{t.count.toLocaleString('en-US')}</b></div>

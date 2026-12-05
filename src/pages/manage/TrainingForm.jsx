@@ -6,6 +6,7 @@ import { normalizeTraining, validateTraining, renumberJourney, legacyTargetLearn
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
 import ImgControl from '../../components/forms/ImgControl.jsx'
+import RowActions from '../../components/forms/RowActions.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
 import FormFrame from './FormFrame.jsx'
@@ -75,8 +76,7 @@ export default function TrainingForm() {
             ))}
             <span className="tmo-reorder">
               <span className="tmo-cnt">ลำดับ program</span>
-              <button type="button" className="tmo-mb sm" aria-label="เลื่อน program ขึ้น" disabled={idx === 0} onClick={() => move(-1)}>↑</button>
-              <button type="button" className="tmo-mb sm" aria-label="เลื่อน program ลง" disabled={idx === programs.length - 1} onClick={() => move(1)}>↓</button>
+              <RowActions subject="program" upDisabled={idx === 0} downDisabled={idx === programs.length - 1} onUp={() => move(-1)} onDown={() => move(1)} />
             </span>
           </div>
 
@@ -94,7 +94,7 @@ export default function TrainingForm() {
               </div>
             </div>
             <div className="tmo-msec">
-              <div style={{ maxWidth: 420 }}>
+              <div className="tmo-maxw">
                 <ImgControl label="รูปปก" image={prog.cover} path={`training/${prog.id}/cover`} aspect="16 / 9" alt={`รูปปก ${prog.name}`} onChange={(img) => setProg((p) => { p.cover = img })} />
               </div>
             </div>
@@ -102,18 +102,18 @@ export default function TrainingForm() {
             <div className="tmo-subh"><h3>Sessions</h3><span className="tmo-cnt">{prog.sessions.length} items</span><div className="tmo-sp" /><button type="button" className="tmo-mb sm" onClick={addSession}>เพิ่ม session</button></div>
             {prog.sessions.length === 0 ? <div className="tmo-msec"><span className="tmo-cnt">ยังไม่มี session</span></div> : (
               <div className="tmo-tscroll">
-                <table className="tmo-mtable">
+                <table className="tmo-mtable tmo-stack">
                   <thead><tr><th>วันที่</th><th>Attendees</th><th>Respondents</th><th>Score (เต็ม {prog.scoreMax})</th><th><span className="tmo-sr">ลบ</span></th></tr></thead>
                   <tbody>
                     {prog.sessions.map((s, i) => {
                       const e = err.sessions[i] || {}
                       return (
                         <tr key={s.id}>
-                          <td><TextInput aria-label={`session ${i + 1} วันที่`} style={{ width: 130 }} invalid={!!e.date} placeholder="yyyy-mm-dd" value={s.date} onChange={(x) => setSession(i, 'date', x)} />{e.date && <div className="tmo-ferr">{e.date}</div>}</td>
-                          <td><NumberInput aria-label={`session ${i + 1} attendees`} invalid={!!e.attendees} value={s.attendees ?? null} onChange={(x) => setSession(i, 'attendees', x)} />{e.attendees && <div className="tmo-ferr">{e.attendees}</div>}</td>
-                          <td><NumberInput aria-label={`session ${i + 1} respondents`} invalid={!!e.respondents} value={s.respondents ?? null} onChange={(x) => setSession(i, 'respondents', x)} />{e.respondents && <div className="tmo-ferr" role="alert">{e.respondents}</div>}</td>
-                          <td><NumberInput aria-label={`session ${i + 1} score`} integer={false} invalid={!!e.score} value={s.score ?? null} onChange={(x) => setSession(i, 'score', x)} />{e.score && <div className="tmo-ferr" role="alert">{e.score}</div>}</td>
-                          <td><button type="button" className="tmo-mb sm danger" onClick={() => setProg((p) => { p.sessions.splice(i, 1) })}>ลบ</button></td>
+                          <td data-label="วันที่"><TextInput aria-label={`session ${i + 1} วันที่`} className="tmo-in-d" invalid={!!e.date} placeholder="yyyy-mm-dd" value={s.date} onChange={(x) => setSession(i, 'date', x)} />{e.date && <div className="tmo-ferr">{e.date}</div>}</td>
+                          <td data-label="Attendees"><NumberInput aria-label={`session ${i + 1} attendees`} invalid={!!e.attendees} value={s.attendees ?? null} onChange={(x) => setSession(i, 'attendees', x)} />{e.attendees && <div className="tmo-ferr">{e.attendees}</div>}</td>
+                          <td data-label="Respondents"><NumberInput aria-label={`session ${i + 1} respondents`} invalid={!!e.respondents} value={s.respondents ?? null} onChange={(x) => setSession(i, 'respondents', x)} />{e.respondents && <div className="tmo-ferr" role="alert">{e.respondents}</div>}</td>
+                          <td data-label={`Score (เต็ม ${prog.scoreMax})`}><NumberInput aria-label={`session ${i + 1} score`} integer={false} invalid={!!e.score} value={s.score ?? null} onChange={(x) => setSession(i, 'score', x)} />{e.score && <div className="tmo-ferr" role="alert">{e.score}</div>}</td>
+                          <td><RowActions className="tmo-rowact-cell" subject={`session ${i + 1}`} onDelete={() => setProg((p) => { p.sessions.splice(i, 1) })} /></td>
                         </tr>
                       )
                     })}
@@ -122,7 +122,7 @@ export default function TrainingForm() {
               </div>
             )}
 
-            <div className="tmo-subh" style={{ borderTop: '1px solid var(--line2)', marginTop: 8 }}>
+            <div className="tmo-subh tmo-subh-top">
               <h3>Journey</h3><span className="tmo-cnt">{prog.journey.length} ขั้น</span><div className="tmo-sp" />
               <button type="button" className="tmo-mb sm" disabled={prog.journey.length < 2} onClick={() => setProg((p) => { p.journey = renumberJourney(p.journey) })}>เรียงและรันเลขใหม่</button>
               <button type="button" className="tmo-mb sm" onClick={addStep}>เพิ่มขั้น</button>
@@ -143,11 +143,8 @@ export default function TrainingForm() {
                     </div>
                     <div className="tmo-jimg"><ImgControl label="รูปประกอบ" image={j.image} path={`training/${prog.id}/journey/${j.id}`} aspect="16 / 9" alt={j.title} onChange={(img) => setStep(i, 'image', img)} /></div>
                   </div>
-                  <div className="tmo-imgact" style={{ marginTop: 12 }}>
-                    <button type="button" className="tmo-mb sm" aria-label={`เลื่อนขั้น ${i + 1} ขึ้น`} disabled={i === 0} onClick={() => moveStep(i, -1)}>↑</button>
-                    <button type="button" className="tmo-mb sm" aria-label={`เลื่อนขั้น ${i + 1} ลง`} disabled={i === prog.journey.length - 1} onClick={() => moveStep(i, 1)}>↓</button>
-                    <button type="button" className="tmo-mb sm danger" onClick={() => setProg((p) => { p.journey.splice(i, 1) })}>ลบขั้นนี้</button>
-                  </div>
+                  <RowActions className="tmo-holder-act" subject={`ขั้น ${i + 1}`} upDisabled={i === 0} downDisabled={i === prog.journey.length - 1}
+                    onUp={() => moveStep(i, -1)} onDown={() => moveStep(i, 1)} onDelete={() => setProg((p) => { p.journey.splice(i, 1) })} />
                 </div>
               )
             })}

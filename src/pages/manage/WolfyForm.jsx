@@ -7,6 +7,7 @@ import { validateWolfy } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, Select } from '../../components/forms/inputs.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
+import RowActions from '../../components/forms/RowActions.jsx'
 import FormFrame from './FormFrame.jsx'
 
 const withDefaults = (d) => ({ currentVersion: '', highlight: '', ...d, features: d?.features || [] })
@@ -40,11 +41,8 @@ export default function WolfyForm() {
                 <Field label="คำอธิบาย"><TextInput value={f.description} onChange={(val) => set(i, 'description', val)} /></Field>
                 <Field label="สถานะ" error={e.status}>{({ id }) => <Select id={id} value={f.status} options={WOLFY_STATUS} onChange={(val) => set(i, 'status', val)} />}</Field>
                 <Field label="Quarter"><TextInput value={f.quarter} onChange={(val) => set(i, 'quarter', val)} /></Field>
-                <div className="tmo-rowact">
-                  <button type="button" className="tmo-mb sm" aria-label="เลื่อนขึ้น" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-                  <button type="button" className="tmo-mb sm" aria-label="เลื่อนลง" disabled={i === d.features.length - 1} onClick={() => move(i, 1)}>↓</button>
-                  <button type="button" className="tmo-mb sm danger" onClick={() => del(i)}>ลบ</button>
-                </div>
+                <RowActions subject={f.name ? `feature ${f.name}` : `feature ${i + 1}`} upDisabled={i === 0} downDisabled={i === d.features.length - 1}
+                  onUp={() => move(i, -1)} onDown={() => move(i, 1)} onDelete={() => del(i)} />
               </div>
             )
           })}

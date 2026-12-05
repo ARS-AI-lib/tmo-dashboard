@@ -6,6 +6,7 @@ import { canChangeUser, validateNewUser } from '../../lib/validators.js'
 import { thaiShort } from '../../lib/thaiDate.js'
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, Select } from '../../components/forms/inputs.jsx'
+import RowActions from '../../components/forms/RowActions.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
 
 const ROLE_LABEL = { viewer: 'viewer (ดูอย่างเดียว)', editor: 'editor (แก้ไขข้อมูล)', admin: 'admin (ผู้ดูแลระบบ)' }
@@ -77,10 +78,10 @@ export default function UsersAdmin() {
       <div className="tmo-mpanel">
         <div className="tmo-subh"><h3>เพิ่มผู้ใช้</h3></div>
         <div className="tmo-msec">
-          <div className="tmo-typeadd" style={{ marginTop: 0 }}>
+          <div className="tmo-typeadd tmo-flush">
             <Field label="อีเมล" error={nuErr}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} placeholder="name@arise.tech" value={nu.email} onChange={(x) => setNu((n) => ({ ...n, email: x }))} />}</Field>
             <Field label="สิทธิ์">{({ id }) => <Select id={id} value={nu.role} options={ROLE_OPTS} onChange={(x) => setNu((n) => ({ ...n, role: x }))} />}</Field>
-            <div className="tmo-rowact" style={{ paddingTop: 0 }}><button type="button" className="tmo-mb pri" disabled={!!busy || !ready} onClick={add}>เพิ่มผู้ใช้</button></div>
+            <div className="tmo-rowact"><button type="button" className="tmo-mb pri" disabled={!!busy || !ready} onClick={add}>เพิ่มผู้ใช้</button></div>
           </div>
         </div>
       </div>
@@ -90,18 +91,18 @@ export default function UsersAdmin() {
         {users && users.length === 0 && <div className="tmo-msec"><span className="tmo-cnt">ยังไม่มีผู้ใช้</span></div>}
         {users && users.length > 0 && (
           <div className="tmo-tscroll">
-            <table className="tmo-mtable">
+            <table className="tmo-mtable tmo-stack">
               <thead><tr><th>อีเมล</th><th>สิทธิ์</th><th>แก้ไขล่าสุด</th><th><span className="tmo-sr">ลบ</span></th></tr></thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.email}>
-                    <td>{u.email}{u.email.toLowerCase() === me && <span className="tmo-tag" style={{ marginLeft: 8 }}>คุณ</span>}</td>
-                    <td>
-                      <Select aria-label={`สิทธิ์ของ ${u.email}`} style={{ minWidth: 190 }} disabled={busy === u.email || !ready} value={u.role} options={ROLES.includes(u.role) ? ROLE_OPTS : [{ value: u.role ?? '', label: String(u.role ?? 'ไม่ระบุ') }, ...ROLE_OPTS]} onChange={(x) => changeRole(u, x)} />
+                    <td data-label="อีเมล" className="tmo-wrap">{u.email}{u.email.toLowerCase() === me && <span className="tmo-tag" style={{ marginLeft: 8 }}>คุณ</span>}</td>
+                    <td data-label="สิทธิ์">
+                      <Select aria-label={`สิทธิ์ของ ${u.email}`} className="tmo-in-role" disabled={busy === u.email || !ready} value={u.role} options={ROLES.includes(u.role) ? ROLE_OPTS : [{ value: u.role ?? '', label: String(u.role ?? 'ไม่ระบุ') }, ...ROLE_OPTS]} onChange={(x) => changeRole(u, x)} />
                       {msg?.email === u.email && <div className="tmo-ferr" role="alert">{msg.text}</div>}
                     </td>
-                    <td>{fmtDate(u.updatedAt)}{u.updatedBy ? ` · ${u.updatedBy}` : ''}</td>
-                    <td><button type="button" className="tmo-mb sm danger" disabled={busy === u.email || !ready} onClick={() => remove(u)}>ลบ</button></td>
+                    <td data-label="แก้ไขล่าสุด" className="tmo-wrap">{fmtDate(u.updatedAt)}{u.updatedBy ? ` · ${u.updatedBy}` : ''}</td>
+                    <td><RowActions className="tmo-rowact-cell" subject={u.email} deleteDisabled={busy === u.email || !ready} onDelete={() => remove(u)} /></td>
                   </tr>
                 ))}
               </tbody>

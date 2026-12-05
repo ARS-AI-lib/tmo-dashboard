@@ -4,6 +4,7 @@ import { useSectionForm } from '../../hooks/useSectionForm.js'
 import ImgControl from '../../components/forms/ImgControl.jsx'
 import Field from '../../components/forms/Field.jsx'
 import { TextInput, Select } from '../../components/forms/inputs.jsx'
+import RowActions from '../../components/forms/RowActions.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
 import { CERT_PROVIDERS, canRemoveType, validateCerts } from '../../lib/validators.js'
@@ -64,14 +65,12 @@ export default function CertForm() {
             {d.types.map((t, i) => {
               const e = v.types[i] || {}
               return (
-                <div key={t.id} className="tmo-row" style={{ gridTemplateColumns: '96px minmax(160px,1.4fr) 160px auto' }}>
+                <div key={t.id} className="tmo-row ct">
                   <div><ImgControl label="โลโก้" image={t.logo} path={`certs/types/${t.id}`} aspect="1 / 1" alt={t.name} onChange={(img) => setType(i, 'logo', img)} /></div>
                   <Field label="ชื่อประเภท" error={e.name}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={t.name} onChange={(val) => setType(i, 'name', val)} />}</Field>
                   <Field label="Provider">{({ id }) => <Select id={id} value={t.provider} options={CERT_PROVIDERS} placeholder="ไม่ระบุ" onChange={(val) => setType(i, 'provider', val)} />}</Field>
-                  <div className="tmo-rowact">
-                    <button type="button" className="tmo-mb sm danger" onClick={() => removeType(i)}>ลบ</button>
-                  </div>
-                  {blocked?.id === t.id && <div className="tmo-ferr" role="alert" style={{ gridColumn: '1 / -1' }}>{blocked.text}</div>}
+                  <RowActions subject={t.name || `ประเภท ${i + 1}`} onDelete={() => removeType(i)} />
+                  {blocked?.id === t.id && <div className="tmo-ferr tmo-row-err" role="alert">{blocked.text}</div>}
                 </div>
               )
             })}
@@ -96,17 +95,17 @@ export default function CertForm() {
                     <div className="tmo-typeadd">
                       <Field label="ชื่อประเภทใหม่" error={ntErr}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={nt.name} onChange={(val) => setNt((n) => ({ ...n, name: val }))} />}</Field>
                       <Field label="Provider">{({ id }) => <Select id={id} value={nt.provider} options={CERT_PROVIDERS} onChange={(val) => setNt((n) => ({ ...n, provider: val }))} />}</Field>
-                      <div className="tmo-rowact" style={{ paddingTop: 0 }}>
+                      <div className="tmo-rowact">
                         <button type="button" className="tmo-mb sm pri" onClick={() => confirmNewType(i)}>เพิ่ม</button>
                         <button type="button" className="tmo-mb sm" onClick={() => setAdding(null)}>ยกเลิก</button>
                       </div>
                     </div>
                   )}
-                  <div className="tmo-imgpair" style={{ marginTop: 18 }}>
+                  <div className="tmo-imgpair">
                     <div className="tmo-picwrap"><ImgControl label="รูปผู้ได้รับ" image={h.photo} path={`certs/holders/${h.id}/photo`} aspect="1 / 1" alt={h.holder} onChange={(img) => setHolder(i, 'photo', img)} /></div>
-                    <div style={{ maxWidth: 360 }}><ImgControl label="รูปใบ certificate" image={h.proof} path={`certs/holders/${h.id}/proof`} aspect="4 / 3" alt={`certificate ${h.holder}`} onChange={(img) => setHolder(i, 'proof', img)} /></div>
+                    <div className="tmo-maxw sm"><ImgControl label="รูปใบ certificate" image={h.proof} path={`certs/holders/${h.id}/proof`} aspect="4 / 3" alt={`certificate ${h.holder}`} onChange={(img) => setHolder(i, 'proof', img)} /></div>
                   </div>
-                  <div style={{ marginTop: 12 }}><button type="button" className="tmo-mb sm danger" onClick={() => removeHolder(i)}>ลบผู้ได้รับ</button></div>
+                  <div className="tmo-holder-act"><button type="button" className="tmo-mb sm danger" onClick={() => removeHolder(i)}>ลบผู้ได้รับ</button></div>
                 </div>
               )
             })}

@@ -84,7 +84,8 @@ export default function OverviewPage() {
         <section className="tmo-panel tmo-sec tmo-stg" aria-labelledby="tmo-stg-h">
           <div className="tmo-stg-hd">
             <h3 id="tmo-stg-h">ความคืบหน้าตาม SDLC stage</h3>
-            <div className="tmo-stg-sub">ความยาวแถบ = จำนวน agent/skill (สเกลเดียวกันทุกแถว) · process ตัวอย่างที่ Ready + Pilot สูงสุด</div>
+            <div className="tmo-stg-sub">แถบเปรียบเทียบจำนวนระหว่าง stage ในสเกลเดียวกัน · ตัวเลขด้านขวาคือจำนวนจริง</div>
+            <div className="tmo-stg-sub2">process ตัวอย่างที่ Ready + Pilot สูงสุด</div>
           </div>
           {sdlc.groups.length === 0 ? <p className="tmo-meta2">ยังไม่มีข้อมูล stage</p> : (
             <>
@@ -95,24 +96,12 @@ export default function OverviewPage() {
                   { key: 'pilot', label: 'Pilot', value: sdlc.totals.pilot, colorVar: '--st-pilot' },
                 ]} />
               </div>
-              <div className="tmo-stg-grp tmo-stg-scale" aria-hidden="true">
-                <div className="tmo-stg-ph" />
-                <div className="tmo-stg-rows">
-                  <div className="tmo-stg-row">
-                    <div className="tmo-stg-tx" />
-                    <div className="tmo-stg-val">
-                      <div className="tmo-stg-ticks"><span>0</span><span>{sdlc.max} รายการ</span></div>
-                      <span className="tmo-stg-num" />
-                    </div>
-                  </div>
-                </div>
-              </div>
               {sdlc.groups.map((g) => (
                 <div className="tmo-stg-grp" key={g.phase}>
                   <div className="tmo-stg-ph">
                     <span className="tmo-stg-code">{g.code}</span>
                     <span className="tmo-stg-name">{g.phase}</span>
-                    <span className="tmo-stg-n">{g.total} รายการ</span>
+                    <span className="tmo-stg-n" title="รวม Ready + Pilot ของ phase นี้" aria-label={`รวม Ready + Pilot ของ phase นี้ ${g.total} รายการ`}>{g.total} รายการ</span>
                   </div>
                   <div className="tmo-stg-rows">
                     {g.rows.map((r) => (

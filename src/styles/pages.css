@@ -107,10 +107,10 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-stg-rows { flex: 1 1 320px; min-width: 0; }
 .tmo-stg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 0; border-bottom: 1px solid var(--line2); }
 .tmo-stg-row:last-child { border-bottom: 0; }
-.tmo-stg-tx { flex: 1 1 180px; min-width: 0; }
+.tmo-stg-tx { flex: 0 1 260px; min-width: 0; }
 .tmo-stg-st { font-weight: var(--fw-semi); font-size: var(--fs-base); color: var(--tx); }
 .tmo-stg-pr { font-size: var(--fs-sm); color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tmo-stg-val { flex: 0 0 300px; display: flex; align-items: center; gap: 12px; }
+.tmo-stg-val { flex: 1 1 360px; min-width: 0; display: flex; align-items: center; gap: 12px; }
 .tmo-stg-bar { flex: 1; display: flex; gap: 2px; height: 8px; min-width: 0; }
 .tmo-stg-bar > div { height: 8px; min-width: 2px; flex: 1 1 0; }
 .tmo-stg-bar > div:first-child { border-radius: 4px 0 0 4px; }

@@ -247,4 +247,5 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
   .tmo-stg-val { flex: 1 1 100%; }
   .tmo-stg-num { flex-basis: 112px; }
   .tmo-stg-scale .tmo-stg-ph, .tmo-stg-scale .tmo-stg-tx { display: none; }
+  .tmo-donut { align-self: center; }
 }

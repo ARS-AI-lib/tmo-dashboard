@@ -6,9 +6,10 @@
      BP-MD   860px  @media (max-width: 860px)   แท็บเล็ตแนวตั้ง: sidebar -> top bar, grid 2 ช่องเหลือ 1, touch target >= 40px
      BP-SM   560px  @media (max-width: 560px)   มือถือ: ทุกอย่างเรียงเป็นแถวเดียว, ตารางที่แก้ไขได้เป็นการ์ดซ้อน
    ฟอร์ม Manage ใช้ container query กับความกว้างของ panel (ไม่ใช่ viewport) เพราะ rail กินพื้นที่ไม่เท่ากัน
-     CQ-WIDE   900px  @container mp (min-width: 900px)  แถวรายการอยู่แถวเดียว + ปุ่มไอคอนท้ายแถว
-     CQ-NARROW 600px  @container mp (max-width: 599px)  การ์ดซ้อน: field เรียงบนลงล่าง ปุ่มอยู่ท้ายการ์ด
-   ระหว่างสองค่านี้ = 2 แถว
+     CQ-WIDE   900px  @container mp (min-width: 900px / max-width: 899px)  ตั้งแต่ 900 ฟอร์มมี 3 คอลัมน์ + แถว feature 2 แถว; ต่ำกว่า = 2 คอลัมน์ + แถว feature 3 แถว
+     CQ-NARROW 600px  @container mp (min-width: 600px / max-width: 599px)
+                      ตั้งแต่ 600 = แถวรายการวาง field แนวนอน + ปุ่มไอคอนท้ายแถว; ต่ำกว่า 600 = การ์ดซ้อน
+                      (field เรียงบนลงล่าง ปุ่มอยู่ท้ายการ์ด ตารางที่ติด .tmo-stack กลายเป็นการ์ด)
    แนวทาง: grid auto-fit/minmax, clamp(), flex-wrap, min-width: 0 แทนความกว้างตายตัว */
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }
@@ -131,7 +132,7 @@ button { font: inherit; cursor: pointer; }
   .tmo-side-out { width: 40px; height: 40px; padding: 0; }
   .tmo-side-out span { display: none; }
   .tmo-side-out svg { display: block; }
-  .tmo-side-menu { order: 3; flex: 1 0 100%; flex-direction: row; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: thin; }
+  .tmo-side-menu { order: 3; flex: 1 0 100%; flex-direction: row; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
   .tmo-side-nav { flex-direction: row; gap: 4px; }
   .tmo-side-item { flex: none; white-space: nowrap; padding: 8px 12px; min-height: 40px; }
   .tmo-side-rule { width: 1px; height: 24px; margin: 0 4px; flex: none; }

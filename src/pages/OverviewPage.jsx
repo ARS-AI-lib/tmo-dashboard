@@ -6,6 +6,7 @@ import Delta from '../components/Delta.jsx'
 import KpiRow from '../components/KpiRow.jsx'
 import StatusBar from '../components/StatusBar.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import NumPair from '../components/NumPair.jsx'
 import '../styles/pages.css'
 
 const diff = (a, b) => (a == null || b == null ? null : a - b)
@@ -106,11 +107,11 @@ export default function OverviewPage() {
                       <div className="tmo-stg-pr" title={r.process}>{r.process || 'ยังไม่มี process ที่ Ready หรือ Pilot'}</div>
                     </div>
                     <div className="tmo-stg-val">
-                      <div className="tmo-stg-bar" role="img" aria-label={r.label}>
-                        <div className="tmo-stg-ready" style={{ width: `${r.readyPct}%` }} />
-                        <div className="tmo-stg-pilot" style={{ width: `${r.pilotPct}%` }} />
+                      <div className="tmo-stg-bar" role="img" aria-label={r.label} title={`Ready ${r.ready} · Pilot ${r.pilot}`}>
+                        {r.readyPct > 0 && <div className="tmo-stg-ready" style={{ width: `${r.readyPct}%` }} />}
+                        {r.pilotPct > 0 && <div className="tmo-stg-pilot" style={{ width: `${r.pilotPct}%` }} />}
                       </div>
-                      <span className="tmo-stg-num" aria-hidden="true">{r.ready} · {r.pilot}</span>
+                      <span className="tmo-stg-num" aria-hidden="true">{r.ready}<span className="tmo-np-sep"> · </span>{r.pilot}</span>
                     </div>
                   </div>
                 ))}
@@ -159,9 +160,9 @@ export default function OverviewPage() {
                     <li key={a.area}>
                       <div className="tmo-dl-line">
                         <span className="tmo-dl-name">{a.area}</span>
-                        <span className="tmo-dl-at"><b>{fmt(a.total)}</b> <span className="tmo-meta2">{a.share}%</span></span>
+                        <NumPair size="sm" main={fmt(a.total)} sub={`${a.share}%`} label={`${fmt(a.total)} ครั้ง, ${a.share} เปอร์เซ็นต์ของทั้งหมด`} />
                       </div>
-                      <div className="tmo-dl-track" role="img" aria-label={`${a.area} ${a.share}% ของทั้งหมด`}><i style={{ width: `${a.share}%` }} /></div>
+                      <div className="tmo-dl-track" aria-hidden="true"><i style={{ width: `${a.share}%` }} /></div>
                       <div className="tmo-dl-best">อันดับ 1: {a.top.name} · {fmt(a.top.count)}</div>
                     </li>
                   ))}

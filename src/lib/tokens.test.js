@@ -158,6 +158,8 @@ describe('design tokens + css hygiene', () => {
     ['tile-mute-fg', 'tile-mute'], ['tx2', 'sf'], ['tx2', 'bg'], ['tx2', 'tile-mute'],
     ['accent', 'sf'], ['accent', 'accent-soft'], ['watch-fg', 'watch-bg'],
     ['chip-new-fg', 'chip-new-bg'], ['chip-new-fg', 'accent-soft'],
+    // dataviz polish: step badge, version chip, provider badge, idle program card, separator glyph
+    ['sf', 'accent'], ['sf', 'navy'], ['ink-deep', 'accent-soft'], ['tx2', 'sf2'], ['mu', 'tile-mute'],
   ]
   it.each(PAIRS)('contrast --%s on --%s is at least 4.5:1 (WCAG AA)', (fg, bg) => {
     expect(ratio(hexOf(fg), hexOf(bg))).toBeGreaterThanOrEqual(4.5)

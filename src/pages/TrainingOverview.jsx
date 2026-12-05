@@ -57,6 +57,7 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays,
           {vm.journey.map((j) => (
             <div className="tmo-jstep" key={j.id}>
               <span className="tmo-jstep-no">Step {j.stepNo}{j.phase ? ` · ${j.phase}` : ''}</span>
+              {j.image?.storagePath && <ImageSlot image={j.image} aspect="16 / 9" alt={`รูปประกอบ ${j.title}`} />}
               <h4>{j.title}</h4>
               {j.description && <p>{j.description}</p>}
               {(j.duration || j.format) && <div className="tmo-jstep-k"><b>{j.duration}</b>{j.duration && j.format ? ' · ' : ''}{j.format}</div>}

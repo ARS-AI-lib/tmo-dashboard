@@ -61,7 +61,7 @@ export default function Heatmap({ teams, heat, totals }) {
     <div className="tmo-hmwrap">
       <div className="tmo-hm" style={{ gridTemplateColumns: `200px repeat(${teams.length}, minmax(124px, 1fr))` }}>
         {heat.map((r) => [
-          <div key={`${r.stage}-l`} className="rl">{r.stage}<small>{r.totalSkills} skills</small></div>,
+          <div key={`${r.stage}-l`} className="rl">{r.stage}<small>{r.totalSkills} skills ใน library</small></div>,
           ...r.cells.map((c, i) => <Cell key={`${r.stage}-${c.teamId}`} c={c} team={teams[i].name} stage={r.stage} onTip={setTip} />),
         ])}
         <div className="sum">รวมทุก stage</div>

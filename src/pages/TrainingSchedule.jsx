@@ -8,7 +8,7 @@ function statusClass(batches) {
   if (batches.every((b) => b.status === 'Done')) return 'tmo-day-done'
   if (batches.every((b) => b.status === 'Cancelled')) return 'tmo-day-cancelled'
   if (batches.some((b) => b.status === 'Scheduled')) return 'tmo-day-sched'
-  return 'tmo-day-done'
+  return 'tmo-day-mixed'
 }
 
 function Day({ c }) {

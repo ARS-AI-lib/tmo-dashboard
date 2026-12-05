@@ -14,7 +14,7 @@ export default function TmoRoadmapPage() {
   if (!img?.storagePath) {
     return (
       <div className="tmo-pg">
-        <EmptyState title="ยังไม่มีรูป roadmap" action={canEdit ? <a className="tmo-link" href="#/manage/tmoRoadmap">แก้ไข</a> : null}>
+        <EmptyState title="ยังไม่มีรูป roadmap" action={canEdit && !isSnapshot ? <span className="tmo-meta2">อัปโหลดรูปได้ที่เมนู จัดการข้อมูล</span> : null}>
           {isSnapshot ? 'Snapshot นี้ไม่มีรูป roadmap' : 'เมื่ออัปโหลดรูปแล้ว จะแสดงที่นี่'}
         </EmptyState>
       </div>
@@ -28,7 +28,6 @@ export default function TmoRoadmapPage() {
       <div className="tmo-rmhead">
         <h1 className="tmo-h1">TMO Roadmap</h1>
         <div className="tmo-sp" />
-        {canEdit && <a className="tmo-link" href="#/manage/tmoRoadmap">แก้ไข</a>}
       </div>
       <figure className="tmo-rmfig">
         <StoredImage image={img} alt={img.caption || 'TMO Roadmap'} fallback={<p className="tmo-loading">กำลังโหลดรูป</p>} />

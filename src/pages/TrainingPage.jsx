@@ -10,7 +10,7 @@ import '../styles/training.css'
 const VIEWS = [['', 'ภาพรวม', '#/training'], ['schedule', 'ตารางเรียน', '#/training/schedule'], ['all', 'ทุก program', '#/training/all']]
 
 export default function TrainingPage({ sub = '' }) {
-  const { view, prev, loading, canEdit, isSnapshot } = useReport()
+  const { view, prev, loading, isSnapshot } = useReport()
   const [pid, setPid] = useState(null)
   const g = gate({ loading, view, section: 'training', isSnapshot, name: 'Training', emptyText: 'เมื่อกรอกหรือ import หลักสูตรแล้ว ผลจะแสดงที่นี่', hasData: (t) => t.programs?.length })
   if (g) return g
@@ -39,11 +39,10 @@ export default function TrainingPage({ sub = '' }) {
         )}
         {sub === 'schedule' && <span className="tmo-meta">กรอบนี้คือขนาด 1 สไลด์ 16:9</span>}
         <div className="tmo-sp" />
-        {canEdit && <a className="tmo-link" href={sub === 'schedule' ? '#/manage/schedule' : '#/manage/training'}>{sub === 'schedule' ? 'แก้ไขตารางเรียน' : 'แก้ไข program'}</a>}
       </div>
       {sub === 'schedule' && <TrainingSchedule program={program} globalHolidays={training.globalHolidays} />}
       {sub === 'all' && <TrainingAll training={training} prevTraining={prev?.training || null} />}
-      {sub === '' && <TrainingOverview program={program} prevProgram={prevProgram} globalHolidays={training.globalHolidays} canEdit={canEdit} />}
+      {sub === '' && <TrainingOverview program={program} prevProgram={prevProgram} globalHolidays={training.globalHolidays} />}
     </div>
   )
 }

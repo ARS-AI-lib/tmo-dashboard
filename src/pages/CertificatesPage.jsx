@@ -56,7 +56,7 @@ function Holder({ h, canEdit, onOpen }) {
           <StoredImage image={h.proof} alt="" fallback={<span>ใบ cert</span>} />
         </button>
       )}
-      {!hasProof && canEdit && <a className="proof none" href="#/manage/certificates">แนบรูป</a>}
+      {!hasProof && canEdit && <span className="proof none">ยังไม่แนบ</span>}
     </div>
   )
 }

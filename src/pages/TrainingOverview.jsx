@@ -15,7 +15,7 @@ const FORMAT_ICON = [
 ]
 const formatIcon = (f) => FORMAT_ICON.find(([re]) => re.test(f || ''))?.[1]
 
-export default function TrainingOverview({ program, prevProgram, globalHolidays, canEdit }) {
+export default function TrainingOverview({ program, prevProgram, globalHolidays }) {
   const vm = trainingVM(program, globalHolidays)
   const pv = prevProgram ? trainingVM(prevProgram, globalHolidays) : null
   const { kpis } = vm
@@ -41,7 +41,6 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays,
         </div>
         <div className="tmo-warm-pic">
           <ImageSlot image={program.cover} aspect="auto" alt={`รูปปก ${program.name}`} />
-          {canEdit && <a className="tmo-link tmo-imgedit" href="#/manage/training">แก้ไข</a>}
         </div>
       </div>
 
@@ -94,7 +93,6 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays,
           )}
         </div>
       )}
-      {canEdit && <div className="tmo-foot">เปลี่ยนรูปทุกช่องได้ที่ <a className="tmo-link" href="#/manage/training">หน้าจัดการข้อมูล</a></div>}
     </div>
   )
 }

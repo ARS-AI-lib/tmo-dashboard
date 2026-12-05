@@ -45,33 +45,33 @@ button { font: inherit; cursor: pointer; }
 }
 .tmo-side-logo { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
 .tmo-side-badge {
-  width: 38px; height: 38px; border-radius: 12px; flex: none;
+  width: 38px; height: 38px; border-radius: var(--r-ctl); flex: none;
   background: var(--grad-logo);
   display: flex; align-items: flex-end; justify-content: center; gap: 3px;
   padding-bottom: 9px;
 }
-.tmo-side-badge span { width: 5px; background: var(--sf); border-radius: 2px; }
+.tmo-side-badge span { width: 5px; background: var(--sf); border-radius: var(--r-xs); }
 .tmo-side-badge span:nth-child(1) { height: 9px; opacity: .7; }
 .tmo-side-badge span:nth-child(2) { height: 15px; opacity: .85; }
 .tmo-side-badge span:nth-child(3) { height: 21px; }
 .tmo-side-name { font-weight: var(--fw-bold); font-size: var(--fs-lg); line-height: var(--lh-head); color: var(--tx); }
-.tmo-side-sub { font-size: var(--fs-xs); color: var(--mu); }
+.tmo-side-sub { font-size: var(--fs-xs); color: var(--tx2); }
 
 .tmo-side-menu { display: flex; flex-direction: column; gap: 28px; }
 .tmo-side-nav { display: flex; flex-direction: column; gap: 4px; }
 .tmo-side-item {
   display: flex; align-items: center; gap: 12px;
-  padding: 10px 12px; border-radius: 12px;
+  padding: 10px 12px; border-radius: var(--r-ctl);
   font-size: var(--fs-base); font-weight: var(--fw-med); color: var(--tx2);
   transition: background .15s, color .15s;
 }
 .tmo-side-item svg { flex: none; }
 .tmo-side-item:hover { background: var(--sf2); }
-.tmo-side-item.on { background: var(--accent-soft); color: var(--accent); font-weight: var(--fw-semi); box-shadow: var(--shadow-card); }
+.tmo-side-item.on { background: var(--accent-soft); color: var(--accent); font-weight: var(--fw-semi); }
 .tmo-side-rule { height: 1px; background: var(--line2); margin: 0 8px; }
 
 .tmo-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
-.tmo-side-user { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--bg); }
+.tmo-side-user { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--r-tile); background: var(--bg); }
 .tmo-side-avatar {
   width: 34px; height: 34px; border-radius: 50%; flex: none;
   background: var(--avatar-0); color: var(--accent);
@@ -80,10 +80,10 @@ button { font: inherit; cursor: pointer; }
 }
 .tmo-side-uinfo { line-height: var(--lh-head); min-width: 0; }
 .tmo-side-uname { font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tmo-side-urole { font-size: var(--fs-xs); color: var(--mu); }
+.tmo-side-urole { font-size: var(--fs-xs); color: var(--tx2); }
 .tmo-side-out {
-  border: 1px solid var(--line); background: var(--sf); color: var(--tx2);
-  border-radius: 10px; padding: 8px; font-size: var(--fs-sm);
+  border: 1px solid var(--line2); background: var(--sf); color: var(--tx2);
+  border-radius: var(--r-ctl); height: var(--h-ctl); padding: 0 20px; font-size: var(--fs-sm);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
 .tmo-side-out svg { display: none; }
@@ -97,7 +97,7 @@ button { font: inherit; cursor: pointer; }
 .tmo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tmo-field {
   border: 1px solid var(--line); background: var(--sf);
-  border-radius: var(--r-ctl); padding: 0 12px; height: var(--h-ctl);
+  border-radius: var(--r-ctl); padding: 0 14px; height: var(--h-ctl);
   font: inherit; font-size: var(--fs-sm); color: var(--tx);
 }
 
@@ -105,7 +105,7 @@ button { font: inherit; cursor: pointer; }
 .tmo-center { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
 .tmo-center h1 { margin: 0; font-size: var(--fs-h1); }
 .tmo-center p { margin: 0; color: var(--tx2); }
-.tmo-btn { background: var(--accent); color: var(--sf); border: 0; border-radius: 12px; padding: 10px 18px; font-weight: var(--fw-semi); }
+.tmo-btn { background: var(--accent); color: var(--sf); border: 0; border-radius: var(--r-ctl); height: var(--h-ctl); padding: 0 20px; font-weight: var(--fw-semi); box-shadow: var(--shadow-primary); }
 
 /* content column */
 .tmo-page { padding: 24px clamp(16px, 2.4vw, 32px); max-width: 1240px; }

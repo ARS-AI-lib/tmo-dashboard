@@ -1,43 +1,39 @@
-/* TMO Dashboard design tokens v2 — ค่าทั้งหมดอ้าง System.dc.html (docs/design/canvas-v2) */
+/* TMO Dashboard design tokens v2.
+   SOURCE OF TRUTH = docs/design/canvas-v2/System.dc.html, extracted to docs/design/system-spec.json.
+   designConformance.test.js asserts every value below equals that spec (ยกเว้นกลุ่ม fs, lh, fw: ขนาดตัวอักษรปรับได้อย่างเดียว).
+   ห้ามเพิ่ม/แก้ค่าที่นี่โดยไม่แก้ spec ก่อน; ห้ามมี token ซ้ำ/ใกล้เคียงกัน */
 :root {
   /* neutrals */
   --bg: #F3F6FB; --sf: #FFFFFF; --sf2: #F7F9FC;
-  --line: #D9E2EE; --line2: #E6ECF4;
-  --tx: #1A2138;    /* ink หลัก */
-  --tx2: #4A5B73; --mu: #646F80; --ink-deep: #0F2A6B; --ink-dark: #0F1B2D;
+  --line2: #E6ECF4;   /* เส้นแบ่ง: ขอบการ์ด, hairline, ขอบปุ่มรอง */
+  --line: #D9E2EE;    /* เส้นช่องกรอก: ขอบ input */
+  --tx: #0F1B2D;     /* หมึก */
+  --tx2: #4A5B73;
+  --mu: #8392A8;      /* ตัวหนังสือจาง: ไม่ผ่าน AA ทุกพื้น จึงห้ามใช้เป็นสีข้อความ (ใช้กับไอคอน/ตัวคั่นเท่านั้น) */
   /* brand */
-  --accent: #1F5BE0; --navy: #0F2A6B;         /* --navy ใช้กับ roadmap version chip/เน้นเข้ม */
+  --accent: #1F5BE0; --accent-soft: #EAF2FF; --navy: #0F2A6B;
   --purple: #6B4FD8; --purple-deep: #4C31A8;
-  --purple-bg: #F5F1FE; --purple-bg2: #EFEAFD;
-  --purple-line: #D6CBFA; --purple-line2: #E6D9F7; --purple-line3: #B79BEF;
-  --purple-tx: #5A4B78;
-  --orange: #F5A623;      /* In Progress เท่านั้น */
+  --purple-bg: #F5F1FE; --purple-line: #D6CBFA; --purple-line2: #E6D9F7; --purple-tx: #5A4B78;
   --watch-bg: #FFF3DC; --watch-fg: #9A5B00;
   --gate-line: #E3B98A; --gate-bg: #FFF9F1;
-  /* semantic */
-  --ok: #0D7F3F; --ok-bg: #E3F7EB; --bad: #C5353A; --bad-bg: #FDE8E9;
+  /* semantic (ข้อความบนพื้นสีอ่อนของคู่เหล่านี้ใช้ --tx; ข้อความบนพื้นขาวใช้ --st-ready / --bad) */
+  --ok: #0E8A45; --ok-bg: #E3F7EB; --bad: #D93A40; --bad-bg: #FDE8E9; --bad-field: #FFF6F6;
   /* status = สี legend ของ AI Agent Library (ห้ามเพี้ยน: agent-library/src/lib/status.js) */
   --st-ready: #15803d; --st-pilot: #4a6fa5; --st-progress: #f5a623; --st-todo: #9ca3af;
-  /* tints/soft accents (ชื่อเดียวกับที่ mockup ใช้ซ้ำหลายหน้า) */
-  --accent-soft: #EAF2FF;
-  --tile-mute: #EEF2F8; --tile-mute-fg: #616F83; --tile-cool: #EEF4FF;
   --chip-new-bg: #DCE9FF; --chip-new-fg: #1847B8;
-  --adopt-fill: #3374F5;
-  --hna-line: #D3DCE8; --hna-fg: #67707D;
-  --snap-dot: #F5A524;
-  --avatar-0: #DCE9FF; --avatar-1: #CFE0FF; --avatar-2: #C2D8FF; --avatar-3: #B5D0FF; --avatar-4: #A9C8FF;
   /* heatmap 5 bins เดียวสีน้ำเงิน (bg/fg) */
   --h0: #EEF2F8; --h1: #D9E8FF; --h2: #A9C8FF; --h3: #4F8DF7; --h4: #1A4FD1;
-  --hf0: #626E80; --hf1: #0F2A6B; --hf2: #0F2A6B; --hf3: #1A2138; --hf4: #FFFFFF;
+  --hf0: #7B8AA0; --hf1: #0F2A6B; --hf2: #0F2A6B; --hf3: #FFFFFF; --hf4: #FFFFFF;
+  /* ค่าจาก canvas หน้าอื่น (Main/Pilot/Certificate) */
+  --adopt-fill: #3374F5; --hna-line: #D3DCE8; --snap-dot: #F5A524;
+  --avatar-0: #DCE9FF; --avatar-1: #CFE0FF; --avatar-2: #C2D8FF; --avatar-3: #B5D0FF; --avatar-4: #A9C8FF;
   /* gradient (literal เก็บที่นี่ที่เดียว) */
   --grad-hero: linear-gradient(155deg,#FFFFFF 0%,#EEF4FF 46%,#F2EDFE 100%);
-  --grad-warm: linear-gradient(150deg,#FFFFFF,#F1F5FF,#FAF2EA);
-  --grad-sat: linear-gradient(155deg,#FFFFFF,#FFF7EA);
-  --grad-cert: linear-gradient(155deg,#FFFFFF,#F1EEFE);
+  --grad-warm: linear-gradient(150deg,#FFFFFF 0%,#F1F5FF 52%,#FAF2EA 100%);
+  --grad-logo: linear-gradient(145deg,#4F8DF7 0%,#1F5BE0 48%,#6B4FD8 100%);
   --grad-cg1: linear-gradient(150deg,#FFFFFF,#F1F5FF);
   --grad-cg2: linear-gradient(150deg,#FFFFFF,#F6F2FE);
   --grad-cg3: linear-gradient(150deg,#FFFFFF,#FFF9F1);
-  --grad-logo: linear-gradient(145deg,#4F8DF7,#1F5BE0,#6B4FD8);
   /* TYPE SCALE: ที่เดียวของแอป (ไฟล์ CSS อื่นต้องใช้ var(--fs-*) เท่านั้น tokens.test.js บังคับ)
      คู่มือ: 2xs = ป้าย/legend เล็กสุด · xs = caption/label/meta · sm = ข้อความรอง/ปุ่ม/ตาราง
      base = เนื้อหา/input · md = ค่าเน้น/หัวการ์ดเล็ก · lg = หัวการ์ด · xl-2xl = หัว section/dialog
@@ -50,9 +46,15 @@
   /* line-height: ไทยมีสระ/วรรณยุกต์ซ้อน body >= 1.5, หัวข้อ >= 1.3, ตัวเลขล้วน 1.2 */
   --lh-body: 1.5; --lh-head: 1.3; --lh-num: 1.2;
   --fw-reg: 400; --fw-med: 500; --fw-semi: 600; --fw-bold: 700;
-  /* geometry */
-  --r-card: 20px; --r-ctl: 12px; --r-pill: 999px; --h-ctl: 40px; --gap: 16px; --gap-sec: 24px;
+  /* geometry: การ์ด 20 · tile/ชิปสถานะ 14 · ปุ่ม/ช่องกรอก/แทร็ก segmented 12 · swatch/heat cell 10 · item segmented 9 · legend swatch 4 · ป้าย pill */
+  --r-card: 20px; --r-tile: 14px; --r-ctl: 12px; --r-sm: 10px; --r-seg: 9px; --r-xs: 4px; --r-pill: 999px;
+  --h-ctl: 42px; --h-seg: 32px; --gap: 16px; --gap-sec: 24px;
   --shadow-card: 0 1px 2px rgba(15,27,45,.04), 0 10px 28px rgba(31,91,224,.05);
   --shadow-primary: 0 6px 16px rgba(31,91,224,.26);
+  --shadow-seg: 0 1px 2px rgba(15,27,45,.10);
+  --shadow-seg-purple: 0 1px 2px rgba(84,49,160,.16);
   --shadow-rbar: 0 10px 28px rgba(84,49,160,.06);
+  --shadow-focus: 0 0 0 3px #DCE9FF;
+  --shadow-bar-focus: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #4A5B73;
+  --scrim: rgba(15,27,45,.55);
 }

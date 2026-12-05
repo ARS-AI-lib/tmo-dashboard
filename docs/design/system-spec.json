@@ -1,0 +1,415 @@
+{
+  "$comment": "Machine-readable extraction of docs/design/canvas-v2/System.dc.html (the single source of truth for the TMO design language v2). Only font SIZES may deviate (tuned via --fs-*). tokens.test.js / designConformance.test.js assert src/styles/tokens.css equals this file. Edit System.dc.html first, then this file, then tokens.css.",
+  "source": "docs/design/canvas-v2/System.dc.html",
+  "fonts": {
+    "note": "System names Anuphan (Thai) + Inter (numerals); the shipped app uses IBM Plex Sans Thai for both (approved earlier, listed as an exception in the conformance report)."
+  },
+  "tokens": {
+    "--bg": {
+      "value": "#F3F6FB",
+      "system": "section 5 พื้นหลังแอป; segmented-control track"
+    },
+    "--sf": {
+      "value": "#FFFFFF",
+      "system": "section 5 พื้นผิว (card, sidebar)"
+    },
+    "--sf2": {
+      "value": "#F7F9FC",
+      "system": "section 5 พื้นตารางหัว / แถวกางออก"
+    },
+    "--line2": {
+      "value": "#E6ECF4",
+      "system": "section 5 เส้นแบ่ง: card border, hairline, secondary-button border"
+    },
+    "--line": {
+      "value": "#D9E2EE",
+      "system": "section 5 เส้นช่องกรอก: input border"
+    },
+    "--tx2": {
+      "value": "#4A5B73",
+      "system": "section 5 ตัวหนังสือรอง"
+    },
+    "--mu": {
+      "value": "#8392A8",
+      "system": "section 5 ตัวหนังสือจาง (labels). Fails AA on every surface: never used as text colour, see allowlist in designConformance.test.js"
+    },
+    "--tx": {
+      "value": "#0F1B2D",
+      "system": "section 5 หมึก"
+    },
+    "--accent": {
+      "value": "#1F5BE0",
+      "system": "section 5 primary"
+    },
+    "--accent-soft": {
+      "value": "#EAF2FF",
+      "system": "section 7/8 icon tile + control swatch + nav active background"
+    },
+    "--navy": {
+      "value": "#0F2A6B",
+      "system": "section 6 display number, heat h1/h2 text"
+    },
+    "--purple": {
+      "value": "#6B4FD8",
+      "system": "section 2 ม่วงหลัก"
+    },
+    "--purple-deep": {
+      "value": "#4C31A8",
+      "system": "section 2 ม่วงเข้ม"
+    },
+    "--purple-bg": {
+      "value": "#F5F1FE",
+      "system": "section 7 compare-mode button/segment/readonly input background"
+    },
+    "--purple-line": {
+      "value": "#D6CBFA",
+      "system": "section 7 compare-mode button border"
+    },
+    "--purple-line2": {
+      "value": "#E6D9F7",
+      "system": "section 2 เส้นม่วง; readonly input border"
+    },
+    "--purple-tx": {
+      "value": "#5A4B78",
+      "system": "section 7 compare-mode inactive/readonly text"
+    },
+    "--watch-bg": {
+      "value": "#FFF3DC",
+      "system": "section 2/3 ส้มอ่อน / ต้องติดตาม background"
+    },
+    "--watch-fg": {
+      "value": "#9A5B00",
+      "system": "section 3 ต้องติดตาม text"
+    },
+    "--gate-bg": {
+      "value": "#FFF9F1",
+      "system": "section 1 dashed note background"
+    },
+    "--gate-line": {
+      "value": "#E3B98A",
+      "system": "section 1 dashed note border"
+    },
+    "--ok": {
+      "value": "#0E8A45",
+      "system": "section 3 ดีขึ้น/ผ่าน foreground"
+    },
+    "--ok-bg": {
+      "value": "#E3F7EB",
+      "system": "section 3 ดีขึ้น/ผ่าน background"
+    },
+    "--bad": {
+      "value": "#D93A40",
+      "system": "section 3 แย่ลง/เสี่ยง foreground; error input border"
+    },
+    "--bad-bg": {
+      "value": "#FDE8E9",
+      "system": "section 3 แย่ลง/เสี่ยง background"
+    },
+    "--bad-field": {
+      "value": "#FFF6F6",
+      "system": "section 7 error input background"
+    },
+    "--st-todo": {
+      "value": "#9ca3af",
+      "system": "section 1 status To Do"
+    },
+    "--st-progress": {
+      "value": "#f5a623",
+      "system": "section 1 status In Progress (also the only orange)"
+    },
+    "--st-pilot": {
+      "value": "#4a6fa5",
+      "system": "section 1 status Pilot"
+    },
+    "--st-ready": {
+      "value": "#15803d",
+      "system": "section 1 status Ready"
+    },
+    "--chip-new-bg": {
+      "value": "#DCE9FF",
+      "system": "section 7 chip นำร่อง background"
+    },
+    "--chip-new-fg": {
+      "value": "#1847B8",
+      "system": "section 7 chip นำร่อง text"
+    },
+    "--h0": {
+      "value": "#EEF2F8",
+      "system": "section 1 heat 0%"
+    },
+    "--h1": {
+      "value": "#D9E8FF",
+      "system": "section 1 heat 1-33"
+    },
+    "--h2": {
+      "value": "#A9C8FF",
+      "system": "section 1 heat 34-66"
+    },
+    "--h3": {
+      "value": "#4F8DF7",
+      "system": "section 1 heat 67-99"
+    },
+    "--h4": {
+      "value": "#1A4FD1",
+      "system": "section 1 heat 100"
+    },
+    "--hf0": {
+      "value": "#7B8AA0",
+      "system": "section 1 heat 0% text"
+    },
+    "--hf1": {
+      "value": "#0F2A6B",
+      "system": "section 1 heat 1-33 text"
+    },
+    "--hf2": {
+      "value": "#0F2A6B",
+      "system": "section 1 heat 34-66 text"
+    },
+    "--hf3": {
+      "value": "#FFFFFF",
+      "system": "section 1 heat 67-99 text"
+    },
+    "--hf4": {
+      "value": "#FFFFFF",
+      "system": "section 1 heat 100 text"
+    },
+    "--adopt-fill": {
+      "value": "#3374F5",
+      "derived": "Main.dc/Pilot.dc adoption + download bar fill"
+    },
+    "--hna-line": {
+      "value": "#D3DCE8",
+      "derived": "Pilot.dc n/a heat cell dashed border"
+    },
+    "--snap-dot": {
+      "value": "#F5A524",
+      "derived": "Main.dc snapshot dot"
+    },
+    "--avatar-0": {
+      "value": "#DCE9FF",
+      "derived": "Pilot.dc team avatars"
+    },
+    "--avatar-1": {
+      "value": "#CFE0FF",
+      "derived": "Pilot.dc team avatars"
+    },
+    "--avatar-2": {
+      "value": "#C2D8FF",
+      "derived": "Pilot.dc team avatars"
+    },
+    "--avatar-3": {
+      "value": "#B5D0FF",
+      "derived": "Pilot.dc team avatars"
+    },
+    "--avatar-4": {
+      "value": "#A9C8FF",
+      "derived": "Pilot.dc team avatars"
+    },
+    "--grad-hero": {
+      "value": "linear-gradient(155deg,#FFFFFF 0%,#EEF4FF 46%,#F2EDFE 100%)",
+      "system": "section 4 Hero หลัก"
+    },
+    "--grad-warm": {
+      "value": "linear-gradient(150deg,#FFFFFF 0%,#F1F5FF 52%,#FAF2EA 100%)",
+      "system": "section 4 Hero อุ่น"
+    },
+    "--grad-logo": {
+      "value": "linear-gradient(145deg,#4F8DF7 0%,#1F5BE0 48%,#6B4FD8 100%)",
+      "system": "section 4 โลโก้"
+    },
+    "--grad-cg1": {
+      "value": "linear-gradient(150deg,#FFFFFF,#F1F5FF)",
+      "derived": "Certificate.dc group header"
+    },
+    "--grad-cg2": {
+      "value": "linear-gradient(150deg,#FFFFFF,#F6F2FE)",
+      "derived": "Certificate.dc group header"
+    },
+    "--grad-cg3": {
+      "value": "linear-gradient(150deg,#FFFFFF,#FFF9F1)",
+      "derived": "Certificate.dc group header"
+    },
+    "--r-card": {
+      "value": "20px",
+      "system": "section 8 card radius"
+    },
+    "--r-tile": {
+      "value": "14px",
+      "system": "section 7 icon tile 44px / status chip / gradient swatch"
+    },
+    "--r-ctl": {
+      "value": "12px",
+      "system": "section 7/8 button, input, segmented track, logo, dashed note"
+    },
+    "--r-sm": {
+      "value": "10px",
+      "system": "section 1/5 swatch + heat cell radius"
+    },
+    "--r-seg": {
+      "value": "9px",
+      "system": "section 7 segmented item"
+    },
+    "--r-xs": {
+      "value": "4px",
+      "derived": "Pilot.dc heat legend swatch"
+    },
+    "--r-pill": {
+      "value": "999px",
+      "system": "section 7/8 chip, delta, badge"
+    },
+    "--h-ctl": {
+      "value": "42px",
+      "system": "section 7/8 button + input height"
+    },
+    "--h-seg": {
+      "value": "32px",
+      "system": "section 7 segmented item height"
+    },
+    "--gap": {
+      "value": "16px",
+      "system": "section 8 gap between cards"
+    },
+    "--shadow-card": {
+      "value": "0 1px 2px rgba(15,27,45,.04), 0 10px 28px rgba(31,91,224,.05)",
+      "system": ".card class"
+    },
+    "--shadow-primary": {
+      "value": "0 6px 16px rgba(31,91,224,.26)",
+      "system": "section 7 primary button"
+    },
+    "--shadow-seg": {
+      "value": "0 1px 2px rgba(15,27,45,.10)",
+      "system": "section 7 segmented active item"
+    },
+    "--shadow-seg-purple": {
+      "value": "0 1px 2px rgba(84,49,160,.16)",
+      "system": "section 7 compare segmented active item"
+    },
+    "--shadow-rbar": {
+      "value": "0 10px 28px rgba(84,49,160,.06)",
+      "derived": "card shadow tinted with the compare purple 84,49,160 (compare report bar)"
+    },
+    "--shadow-focus": {
+      "value": "0 0 0 3px #DCE9FF",
+      "derived": "Manage.dc input focus ring"
+    },
+    "--shadow-bar-focus": {
+      "value": "0 0 0 2px #FFFFFF, 0 0 0 3.5px #4A5B73",
+      "derived": "segment-bar keyboard focus ring (white gap + tx2)"
+    },
+    "--scrim": {
+      "value": "rgba(15,27,45,.55)",
+      "derived": "ink #0F1B2D at 55% (dialog / lightbox backdrop)"
+    }
+  },
+  "allowedExtraTokens": {
+    "$comment": "tokens.css may also define these (type scale = the only thing allowed to deviate; --gap-sec = section rhythm, a 8/16/24 base step)",
+    "prefixes": [
+      "--fs-",
+      "--lh-",
+      "--fw-"
+    ],
+    "names": [
+      "--gap-sec"
+    ]
+  },
+  "components": {
+    "$comment": "Used by the measured spec-vs-actual table (computed style of live elements).",
+    "card": {
+      "radius": "20px",
+      "border": "1px solid #E6ECF4",
+      "padding": "24px",
+      "shadow": "--shadow-card",
+      "background": "#FFFFFF"
+    },
+    "buttonPrimary": {
+      "height": "42px",
+      "radius": "12px",
+      "background": "#1F5BE0",
+      "color": "#FFFFFF",
+      "shadow": "--shadow-primary",
+      "weight": 600,
+      "paddingX": "20px"
+    },
+    "buttonSecondary": {
+      "height": "42px",
+      "radius": "12px",
+      "border": "1px solid #E6ECF4",
+      "background": "#FFFFFF",
+      "color": "#0F1B2D",
+      "weight": 500,
+      "paddingX": "20px"
+    },
+    "buttonCompare": {
+      "height": "42px",
+      "radius": "12px",
+      "border": "1px solid #D6CBFA",
+      "background": "#F5F1FE",
+      "color": "#4C31A8",
+      "weight": 600
+    },
+    "input": {
+      "height": "42px",
+      "radius": "12px",
+      "border": "1px solid #D9E2EE",
+      "paddingX": "14px",
+      "background": "#FFFFFF"
+    },
+    "inputError": {
+      "border": "1px solid #D93A40",
+      "background": "#FFF6F6"
+    },
+    "inputReadonly": {
+      "border": "1px solid #E6D9F7",
+      "background": "#F5F1FE",
+      "color": "#5A4B78"
+    },
+    "segmentTrack": {
+      "radius": "12px",
+      "padding": "4px",
+      "gap": "2px",
+      "background": "#F3F6FB",
+      "compareBackground": "#F5F1FE"
+    },
+    "segmentItem": {
+      "height": "32px",
+      "radius": "9px",
+      "paddingX": "13px",
+      "activeBackground": "#FFFFFF",
+      "activeColor": "#1F5BE0",
+      "activeShadow": "--shadow-seg",
+      "inactiveColor": "#4A5B73"
+    },
+    "chip": {
+      "radius": "999px",
+      "padding": "4px 10px",
+      "weight": 600
+    },
+    "iconTile": {
+      "size": "44px",
+      "radius": "14px",
+      "bg": "#EAF2FF",
+      "fg": "#1F5BE0"
+    },
+    "sidebarItem": {
+      "radius": "12px",
+      "padding": "10px 12px",
+      "activeBackground": "#EAF2FF",
+      "activeColor": "#1F5BE0",
+      "inactiveColor": "#4A5B73",
+      "activeShadow": "none"
+    },
+    "table": {
+      "headBackground": "#F7F9FC",
+      "rule": "1px solid #E6ECF4",
+      "leftStripe": "none"
+    },
+    "heatCell": {
+      "radius": "10px"
+    },
+    "bar": {
+      "radius": "pill (System has no square bars; Main/Pilot canvases use radius = height/2)",
+      "adoptHeight": "6px"
+    }
+  }
+}

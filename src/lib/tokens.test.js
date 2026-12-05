@@ -9,7 +9,7 @@ const read = (f) => readFileSync(join(STYLES, f), 'utf8')
 
 const TOKENS = 'tokens.css'
 // ไฟล์ CSS ที่ใช้ token + ต้องตามกฎ class prefix (ยกเว้น tokens.css เอง)
-const CLASS_FILES = ['base', 'pages', 'report', 'training', 'manage']
+const CLASS_FILES = ['base', 'pages', 'report', 'training', 'manage', 'import', 'export']
 
 // var ที่ถูก set จาก inline style ใน JSX (ไม่ได้ประกาศใน tokens.css) — ยกเว้นจาก test 1
 const INLINE_VARS = new Set([])
@@ -38,6 +38,8 @@ export const CLASS_ALLOW = {
     '.nm', '.no', '.none', '.on', '.pic', '.pm', '.prog', '.proof', '.rel',
     '.rmh', '.sfoot', '.st', '.sub', '.top', '.ttl', '.tx', '.v', '.ver', '.wide', '.x',
   ],
+  import: ['.add', '.del', '.err', '.info', '.k', '.link', '.mod', '.off', '.ok', '.over', '.pri', '.v'],
+  export: ['.off'],
   manage: [
     '.bad', '.ct', '.danger', '.dl', '.has-err', '.i', '.jf', '.link', '.n',
     '.off', '.on', '.ov', '.pri', '.sm', '.sub', '.two', '.wf',
@@ -52,6 +54,8 @@ export const HEX_ALLOW = {
   report: [],
   training: [],
   manage: [],
+  import: [],
+  export: [],
 }
 
 const definitions = (css) => {

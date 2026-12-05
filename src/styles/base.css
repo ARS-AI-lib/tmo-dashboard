@@ -1,4 +1,15 @@
-/* Base + shell. Class prefix .tmo-; tokens from tokens.css. */
+/* Base + shell. Class prefix .tmo-; tokens from tokens.css.
+
+   RESPONSIVE SYSTEM (ที่เดียวของแอป; responsive.test.js บังคับ ห้ามใช้ breakpoint อื่น)
+   CSS ใช้ custom property ใน @media ไม่ได้ จึงประกาศเป็นค่าคงที่ในคอมเมนต์นี้
+     BP-LG  1100px  @media (max-width: 1100px)  แล็ปท็อปเล็ก/แท็บเล็ตแนวนอน: sidebar แคบลง, grid 3 ช่องเหลือ 2, Manage rail ขึ้นไปอยู่บน
+     BP-MD   860px  @media (max-width: 860px)   แท็บเล็ตแนวตั้ง: sidebar -> top bar, grid 2 ช่องเหลือ 1, touch target >= 40px
+     BP-SM   560px  @media (max-width: 560px)   มือถือ: ทุกอย่างเรียงเป็นแถวเดียว, ตารางที่แก้ไขได้เป็นการ์ดซ้อน
+   ฟอร์ม Manage ใช้ container query กับความกว้างของ panel (ไม่ใช่ viewport) เพราะ rail กินพื้นที่ไม่เท่ากัน
+     CQ-WIDE   900px  @container mp (min-width: 900px)  แถวรายการอยู่แถวเดียว + ปุ่มไอคอนท้ายแถว
+     CQ-NARROW 600px  @container mp (max-width: 599px)  การ์ดซ้อน: field เรียงบนลงล่าง ปุ่มอยู่ท้ายการ์ด
+   ระหว่างสองค่านี้ = 2 แถว
+   แนวทาง: grid auto-fit/minmax, clamp(), flex-wrap, min-width: 0 แทนความกว้างตายตัว */
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }
 body {
@@ -6,9 +17,10 @@ body {
   background: var(--bg);
   color: var(--tx);
   font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.5;
 }
+h1, h2, h3, h4, h5 { line-height: var(--lh-head); }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
 
@@ -41,20 +53,20 @@ button { font: inherit; cursor: pointer; }
 .tmo-side-badge span:nth-child(1) { height: 9px; opacity: .7; }
 .tmo-side-badge span:nth-child(2) { height: 15px; opacity: .85; }
 .tmo-side-badge span:nth-child(3) { height: 21px; }
-.tmo-side-name { font-weight: 700; font-size: 16px; line-height: 1.1; color: var(--tx); }
-.tmo-side-sub { font-size: 12px; color: var(--mu); }
+.tmo-side-name { font-weight: var(--fw-bold); font-size: var(--fs-lg); line-height: var(--lh-head); color: var(--tx); }
+.tmo-side-sub { font-size: var(--fs-xs); color: var(--mu); }
 
 .tmo-side-menu { display: flex; flex-direction: column; gap: 28px; }
 .tmo-side-nav { display: flex; flex-direction: column; gap: 4px; }
 .tmo-side-item {
   display: flex; align-items: center; gap: 12px;
   padding: 10px 12px; border-radius: 12px;
-  font-size: 14px; font-weight: 500; color: var(--tx2);
+  font-size: var(--fs-base); font-weight: var(--fw-med); color: var(--tx2);
   transition: background .15s, color .15s;
 }
 .tmo-side-item svg { flex: none; }
 .tmo-side-item:hover { background: var(--sf2); }
-.tmo-side-item.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; box-shadow: var(--shadow-card); }
+.tmo-side-item.on { background: var(--accent-soft); color: var(--accent); font-weight: var(--fw-semi); box-shadow: var(--shadow-card); }
 .tmo-side-rule { height: 1px; background: var(--line2); margin: 0 8px; }
 
 .tmo-side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
@@ -63,14 +75,14 @@ button { font: inherit; cursor: pointer; }
   width: 34px; height: 34px; border-radius: 50%; flex: none;
   background: var(--avatar-0); color: var(--accent);
   display: flex; align-items: center; justify-content: center;
-  font-weight: 600; font-size: 13px;
+  font-weight: var(--fw-semi); font-size: var(--fs-sm);
 }
-.tmo-side-uinfo { line-height: 1.25; min-width: 0; }
-.tmo-side-uname { font-size: 13px; font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tmo-side-urole { font-size: 12px; color: var(--mu); }
+.tmo-side-uinfo { line-height: var(--lh-head); min-width: 0; }
+.tmo-side-uname { font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tmo-side-urole { font-size: var(--fs-xs); color: var(--mu); }
 .tmo-side-out {
   border: 1px solid var(--line); background: var(--sf); color: var(--tx2);
-  border-radius: 10px; padding: 8px; font-size: 12.5px;
+  border-radius: 10px; padding: 8px; font-size: var(--fs-sm);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
 .tmo-side-out svg { display: none; }
@@ -78,26 +90,30 @@ button { font: inherit; cursor: pointer; }
 
 /* shared utilities (single definition; do not redefine in other CSS files) */
 .tmo-sp { flex: 1; }
-.tmo-lbl { font-size: 12px; color: var(--tx2); font-weight: 500; }
-.tmo-meta { font-size: 12px; color: var(--tx2); }
-.tmo-bad { font-size: 12px; color: var(--bad); }
+.tmo-lbl { font-size: var(--fs-xs); color: var(--tx2); font-weight: var(--fw-med); }
+.tmo-meta { font-size: var(--fs-xs); color: var(--tx2); }
+.tmo-bad { font-size: var(--fs-xs); color: var(--bad); }
 .tmo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tmo-field {
   border: 1px solid var(--line); background: var(--sf);
   border-radius: var(--r-ctl); padding: 0 12px; height: var(--h-ctl);
-  font: inherit; font-size: 12.5px; color: var(--tx);
+  font: inherit; font-size: var(--fs-sm); color: var(--tx);
 }
 
 /* centered screens (login / loading / no-access) */
 .tmo-center { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
-.tmo-center h1 { margin: 0; font-size: 22px; }
+.tmo-center h1 { margin: 0; font-size: var(--fs-h1); }
 .tmo-center p { margin: 0; color: var(--tx2); }
-.tmo-btn { background: var(--accent); color: var(--sf); border: 0; border-radius: 12px; padding: 10px 18px; font-weight: 600; }
+.tmo-btn { background: var(--accent); color: var(--sf); border: 0; border-radius: 12px; padding: 10px 18px; font-weight: var(--fw-semi); }
 
 /* content column */
-.tmo-page { padding: 24px 32px; max-width: 1240px; }
+.tmo-page { padding: 24px clamp(16px, 2.4vw, 32px); max-width: 1240px; }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  .tmo-shell { grid-template-columns: 216px minmax(0, 1fr); }
+  .tmo-side { padding: 24px 12px; }
+}
+@media (max-width: 860px) {
   /* sidebar -> top bar: brand + identity + sign-out on row 1, scrollable menu on row 2 */
   .tmo-shell { grid-template-columns: minmax(0, 1fr); }
   .tmo-side {
@@ -109,15 +125,15 @@ button { font: inherit; cursor: pointer; }
   .tmo-side-sub { display: none; }
   .tmo-side-foot { order: 2; margin: 0 0 0 auto; flex-direction: row; align-items: center; gap: 8px; min-width: 0; }
   .tmo-side-user { padding: 4px 10px 4px 4px; min-width: 0; }
-  .tmo-side-avatar { width: 28px; height: 28px; font-size: 12px; }
-  .tmo-side-uname { max-width: 96px; font-size: 12.5px; }
-  .tmo-side-urole { font-size: 11.5px; }
-  .tmo-side-out { width: 36px; height: 36px; padding: 0; }
+  .tmo-side-avatar { width: 28px; height: 28px; font-size: var(--fs-xs); }
+  .tmo-side-uname { max-width: 96px; font-size: var(--fs-sm); }
+  .tmo-side-urole { font-size: var(--fs-xs); }
+  .tmo-side-out { width: 40px; height: 40px; padding: 0; }
   .tmo-side-out span { display: none; }
   .tmo-side-out svg { display: block; }
   .tmo-side-menu { order: 3; flex: 1 0 100%; flex-direction: row; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: thin; }
   .tmo-side-nav { flex-direction: row; gap: 4px; }
-  .tmo-side-item { flex: none; white-space: nowrap; padding: 8px 12px; }
+  .tmo-side-item { flex: none; white-space: nowrap; padding: 8px 12px; min-height: 40px; }
   .tmo-side-rule { width: 1px; height: 24px; margin: 0 4px; flex: none; }
   .tmo-page { padding: 20px 16px; }
 }

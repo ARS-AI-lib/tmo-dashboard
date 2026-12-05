@@ -42,9 +42,13 @@
 - `npm run test:rules` ต้องมี Firebase emulator + JDK ที่ `~/.local/jdk-21*` (Firestore :8080, Storage :9199); ถ้ามี emulator รันอยู่แล้วให้ตั้ง `FIRESTORE_EMULATOR_HOST` และ `FIREBASE_STORAGE_EMULATOR_HOST` แล้วรัน `npx vitest run -c vitest.rules.config.js`
 - `npm run build` ต้องผ่านก่อน commit · dev: `VITE_USE_EMULATOR=1 npm run dev` (Auth emulator มี DevLogin)
 
-## 7. Design tokens & สิ่งที่ห้าม
-- ฟอนต์ IBM Plex Sans Thai · tokens ใน `src/styles/tokens.css` (`--bg #F4F6FB`, `--navy/--tx #1A2138`, `--accent #3B6FE0`, heat `--h0..--h4`, สถานะ `--st-ready #1F8A5B`, `--st-pilot`, `--st-progress #E0A82F`, `--st-todo`) — ใช้ตัวแปร ไม่ hardcode สี
-- CSS class ใช้ prefix `.tmo-` เท่านั้น
+## 7. Design language v2 & tokens (กฎเหล็กของหน้าตา)
+- **Source of truth = `docs/design/canvas-v2/System.dc.html`** (เปิดดูได้ที่ `docs/design/canvas-v2/_preview/System.html`) สกัดเป็นข้อมูลที่ `docs/design/system-spec.json` · `src/styles/tokens.css` เก็บค่าเดียวของแอป และ **`src/lib/designConformance.test.js` บังคับให้ทุก token เท่ากับ spec** (สี, radius, shadow, ความสูง control, gradient) ถ้าจะเปลี่ยนดีไซน์: แก้ System.dc.html -> system-spec.json -> tokens.css ตามลำดับ
+- **สิ่งเดียวที่ปรับจาก System ได้ = ขนาดตัวอักษร** ผ่าน scale `--fs-2xs..--fs-2xl/--fs-h1/--fs-num/--fs-display` (ห้ามใช้ font-size ตัวเลข), line-height `--lh-*`, weight `--fw-*`. ฟอนต์ **IBM Plex Sans Thai** (System ระบุ Anuphan + Inter; ใช้ Plex ทั้งชุด = ข้อยกเว้นที่อนุมัติแล้ว)
+- **รูปทรง (ทุกที่ต้องผ่าน token ไม่มี literal):** การ์ด `--r-card` 20 + ขอบ `--line2` + `--shadow-card` + padding 24 · tile/ชิปสถานะ/ไอคอน 44px `--r-tile` 14 · ปุ่ม/ช่องกรอก/แทร็ก segmented `--r-ctl` 12 สูง `--h-ctl` 42 (padding 0 20/0 14) · swatch/heat cell/avatar `--r-sm` 10 · item segmented `--r-seg` 9 สูง `--h-seg` 32 · ป้าย/chip/bar `--r-pill` · legend swatch `--r-xs` 4 · ขอบปุ่มรอง = `--line2`, ขอบ input = `--line`, เส้นแบ่ง = `--line2`, แถบตารางหัว `--sf2`, **ห้ามแถบสีที่ขอบซ้าย**
+- **สี:** ใช้ var เท่านั้น ห้าม hex/rgb ใน CSS นอก tokens.css (`tokens.test.js` + conformance บังคับ); สถานะ = `--st-*` (ชุดเดียวกับ AI Agent Library), ความหนาแน่น = heat `--h0..--h4`/`--hf0..--hf4`, ม่วง = โหมดรอบที่บันทึก/เทียบรอบเท่านั้น (ห้ามเป็นสีกราฟ), ส้ม = In Progress/ต้องติดตามเท่านั้น, เขียว/แดง = ส่วนต่างและสถานะเท่านั้น
+- **Contrast (ค่าสี System คงเดิม ห้ามเข้มขึ้น):** `--mu` (#8392A8) ไม่ผ่าน AA ทุกพื้น จึง **ห้ามเป็นสีข้อความ** (ใช้ `--tx2`; `--mu` เหลือเฉพาะตัวคั่น/ลูกศร ตาม allowlist ใน test) · ข้อความบนพื้น `--ok-bg`/`--bad-bg`/`--h3` ที่คู่สี System ไม่ผ่านใช้ `--tx`; ข้อความ "ดีขึ้น" บนพื้นขาวใช้ `--st-ready`, ข้อความ error บนพื้นขาวใช้ `--bad` · ค่าในช่อง heat = ตัวหนา 20px (large text) เพื่อให้คู่ `--hf0/--h0` และ `--hf3/--h3` ผ่าน 3:1 · ตาราง contrast อยู่ใน `tokens.test.js` (4.5:1 ปกติ, 3:1 เฉพาะ large)
+- CSS class ใช้ prefix `.tmo-` เท่านั้น · token ใหม่ต้องมีใน system-spec.json ก่อน (ห้ามมี token ซ้ำ/ใกล้เคียงกัน) · ไอคอน Lucide เส้น 1.75 อยู่ในพื้น tile สีอ่อน
 - **ห้าม:** letter-spacing กับตัวอักษรไทย · emoji หรือไอคอนวาดมือ · ประโยคที่ใช้ em dash · แถบสีที่ขอบซ้ายของการ์ด · ภาพประกอบตกแต่ง
 
 ## 8. Conventions

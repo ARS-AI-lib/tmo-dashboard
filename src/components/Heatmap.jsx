@@ -22,7 +22,12 @@ function Cell({ c, team, stage, tot, onTip }) {
       role="img" tabIndex={0} aria-label={label}
       onMouseMove={show} onFocus={show} onMouseLeave={() => onTip(null)} onBlur={() => onTip(null)}
     >
-      {c.bin === 'na' ? '—' : (
+      {c.bin === 'na' ? (
+        <>
+          <span>—</span>
+          <small>ยังไม่ commit</small>
+        </>
+      ) : (
         <>
           {fmtPct(c.pct)}
           <small>{c.using}/{c.committed}</small>
@@ -33,12 +38,18 @@ function Cell({ c, team, stage, tot, onTip }) {
   )
 }
 
+const LEGEND_BINS = ['--h0', '--h1', '--h2', '--h3', '--h4']
+
 export function HeatLegend() {
   return (
     <div className="tmo-scale">
-      ต่ำ<i style={{ background: 'var(--h1)' }} /><i style={{ background: 'var(--h2)' }} /><i style={{ background: 'var(--h3)' }} /><i style={{ background: 'var(--h4)' }} />สูง
-      <span className="sep">{'·'}</span><i style={{ background: 'var(--h0)' }} />0%
-      <i className="na" />ยังไม่ commit
+      <span>0%</span>
+      <span className="tmo-scale-sw">
+        {LEGEND_BINS.map((v) => <i key={v} style={{ background: `var(${v})` }} />)}
+      </span>
+      <span>100%</span>
+      <i className="na" />
+      <span>ยังไม่ commit</span>
     </div>
   )
 }
@@ -48,7 +59,7 @@ export default function Heatmap({ teams, heat, totals }) {
   const [tip, setTip] = useState(null)
   return (
     <div className="tmo-hmwrap">
-      <div className="tmo-hm" style={{ gridTemplateColumns: `200px repeat(${teams.length}, minmax(72px, 1fr))` }}>
+      <div className="tmo-hm" style={{ gridTemplateColumns: `200px repeat(${teams.length}, minmax(124px, 1fr))` }}>
         {heat.map((r) => [
           <div key={`${r.stage}-l`} className="rl">{r.stage}<small>{r.totalSkills} skills ใน library</small></div>,
           ...r.cells.map((c, i) => <Cell key={`${r.stage}-${c.teamId}`} c={c} team={teams[i].name} stage={r.stage} onTip={setTip} />),

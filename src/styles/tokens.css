@@ -1,23 +1,46 @@
+/* TMO Dashboard design tokens v2 — ค่าทั้งหมดอ้าง System.dc.html (docs/design/canvas-v2) */
 :root {
-  --bg: #F4F6FB;
-  --sf: #FFFFFF;
-  --sf2: #EEF1F8;
-  --line: #DDE3F0;
-  --line2: #E8ECF5;
-  --tx: #1A2138;
-  --tx2: #5B6680;
-  --mu: #66718C;
-  --accent: #3B6FE0;
-  --navy: #1A2138;
-
-  --h0: #EEF1F8;
-  --h1: #D6E2FB;
-  --h2: #9DB9F2;
-  --h3: #5B86E6;
-  --h4: #2550B8;
-
-  --st-ready: #1F8A5B;
-  --st-pilot: #3B6FE0;
-  --st-progress: #E0A82F;
-  --st-todo: #B4BCCE;
+  /* neutrals */
+  --bg: #F3F6FB; --sf: #FFFFFF; --sf2: #F7F9FC;
+  --line: #D9E2EE; --line2: #E6ECF4;
+  --tx: #1A2138;    /* ink หลัก */
+  --tx2: #4A5B73; --mu: #646F80; --ink-deep: #0F2A6B; --ink-dark: #0F1B2D;
+  /* brand */
+  --accent: #1F5BE0; --navy: #0F2A6B;         /* --navy ใช้กับ roadmap version chip/เน้นเข้ม */
+  --purple: #6B4FD8; --purple-deep: #4C31A8;
+  --purple-bg: #F5F1FE; --purple-bg2: #EFEAFD;
+  --purple-line: #D6CBFA; --purple-line2: #E6D9F7; --purple-line3: #B79BEF;
+  --purple-tx: #5A4B78;
+  --orange: #F5A623;      /* In Progress เท่านั้น */
+  --watch-bg: #FFF3DC; --watch-fg: #9A5B00;
+  --gate-line: #E3B98A; --gate-bg: #FFF9F1;
+  /* semantic */
+  --ok: #0D7F3F; --ok-bg: #E3F7EB; --bad: #C5353A; --bad-bg: #FDE8E9;
+  /* status = สี legend ของ AI Agent Library (ห้ามเพี้ยน: agent-library/src/lib/status.js) */
+  --st-ready: #15803d; --st-pilot: #4a6fa5; --st-progress: #f5a623; --st-todo: #9ca3af;
+  /* tints/soft accents (ชื่อเดียวกับที่ mockup ใช้ซ้ำหลายหน้า) */
+  --accent-soft: #EAF2FF;
+  --tile-mute: #EEF2F8; --tile-mute-fg: #616F83; --tile-cool: #EEF4FF;
+  --chip-new-bg: #DCE9FF; --chip-new-fg: #1847B8;
+  --adopt-fill: #3374F5;
+  --hna-line: #D3DCE8; --hna-fg: #67707D;
+  --snap-dot: #F5A524;
+  --avatar-0: #DCE9FF; --avatar-1: #CFE0FF; --avatar-2: #C2D8FF; --avatar-3: #B5D0FF; --avatar-4: #A9C8FF;
+  /* heatmap 5 bins เดียวสีน้ำเงิน (bg/fg) */
+  --h0: #EEF2F8; --h1: #D9E8FF; --h2: #A9C8FF; --h3: #4F8DF7; --h4: #1A4FD1;
+  --hf0: #626E80; --hf1: #0F2A6B; --hf2: #0F2A6B; --hf3: #1A2138; --hf4: #FFFFFF;
+  /* gradient (literal เก็บที่นี่ที่เดียว) */
+  --grad-hero: linear-gradient(155deg,#FFFFFF 0%,#EEF4FF 46%,#F2EDFE 100%);
+  --grad-warm: linear-gradient(150deg,#FFFFFF,#F1F5FF,#FAF2EA);
+  --grad-sat: linear-gradient(155deg,#FFFFFF,#FFF7EA);
+  --grad-cert: linear-gradient(155deg,#FFFFFF,#F1EEFE);
+  --grad-cg1: linear-gradient(150deg,#FFFFFF,#F1F5FF);
+  --grad-cg2: linear-gradient(150deg,#FFFFFF,#F6F2FE);
+  --grad-cg3: linear-gradient(150deg,#FFFFFF,#FFF9F1);
+  --grad-logo: linear-gradient(145deg,#4F8DF7,#1F5BE0,#6B4FD8);
+  /* geometry */
+  --r-card: 20px; --r-ctl: 12px; --r-pill: 999px; --h-ctl: 42px; --gap: 16px;
+  --shadow-card: 0 1px 2px rgba(15,27,45,.04), 0 10px 28px rgba(31,91,224,.05);
+  --shadow-primary: 0 6px 16px rgba(31,91,224,.26);
+  --shadow-rbar: 0 10px 28px rgba(84,49,160,.06);
 }

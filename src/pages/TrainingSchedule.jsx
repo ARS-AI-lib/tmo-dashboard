@@ -4,12 +4,19 @@ import EmptyState from '../components/EmptyState.jsx'
 
 const HEAD = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
 
+function statusClass(batches) {
+  if (batches.every((b) => b.status === 'Done')) return 'tmo-day-done'
+  if (batches.every((b) => b.status === 'Cancelled')) return 'tmo-day-cancelled'
+  if (batches.some((b) => b.status === 'Scheduled')) return 'tmo-day-sched'
+  return 'tmo-day-mixed'
+}
+
 function Day({ c }) {
   if (!c) return <div className="day e" />
   const { batches, holiday } = c
   const conflict = batches.some((b) => b.conflict)
   let cls = 'day'
-  if (batches.length) cls += ' b'
+  if (batches.length) cls += ` ${statusClass(batches)}`
   else if (holiday) cls += holiday.type === 'NoClass' ? ' v' : ' h'
   if (conflict) cls += ' x'
   const title = [holiday && `${holiday.type === 'NoClass' ? 'ไม่มีเรียน' : 'วันหยุด'}${holiday.label ? ` ${holiday.label}` : ''}`, ...batches.map((b) => `${b.code} · ${b.seats} คน${b.status !== 'Scheduled' ? ` · ${b.status}` : ''}`)].filter(Boolean).join(' / ')
@@ -41,6 +48,8 @@ export default function TrainingSchedule({ program, globalHolidays }) {
   }
   const noClassLabel = vm.months.flatMap((m) => m.cells).find((c) => c?.holiday?.type === 'NoClass')?.holiday.label
   const hasConflict = vm.schedule.batches.some((b) => b.conflict)
+  const hasDone = vm.schedule.batches.some((b) => b.status === 'Done')
+  const hasCancelled = vm.schedule.batches.some((b) => b.status === 'Cancelled')
   const f = vm.footer
   const meta = [
     `${thaiShortBE(rule.startDate)} ถึง ${thaiShortBE(rule.endDate)}`,
@@ -61,6 +70,8 @@ export default function TrainingSchedule({ program, globalHolidays }) {
             <div className="tmo-sp" />
             <div className="lg">
               <span><i className="b" />มี batch</span>
+              {hasDone && <span><i className="tmo-lg-done" />เรียนแล้ว</span>}
+              {hasCancelled && <span><i className="tmo-lg-cancelled" />ยกเลิก</span>}
               <span><i className="h" />วันหยุด</span>
               {noClassLabel !== undefined && <span><i className="v" />ไม่มีเรียน{noClassLabel ? ` · ${noClassLabel}` : ''}</span>}
               {hasConflict && <span><i className="x" />ชนวันหยุด</span>}

@@ -5,6 +5,7 @@ import { thaiMonthYear } from '../lib/thaiDate.js'
 import { safeHttpUrl } from '../lib/safeUrl.js'
 import { gate, diff } from './gate.jsx'
 import KpiRow from '../components/KpiRow.jsx'
+import Delta from '../components/Delta.jsx'
 import StoredImage, { useImageUrl } from '../components/StoredImage.jsx'
 import '../styles/pages.css'
 import '../styles/training.css'
@@ -15,6 +16,7 @@ const initials = (name) => {
   return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase()
 }
 const abbr = (s) => String(s || '').split(/\s+/).filter(Boolean).map((x) => x[0]).join('').slice(0, 3).toUpperCase()
+const GRAD = ['var(--grad-cg1)', 'var(--grad-cg2)', 'var(--grad-cg3)']
 
 function Lightbox({ proof, holder, onClose }) {
   const ref = useRef(null)
@@ -35,14 +37,14 @@ function Lightbox({ proof, holder, onClose }) {
 function Holder({ h, canEdit, onOpen }) {
   const hasProof = !!h.proof?.storagePath
   return (
-    <div className="hd">
-      <div className={`pic${h.photo?.storagePath ? ' has' : ''}`}>
+    <div className="tmo-cholder">
+      <div className={`pic${h.photo?.storagePath ? ' has' : ''}`} style={hasProof ? { background: 'var(--accent-soft)' } : undefined}>
         <StoredImage image={h.photo} alt={`รูป ${h.holder}`} fallback={<span aria-hidden="true">{initials(h.holder)}</span>} />
       </div>
       <div>
         <div className="nm">
           {safeHttpUrl(h.credentialUrl) ? <a href={safeHttpUrl(h.credentialUrl)} target="_blank" rel="noopener noreferrer">{h.holder}</a> : h.holder}
-          {h.isNew && <span className="tmo-tag">ใหม่</span>}
+          {h.isNew && <span className="tmo-new-chip">ใหม่</span>}
         </div>
         <div className="tmo-meta2">{thaiMonthYear(h.date)}</div>
       </div>
@@ -66,24 +68,38 @@ export default function CertificatesPage() {
   const provDelta = (name) => (pv ? diff(vm.byProvider.find((p) => p.provider === name)?.count, pv.byProvider.find((p) => p.provider === name)?.count ?? 0) : null)
   const missing = vm.withProof.total - vm.withProof.have
 
-  const kpis = [
-    { label: 'ผู้ได้รับทั้งหมด', value: vm.total, unit: 'คน', hero: true, delta: pv ? vm.total - pv.total : null },
-    ...vm.byProvider.slice(0, 2).map((p) => ({ label: p.provider || 'ไม่ระบุผู้ให้บริการ', value: p.count, caption: p.typeNames.join(', '), delta: provDelta(p.provider) })),
-    { label: 'มีหลักฐานแนบ', value: vm.withProof.have, unit: `/ ${vm.withProof.total}`, caption: missing ? `ขาดรูปใบ certificate ${missing} คน` : 'ครบทุกคน' },
-  ]
+  const providerKpis = vm.byProvider.slice(0, 2).map((p) => ({
+    label: p.provider || 'ไม่ระบุผู้ให้บริการ',
+    value: p.count,
+    caption: p.typeNames.join(', '),
+    delta: provDelta(p.provider),
+  }))
   const close = () => { setOpen(null) }
 
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow">Certificate</div>
+      <div className="tmo-eyebrow tmo-eyebrow-en">Certificate</div>
       <h1 className="tmo-h1">AI Certificate</h1>
       <div className="tmo-rule" />
       <p className="tmo-lede">พนักงานที่ได้รับ certificate ด้าน AI{vm.byProvider.length ? ` จาก ${vm.byProvider.map((p) => p.provider).filter(Boolean).join(' และ ')}` : ''}</p>
-      <div className="tmo-panel"><KpiRow items={kpis} /></div>
+
+      <section className="tmo-cert-hero">
+        <div>
+          <div className="tmo-cert-hero-num">{vm.total}<span className="tmo-cert-hero-unit">คน</span><Delta value={pv ? vm.total - pv.total : null} /></div>
+          <div className="tmo-cert-hero-lbl">ผู้ได้รับทั้งหมด</div>
+        </div>
+        <div className="tmo-cert-hero-side">
+          <div className="tmo-cert-hero-lbl">มีหลักฐานแนบ {vm.withProof.have} / {vm.withProof.total}</div>
+          {missing ? <span className="tmo-cert-warn">ขาด {missing} คน</span> : <span className="tmo-cert-ok">ครบทุกคน</span>}
+        </div>
+      </section>
+
+      {providerKpis.length > 0 && <KpiRow items={providerKpis} />}
+
       <div className="tmo-certs">
-        {vm.groups.map((grp) => (
-          <section key={grp.type.id} className={`tmo-cg2${grp.holders.length >= 3 ? ' wide' : ''}`}>
-            <div className="cgh">
+        {vm.groups.map((grp, i) => (
+          <section key={grp.type.id} className={`tmo-cgrp${grp.holders.length >= 3 ? ' wide' : ''}`}>
+            <div className="cgh" style={{ background: GRAD[i % 3] }}>
               <div className="badge">
                 <StoredImage image={grp.type.logo} alt={`โลโก้ ${grp.type.name}`} fallback={<span aria-hidden="true">{abbr(grp.type.provider || grp.type.name)}</span>} />
               </div>

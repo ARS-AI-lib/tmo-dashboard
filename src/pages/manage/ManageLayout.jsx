@@ -101,7 +101,7 @@ export default function ManageLayout({ sub, role }) {
   }
   return (
     <div className="tmo-admin">
-      <nav className="tmo-side" aria-label="จัดการข้อมูล">
+      <nav className="tmo-mrail" aria-label="จัดการข้อมูล">
         {MANAGE_GROUPS.filter((g) => !g.admin || role === 'admin').map((g) => (
           <Fragment key={g.label}>
             <span className="tmo-sl">{g.label}</span>

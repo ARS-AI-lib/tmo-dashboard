@@ -9,7 +9,7 @@ export default function TrainingAll({ training, prevTraining }) {
   const k = vm.kpis
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow">Training & Community</div>
+      <div className="tmo-eyebrow tmo-eyebrow-en">Training & Community</div>
       <h1 className="tmo-h1">ทุก program</h1>
       <div className="tmo-rule" />
       <div className="tmo-panel">
@@ -23,7 +23,7 @@ export default function TrainingAll({ training, prevTraining }) {
       <div className="tmo-pcards">
         {vm.cards.map((c) => (
           <article className="tmo-pcard" key={c.id}>
-            <h3>{c.name}{prevIds && !prevIds.has(c.id) && <span className="tmo-tag">ใหม่</span>}</h3>
+            <h3>{c.name}{prevIds && !prevIds.has(c.id) && <span className="tmo-ntag">ใหม่</span>}</h3>
             {c.subtitle && <div className="sub">{c.subtitle}</div>}
             {c.dateText && <div className="tmo-meta2">{c.dateText}</div>}
             <dl>

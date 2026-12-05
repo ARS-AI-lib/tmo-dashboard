@@ -30,7 +30,7 @@ export default function ReportBar({ onExport = () => {} }) {
   }
 
   return (
-    <div className="tmo-ctx">
+    <div className={`tmo-ctx${state.compareKey || isSnapshot ? ' cmp' : ''}`}>
       <span className="tmo-lbl">รายงาน</span>
       <div className="tmo-seg">
         {MODES.map(([k, l]) => (
@@ -44,7 +44,7 @@ export default function ReportBar({ onExport = () => {} }) {
         </select>
       )}
       <label className="tmo-meta" htmlFor="tmo-compare">เทียบกับ</label>
-      <select id="tmo-compare" className="tmo-field" value={state.compareKey || ''} onChange={(e) => setCompareKey(e.target.value || null)}>
+      <select id="tmo-compare" className="tmo-field tmo-cmp" value={state.compareKey || ''} onChange={(e) => setCompareKey(e.target.value || null)}>
         <option value="">ไม่เทียบ</option>
         {snapshots.map((s) => (
           <option key={s.id} value={s.id}>{s.label} ({s.takenAt ? fmt(s.takenAt, { day: 'numeric', month: 'short' }) : ''})</option>

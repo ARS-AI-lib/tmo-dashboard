@@ -24,7 +24,7 @@ export default function TrainingPage({ sub = '' }) {
     <div>
       <div className="tmo-tctx">
         <span className="tmo-lbl">มุมมอง</span>
-        <nav className="tmo-seg tmo-seglinks" aria-label="มุมมอง Training">
+        <nav className="tmo-tview" aria-label="มุมมอง Training">
           {VIEWS.map(([key, label, href]) => (
             <a key={key} href={href} className={sub === key ? 'on' : ''} aria-current={sub === key ? 'page' : undefined}>{label}</a>
           ))}

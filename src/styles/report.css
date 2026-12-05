@@ -1,19 +1,50 @@
-.tmo-ctx { display: flex; align-items: center; gap: 16px; padding: 14px 28px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
-.tmo-lbl { font-size: 12px; color: var(--tx2); font-weight: 500; }
-.tmo-meta { font-size: 12px; color: var(--tx2); }
-.tmo-sp { flex: 1; }
-.tmo-seg { display: inline-flex; gap: 2px; background: var(--sf2); padding: 3px; border-radius: 8px; }
-.tmo-seg button { border: 0; background: none; padding: 4px 12px; border-radius: 6px; font: inherit; font-size: 12.5px; color: var(--tx2); cursor: pointer; }
-.tmo-seg button.on { background: var(--sf); color: var(--tx); font-weight: 600; box-shadow: 0 1px 2px rgba(26, 33, 56, .08); }
-.tmo-field { border: 1px solid var(--line); background: var(--sf); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; color: var(--tx); }
-.tmo-b { border: 1px solid var(--line); background: var(--sf); border-radius: 8px; padding: 6px 14px; font: inherit; font-size: 12.5px; color: var(--tx); cursor: pointer; }
-.tmo-b.tmo-pri { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+/* Report bar + shared report skins. Class prefix .tmo-; tokens only. */
+
+/* top report bar = white card */
+.tmo-ctx {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  margin: 20px 32px 0; padding: 16px;
+  background: var(--sf); border-radius: var(--r-card); box-shadow: var(--shadow-card);
+}
+
+/* segmented pills */
+.tmo-seg { display: inline-flex; gap: 2px; background: var(--sf2); padding: 3px; border-radius: 9px; height: 32px; }
+.tmo-seg button { border: 0; background: none; padding: 0 12px; border-radius: 7px; font: inherit; font-size: 12.5px; color: var(--tx2); cursor: pointer; }
+.tmo-seg button.on { background: var(--sf); color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgba(26, 33, 56, .08); }
+
+/* controls (.tmo-field อยู่ที่ base.css) */
+.tmo-b {
+  border: 1px solid var(--line); background: var(--sf);
+  border-radius: var(--r-ctl); padding: 0 16px; height: var(--h-ctl);
+  font: inherit; font-size: 12.5px; color: var(--tx); cursor: pointer;
+}
+.tmo-b.tmo-pri { background: var(--accent); border-color: var(--accent); color: var(--sf); font-weight: 500; }
 .tmo-b:disabled { opacity: .6; cursor: default; }
-.tmo-note { font-size: 12px; color: var(--tx2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; background: var(--sf); }
-.tmo-ok { font-size: 12px; color: var(--pos, #2e7d32); }
-.tmo-bad { font-size: 12px; color: var(--neg, #c62828); }
-.tmo-img { position: relative; background: var(--sf2); display: grid; place-items: center; color: var(--tx2); font-size: 12.5px; text-align: center; overflow: hidden; border-radius: 8px; }
+
+/* snapshot note (amber watch) */
+.tmo-note {
+  display: inline-flex; gap: 8px; align-items: center;
+  font-size: 12.5px; color: var(--watch-fg);
+  background: var(--watch-bg); border: 1px solid var(--gate-line);
+  border-radius: var(--r-pill); padding: 4px 12px;
+}
+.tmo-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--snap-dot); flex: none; }
+
+.tmo-ok { font-size: 12px; color: var(--ok); }
+
+/* compare / snapshot mode = purple accent */
+.tmo-ctx.cmp { border: 1px solid var(--purple-line2); box-shadow: var(--shadow-rbar); }
+.tmo-ctx.cmp .tmo-lbl { color: var(--purple); }
+.tmo-ctx.cmp .tmo-meta { color: var(--purple-tx); }
+.tmo-ctx.cmp .tmo-seg { background: var(--purple-bg); }
+.tmo-ctx.cmp .tmo-seg button { color: var(--purple-tx); }
+.tmo-ctx.cmp .tmo-seg button.on { color: var(--purple-deep); }
+.tmo-ctx.cmp .tmo-cmp { border-color: var(--purple-line3); background: var(--purple-bg); color: var(--purple-deep); }
+
+/* images (shared by report pages, ImageSlot) */
+.tmo-img { position: relative; background: var(--sf2); display: grid; place-items: center; color: var(--tx2); font-size: 12.5px; text-align: center; overflow: hidden; border-radius: var(--r-ctl); }
 .tmo-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tmo-img-up { position: absolute; right: 12px; bottom: 12px; font: inherit; font-size: 12px; background: rgba(255, 255, 255, .92); color: var(--tx); border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
-.tmo-img-err { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: var(--neg, #c62828); background: rgba(255, 255, 255, .92); border-radius: 6px; padding: 2px 8px; }
-@media (max-width: 860px) { .tmo-ctx { padding-left: 16px; padding-right: 16px; } }
+.tmo-img-up { position: absolute; right: 12px; bottom: 12px; font: inherit; font-size: 12px; background: var(--sf); color: var(--tx); border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.tmo-img-err { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: var(--bad); background: var(--sf); border-radius: 6px; padding: 2px 8px; }
+
+@media (max-width: 860px) { .tmo-ctx { margin-left: 16px; margin-right: 16px; } }

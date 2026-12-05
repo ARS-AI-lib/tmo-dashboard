@@ -99,14 +99,18 @@ function Shell({ user, role }) {
   const [exporting, setExporting] = useState(false)
   return (
     <ReportProvider role={role}>
-      <AppNav active={route.page} role={role} email={user.email} onSignOut={() => signOut(auth)} />
-      {showBar && <ReportBar onExport={() => setExporting(true)} />}
-      {exporting && (
-        <ErrorBoundary onClose={() => setExporting(false)}>
-          <Suspense fallback={<div className="tmo-center"><p>กำลังโหลด</p></div>}><ExportModal onClose={() => setExporting(false)} /></Suspense>
-        </ErrorBoundary>
-      )}
-      <main className="tmo-page"><Page route={route} role={role} /></main>
+      <div className="tmo-shell">
+        <AppNav active={route.page} role={role} email={user.email} onSignOut={() => signOut(auth)} />
+        <div className="tmo-main-col">
+          {showBar && <ReportBar onExport={() => setExporting(true)} />}
+          {exporting && (
+            <ErrorBoundary onClose={() => setExporting(false)}>
+              <Suspense fallback={<div className="tmo-center"><p>กำลังโหลด</p></div>}><ExportModal onClose={() => setExporting(false)} /></Suspense>
+            </ErrorBoundary>
+          )}
+          <main className="tmo-page"><Page route={route} role={role} /></main>
+        </div>
+      </div>
     </ReportProvider>
   )
 }

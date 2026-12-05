@@ -37,7 +37,7 @@ function Lightbox({ proof, holder, onClose }) {
 function Holder({ h, canEdit, onOpen }) {
   const hasProof = !!h.proof?.storagePath
   return (
-    <div className="tmo-holder">
+    <div className="tmo-cholder">
       <div className={`pic${h.photo?.storagePath ? ' has' : ''}`} style={hasProof ? { background: 'var(--accent-soft)' } : undefined}>
         <StoredImage image={h.photo} alt={`รูป ${h.holder}`} fallback={<span aria-hidden="true">{initials(h.holder)}</span>} />
       </div>
@@ -78,7 +78,7 @@ export default function CertificatesPage() {
 
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow">Certificate</div>
+      <div className="tmo-eyebrow tmo-eyebrow-en">Certificate</div>
       <h1 className="tmo-h1">AI Certificate</h1>
       <div className="tmo-rule" />
       <p className="tmo-lede">พนักงานที่ได้รับ certificate ด้าน AI{vm.byProvider.length ? ` จาก ${vm.byProvider.map((p) => p.provider).filter(Boolean).join(' และ ')}` : ''}</p>

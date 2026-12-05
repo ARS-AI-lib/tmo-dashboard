@@ -61,7 +61,7 @@ export default function PilotPage() {
 
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow">AI Adoption Coaching · By Team</div>
+      <div className="tmo-eyebrow tmo-eyebrow-en">AI Adoption Coaching · By Team</div>
       <h1 className="tmo-h1">ผลการ Pilot ด้วย AI Library</h1>
       <div className="tmo-rule" />
       <p className="tmo-lede">{title}{cmpLabel ? ` เทียบกับ ${cmpLabel}` : ''} · {teams.length} ทีม</p>
@@ -69,11 +69,11 @@ export default function PilotPage() {
 
       <section className="tmo-panel">
         <div className="tmo-scrollx">
-          <div className="tmo-team-grid" style={{ minWidth: 200 + teams.length * 124 }}>
-            <div className="tmo-tg-row tmo-tg-head" style={gridStyle}>
-              <div className="tmo-tg-lab">ตัวชี้วัด</div>
+          <div className="tmo-team-grid" role="table" aria-label="ตัวชี้วัดการ Pilot รายทีม" style={{ minWidth: 200 + teams.length * 124 }}>
+            <div className="tmo-tg-row tmo-tg-head" role="row" style={gridStyle}>
+              <div className="tmo-tg-lab" role="columnheader">ตัวชี้วัด</div>
               {teams.map((t, i) => (
-                <div className="tmo-tg-team" key={t.id}>
+                <div className="tmo-tg-team" role="columnheader" key={t.id}>
                   <span className="tmo-avatar" style={{ background: `var(--avatar-${i % 5})` }} aria-hidden="true">{initial(t.name)}</span>
                   <span className="tmo-tg-name">{t.name}</span>
                   {t.isNew && <span className="tmo-chip-new">ใหม่</span>}
@@ -81,10 +81,10 @@ export default function PilotPage() {
               ))}
             </div>
 
-            <div className="tmo-tg-row" style={gridStyle}>
-              <div className="tmo-tg-lab">AI Maturity<span className="tmo-tg-sub">ก่อน → หลัง</span></div>
+            <div className="tmo-tg-row" role="row" style={gridStyle}>
+              <div className="tmo-tg-lab" role="rowheader">AI Maturity<span className="tmo-tg-sub">ก่อน → หลัง</span></div>
               {teams.map((t) => (
-                <div className="tmo-tg-cell" key={t.id}>
+                <div className="tmo-tg-cell" role="cell" key={t.id}>
                   <span className="tmo-mat">
                     <span className={`tmo-pill ${LV(t.maturityBefore)}`} title={t.maturityBefore}>{short(t.maturityBefore)}</span>
                     <span className="arrow" aria-label="เป็น">{'→'}</span>
@@ -95,10 +95,10 @@ export default function PilotPage() {
               ))}
             </div>
 
-            <div className="tmo-tg-row" style={gridStyle}>
-              <div className="tmo-tg-lab">Actual adoption</div>
+            <div className="tmo-tg-row" role="row" style={gridStyle}>
+              <div className="tmo-tg-lab" role="rowheader">Actual adoption</div>
               {teams.map((t) => (
-                <div className="tmo-tg-cell" key={t.id}>
+                <div className="tmo-tg-cell" role="cell" key={t.id}>
                   {t.actual ? (
                     <>
                       <div className="tmo-val-line">
@@ -106,17 +106,17 @@ export default function PilotPage() {
                         <span className="tmo-adopt-sub">{t.actual.used}/{t.actual.total}</span>
                         {t.actual.delta != null && <span className="tmo-dchip"><Delta value={t.actual.delta} /></span>}
                       </div>
-                      <div className="tmo-bar"><i style={{ width: `${Math.min(100, t.actual.pct)}%` }} /></div>
+                      <div className="tmo-adopt-bar"><i style={{ width: `${Math.min(100, t.actual.pct)}%` }} /></div>
                     </>
                   ) : <span className="tmo-off">ยังไม่มีข้อมูล</span>}
                 </div>
               ))}
             </div>
 
-            <div className="tmo-tg-row" style={gridStyle}>
-              <div className="tmo-tg-lab">AI Package adoption</div>
+            <div className="tmo-tg-row" role="row" style={gridStyle}>
+              <div className="tmo-tg-lab" role="rowheader">AI Package adoption</div>
               {teams.map((t) => (
-                <div className="tmo-tg-cell" key={t.id}>
+                <div className="tmo-tg-cell" role="cell" key={t.id}>
                   {t.packagePct == null ? <span className="tmo-off">ยังไม่มีข้อมูล</span> : (
                     <div className="tmo-val-line">
                       <span className="tmo-adopt-main">{t.packagePct}%</span>
@@ -127,10 +127,10 @@ export default function PilotPage() {
               ))}
             </div>
 
-            <div className="tmo-tg-row" style={gridStyle}>
-              <div className="tmo-tg-lab">AI Satisfaction</div>
+            <div className="tmo-tg-row" role="row" style={gridStyle}>
+              <div className="tmo-tg-lab" role="rowheader">AI Satisfaction</div>
               {teams.map((t) => (
-                <div className="tmo-tg-cell" key={t.id}>
+                <div className="tmo-tg-cell" role="cell" key={t.id}>
                   {t.satisfaction ? (
                     <div className="tmo-val-line">
                       <span className="tmo-sat-score">{t.satisfaction.score}</span>

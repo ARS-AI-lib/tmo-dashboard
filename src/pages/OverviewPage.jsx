@@ -41,7 +41,7 @@ export default function OverviewPage() {
     <div className="tmo-ov">
       <section className="tmo-hero">
         <div className="tmo-hero-tx">
-          <div className="tmo-eyebrow">AI Agent Library · SDLC AI Adoption</div>
+          <div className="tmo-eyebrow tmo-eyebrow-en">AI Agent Library · SDLC AI Adoption</div>
           <h1 className="tmo-h1">ภาพรวม AI-SDLC</h1>
           <p className="tmo-lede">
             ความก้าวหน้าการนำ AI Agent มาใช้ตลอดวงจรพัฒนาซอฟต์แวร์{' '}

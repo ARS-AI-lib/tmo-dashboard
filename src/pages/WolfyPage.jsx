@@ -23,7 +23,7 @@ export default function WolfyPage() {
 
   return (
     <div className="tmo-pg">
-      <div className="tmo-eyebrow">Wolfy · AI SmartFlow</div>
+      <div className="tmo-eyebrow tmo-eyebrow-en">Wolfy · AI SmartFlow</div>
       <h1 className="tmo-h1">Wolfy Roadmap</h1>
       <div className="tmo-rule" />
       <div className="tmo-panel tmo-cur">
@@ -53,7 +53,7 @@ export default function WolfyPage() {
                   {r.release && <div className="ver"><b>{r.release}</b></div>}
                   {r.features.map((f) => (
                     <div className={`ft${col.status !== 'Released' ? ' big' : ''}`} key={f.id || f.name}>
-                      <div className="n">{f.name}{f.isNew && <span className="tmo-tag">ใหม่</span>}</div>
+                      <div className="n">{f.name}{f.isNew && <span className="tmo-ntag">ใหม่</span>}</div>
                       {f.description && <div className="d">{f.description}</div>}
                     </div>
                   ))}

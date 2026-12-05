@@ -14,7 +14,6 @@
 .tmo-mh { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .tmo-mh1 { margin: 0; font-size: 26px; line-height: 1.25; font-weight: 700; color: var(--tx); }
 .tmo-mlede { color: var(--tx2); margin: 6px 0 0; max-width: 720px; }
-.tmo-sp { flex: 1; }
 .tmo-mm { font-size: 12px; color: var(--mu); }
 
 .tmo-mpanel { background: var(--sf); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); overflow: hidden; margin-top: 20px; }
@@ -63,7 +62,6 @@
 .tmo-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line2); background: var(--sf); flex-wrap: wrap; }
 .tmo-dirty { font-size: 12px; color: var(--watch-fg); }
 .tmo-saved { font-size: 12px; color: var(--st-ready); }
-.tmo-bad { font-size: 12px; color: var(--bad); }
 
 .tmo-stale { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 12px 16px; border: 1px solid var(--bad); border-radius: var(--r-ctl); background: var(--bad-bg); font-size: 13px; }
 .tmo-notice { margin-top: 24px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--sf); }
@@ -131,5 +129,4 @@
   .tmo-rowact, .tmo-row.dl .tmo-rowact, .tmo-row.ct .tmo-rowact { padding-top: 0; }
   .tmo-msec, .tmo-row, .tmo-bar, .tmo-holder, .tmo-subh { padding-left: 16px; padding-right: 16px; }
 }
-.tmo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tmo-span { grid-column: 1 / -1; }

@@ -12,7 +12,13 @@ const TOKENS = 'tokens.css'
 const CLASS_FILES = ['base', 'pages', 'report', 'training', 'manage']
 
 // var ที่ถูก set จาก inline style ใน JSX (ไม่ได้ประกาศใน tokens.css) — ยกเว้นจาก test 1
-const INLINE_VARS = new Set(['--c', '--c2', '--cs'])
+const INLINE_VARS = new Set([])
+
+// class ที่ประกาศซ้ำข้ามไฟล์ได้ (ควรว่างเสมอ — ย้ายไป base.css หรือเปลี่ยนชื่อแทน)
+export const DUP_ALLOW = new Set([])
+
+// selector ที่ใส่ letter-spacing ได้ (ข้อความอังกฤษคงที่เท่านั้น ห้ามใช้กับข้อความที่อาจเป็นไทย)
+export const TRACKING_ALLOW = new Set(['.tmo-eyebrow-en'])
 
 // class เก่าที่ไม่ขึ้นต้น .tmo- และ JSX ยังใช้อยู่ — baseline แช่แข็ง (ห้าม rename)
 // class ใหม่ทุกตัวต้องขึ้นต้น .tmo- (เพิ่มเข้า allowlist ไม่ได้)
@@ -87,12 +93,74 @@ describe('design tokens + css hygiene', () => {
     expect(missing).toEqual([])
   })
 
-  it('no letter-spacing in tokens/base/report/training/manage (pages allowed until restyled)', () => {
+  it('no letter-spacing outside the English-only allowlist (Thai text must not be tracked)', () => {
     const offenders = []
-    for (const f of [TOKENS, 'base.css', 'report.css', 'training.css', 'manage.css']) {
-      if (/letter-spacing/i.test(read(f))) offenders.push(f)
+    for (const f of [TOKENS, ...CLASS_FILES.map((n) => n + '.css')]) {
+      const bare = read(f).replace(/\/\*[\s\S]*?\*\//g, '')
+      for (const m of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const decl = m[2].match(/letter-spacing\s*:\s*([^;}]+)/i)
+        if (!decl || /^0(px|em)?$/.test(decl[1].trim())) continue
+        const sels = m[1].split(',').map((x) => x.trim())
+        if (!sels.every((x) => TRACKING_ALLOW.has(x))) offenders.push(`${f}: ${m[1].trim()}`)
+      }
     }
     expect(offenders).toEqual([])
+  })
+
+  it('a .tmo- class is defined in only one CSS file (no cross-file collisions)', () => {
+    const seen = {}
+    for (const f of CLASS_FILES) {
+      const css = read(f + '.css').replace(/\/\*[\s\S]*?\*\//g, '')
+      let depth = 0
+      let buf = ''
+      for (const ch of css) {
+        if (ch === '{') {
+          if (depth === 0 && !buf.trim().startsWith('@')) {
+            for (const sel of buf.split(',')) {
+              // กำหนดนิยามเฉพาะ .tmo-x เปล่า (+ descendant/child); modifier เช่น .tmo-x.on ไม่นับ
+              const m = sel.trim().match(/^(\.tmo-[\w-]+)(?=$|[\s>+~])/)
+              if (m) (seen[m[1]] ??= new Set()).add(f)
+            }
+          }
+          depth++
+          buf = ''
+        } else if (ch === '}') {
+          depth--
+          buf = ''
+        } else if (depth === 0) buf += ch
+      }
+    }
+    const dups = Object.entries(seen)
+      .filter(([cls, files]) => files.size > 1 && !DUP_ALLOW.has(cls))
+      .map(([cls, files]) => `${cls}: ${[...files].join(', ')}`)
+    expect(dups).toEqual([])
+  })
+
+  const hexOf = (name) => {
+    const m = read(TOKENS).match(new RegExp('--' + name + '\\s*:\\s*(#[0-9a-fA-F]{6})\\b'))
+    if (!m) throw new Error('token not found: --' + name)
+    return m[1]
+  }
+  const lum = (hex) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  const ratio = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
+    return (x + 0.05) / (y + 0.05)
+  }
+  const PAIRS = [
+    ['hf0', 'h0'], ['hf1', 'h1'], ['hf2', 'h2'], ['hf3', 'h3'], ['hf4', 'h4'],
+    ['hna-fg', 'sf'], ['hna-fg', 'bg'],
+    ['mu', 'sf'], ['mu', 'bg'], ['mu', 'accent-soft'], ['mu', 'sf2'],
+    ['ok', 'ok-bg'], ['ok', 'sf'], ['bad', 'bad-bg'], ['bad', 'sf'],
+    ['tile-mute-fg', 'tile-mute'], ['tx2', 'sf'], ['tx2', 'bg'], ['tx2', 'tile-mute'],
+    ['accent', 'sf'], ['accent', 'accent-soft'], ['watch-fg', 'watch-bg'],
+    ['chip-new-fg', 'chip-new-bg'], ['chip-new-fg', 'accent-soft'],
+  ]
+  it.each(PAIRS)('contrast --%s on --%s is at least 4.5:1 (WCAG AA)', (fg, bg) => {
+    expect(ratio(hexOf(fg), hexOf(bg))).toBeGreaterThanOrEqual(4.5)
   })
 
   it('all new class selectors use the .tmo- prefix', () => {

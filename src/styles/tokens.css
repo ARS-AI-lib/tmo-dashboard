@@ -4,7 +4,7 @@
   --bg: #F3F6FB; --sf: #FFFFFF; --sf2: #F7F9FC;
   --line: #D9E2EE; --line2: #E6ECF4;
   --tx: #1A2138;    /* ink หลัก */
-  --tx2: #4A5B73; --mu: #8392A8; --ink-deep: #0F2A6B; --ink-dark: #0F1B2D;
+  --tx2: #4A5B73; --mu: #646F80; --ink-deep: #0F2A6B; --ink-dark: #0F1B2D;
   /* brand */
   --accent: #1F5BE0; --navy: #0F2A6B;         /* --navy ใช้กับ roadmap version chip/เน้นเข้ม */
   --purple: #6B4FD8; --purple-deep: #4C31A8;
@@ -15,20 +15,20 @@
   --watch-bg: #FFF3DC; --watch-fg: #9A5B00;
   --gate-line: #E3B98A; --gate-bg: #FFF9F1;
   /* semantic */
-  --ok: #0E8A45; --ok-bg: #E3F7EB; --bad: #D93A40; --bad-bg: #FDE8E9;
+  --ok: #0D7F3F; --ok-bg: #E3F7EB; --bad: #C5353A; --bad-bg: #FDE8E9;
   /* status = สี legend ของ AI Agent Library (ห้ามเพี้ยน: agent-library/src/lib/status.js) */
   --st-ready: #15803d; --st-pilot: #4a6fa5; --st-progress: #f5a623; --st-todo: #9ca3af;
   /* tints/soft accents (ชื่อเดียวกับที่ mockup ใช้ซ้ำหลายหน้า) */
   --accent-soft: #EAF2FF;
-  --tile-mute: #EEF2F8; --tile-mute-fg: #6B7A90; --tile-cool: #EEF4FF;
+  --tile-mute: #EEF2F8; --tile-mute-fg: #616F83; --tile-cool: #EEF4FF;
   --chip-new-bg: #DCE9FF; --chip-new-fg: #1847B8;
   --adopt-fill: #3374F5;
-  --hna-line: #D3DCE8; --hna-fg: #9AA7BA;
+  --hna-line: #D3DCE8; --hna-fg: #67707D;
   --snap-dot: #F5A524;
   --avatar-0: #DCE9FF; --avatar-1: #CFE0FF; --avatar-2: #C2D8FF; --avatar-3: #B5D0FF; --avatar-4: #A9C8FF;
   /* heatmap 5 bins เดียวสีน้ำเงิน (bg/fg) */
   --h0: #EEF2F8; --h1: #D9E8FF; --h2: #A9C8FF; --h3: #4F8DF7; --h4: #1A4FD1;
-  --hf0: #7B8AA0; --hf1: #0F2A6B; --hf2: #0F2A6B; --hf3: #FFFFFF; --hf4: #FFFFFF;
+  --hf0: #626E80; --hf1: #0F2A6B; --hf2: #0F2A6B; --hf3: #1A2138; --hf4: #FFFFFF;
   /* gradient (literal เก็บที่นี่ที่เดียว) */
   --grad-hero: linear-gradient(155deg,#FFFFFF 0%,#EEF4FF 46%,#F2EDFE 100%);
   --grad-warm: linear-gradient(150deg,#FFFFFF,#F1F5FF,#FAF2EA);

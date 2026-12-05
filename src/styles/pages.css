@@ -1,14 +1,15 @@
 /* Dashboard pages. Class prefix .tmo-; tokens come from tokens.css / base.css. */
 .tmo-pg { max-width: 1160px; margin: 0 auto; padding: 8px 0 32px; font-variant-numeric: tabular-nums; }
 .tmo-loading { color: var(--tx2); text-align: center; padding: 40px 0; }
-.tmo-eyebrow { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.tmo-eyebrow { font-size: 11px; color: var(--accent); font-weight: 600; }
+/* tracking/uppercase ใช้เฉพาะข้อความอังกฤษคงที่ ห้ามใช้กับข้อความที่ผู้ใช้กรอก (อาจเป็นไทย) */
+.tmo-eyebrow-en { letter-spacing: .22em; text-transform: uppercase; }
 .tmo-h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 0; font-weight: 700; }
 .tmo-rule { width: 56px; height: 4px; background: var(--accent); margin: 16px 0 14px; }
 .tmo-lede { color: var(--tx2); margin: 0 0 30px; max-width: 720px; }
 .tmo-lede b { color: var(--tx); }
 .tmo-lbl2 { font-size: 12px; color: var(--tx2); font-weight: 500; }
 .tmo-meta2 { font-size: 12px; color: var(--mu); }
-.tmo-sp { flex: 1; }
 .tmo-foot { font-size: 11.5px; color: var(--mu); margin-top: 18px; }
 .tmo-link { color: var(--accent); font-size: 12.5px; }
 .tmo-link:hover { text-decoration: underline; }
@@ -68,7 +69,7 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-sdlc-proc .s { font-size: 11px; color: var(--mu); }
 .tmo-sdlc-proc .t { font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tmo-sdlc-cnt { text-align: right; font-weight: 600; color: var(--tx); }
-.tmo-sdlc-note { margin-top: 10px; font-size: 11.5px; color: var(--purple-deep); background: var(--purple-bg); border-radius: 8px; padding: 6px 10px; align-self: flex-start; }
+.tmo-sdlc-note { margin-top: 10px; font-size: 11.5px; color: var(--tx2); background: var(--tile-mute); border-radius: 8px; padding: 6px 10px; align-self: flex-start; }
 
 .tmo-dl-panel { display: flex; flex-direction: column; }
 .tmo-dl-total { font-size: 30px; font-weight: 700; line-height: 1; color: var(--tx); }
@@ -87,7 +88,7 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-empty p { margin: 8px 0 14px; }
 
 /* Shared badge used across report pages */
-.tmo-tag { font-size: 10.5px; letter-spacing: 0; color: var(--h2); border: 1px solid var(--h2); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; font-weight: 600; }
+.tmo-ntag { font-size: 10.5px; color: var(--h2); border: 1px solid var(--h2); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; font-weight: 600; }
 
 /* Pilot — v2: insight tiles + team grid */
 .tmo-insights { display: flex; flex-wrap: wrap; gap: var(--gap); margin: 0 0 28px; }
@@ -119,8 +120,8 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-off { font-size: 12.5px; color: var(--mu); }
 .tmo-dchip { display: inline-flex; align-items: center; background: var(--sf); border-radius: 6px; padding: 0 6px; }
 .tmo-dchip .tmo-delta { margin-left: 0; }
-.tmo-bar { width: 100%; max-width: 130px; height: 6px; border-radius: 3px; background: var(--tile-mute); overflow: hidden; }
-.tmo-bar i { display: block; height: 100%; border-radius: 3px; background: var(--adopt-fill); }
+.tmo-adopt-bar { width: 100%; max-width: 130px; height: 6px; border-radius: 3px; background: var(--tile-mute); overflow: hidden; }
+.tmo-adopt-bar i { display: block; height: 100%; border-radius: 3px; background: var(--adopt-fill); }
 .tmo-mat { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .tmo-mat .arrow { color: var(--mu); }
 .tmo-pill { font-size: 12.5px; font-weight: 600; border-radius: var(--r-pill); padding: 3px 10px; white-space: nowrap; }

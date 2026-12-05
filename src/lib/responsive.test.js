@@ -73,10 +73,9 @@ describe('type scale', () => {
     expect(Number(t.match(/--lh-head:\s*([\d.]+)/)[1])).toBeGreaterThanOrEqual(1.3)
   })
 
-  it('control height token is 38-40px', () => {
+  it('control height token is the System value (42px), a valid touch target (>= 40px)', () => {
     const h = Number(read('tokens.css').match(/--h-ctl:\s*(\d+)px/)[1])
-    expect(h).toBeGreaterThanOrEqual(38)
-    expect(h).toBeLessThanOrEqual(40)
+    expect(h).toBe(42)
   })
 
   it('every font-size outside tokens.css uses var(--fs-*) (or the empty allowlist)', () => {
@@ -172,7 +171,9 @@ describe('responsive system', () => {
   it('touch controls: .tmo-ib and .tmo-mb reach 40px on phones/tablets (BP-MD)', () => {
     const m = strip(read('manage.css'))
     const blk = m.slice(m.lastIndexOf('@media (max-width: 860px)'))
-    expect(blk).toMatch(/\.tmo-ib\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px/)
+    // .tmo-ib = var(--h-ctl) (42px) ทุกขนาดจอ ไม่มี override ที่เล็กกว่า 40px
+    expect(m).toMatch(/\.tmo-ib\s*\{[^}]*width:\s*var\(--h-ctl\);\s*height:\s*var\(--h-ctl\)/)
+    expect(blk).not.toMatch(/\.tmo-ib\s*\{[^}]*(width|height):\s*(?:[0-3]\d)px/)
     expect(blk).toMatch(/\.tmo-mb[^{]*\{[^}]*min-height:\s*40px/)
   })
 })

@@ -154,19 +154,57 @@ describe('design tokens + css hygiene', () => {
     const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
     return (x + 0.05) / (y + 0.05)
   }
+  // คู่สีข้อความจริงที่แอปใช้ (ค่าสีเป็นค่า System ตรงตัว; คู่ที่ System เองไม่ผ่าน AA ถูกจัดการด้วยการเลือก token ข้อความ ดู CLAUDE.md ข้อ 7)
   const PAIRS = [
-    ['hf0', 'h0'], ['hf1', 'h1'], ['hf2', 'h2'], ['hf3', 'h3'], ['hf4', 'h4'],
-    ['hna-fg', 'sf'], ['hna-fg', 'bg'],
-    ['mu', 'sf'], ['mu', 'bg'], ['mu', 'accent-soft'], ['mu', 'sf2'],
-    ['ok', 'ok-bg'], ['ok', 'sf'], ['bad', 'bad-bg'], ['bad', 'sf'],
-    ['tile-mute-fg', 'tile-mute'], ['tx2', 'sf'], ['tx2', 'bg'], ['tx2', 'tile-mute'],
-    ['accent', 'sf'], ['accent', 'accent-soft'], ['watch-fg', 'watch-bg'],
+    // ink / secondary text บนทุกพื้น
+    ['tx', 'sf'], ['tx', 'bg'], ['tx', 'sf2'], ['tx', 'accent-soft'], ['tx', 'h0'], ['tx', 'h3'], ['tx', 'ok-bg'], ['tx', 'bad-bg'], ['tx', 'watch-bg'],
+    ['tx2', 'sf'], ['tx2', 'bg'], ['tx2', 'sf2'], ['tx2', 'h0'], ['tx2', 'accent-soft'],
+    // heat bins ที่ผ่าน 4.5 ตาม System
+    ['hf1', 'h1'], ['hf2', 'h2'], ['hf4', 'h4'],
+    // semantic บนพื้นขาว (ข้อความดีขึ้น = --st-ready, ข้อความ error = --bad)
+    ['st-ready', 'sf'], ['st-ready', 'sf2'], ['st-ready', 'bg'], ['bad', 'sf'],
+    ['accent', 'sf'], ['accent', 'accent-soft'], ['accent', 'bg'], ['watch-fg', 'watch-bg'], ['watch-fg', 'sf'], ['watch-fg', 'gate-bg'],
     ['chip-new-fg', 'chip-new-bg'], ['chip-new-fg', 'accent-soft'],
-    // dataviz polish: step badge, version chip, provider badge, idle program card, separator glyph
-    ['sf', 'accent'], ['sf', 'navy'], ['ink-deep', 'accent-soft'], ['tx2', 'sf2'], ['mu', 'tile-mute'],
+    ['purple-deep', 'purple-bg'], ['purple-tx', 'purple-bg'], ['purple', 'sf'], ['purple-deep', 'sf'],
+    ['sf', 'accent'], ['sf', 'navy'], ['navy', 'accent-soft'], ['navy', 'sf'], ['sf', 'st-ready'], ['sf', 'st-pilot'],
   ]
   it.each(PAIRS)('contrast --%s on --%s is at least 4.5:1 (WCAG AA)', (fg, bg) => {
     expect(ratio(hexOf(fg), hexOf(bg))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // คู่ที่ System กำหนดแต่ไม่ถึง 4.5: ใช้ได้กับ large text เท่านั้น (>= 18.66px ตัวหนา หรือ >= 24px = ต้องถึง 3:1)
+  // .tmo-cell ใช้ --fs-2xl (20px) + --fw-bold สำหรับค่าในช่อง heatmap
+  const LARGE_PAIRS = [['hf0', 'h0'], ['hf3', 'h3']]
+  it.each(LARGE_PAIRS)('large-text contrast --%s on --%s is at least 3:1 (heat cell value, 20px bold)', (fg, bg) => {
+    expect(ratio(hexOf(fg), hexOf(bg))).toBeGreaterThanOrEqual(3)
+    const css = read('pages.css')
+    expect(css).toMatch(/\.tmo-cell\s*\{[^}]*font-size:\s*var\(--fs-2xl\)/)
+    expect(Number(read(TOKENS).match(/--fs-2xl:\s*(\d+)px/)[1])).toBeGreaterThanOrEqual(19)
+  })
+
+  // ค่า System ที่ห้ามใช้เป็นข้อความเลย เพราะต่ำกว่า 3:1 แม้เป็น large text (--mu บนพื้นขาว 3.16, --hna-fg ถูกตัดออก)
+  it('--mu is documented as non-text: below 4.5:1 on every surface', () => {
+    for (const bg of ['sf', 'bg', 'sf2', 'accent-soft']) expect(ratio(hexOf('mu'), hexOf(bg))).toBeLessThan(4.5)
+  })
+
+  // ตรวจทุกกฎ CSS ที่ประกาศทั้ง background และ color เป็น token สีเรียบ: ต้อง >= 4.5 (large-text ที่ประกาศไว้ข้างบนได้ 3)
+  it('every rule that sets both background and color as tokens meets AA', () => {
+    const tok = {}
+    for (const m of read(TOKENS).matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) tok[m[1]] = m[2]
+    const LARGE_OK = new Set(['.tmo-cell.b0', '.tmo-cell.b3', '.tmo-wchip-rel']) // wchip-rel = ไอคอนล้วน (non-text 3:1)
+    const bad = []
+    for (const f of CLASS_FILES) {
+      const bare = read(f + '.css').replace(/\/\*[\s\S]*?\*\//g, '')
+      for (const m of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const bg = m[2].match(/background(?:-color)?:\s*var\((--[a-z0-9-]+)\)\s*[;}]?/)
+        const fg = m[2].match(/(?:^|[;\s])color:\s*var\((--[a-z0-9-]+)\)/)
+        if (!bg || !fg || !tok[bg[1]] || !tok[fg[1]]) continue
+        const sel = m[1].trim()
+        const r = ratio(tok[fg[1]], tok[bg[1]])
+        if (r < (LARGE_OK.has(sel) ? 3 : 4.5)) bad.push(`${f}.css ${sel}: ${fg[1]} on ${bg[1]} = ${r.toFixed(2)}`)
+      }
+    }
+    expect(bad).toEqual([])
   })
 
   it('all new class selectors use the .tmo- prefix', () => {

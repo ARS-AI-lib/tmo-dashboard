@@ -1,11 +1,13 @@
 // Excel template writer (exceljs, loaded lazily) built from current data or a sample.
-import { SHEETS, DEFAULT_STAGES, WEEKDAY_NAMES, PROVIDERS, LEGACY_SHEETS } from './sheets.js'
+import { SHEETS, DEFAULT_STAGES, WEEKDAY_NAMES, PROVIDERS, LEGACY_SHEETS, PILOT_METRIC_ROWS } from './sheets.js'
 import { learnersCount } from '../lib/viewModels8b.js'
 
 export const TEMPLATE_FILE_NAME = 'TMO_Import_Template.xlsx'
 const FONT = 'IBM Plex Sans Thai'
 
-const stage = (stg, totalSkills, committed, using, extra = {}) => ({ stage: stg, totalSkills, committed, using, evidence: '', notes: '', owner: '', ...extra })
+// Total skills is one number per stage shared by all teams (SDLC_Pilot column B)
+const SAMPLE_TOTALS = { Initiation: 2, Discovery: 4, 'Design (HLD, requirement)': 12, Development: 36, Test: 6, Deployment: 1, Contribution: 0 }
+const stage = (stg, committed, using, extra = {}) => ({ stage: stg, totalSkills: SAMPLE_TOTALS[stg], committed, using, evidence: '', notes: '', owner: '', ...extra })
 const team = (name, mb, ma, ad, pkg, sat, stages) => ({
   id: `s-${name}`, name, order: 0, maturityBefore: mb, maturityAfter: ma, actualAdoption: ad,
   packageAdoptionPct: pkg, satisfaction: sat, stages,
@@ -16,15 +18,15 @@ export const SAMPLE = {
     stages: DEFAULT_STAGES,
     teams: [
       team('VA', 'Team uses', 'Team uses', { used: 3, total: 6 }, 12, { score: 3.8, max: 4 },
-        [stage('Initiation', 2, 0, 0), stage('Discovery', 4, 2, 2), stage('Design (HLD, requirement)', 3, 2, 2), stage('Development', 13, 10, 4), stage('Test', 6, 0, 0)]),
+        [stage('Initiation', 0, 0), stage('Discovery', 2, 2), stage('Design (HLD, requirement)', 2, 2), stage('Development', 10, 4), stage('Test', 0, 0)]),
       team('OpenAPI', 'Individual uses', 'Team uses', { used: 13, total: 20 }, 20, { score: 3.8, max: 4 },
-        [stage('Discovery', 1, 1, 1, { evidence: 'requirement-gathering' }), stage('Design (HLD, requirement)', 6, 6, 2, { evidence: 'Wolfy - Story Maker, drawio-solution-design' }), stage('Development', 12, 12, 7), stage('Test', 4, 4, 0)]),
+        [stage('Discovery', 1, 1, { evidence: 'requirement-gathering' }), stage('Design (HLD, requirement)', 6, 2, { evidence: 'Wolfy - Story Maker, drawio-solution-design' }), stage('Development', 12, 7), stage('Test', 4, 0)]),
       team('Capybara', 'Individual uses', 'Individual uses', { used: 20, total: 30 }, 6, { score: 3.5, max: 4 },
-        [stage('Discovery', 1, 1, 1), stage('Design (HLD, requirement)', 12, 12, 6), stage('Development', 36, 33, 15)]),
+        [stage('Discovery', 1, 1), stage('Design (HLD, requirement)', 12, 6), stage('Development', 33, 15)]),
       team('SME', 'Individual uses', 'Individual uses', { used: 10, total: 20 }, 3, { score: 4.6, max: 5 },
-        [stage('Discovery', 1, 1, 1), stage('Development', 26, 26, 15), stage('Test', 4, 3, 3)]),
+        [stage('Discovery', 1, 1), stage('Development', 26, 15), stage('Test', 3, 3)]),
       team('Next', 'Individual uses', 'Individual uses', null, 5, { score: 4.9, max: 5 },
-        [stage('Discovery', 2, 2, 2), stage('Design (HLD, requirement)', 3, 3, 0), stage('Development', 10, 10, 0)]),
+        [stage('Discovery', 2, 2), stage('Design (HLD, requirement)', 3, 0), stage('Development', 10, 0)]),
     ].map((t, i) => ({ ...t, order: i })),
   },
   training: {
@@ -80,15 +82,24 @@ export function toRows(current) {
   for (const k of Object.keys(SAMPLE)) cur[k] = current?.[k] || SAMPLE[k]
   const rows = {}
   const { pilot, training, wolfy, certificates, downloads } = cur
-  rows.PilotTeams = (pilot.teams || []).map((t) => ({
-    Team: t.name, MaturityBefore: nz(t.maturityBefore), MaturityAfter: nz(t.maturityAfter),
-    AdoptionUsed: nz(t.actualAdoption?.used), AdoptionTotal: nz(t.actualAdoption?.total),
-    PackageAdoptionPct: nz(t.packageAdoptionPct), Satisfaction: nz(t.satisfaction?.score), SatisfactionMax: nz(t.satisfaction?.max),
-  }))
-  rows.TeamStages = (pilot.teams || []).flatMap((t) => (t.stages || []).map((s) => ({
-    Team: t.name, Stage: s.stage, TotalSkills: nz(s.totalSkills), Committed: nz(s.committed), Using: nz(s.using),
-    Evidence: nz(s.evidence), Notes: nz(s.notes), Owner: nz(s.owner),
-  })))
+  const teams = [...(pilot.teams || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  const metric = {
+    MaturityBefore: (t) => t.maturityBefore, MaturityAfter: (t) => t.maturityAfter,
+    AdoptionUsed: (t) => t.actualAdoption?.used, AdoptionTotal: (t) => t.actualAdoption?.total,
+    PackageAdoptionPct: (t) => t.packageAdoptionPct, Satisfaction: (t) => t.satisfaction?.score, SatisfactionMax: (t) => t.satisfaction?.max,
+  }
+  // matrices (array of arrays): same shape as the web Pilot page
+  rows.Pilot_Teams = [['Metric', ...teams.map((t) => t.name)], ...PILOT_METRIC_ROWS.map((m) => [m.label, ...teams.map((t) => nz(metric[m.key](t)))])]
+  const stages = pilot.stages?.length ? pilot.stages : DEFAULT_STAGES
+  const rowOf = (t, st) => (t.stages || []).find((r) => r.stage === st)
+  rows.SDLC_Pilot = [
+    ['Stage', 'Total skills', ...teams.flatMap((t) => [t.name, ''])],
+    ['', '', ...teams.flatMap(() => ['Committed', 'Using'])],
+    ...stages.map((st) => {
+      const totals = teams.map((t) => rowOf(t, st)?.totalSkills).filter((v) => v != null)
+      return [st, totals.length ? Math.max(...totals) : '', ...teams.flatMap((t) => [nz(rowOf(t, st)?.committed), nz(rowOf(t, st)?.using)])]
+    }),
+  ]
   const progs = training.programs || []
   rows.TrainingPrograms = progs.map((p) => ({ Program: p.name, Subtitle: nz(p.subtitle), DateText: nz(p.dateText), ScoreMax: nz(p.scoreMax), Headline: nz(p.headline), TargetLearners: nz(learnersCount(p.targetLearners)) }))
   rows.TrainingSessions = progs.flatMap((p) => (p.sessions || []).map((s) => ({ Program: p.name, Date: s.date, Attendees: nz(s.attendees), Respondents: nz(s.respondents), Score: nz(s.score) })))
@@ -117,7 +128,9 @@ export function toRows(current) {
 }
 
 const README_RULES = [
-  'ห้ามเปลี่ยนชื่อ sheet และหัวคอลัมน์ (แถวที่ 1) ระบบจะอ่านตามชื่อที่กำหนดไว้ คอลัมน์เพิ่มเองได้ ระบบจะข้ามไป',
+  'ห้ามเปลี่ยนชื่อ sheet และหัวตาราง (แถวบนสุด) ระบบอ่านตามชื่อที่กำหนดไว้ คอลัมน์ที่ไม่มีหัวหรือไม่รู้จักจะถูกข้าม คำอธิบายแต่ละคอลัมน์ดูได้จาก note ที่หัวคอลัมน์',
+  'Pilot_Teams: แถว = ตัวชี้วัด คอลัมน์ = ทีม (เพิ่มทีม = เพิ่มคอลัมน์ ชื่อทีมอยู่แถวที่ 1) Maturity ใช้ Individual uses หรือ Team uses',
+  'SDLC_Pilot: แถว = SDLC stage, Total skills ใส่ครั้งเดียวต่อ stage (ใช้ร่วมทุกทีม) แล้วแต่ละทีมมีคู่คอลัมน์ Committed / Using ทีมต้องมีใน Pilot_Teams ไม่ต้องใส่แถวรวม (เว็บคำนวณให้) ช่องว่างทั้งคู่ = ทีมไม่มี stage นี้ Using มากกว่า Committed ได้ (ระบบเตือน และแสดง adoption สูงสุด 100%) ส่วน Evidence / Notes / Owner แก้ในฟอร์มบนเว็บ',
   'วันที่ใช้ปี ค.ศ. รูปแบบ yyyy-mm-dd เช่น 2026-11-30',
   'เปอร์เซ็นต์ใส่ 58 หรือ 58% ก็ได้ คะแนนใส่ 3.8 หรือ 3.8/4 ก็ได้ (คะแนนต้องไม่เกินคะแนนเต็ม 4 หรือ 5)',
   'sheet ที่ไม่ใส่ในไฟล์ = ไม่แตะข้อมูลส่วนนั้น ส่วน sheet ที่ใส่ = ข้อมูลในไฟล์ถือเป็นฉบับเต็ม รายการเดิมที่ไม่อยู่ในไฟล์จะถูกลบ (ดูตัวอย่างก่อนยืนยันเสมอ)',
@@ -125,13 +138,61 @@ const README_RULES = [
   'รูปภาพ (cover, journey, โลโก้, รูปผู้ได้รับ, หลักฐาน, TMO Roadmap) อัปโหลดผ่านเว็บเท่านั้น รูปเดิมจะคงอยู่เมื่อชื่อรายการตรงกัน',
 ]
 const README_SHEET_DESC = {
-  PilotTeams: 'ผลรายทีม: Maturity, Adoption, Package adoption, Satisfaction',
-  TeamStages: 'ข้อมูลรายทีมแยกตาม SDLC stage (Using ต้องไม่เกิน Committed)',
+  Pilot_Teams: 'ผลรายทีม (ตัวชี้วัด × ทีม): Maturity, Actual adoption, Package adoption, Satisfaction',
+  SDLC_Pilot: 'SDLC stage × ทีม: Total skills ต่อ stage และ Committed / Using ของแต่ละทีม',
   TrainingPrograms: 'หลักสูตร Training', TrainingSessions: 'รอบการจัดอบรมและคะแนน feedback',
   JourneySteps: 'ขั้นตอน Learning journey', ScheduleRules: 'กติกาสร้างตารางเรียนอัตโนมัติ',
   ScheduleHolidays: 'วันหยุด / งดเรียน (Program = * คือทุกหลักสูตร)', ScheduleOverrides: 'แก้ไขรายรุ่น (ย้ายวัน ที่นั่ง สถานะ)',
   WolfyInfo: 'เวอร์ชันปัจจุบันและไฮไลต์', WolfyFeatures: 'รายการ feature ใน roadmap',
   Certificates: 'ประเภท certificate และผู้ได้รับ', Downloads: 'จำนวนดาวน์โหลดรายชื่อ (Top 5 คำนวณอัตโนมัติ)',
+}
+
+const HEAD = { font: { name: FONT, bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A2138' } } }
+const styleHead = (cell, note) => {
+  cell.font = HEAD.font; cell.fill = HEAD.fill
+  cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
+  if (note) cell.note = note
+}
+const LAST_COL = 60 // dropdowns / validations cover this many team columns
+
+function writeMatrix(ws, def, aoa, listRef) {
+  aoa.forEach((r) => { ws.addRow(r).eachCell((c) => { c.font = { name: FONT } }) })
+  const col = (i) => ws.getColumn(i).letter
+  if (def.matrix === 'teams') {
+    const nTeams = aoa[0].length - 1
+    ws.getColumn(1).width = 28
+    for (let i = 2; i <= Math.max(nTeams + 1, 8); i++) ws.getColumn(i).width = 16
+    styleHead(ws.getCell(1, 1), 'แถวบนสุด = ชื่อทีม (ใช้จับคู่กับข้อมูลเดิม ห้ามซ้ำ) เพิ่มทีม = เพิ่มคอลัมน์ทางขวา')
+    for (let c = 2; c <= nTeams + 1; c++) styleHead(ws.getCell(1, c))
+    PILOT_METRIC_ROWS.forEach((m, i) => {
+      const r = i + 2
+      const label = ws.getCell(r, 1)
+      label.font = { name: FONT, bold: true }
+      label.note = m.note
+      if (m.list) ws.dataValidations.add(`B${r}:${col(LAST_COL)}${r}`, { type: 'list', allowBlank: true, formulae: [`"${m.list.join(',')}"`], showErrorMessage: true, errorTitle: 'ค่าไม่ถูกต้อง', error: 'เลือกจากรายการ' })
+    })
+    ws.views = [{ state: 'frozen', xSplit: 1, ySplit: 1 }]
+    return
+  }
+  // stages: two header rows (team name merged over its Committed / Using pair)
+  const nTeams = (aoa[0].length - 2) / 2
+  ws.getColumn(1).width = 28
+  ws.getColumn(2).width = 13
+  for (let i = 3; i <= nTeams * 2 + 2; i++) ws.getColumn(i).width = 12
+  ws.mergeCells(1, 1, 2, 1)
+  ws.mergeCells(1, 2, 2, 2)
+  styleHead(ws.getCell(1, 1), 'SDLC stage ตามลำดับที่ตั้งไว้ (เลือกจากรายการ) ห้ามซ้ำ ไม่ต้องใส่แถวรวม')
+  styleHead(ws.getCell(1, 2), 'จำนวน skill ทั้งหมดของ stage นี้ ใช้ร่วมกันทุกทีม')
+  for (let t = 0; t < nTeams; t++) {
+    const c = 3 + t * 2
+    ws.mergeCells(1, c, 1, c + 1)
+    styleHead(ws.getCell(1, c), 'ชื่อทีม ต้องมีใน Pilot_Teams')
+    styleHead(ws.getCell(2, c), 'จำนวน skill ที่ทีม commit')
+    styleHead(ws.getCell(2, c + 1), 'จำนวน skill ที่ใช้งานจริง (มากกว่า Committed ได้ ระบบจะเตือน)')
+  }
+  ws.getRow(1).height = 22
+  ws.dataValidations.add('A3:A60', { type: 'list', allowBlank: true, formulae: [listRef.stages], showErrorMessage: true, errorTitle: 'ค่าไม่ถูกต้อง', error: 'เลือกจากรายการ' })
+  ws.views = [{ state: 'frozen', xSplit: 1, ySplit: 2 }]
 }
 
 export async function buildTemplateBuffer(current) {
@@ -162,11 +223,13 @@ export async function buildTemplateBuffer(current) {
       SHEETS.filter((s) => s.name !== 'README').forEach((s) => ws.addRow([s.name, README_SHEET_DESC[s.name]]))
       ws.addRow([])
       ws.addRow(['ย้ายข้อมูลจากไฟล์เดิม']).font = { name: FONT, bold: true }
+      ws.addRow(['', 'ไฟล์ Template เดิม (sheet PilotTeams / TeamStages) ยังนำเข้าได้ และ sheet Template_SDLC_Pilot ของไฟล์เดิมนำเข้าได้ตรงๆ (อ่านเป็น SDLC_Pilot)'])
       ws.addRow(['Sheet เดิม', 'ย้ายไปที่ (sheet ในไฟล์นี้)']).font = { name: FONT, bold: true }
       LEGACY_SHEETS.forEach((l) => ws.addRow([l.name, l.to]))
       ws.eachRow((row) => row.eachCell((c) => { c.font = { name: FONT, ...(c.font || {}) }; c.alignment = { vertical: 'top', wrapText: true } }))
       continue
     }
+    if (def.matrix) { writeMatrix(ws, def, data[def.name], listRef); continue }
     ws.columns = def.columns.map((c) => ({ header: c.header, key: c.key, width: c.width }))
     const head = ws.getRow(1)
     head.height = 22

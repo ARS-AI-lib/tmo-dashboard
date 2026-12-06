@@ -4,7 +4,8 @@ import * as XLSX from 'xlsx'
 import { nanoid } from 'nanoid'
 import { parseScore } from '../lib/scores.js'
 import {
-  SHEETS, SECTION_OF, LEGACY_SHEETS, NO_KNOWN_SHEET_MESSAGE, DEFAULT_STAGES, MATURITY, WOLFY_STATUS, HOLIDAY_TYPES, OVERRIDE_STATUS, WEEKDAY_NAMES,
+  ALL_SHEETS, SECTION_OF, LEGACY_SHEETS, NO_KNOWN_SHEET_MESSAGE, DEFAULT_STAGES, MATURITY, WOLFY_STATUS, HOLIDAY_TYPES, OVERRIDE_STATUS, WEEKDAY_NAMES,
+  PILOT_METRIC_ROWS, VALUE_ALIASES,
 } from './sheets.js'
 
 const norm = (s) => String(s ?? '').trim().toLowerCase()
@@ -26,9 +27,20 @@ export function levenshtein(a, b) {
 
 // ---------- reading ----------
 const isBlank = (v) => v == null || (typeof v === 'string' && v.trim() === '')
+const squash = (v) => (isBlank(v) ? '' : String(v).replace(/\s+/g, ' ').trim()) // one line, single spaces
+const compact = (s) => norm(s).replace(/\s+/g, '') // 'Up coming' == 'Upcoming'
+
+// a sheet by its name or one of its accepted aliases (e.g. the user's Template_SDLC_Pilot)
+const getWs = (wb, def) => [def.name, ...(def.aliases || [])].map((n) => wb.Sheets[n]).find(Boolean) || null
+
+function grid(ws) {
+  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true })
+  const rng = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']) : { s: { r: 0, c: 0 } }
+  return { aoa, r0: rng.s.r, c0: rng.s.c }
+}
 
 function readSheet(wb, def, errors) {
-  const ws = wb.Sheets[def.name]
+  const ws = getWs(wb, def)
   if (!ws) return { state: 'absent', rows: [] }
   const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true })
   const rng = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']) : { s: { r: 0, c: 0 } }
@@ -61,14 +73,106 @@ function readSheet(wb, def, errors) {
   return { state: 'ok', rows }
 }
 
+// Pilot_Teams: header row = the row whose column A says 'Metric' (title rows above it are skipped);
+// columns with a header = teams; rows = metrics matched by label (PILOT_METRIC_ROWS).
+// Returns one virtual row per team shaped like a long-format row, so the same cell helpers apply.
+function readPilotTeamsMatrix(wb, def, errors, warnings) {
+  const ws = getWs(wb, def)
+  if (!ws) return { state: 'absent', rows: [] }
+  const { aoa, r0, c0 } = grid(ws)
+  const h = aoa.findIndex((row) => /^metrics?$/.test(norm(squash(row?.[0]))))
+  if (h < 0) {
+    errors.push({ sheet: def.name, row: r0 + 1, message: "หัวตารางไม่ถูกต้อง ไม่พบคำว่า Metric ในคอลัมน์ A (แถวหัวตาราง: Metric, ชื่อทีม 1, ชื่อทีม 2, ...)" })
+    return { state: 'bad', rows: [] }
+  }
+  const head = aoa[h] || []
+  const cols = []
+  for (let c = 1; c < head.length; c++) if (squash(head[c])) cols.push({ c, name: squash(head[c]) })
+  const rowOf = {}
+  for (let r = h + 1; r < aoa.length; r++) {
+    const label = squash(aoa[r]?.[0])
+    if (!label) continue
+    const l = norm(label)
+    const m = PILOT_METRIC_ROWS.find((x) => norm(x.label) === l || norm(x.key) === l) || PILOT_METRIC_ROWS.find((x) => x.match(l))
+    if (!m) { warnings.push({ sheet: def.name, message: `แถว ${r0 + r + 1} "${label}" ไม่ใช่ metric ที่ระบบรู้จัก ข้ามแถวนี้` }); continue }
+    if (rowOf[m.key] != null) { errors.push({ sheet: def.name, row: r0 + r + 1, message: `แถว ${m.label} ซ้ำกับแถวก่อนหน้า` }); return { state: 'bad', rows: [] } }
+    rowOf[m.key] = r
+  }
+  const names = Object.fromEntries(PILOT_METRIC_ROWS.map((m) => [m.key, m.label]))
+  const rows = cols.map(({ c, name }) => {
+    const v = { Team: name }, z = {}, nOf = { Team: r0 + h + 1 }
+    for (const [k, r] of Object.entries(rowOf)) {
+      v[k] = aoa[r]?.[c] ?? null
+      nOf[k] = r0 + r + 1
+      const cellObj = ws[XLSX.utils.encode_cell({ r: r0 + r, c: c0 + c })]
+      if (cellObj?.z) z[k] = cellObj.z
+    }
+    return { n: r0 + h + 1, v, z, nOf, names, label: `ทีม ${name}` }
+  })
+  return { state: 'ok', rows, headerRow: r0 + h + 1 }
+}
+
+// SDLC_Pilot: column A = stage, a 'Total ...' column shared by all teams, then a Committed/Using pair per team.
+// Header = the first row holding Committed/Using cells; team names come from that cell ('VA Committed')
+// or from the row above (merged team name over its pair). Title rows above, a blank or 'รวม'/'Total'
+// stage cell (totals row) below are ignored.
+const CU = /^(.*?)[\s·:|\-]*\b(committed|using)$/i
+function readStageMatrix(wb, def, errors) {
+  const ws = getWs(wb, def)
+  if (!ws) return { state: 'absent', rows: [] }
+  const { aoa, r0 } = grid(ws)
+  const bad = (row, message) => { errors.push({ sheet: def.name, row, message }); return { state: 'bad', rows: [] } }
+  const h = aoa.findIndex((row) => (row || []).slice(1).some((x) => CU.test(squash(x))))
+  if (h < 0) return bad(r0 + 1, 'หัวตารางไม่ถูกต้อง ไม่พบคอลัมน์ Committed / Using ของแต่ละทีม')
+  const head = aoa[h] || [], above = h > 0 ? aoa[h - 1] || [] : []
+  const width = Math.max(head.length, above.length)
+  let totalCol = -1, carry = ''
+  const teams = new Map()
+  for (let c = 1; c < width; c++) {
+    const t = squash(head[c]), up = squash(above[c])
+    if (up) carry = up
+    const m = t.match(CU)
+    if (!m) {
+      if (totalCol < 0 && (/total/i.test(t) || (!t && /total/i.test(up)))) totalCol = c
+      continue
+    }
+    const name = squash(m[1]) || carry
+    if (!name || /total/i.test(name)) return bad(r0 + h + 1, `คอลัมน์ ${XLSX.utils.encode_col(c)} ไม่มีชื่อทีม (ใส่ชื่อทีมในแถวบน หรือหัวคอลัมน์แบบ "ชื่อทีม Committed")`)
+    const key = norm(name)
+    const e = teams.get(key) || { name }
+    const kind = m[2].toLowerCase() === 'committed' ? 'c' : 'u'
+    if (e[kind] != null) return bad(r0 + h + 1, `ทีม "${name}" มีคอลัมน์ ${m[2]} ซ้ำ`)
+    e[kind] = c
+    teams.set(key, e)
+  }
+  for (const e of teams.values()) {
+    if (e.c == null || e.u == null) return bad(r0 + h + 1, `ทีม "${e.name}" ต้องมีทั้งคอลัมน์ Committed และ Using`)
+  }
+  if (totalCol < 0) return bad(r0 + h + 1, 'ไม่พบคอลัมน์ Total skills')
+  const list = [...teams.values()].map((e) => ({ ...e, cKey: `${e.name} Committed`, uKey: `${e.name} Using` }))
+  const rows = []
+  for (let r = h + 1; r < aoa.length; r++) {
+    const cells = aoa[r] || []
+    const stage = squash(cells[0])
+    if (!stage || /^(รวม|total|grand total|sum)(?![a-z])/i.test(stage)) continue // blank / totals row
+    const v = { Stage: stage, 'Total skills': cells[totalCol] ?? null }
+    for (const e of list) { v[e.cKey] = cells[e.c] ?? null; v[e.uKey] = cells[e.u] ?? null }
+    rows.push({ n: r0 + r + 1, v, z: {} })
+  }
+  return { state: 'ok', rows, teams: list, headerRow: r0 + h + 1 }
+}
+
 const pad = (n) => String(n).padStart(2, '0')
 
 function makeCell(sheet, errors) {
-  const err = (r, message) => errors.push({ sheet, row: r.n, message })
+  // matrix rows carry the real row per field (nOf), display names (names) and a team label
+  const err = (r, message, k) => errors.push({ sheet, row: (k && r.nOf?.[k]) || r.n, message: r.label ? `${r.label}: ${message}` : message })
+  const nm = (r, k) => r.names?.[k] ?? k
   const str = (r, k) => (isBlank(r.v[k]) ? '' : String(r.v[k]).trim())
+  // names: single-spaced ('User story  Curator' -> 'User story Curator')
   const req = (r, k) => {
-    const s = str(r, k)
-    if (!s) err(r, `ต้องระบุ ${k}`)
+    const s = squash(r.v[k])
+    if (!s) err(r, `ต้องระบุ ${nm(r, k)}`, k)
     return s
   }
   const num = (r, k, { pct = false } = {}) => {
@@ -81,8 +185,8 @@ function makeCell(sheet, errors) {
       x = /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN
     }
     if (pct && typeof raw === 'number' && String(r.z?.[k] || '').includes('%')) x = Math.round(raw * 100 * 1e6) / 1e6
-    if (typeof x !== 'number' || !Number.isFinite(x)) { err(r, `${k} ต้องเป็นตัวเลข (พบ "${raw}")`); return undefined }
-    if (x < 0) { err(r, `${k} ต้องไม่ติดลบ`); return undefined }
+    if (typeof x !== 'number' || !Number.isFinite(x)) { err(r, `${nm(r, k)} ต้องเป็นตัวเลข (พบ "${raw}")`, k); return undefined }
+    if (x < 0) { err(r, `${nm(r, k)} ต้องไม่ติดลบ`, k); return undefined }
     return x
   }
   const date = (r, k, { required = false } = {}) => {
@@ -102,9 +206,10 @@ function makeCell(sheet, errors) {
   }
   const oneOf = (r, k, list, { required = false } = {}) => {
     const s = str(r, k)
-    if (!s) { if (required) err(r, `ต้องระบุ ${k}`); return '' }
-    const hit = list.find((x) => norm(x) === norm(s))
-    if (!hit) { err(r, `${k} ต้องเป็นหนึ่งใน ${list.join(' | ')} (พบ "${s}")`); return undefined }
+    if (!s) { if (required) err(r, `ต้องระบุ ${nm(r, k)}`, k); return '' }
+    const alias = VALUE_ALIASES[compact(s)]
+    const hit = list.find((x) => compact(x) === compact(s)) || (alias && list.includes(alias) ? alias : null)
+    if (!hit) { err(r, `${nm(r, k)} ต้องเป็นหนึ่งใน ${list.join(' | ')} (พบ "${s}")`, k); return undefined }
     return hit
   }
   // score with explicit/implicit max; range-checked against max
@@ -112,12 +217,12 @@ function makeCell(sheet, errors) {
     const raw = r.v[k]
     if (isBlank(raw)) return null
     const p = parseScore(raw, max || 4)
-    if (!p) { err(r, `${k} อ่านเป็นคะแนนไม่ได้ (พบ "${raw}")`); return undefined }
+    if (!p) { err(r, `${nm(r, k)} อ่านเป็นคะแนนไม่ได้ (พบ "${raw}")`, k); return undefined }
     const useMax = typeof raw === 'string' && raw.includes('/') ? p.max : max || 4
     if (strict && useMax !== (max || 4)) { err(r, `${k} ระบุคะแนนเต็ม ${useMax} ไม่ตรงกับ ScoreMax ของหลักสูตร (${max || 4})`); return undefined }
     if (strict && p.score > useMax) { err(r, `${k} ${p.score} เกิน ScoreMax ${useMax}`); return undefined }
-    if (![4, 5].includes(useMax)) { err(r, `คะแนนเต็มต้องเป็น 4 หรือ 5 (พบ ${useMax})`); return undefined }
-    if (p.score < 0 || p.score > useMax) { err(r, `${k} ${p.score} เกินคะแนนเต็ม ${useMax}`); return undefined }
+    if (![4, 5].includes(useMax)) { err(r, `คะแนนเต็มต้องเป็น 4 หรือ 5 (พบ ${useMax})`, k); return undefined }
+    if (p.score < 0 || p.score > useMax) { err(r, `${nm(r, k)} ${p.score} เกินคะแนนเต็ม ${useMax}`, k); return undefined }
     return { score: p.score, max: useMax }
   }
   const weekdays = (r, k) => {
@@ -180,27 +285,35 @@ function buildPilot(ctx, cur) {
   const stages = cur.pilot?.stages?.length ? cur.pilot.stages : DEFAULT_STAGES
   const old = cur.pilot || { stages, teams: [] }
   const oldTeams = old.teams || []
-  const tSheet = readSheet(wb, SHEETS_BY.PilotTeams, errors)
-  const sSheet = readSheet(wb, SHEETS_BY.TeamStages, errors)
+  // v2 matrix sheets win; the previous long-format sheets still import (older downloaded templates)
+  const useNewT = !!getWs(wb, SHEETS_BY.Pilot_Teams), useNewS = !!getWs(wb, SHEETS_BY.SDLC_Pilot)
+  if (useNewT && wb.Sheets.PilotTeams) warnings.push({ sheet: 'Pilot_Teams', message: 'ไฟล์มีทั้ง Pilot_Teams และ PilotTeams (แบบเดิม) ระบบใช้ Pilot_Teams และข้าม PilotTeams' })
+  if (useNewS && wb.Sheets.TeamStages) warnings.push({ sheet: 'SDLC_Pilot', message: 'ไฟล์มีทั้ง SDLC_Pilot และ TeamStages (แบบเดิม) ระบบใช้ SDLC_Pilot และข้าม TeamStages' })
+  const tName = useNewT ? 'Pilot_Teams' : 'PilotTeams', sName = useNewS ? 'SDLC_Pilot' : 'TeamStages'
+  const tSheet = useNewT ? readPilotTeamsMatrix(wb, SHEETS_BY.Pilot_Teams, errors, warnings) : readSheet(wb, SHEETS_BY.PilotTeams, errors)
+  const sSheet = useNewS ? readStageMatrix(wb, SHEETS_BY.SDLC_Pilot, errors) : readSheet(wb, SHEETS_BY.TeamStages, errors)
   if (tSheet.state === 'bad' || sSheet.state === 'bad') return null
   const startErrors = errors.length
+  const usingWarn = (where, using, committed) => `${where}: Using ${using} มากกว่า Committed ${committed} (นำเข้าได้ adoption แสดงสูงสุด 100%)`
 
   let teams = oldTeams.map((t) => ({ ...t, stages: [...(t.stages || [])] }))
   if (tSheet.state === 'ok') {
-    const cell = makeCell('PilotTeams', errors)
+    const cell = makeCell(tName, errors)
     const seen = new Set()
     teams = []
+    if (useNewT && !tSheet.rows.length && oldTeams.length) warnings.push({ sheet: tName, message: `sheet ${tName} ไม่มีคอลัมน์ทีมเลย การนำเข้าจะลบทีมเดิมทั้งหมด (${oldTeams.length} ทีม) ถ้าไม่ต้องการ ให้ลบ sheet นี้ออกจากไฟล์` })
     tSheet.rows.forEach((r) => {
       const name = cell.req(r, 'Team')
       if (name && cell.dup(r, seen, norm(name), `ทีม "${name}"`)) return
       const mb = cell.oneOf(r, 'MaturityBefore', MATURITY)
       const ma = cell.oneOf(r, 'MaturityAfter', MATURITY)
       const used = cell.num(r, 'AdoptionUsed'), total = cell.num(r, 'AdoptionTotal')
-      if (used != null && total != null && used > total) cell.err(r, `AdoptionUsed ${used} มากกว่า AdoptionTotal ${total}`)
-      if ((used == null) !== (total == null)) cell.err(r, 'AdoptionUsed และ AdoptionTotal ต้องกรอกคู่กัน')
+      const U = r.names?.AdoptionUsed || 'AdoptionUsed', T = r.names?.AdoptionTotal || 'AdoptionTotal'
+      if (used != null && total != null && used > total) cell.err(r, `${U} ${used} มากกว่า ${T} ${total}`, 'AdoptionUsed')
+      if ((used == null) !== (total == null)) cell.err(r, `${U} และ ${T} ต้องกรอกคู่กัน`, 'AdoptionUsed')
       const pkg = cell.num(r, 'PackageAdoptionPct', { pct: true })
       const smaxRaw = cell.num(r, 'SatisfactionMax')
-      if (smaxRaw != null && ![4, 5].includes(smaxRaw)) cell.err(r, `SatisfactionMax ต้องเป็น 4 หรือ 5 (พบ ${smaxRaw})`)
+      if (smaxRaw != null && ![4, 5].includes(smaxRaw)) cell.err(r, `SatisfactionMax ต้องเป็น 4 หรือ 5 (พบ ${smaxRaw})`, 'SatisfactionMax')
       const sat = cell.score(r, 'Satisfaction', smaxRaw || 4)
       const prev = oldTeams.find((t) => norm(t.name) === norm(name))
       teams.push({
@@ -214,8 +327,47 @@ function buildPilot(ctx, cur) {
       })
     })
   }
-  if (sSheet.state === 'ok') {
-    const cell = makeCell('TeamStages', errors)
+  if (sSheet.state === 'ok' && useNewS) {
+    const cell = makeCell(sName, errors)
+    const byName = new Map(teams.map((t) => [norm(t.name), t]))
+    const inFile = new Set(sSheet.teams.map((e) => norm(e.name)))
+    const cols = []
+    for (const e of sSheet.teams) {
+      let t = byName.get(norm(e.name))
+      if (!t) {
+        if (tSheet.state === 'ok') { errors.push({ sheet: sName, row: sSheet.headerRow, message: `ไม่พบทีม "${e.name}" ใน ${tName} (เพิ่มคอลัมน์ทีมนี้ใน ${tName} ก่อน)` }); continue }
+        // no team sheet in the file: a new column creates the team (metrics left blank)
+        t = { id: nanoid(), name: e.name, order: teams.length, maturityBefore: null, maturityAfter: null, actualAdoption: null, packageAdoptionPct: null, satisfaction: null, stages: [] }
+        teams.push(t); byName.set(norm(t.name), t)
+        const near = teams.find((o) => o !== t && !inFile.has(norm(o.name)) && levenshtein(norm(o.name), norm(t.name)) <= 2)
+        warnings.push({ sheet: sName, message: `ทีม "${t.name}" ยังไม่มีในระบบ จะสร้างเป็นทีมใหม่` + (near ? ` ชื่อคล้ายกับ "${near.name}" ที่มีอยู่มาก ถ้าเป็นทีมเดียวกัน ให้แก้ชื่อในไฟล์ให้ตรงกัน หรือแก้ชื่อทีมผ่านฟอร์มในเว็บก่อน` : '') })
+      }
+      cols.push({ ...e, t })
+    }
+    if (!sSheet.rows.length && teams.some((t) => t.stages.length)) warnings.push({ sheet: sName, message: `sheet ${sName} ไม่มีแถว stage เลย การนำเข้าจะลบข้อมูล stage เดิมทั้งหมด ถ้าไม่ต้องการ ให้ลบ sheet นี้ออกจากไฟล์` })
+    const next = new Map(teams.map((t) => [t, []])) // teams not in the matrix end with no stage rows
+    const seen = new Set()
+    sSheet.rows.forEach((r) => {
+      const stage = cell.oneOf(r, 'Stage', stages, { required: true })
+      const total = cell.num(r, 'Total skills')
+      const counts = cols.map((c) => [c, cell.num(r, c.cKey), cell.num(r, c.uKey)])
+      if (!stage || total === undefined) return
+      if (cell.dup(r, seen, norm(stage), `Stage "${stage}"`)) return
+      for (const [c, committed, using] of counts) {
+        if (committed === undefined || using === undefined) continue
+        if (using != null && committed != null && using > committed) warnings.push({ sheet: sName, message: usingWarn(`แถว ${r.n} ทีม ${c.t.name} · ${stage}`, using, committed) })
+        const prev = (c.t.stages || []).find((s) => norm(s.stage) === norm(stage))
+        if (committed == null && using == null && !prev) continue // blank pair = team has no row for this stage
+        // Evidence / Notes / Owner are edited on the web form; keep the existing text
+        next.get(c.t).push({
+          stage, totalSkills: total ?? null, committed: committed ?? null, using: using ?? null,
+          evidence: prev?.evidence || '', notes: prev?.notes || '', owner: prev?.owner || '',
+        })
+      }
+    })
+    teams = teams.map((t) => ({ ...t, stages: next.get(t) }))
+  } else if (sSheet.state === 'ok') {
+    const cell = makeCell(sName, errors)
     const byTeam = new Map(teams.map((t) => [norm(t.name), []]))
     const seen = new Set()
     sSheet.rows.forEach((r) => {
@@ -224,7 +376,7 @@ function buildPilot(ctx, cur) {
       if (tn && !list) cell.err(r, `ไม่พบทีม "${tn}"`)
       const stage = cell.oneOf(r, 'Stage', stages, { required: true })
       const totalSkills = cell.num(r, 'TotalSkills'), committed = cell.num(r, 'Committed'), using = cell.num(r, 'Using')
-      if (using != null && committed != null && using > committed) cell.err(r, `Using ${using} มากกว่า Committed ${committed}`)
+      if (using != null && committed != null && using > committed) warnings.push({ sheet: sName, message: usingWarn(`แถว ${r.n} ทีม ${tn} · ${stage}`, using, committed) })
       if (!list || !stage) return
       if (cell.dup(r, seen, `${norm(tn)}|${norm(stage)}`, `Stage "${stage}" ของทีม "${tn}"`)) return
       list.push({
@@ -238,7 +390,7 @@ function buildPilot(ctx, cur) {
 
   const out = newOut()
   diffCollection({
-    sheet: 'PilotTeams', oldArr: oldTeams, newArr: teams, key: (t) => norm(t.name), label: (t) => t.name, warnings,
+    sheet: tName, oldArr: oldTeams, newArr: teams, key: (t) => norm(t.name), label: (t) => t.name, warnings,
     fields: [
       ['Maturity ก่อน', (t) => t.maturityBefore], ['Maturity หลัง', (t) => t.maturityAfter],
       ['Adoption', (t) => (t.actualAdoption ? `${t.actualAdoption.used}/${t.actualAdoption.total}` : null)],
@@ -464,6 +616,10 @@ function buildWolfy(ctx, cur) {
     const seen = new Set()
     features = []
     fSheet.rows.forEach((r) => {
+      // 'Name\n- description' in one cell (the team's original sheet) -> name + description
+      const rawF = typeof r.v.Feature === 'string' ? r.v.Feature : null
+      const split = rawF && isBlank(r.v.Description) ? rawF.match(/^([\s\S]*?)\n\s*-\s*([\s\S]+)$/) : null
+      if (split) r = { ...r, v: { ...r.v, Feature: split[1], Description: split[2].trim() } }
       const name = cell.req(r, 'Feature')
       const status = cell.oneOf(r, 'Status', WOLFY_STATUS, { required: true })
       if (name && cell.dup(r, seen, norm(name), `Feature "${name}"`)) return
@@ -560,7 +716,7 @@ function buildDownloads(ctx, cur) {
   return { next: { ...withoutMeta(old), items }, ...out }
 }
 
-const SHEETS_BY = Object.fromEntries(SHEETS.map((s) => [s.name, s]))
+const SHEETS_BY = Object.fromEntries(ALL_SHEETS.map((s) => [s.name, s]))
 const BUILDERS = { pilot: buildPilot, training: buildTraining, wolfy: buildWolfy, certificates: buildCertificates, downloads: buildDownloads }
 
 export function parseWorkbook(buf, current = {}) {
@@ -584,22 +740,22 @@ export function parseWorkbook(buf, current = {}) {
   }
   // guidance when the file has none of the template's sheets (e.g. the team's original workbook)
   const present = new Set(wb.SheetNames.map(norm))
-  if (!SHEETS.some((s) => s.name !== 'README' && wb.Sheets[s.name])) {
-    notices.push({ level: 'warn', message: NO_KNOWN_SHEET_MESSAGE })
-    const found = LEGACY_SHEETS.filter((l) => present.has(norm(l.name)))
-    if (found.length) {
-      notices.push({ level: 'info', message: 'พบ sheet จากไฟล์เดิม ให้ย้ายข้อมูลตามนี้: ' + found.map((l) => `${l.name} → ${l.to}`).join(' · ') })
-    }
+  if (!ALL_SHEETS.some((s) => s.name !== 'README' && getWs(wb, s))) notices.push({ level: 'warn', message: NO_KNOWN_SHEET_MESSAGE })
+  const found = LEGACY_SHEETS.filter((l) => present.has(norm(l.name)))
+  if (found.length) {
+    notices.push({ level: 'info', message: 'พบ sheet จากไฟล์เดิม (ระบบไม่อ่าน sheet เหล่านี้) ให้ย้ายข้อมูลตามนี้: ' + found.map((l) => `${l.name} → ${l.to}`).join(' · ') })
   }
   for (const [name, fn] of Object.entries(count)) {
+    if (name === 'PilotTeams' && getWs(wb, SHEETS_BY.Pilot_Teams)) continue // matrix wins; it warns itself
+    if (name === 'TeamStages' && getWs(wb, SHEETS_BY.SDLC_Pilot)) continue
     const probe = readSheet(wb, SHEETS_BY[name], [])
     if (probe.state === 'ok' && probe.rows.length === 0 && fn(cur) > 0) {
       warnings.push({ sheet: name, message: `sheet ${name} ไม่มีข้อมูลเลย การนำเข้าจะลบรายการเดิมทั้งหมดของส่วนนี้ (${fn(cur)} รายการ) ถ้าไม่ต้องการ ให้ลบ sheet นี้ออกจากไฟล์` })
     }
   }
   for (const [section, build] of Object.entries(BUILDERS)) {
-    const mine = SHEETS.filter((s) => s.section === section)
-    if (!mine.some((s) => wb.Sheets[s.name])) continue
+    const mine = ALL_SHEETS.filter((s) => s.section === section)
+    if (!mine.some((s) => getWs(wb, s))) continue
     const before = errors.length
     const res = build({ wb, errors, warnings }, cur)
     if (res && errors.length === before) sections[section] = res

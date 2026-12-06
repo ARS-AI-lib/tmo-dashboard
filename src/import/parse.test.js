@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import * as XLSX from 'xlsx'
 import { parseWorkbook } from './parse.js'
 import { buildTemplateBuffer, SAMPLE } from './template.js'
-import { SHEETS } from './sheets.js'
+import { ALL_SHEETS, PILOT_METRIC_ROWS } from './sheets.js'
 
-const H = Object.fromEntries(SHEETS.map((s) => [s.name, s.columns.map((c) => c.header)]))
+const H = Object.fromEntries(ALL_SHEETS.filter((s) => s.columns).map((s) => [s.name, s.columns.map((c) => c.header)]))
 
 // book({ PilotTeams: [[...row], ...] }) with the correct headers unless an array starts with 'RAW'
 function book(spec, { cellDates = true } = {}) {
@@ -60,9 +60,11 @@ describe('parseWorkbook', () => {
     expect(r.errors[0]).toMatchObject({ sheet: 'PilotTeams', row: 2 })
     expect(r.blocked).toEqual(['pilot'])
   })
-  it('using above committed is error', () => {
+  it('using above committed is a warning (legacy TeamStages)', () => {
     const r = parseWorkbook(book({ TeamStages: [['OpenAPI', 'Development', 12, 5, 7, '', '', '']] }), cur())
-    expect(r.errors[0]).toMatchObject({ sheet: 'TeamStages', row: 2 })
+    expect(r.errors).toEqual([])
+    expect(r.warnings.some((w) => w.sheet === 'TeamStages' && /Using 7 มากกว่า Committed 5/.test(w.message))).toBe(true)
+    expect(r.sections.pilot.next.teams[0].stages[0]).toMatchObject({ committed: 5, using: 7 })
   })
   it('keeps id on case-insensitive match', () => {
     const r = parseWorkbook(book({ PilotTeams: [['  openapi ', 'Individual uses', 'Team uses', 15, 20, 20, 3.8, 4]] }), cur())
@@ -261,8 +263,8 @@ describe('legacy workbook guidance', () => {
     expect(r.errors).toEqual([])
     expect(r.notices.some((n) => n.level === 'warn' && n.message.includes('ไม่พบ sheet ที่ระบบรู้จัก') && n.message.includes('ดาวน์โหลด Template'))).toBe(true)
     const hint = r.notices.find((n) => n.level === 'info')
-    expect(hint.message).toMatch(/SDLC2.*TeamStages/)
-    expect(hint.message).toMatch(/Metric.*PilotTeams/)
+    expect(hint.message).toMatch(/SDLC2.*SDLC_Pilot/)
+    expect(hint.message).toMatch(/Metric.*Pilot_Teams/)
     expect(hint.message).toMatch(/Wolfy feature.*WolfyFeatures/)
     expect(hint.message).toMatch(/Training&Activities.*TrainingPrograms/)
     expect(hint.message).toMatch(/Certificate.*Certificates/)
@@ -291,7 +293,7 @@ describe('legacy workbook guidance', () => {
     const wb = XLSX.read(buf, { type: 'array' })
     const text = XLSX.utils.sheet_to_json(wb.Sheets.README, { header: 1 }).flat().join('\n')
     expect(text).toContain('ย้ายข้อมูลจากไฟล์เดิม')
-    for (const [from, to] of [['SDLC2', 'TeamStages'], ['Metric', 'PilotTeams'], ['Wolfy feature', 'WolfyFeatures'], ['Training&Activities', 'TrainingPrograms'], ['Certificate', 'Certificates'], ['Roadmap', 'TMO Roadmap']]) {
+    for (const [from, to] of [['SDLC2', 'SDLC_Pilot'], ['Metric', 'Pilot_Teams'], ['Wolfy feature', 'WolfyFeatures'], ['Training&Activities', 'TrainingPrograms'], ['Certificate', 'Certificates'], ['Roadmap', 'TMO Roadmap']]) {
       expect(text).toContain(from)
       expect(text).toContain(to)
     }
@@ -321,5 +323,153 @@ describe('row numbers with an offset range', () => {
     XLSX.utils.book_append_sheet(wb, offsetSheet([['x', 'y']], 3), 'Downloads')
     const r = parseWorkbook(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), cur())
     expect(r.errors[0]).toMatchObject({ sheet: 'Downloads', row: 3 })
+  })
+})
+
+// ---------- v2 matrix sheets ----------
+const rawBook = (sheets) => {
+  const wb = XLSX.utils.book_new()
+  for (const [name, aoa, merges] of sheets) {
+    const ws = XLSX.utils.aoa_to_sheet(aoa)
+    if (merges) ws['!merges'] = merges.map((m) => XLSX.utils.decode_range(m))
+    XLSX.utils.book_append_sheet(wb, ws, name)
+  }
+  return XLSX.write(wb, { type: 'array', bookType: 'xlsx' })
+}
+const M = PILOT_METRIC_ROWS.map((m) => m.label)
+// exactly the layout and values of the user's Template_SDLC_Pilot sheet (title rows, merged team header, totals row)
+const USER_SDLC = [
+  ['AI ADOPTION COACHING · BY TEAM'], [], [], ['SDLC STAGES IMPLEMENTATION'],
+  ['Skill Info', null, 'VA', null, 'OpenAPI', null, 'Capybara', null, 'SME', null, 'Next', null],
+  ['Stages', 'Total Current skills', 'Committed', 'Using', 'Committed', 'Using', 'Committed', 'Using', 'Committed', 'Using', 'Committed', 'Using'],
+  ['Initiation ', 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  ['Discovery', 12, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2],
+  ['Design (HLD, requirement)', 1, 2, 4, 6, 2, 12, 6, 5, 4, 3, 0],
+  ['Development', 36, 10, 2, 12, 7, 33, 15, 26, 15, 10, 0],
+  ['Test', 4, 0, 2, 4, 0, 4, 0, 3, 3, 2, 0],
+  ['Deployment', 1, 0, 4, 1, 1, 0, 0, 0, 0, 1, 0],
+  ['Contribution', 0, 0, 4, 0, 0, 0, 0, null, null, 2, 0],
+  [null, 56, 14, 18, 24, 11, 50, 22, 35, 23, 20, 2],
+]
+const USER_MERGES = ['A1:L1', 'A4:L4', 'A5:B5', 'C5:D5', 'E5:F5', 'G5:H5', 'I5:J5', 'K5:L5']
+const legacyCur = () => {
+  const c = cur()
+  c.pilot.teams = ['VA', 'OpenAPI', 'Cabibara', 'SME', 'Next'].map((name, i) => ({ id: `t${i}`, name, order: i, maturityBefore: null, maturityAfter: null,
+    actualAdoption: null, packageAdoptionPct: null, satisfaction: null, stages: [{ stage: 'Development', totalSkills: 9, committed: 1, using: 1, evidence: 'ev', notes: 'n', owner: 'o' }] }))
+  return c
+}
+
+describe('SDLC_Pilot matrix', () => {
+  it("imports the user's Template_SDLC_Pilot layout: totals row ignored, Using>Committed warns, shared total", () => {
+    const r = parseWorkbook(rawBook([['SDLC_Pilot', USER_SDLC, USER_MERGES]]), legacyCur())
+    expect(r.errors).toEqual([])
+    const teams = r.sections.pilot.next.teams
+    expect(teams.map((t) => t.name)).toEqual(['VA', 'OpenAPI', 'Cabibara', 'SME', 'Next', 'Capybara'])
+    const va = teams[0]
+    expect(va.stages.map((s) => s.stage)).toEqual(['Initiation', 'Discovery', 'Design (HLD, requirement)', 'Development', 'Test', 'Deployment', 'Contribution'])
+    expect(va.stages[2]).toMatchObject({ totalSkills: 1, committed: 2, using: 4 })
+    expect(va.stages[3]).toMatchObject({ totalSkills: 36, committed: 10, using: 2, evidence: 'ev', notes: 'n', owner: 'o' })
+    expect(va.id).toBe('t0')
+    // SME Contribution is blank in the file -> no row
+    expect(teams[3].stages.map((s) => s.stage)).not.toContain('Contribution')
+    // every team stores the same total per stage
+    for (const t of teams) for (const st of t.stages) if (st.stage === 'Development') expect(st.totalSkills).toBe(36)
+    expect(r.warnings.some((w) => w.sheet === 'SDLC_Pilot' && /VA.*Design.*Using 4 มากกว่า Committed 2/.test(w.message))).toBe(true)
+    expect(r.warnings.some((w) => /Capybara/.test(w.message) && /Cabibara/.test(w.message))).toBe(true)
+    // Cabibara is not in the matrix: its stage rows are cleared (sheet is the full version)
+    expect(teams[2].stages).toEqual([])
+  })
+  it('the sheet name Template_SDLC_Pilot is accepted as SDLC_Pilot', () => {
+    const r = parseWorkbook(rawBook([['Template_SDLC_Pilot', USER_SDLC, USER_MERGES]]), legacyCur())
+    expect(r.errors).toEqual([])
+    expect(r.sections.pilot.next.teams).toHaveLength(6)
+  })
+  it('single-row header "<Team> Committed / <Team> Using" also parses', () => {
+    const r = parseWorkbook(rawBook([['SDLC_Pilot', [
+      ['Stage', 'Total skills', 'VA Committed', 'VA Using', 'OpenAPI · Committed', 'OpenAPI · Using'],
+      ['Development', 13, 10, 4, 12, 7], ['รวม', 13, 10, 4, 12, 7],
+    ]]]), legacyCur())
+    expect(r.errors).toEqual([])
+    expect(r.sections.pilot.next.teams.find((t) => t.name === 'OpenAPI').stages).toEqual([
+      { stage: 'Development', totalSkills: 13, committed: 12, using: 7, evidence: 'ev', notes: 'n', owner: 'o' }])
+  })
+  it('unknown stage, duplicate stage and a team missing from Pilot_Teams are errors', () => {
+    const teamsSheet = [['Metric', 'VA'], ...M.map((l) => [l, null])]
+    const r = parseWorkbook(rawBook([
+      ['Pilot_Teams', teamsSheet],
+      ['SDLC_Pilot', [['Stage', 'Total skills', 'VA', null, 'Ghost', null], [null, null, 'Committed', 'Using', 'Committed', 'Using'],
+        ['Planning', 1, 1, 1, 1, 1], ['Test', 1, 1, 1, 1, 1], ['test', 1, 1, 1, 1, 1]]],
+    ]), legacyCur())
+    const msgs = r.errors.filter((e) => e.sheet === 'SDLC_Pilot').map((e) => e.message).join('\n')
+    expect(msgs).toMatch(/Ghost/)
+    expect(msgs).toMatch(/Planning/)
+    expect(msgs).toMatch(/ซ้ำ/)
+    expect(r.blocked).toContain('pilot')
+  })
+})
+
+describe('Pilot_Teams matrix', () => {
+  const sheet = (cols) => [['Metric', ...cols.map((c) => c[0])], ...M.map((l, i) => [l, ...cols.map((c) => c[i + 1])])]
+  it('rows = metrics, columns = teams; aliases for maturity', () => {
+    const r = parseWorkbook(rawBook([['Pilot_Teams', sheet([
+      ['  open  api ', 'Individual AI Used', 'Team Uses', 13, 20, '20%', 3.8, 4],
+      ['New Team', 'individual uses', 'team uses', null, null, null, '4.6/5', null],
+    ])]]), cur())
+    expect(r.errors).toEqual([])
+    const [a, b] = r.sections.pilot.next.teams
+    expect(a).toMatchObject({ name: 'open api', maturityBefore: 'Individual uses', maturityAfter: 'Team uses', actualAdoption: { used: 13, total: 20 }, packageAdoptionPct: 20, satisfaction: { score: 3.8, max: 4 } })
+    expect(b).toMatchObject({ name: 'New Team', actualAdoption: null, satisfaction: { score: 4.6, max: 5 } })
+  })
+  it('errors carry the metric row and the team name', () => {
+    const r = parseWorkbook(rawBook([['Pilot_Teams', sheet([['VA', 'Solo', '', 9, 3, null, null, null]])]]), cur())
+    expect(r.errors.find((e) => /Maturity/.test(e.message))).toMatchObject({ sheet: 'Pilot_Teams', row: 2 })
+    expect(r.errors.find((e) => /AdoptionUsed|ใช้แล้ว/.test(e.message)).message).toMatch(/VA/)
+  })
+  it("accepts the user's Metric sheet shape (title rows, long labels, notes column)", () => {
+    const r = parseWorkbook(rawBook([['Pilot_Teams', [
+      ['AI ADOPTION COACHING · BY TEAM'], [],
+      ['Metric', 'VA', 'OpenAPI'],
+      ['AI Maturity Level (Before)', 'Team Uses', 'Individual AI Used', null, ' เอามาจาก survey'],
+      ['AI Maturity Level (After)', 'Team Uses', 'Individual AI Used', null, ' เอามาจาก survey'],
+      ['AI Satisfaction Score', '3.8/4.0', '3.8/4.0', null, 'กรอกมือ'],
+    ]]]), cur())
+    expect(r.errors).toEqual([])
+    expect(r.sections.pilot.next.teams.map((t) => [t.name, t.maturityBefore, t.satisfaction])).toEqual([
+      ['VA', 'Team uses', { score: 3.8, max: 4 }], ['OpenAPI', 'Individual uses', { score: 3.8, max: 4 }]])
+  })
+  it('near-duplicate team rename still warns (Cabibara vs Capybara)', () => {
+    const c = legacyCur()
+    const r = parseWorkbook(rawBook([['Pilot_Teams', sheet(['VA', 'OpenAPI', 'Capybara', 'SME', 'Next'].map((n) => [n]))]]), c)
+    expect(r.warnings.some((w) => w.sheet === 'Pilot_Teams' && /Capybara/.test(w.message) && /Cabibara/.test(w.message))).toBe(true)
+  })
+})
+
+describe('import aliases and clean-up', () => {
+  it("Wolfy 'Up coming' -> Upcoming, double spaces trimmed, 'Name\\n- description' split", () => {
+    const r = parseWorkbook(book({ WolfyFeatures: [
+      ['Release 2.0', 'User story  Curator \n- Interative chat & canvas to refine PRDs', '', 'Developing', 'Q1 2027'],
+      ['N/A', 'Task Splitter', '', 'Up coming', ''],
+      ['R', 'Keep\n- this', 'own description', 'upcoming', ''],
+    ] }), cur())
+    expect(r.errors).toEqual([])
+    const f = r.sections.wolfy.next.features
+    expect(f[0]).toMatchObject({ name: 'User story Curator', description: 'Interative chat & canvas to refine PRDs' })
+    expect(f[1].status).toBe('Upcoming')
+    expect(f[2]).toMatchObject({ name: 'Keep - this', description: 'own description', status: 'Upcoming' })
+  })
+})
+
+describe('template v2 layout', () => {
+  it('has README, Pilot_Teams, SDLC_Pilot first and no legacy pilot sheets', async () => {
+    const wb = XLSX.read(await buildTemplateBuffer(null), { type: 'array' })
+    expect(wb.SheetNames.slice(0, 3)).toEqual(['README', 'Pilot_Teams', 'SDLC_Pilot'])
+    expect(wb.SheetNames).not.toContain('PilotTeams')
+    expect(wb.SheetNames).not.toContain('TeamStages')
+    const pt = XLSX.utils.sheet_to_json(wb.Sheets.Pilot_Teams, { header: 1 })
+    expect(pt[0][0]).toBe('Metric')
+    expect(pt.slice(1).map((r) => r[0])).toEqual(M)
+    const sp = XLSX.utils.sheet_to_json(wb.Sheets.SDLC_Pilot, { header: 1, defval: null })
+    expect(sp[0].slice(0, 3)).toEqual(['Stage', 'Total skills', 'VA'])
+    expect(sp[1].slice(2, 4)).toEqual(['Committed', 'Using'])
   })
 })

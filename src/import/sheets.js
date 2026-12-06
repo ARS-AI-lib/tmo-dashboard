@@ -11,32 +11,28 @@ const c = (key, note, width = 18, list) => ({ key, header: key, note, width, ...
 // optional column: a file without this header still imports (older templates)
 const opt = (col) => ({ ...col, optional: true })
 
+// Pilot_Teams: rows = metrics (label in column A), columns = teams. `key` = the field name used in messages.
+// `match` lets the user's original Metric sheet labels (e.g. 'AI Maturity Level (Before)') map too.
+export const PILOT_METRIC_ROWS = [
+  { key: 'MaturityBefore', label: 'AI Maturity (ก่อน)', note: 'Individual uses หรือ Team uses (รับ Individual AI Used / Team Uses ด้วย)', list: MATURITY, match: (l) => /maturity/.test(l) && /(before|ก่อน)/.test(l) },
+  { key: 'MaturityAfter', label: 'AI Maturity (หลัง)', note: 'Individual uses หรือ Team uses', list: MATURITY, match: (l) => /maturity/.test(l) && /(after|หลัง)/.test(l) },
+  { key: 'AdoptionUsed', label: 'Actual adoption ใช้แล้ว', note: 'จำนวน skill ที่ใช้งานจริง (ตัวเลข) เว้นว่างถ้ายังไม่มีข้อมูล', match: (l) => /adoption/.test(l) && /(ใช้แล้ว|used)/.test(l) },
+  { key: 'AdoptionTotal', label: 'Actual adoption ทั้งหมด', note: 'จำนวน skill ทั้งหมด ต้องไม่น้อยกว่า ใช้แล้ว และกรอกคู่กัน', match: (l) => /adoption/.test(l) && /(ทั้งหมด|total)/.test(l) },
+  { key: 'PackageAdoptionPct', label: 'AI Package adoption %', note: 'เปอร์เซ็นต์ รับ 58 หรือ 58%', match: (l) => /package/.test(l) },
+  { key: 'Satisfaction', label: 'Satisfaction', note: 'คะแนน เช่น 3.8 หรือ 3.8/4', match: (l) => /satisfaction/.test(l) && !/(เต็ม|max)/.test(l) },
+  { key: 'SatisfactionMax', label: 'Satisfaction เต็ม', note: 'คะแนนเต็ม 4 หรือ 5 (เว้นว่าง = 4 หรือใช้ค่าหลัง / ในช่อง Satisfaction)', list: ['4', '5'], match: (l) => /satisfaction/.test(l) && /(เต็ม|max)/.test(l) },
+]
+// accepted spellings on import (compared case/space-insensitively)
+export const VALUE_ALIASES = {
+  individualaiused: 'Individual uses', individualuse: 'Individual uses', individualaiuse: 'Individual uses',
+  teamuse: 'Team uses', upcoming: 'Upcoming',
+}
+
 export const SHEETS = [
   { name: 'README', section: null, columns: [] },
-  {
-    name: 'PilotTeams', section: 'pilot', columns: [
-      c('Team', 'ชื่อทีม (ใช้จับคู่กับข้อมูลเดิมและคงรูป/รหัสไว้) ห้ามซ้ำ', 18),
-      c('MaturityBefore', 'AI Maturity ก่อน Pilot: Individual uses หรือ Team uses', 18, MATURITY),
-      c('MaturityAfter', 'AI Maturity หลัง Pilot: Individual uses หรือ Team uses', 18, MATURITY),
-      c('AdoptionUsed', 'จำนวนที่ใช้งานจริง (ตัวเลข) เว้นว่างถ้ายังไม่มีข้อมูล', 14),
-      c('AdoptionTotal', 'จำนวนทั้งหมดที่ต้องใช้ (ตัวเลข) ต้องไม่น้อยกว่า AdoptionUsed', 14),
-      c('PackageAdoptionPct', 'AI Package adoption เป็นเปอร์เซ็นต์ รับ 58 หรือ 58%', 18),
-      c('Satisfaction', 'คะแนนความพึงพอใจ เช่น 3.8 หรือ 3.8/4', 14),
-      c('SatisfactionMax', 'คะแนนเต็ม 4 หรือ 5', 14, ['4', '5']),
-    ],
-  },
-  {
-    name: 'TeamStages', section: 'pilot', columns: [
-      c('Team', 'ชื่อทีม ต้องมีใน PilotTeams', 18),
-      c('Stage', 'SDLC stage (เลือกจากรายการ)', 26, 'stages'),
-      c('TotalSkills', 'จำนวน skill ทั้งหมดใน stage นี้', 12),
-      c('Committed', 'จำนวน skill ที่ทีม commit', 12),
-      c('Using', 'จำนวน skill ที่ใช้งานจริง ต้องไม่เกิน Committed', 12),
-      c('Evidence', 'หลักฐาน / use case', 36),
-      c('Notes', 'หมายเหตุ', 36),
-      c('Owner', 'ผู้รับผิดชอบ', 18),
-    ],
-  },
+  // matrix sheets: same shape as the web Pilot page (parsed by readPilotTeamsMatrix / readStageMatrix)
+  { name: 'Pilot_Teams', section: 'pilot', matrix: 'teams' },
+  { name: 'SDLC_Pilot', section: 'pilot', matrix: 'stages', aliases: ['Template_SDLC_Pilot'] },
   {
     name: 'TrainingPrograms', section: 'training', columns: [
       c('Program', 'ชื่อหลักสูตร (ใช้จับคู่กับข้อมูลเดิมและคงรูป cover ไว้)', 26),
@@ -129,8 +125,36 @@ export const SHEETS = [
   },
 ]
 
-export const SHEET_BY_NAME = Object.fromEntries(SHEETS.map((s) => [s.name, s]))
-export const SECTION_OF = Object.fromEntries(SHEETS.map((s) => [s.name, s.section]))
+// Previous long-format pilot sheets: no longer in the template, still accepted on import.
+export const LEGACY_FORMAT_SHEETS = [
+  {
+    name: 'PilotTeams', section: 'pilot', columns: [
+      c('Team', 'ชื่อทีม (ใช้จับคู่กับข้อมูลเดิมและคงรูป/รหัสไว้) ห้ามซ้ำ', 18),
+      c('MaturityBefore', 'AI Maturity ก่อน Pilot: Individual uses หรือ Team uses', 18, MATURITY),
+      c('MaturityAfter', 'AI Maturity หลัง Pilot: Individual uses หรือ Team uses', 18, MATURITY),
+      c('AdoptionUsed', 'จำนวนที่ใช้งานจริง (ตัวเลข) เว้นว่างถ้ายังไม่มีข้อมูล', 14),
+      c('AdoptionTotal', 'จำนวนทั้งหมดที่ต้องใช้ (ตัวเลข) ต้องไม่น้อยกว่า AdoptionUsed', 14),
+      c('PackageAdoptionPct', 'AI Package adoption เป็นเปอร์เซ็นต์ รับ 58 หรือ 58%', 18),
+      c('Satisfaction', 'คะแนนความพึงพอใจ เช่น 3.8 หรือ 3.8/4', 14),
+      c('SatisfactionMax', 'คะแนนเต็ม 4 หรือ 5', 14, ['4', '5']),
+    ],
+  },
+  {
+    name: 'TeamStages', section: 'pilot', columns: [
+      c('Team', 'ชื่อทีม ต้องมีใน PilotTeams', 18),
+      c('Stage', 'SDLC stage (เลือกจากรายการ)', 26, 'stages'),
+      c('TotalSkills', 'จำนวน skill ทั้งหมดใน stage นี้', 12),
+      c('Committed', 'จำนวน skill ที่ทีม commit', 12),
+      c('Using', 'จำนวน skill ที่ใช้งานจริง (มากกว่า Committed ได้ จะเตือน)', 12),
+      c('Evidence', 'หลักฐาน / use case', 36),
+      c('Notes', 'หมายเหตุ', 36),
+      c('Owner', 'ผู้รับผิดชอบ', 18),
+    ],
+  },
+]
+export const ALL_SHEETS = [...SHEETS, ...LEGACY_FORMAT_SHEETS]
+export const SHEET_BY_NAME = Object.fromEntries(ALL_SHEETS.map((s) => [s.name, s]))
+export const SECTION_OF = Object.fromEntries(ALL_SHEETS.flatMap((s) => [s.name, ...(s.aliases || [])].map((n) => [n, s.section])))
 export const SECTION_LABEL = {
   pilot: 'Pilot Teams',
   training: 'Training & Community',
@@ -142,9 +166,8 @@ export const SECTION_LABEL = {
 // Sheet names used by the team's original workbook, and where that data goes now.
 // Shown by the import page / parser hint and in the template README ("ย้ายข้อมูลจากไฟล์เดิม").
 export const LEGACY_SHEETS = [
-  { name: 'SDLC2', to: 'TeamStages (และ PilotTeams สำหรับแถวชื่อทีม)' },
-  { name: 'SDLC_Dashboard', to: 'TeamStages (และ PilotTeams สำหรับแถวชื่อทีม)' },
-  { name: 'Metric', to: 'PilotTeams (Maturity / Satisfaction)' },
+  { name: 'SDLC2', to: 'SDLC_Pilot (ตาราง stage × ทีม)' },
+  { name: 'Metric', to: 'Pilot_Teams (คัดลอกทั้ง sheet แล้วเปลี่ยนชื่อเป็น Pilot_Teams ได้)' },
   { name: 'Wolfy feature', to: 'WolfyFeatures' },
   { name: 'Training&Activities', to: 'TrainingPrograms + TrainingSessions' },
   { name: 'Certificate', to: 'Certificates' },

@@ -1,6 +1,7 @@
 export function adoptionPct(using, committed) {
   if (!committed) return null
-  return (using / committed) * 100
+  // Using > Committed is allowed (a team may use skills it did not commit); display caps at 100%
+  return Math.min(100, (using / committed) * 100)
 }
 
 export function parseScore(v, defaultMax = 4) {

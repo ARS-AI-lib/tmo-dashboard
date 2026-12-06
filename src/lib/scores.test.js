@@ -5,6 +5,8 @@ describe('scores', () => {
   it('adoptionPct', () => {
     expect(adoptionPct(0, 0)).toBe(null)
     expect(adoptionPct(7, 12)).toBeCloseTo(58.33, 1)
+    expect(adoptionPct(4, 2)).toBe(100) // using > committed is allowed; shown capped at 100%
+    expect(adoptionPct(2, 2)).toBe(100)
   })
   it('parseScore', () => {
     expect(parseScore('3.8/4.0')).toEqual({ score: 3.8, max: 4 })

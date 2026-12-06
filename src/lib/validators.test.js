@@ -22,10 +22,11 @@ describe('parsers', () => {
 
 describe('validatePilotTeam', () => {
   it('valid team has no errors', () => expect(validatePilotTeam(team(), [team()]).hasError).toBe(false))
-  it('Using > Committed', () => {
+  it('Using > Committed is a warning, not an error', () => {
     const r = validatePilotTeam(team({ stages: [stage({ using: 14, committed: 12 })] }), [])
-    expect(r.stages[0].using).toBe('Using มากกว่า Committed')
-    expect(r.hasError).toBe(true)
+    expect(r.stages[0].using).toBeUndefined()
+    expect(r.stageWarnings[0].using).toMatch(/Using มากกว่า Committed/)
+    expect(r.hasError).toBe(false)
   })
   it('using with null committed is not compared', () => expect(validatePilotTeam(team({ stages: [stage({ committed: null, using: 5 })] }), []).hasError).toBe(false))
   it('counts must be non-negative integers', () => {

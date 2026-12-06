@@ -42,7 +42,7 @@ function dupFlags(names) {
 }
 
 export function validatePilotTeam(team, allTeams = []) {
-  const e = { stages: [] }
+  const e = { stages: [], stageWarnings: [] }
   const name = norm(team.name)
   if (!name) e.name = 'ต้องระบุชื่อทีม'
   else if (allTeams.some((t) => t.id !== team.id && norm(t.name) === name)) e.name = 'ชื่อทีมซ้ำ'
@@ -70,10 +70,13 @@ export function validatePilotTeam(team, allTeams = []) {
     for (const k of ['totalSkills', 'committed', 'using']) {
       if (!isNil(r[k]) && !isCount(r[k])) se[k] = COUNT_MSG
     }
-    if (!se.using && !se.committed && !isNil(r.using) && !isNil(r.committed) && r.using > r.committed) se.using = 'Using มากกว่า Committed'
+    // allowed (team uses skills it did not commit): warn only, saving stays possible
+    const sw = {}
+    if (!se.using && !se.committed && !isNil(r.using) && !isNil(r.committed) && r.using > r.committed) sw.using = 'Using มากกว่า Committed (บันทึกได้ adoption แสดงสูงสุด 100%)'
     e.stages[i] = se
+    e.stageWarnings[i] = sw
   })
-  e.hasError = Object.keys(e).some((k) => k !== 'stages' && k !== 'hasError') || e.stages.some((x) => Object.keys(x).length > 0)
+  e.hasError = Object.keys(e).some((k) => !['stages', 'stageWarnings', 'hasError'].includes(k)) || e.stages.some((x) => Object.keys(x).length > 0)
   return e
 }
 

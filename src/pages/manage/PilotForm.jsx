@@ -14,6 +14,12 @@ import FormFrame from './FormFrame.jsx'
 
 const withDefaults = (d) => ({ ...d, stages: d?.stages?.length ? d.stages : DEFAULT_STAGES, teams: d?.teams || [] })
 const newStage = (stage) => ({ stage, totalSkills: null, committed: null, using: null, evidence: '', notes: '', owner: '' })
+// Total skills is one number per stage shared by every team (same as the Excel SDLC_Pilot sheet).
+// Stored on each team's stage row; the shared value shown is the max across teams (as the heatmap uses).
+const sharedTotal = (teams, stage) => {
+  const vals = teams.map((t) => (t.stages || []).find((r) => r.stage === stage)?.totalSkills).filter((v) => v != null)
+  return vals.length ? Math.max(...vals) : null
+}
 const pctText = (using, committed) => {
   if (using == null || !Number.isFinite(using)) return '—'
   const p = adoptionPct(using, committed)
@@ -56,6 +62,15 @@ export default function PilotForm() {
   })
   const setSat = (k, v) => setTeam((t) => { t.satisfaction = { score: t.satisfaction?.score ?? null, max: t.satisfaction?.max ?? 4, [k]: v } })
   const setStage = (i, k, v) => setTeam((t) => { t.stages[i][k] = v })
+  // one edit updates every team; a team without that stage row gets one (counts left blank)
+  const setTotal = (stage, v) => form.update((d) => {
+    for (const t of d.teams) {
+      const r = t.stages.find((x) => x.stage === stage)
+      if (r) r.totalSkills = v
+      else if (v != null) t.stages.push({ ...newStage(stage), totalSkills: v })
+    }
+  })
+  const totalErr = (v) => (v != null && !(Number.isInteger(v) && v >= 0) ? 'ต้องเป็นจำนวนเต็มไม่ติดลบ' : null)
   const missing = team ? draft.stages.filter((s) => !team.stages.some((r) => r.stage === s)) : []
 
   return (
@@ -106,19 +121,31 @@ export default function PilotForm() {
                 </Field>
               </div>
             </div>
+            <div className="tmo-msec">
+              <div className="tmo-cnt">Total skills ต่อ stage (ใช้ร่วมกันทุกทีม แก้ที่นี่ครั้งเดียว)</div>
+              <div className="tmo-mform">
+                {draft.stages.map((s) => {
+                  const v = sharedTotal(teams, s)
+                  return (
+                    <Field key={s} label={s} error={totalErr(v)}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={v} onChange={(x) => setTotal(s, x)} />}</Field>
+                  )
+                })}
+              </div>
+            </div>
             <div className="tmo-tscroll">
               <table className="tmo-mtable tmo-stack">
                 <thead><tr><th>SDLC stage</th><th>Total</th><th>Committed</th><th>Using</th><th>Adoption</th><th>Evidence / use case</th><th><span className="tmo-sr">รายละเอียด</span></th></tr></thead>
                 <tbody>
                   {team.stages.map((r, i) => {
                     const se = err.stages[i] || {}
+                    const sw = err.stageWarnings?.[i] || {}
                     const key = `${team.id}:${i}`
                     return [
                       <tr key={key}>
                         <td data-label="SDLC stage" className="tmo-nowrap">{r.stage}</td>
-                        <td data-label="Total"><NumberInput aria-label={`${r.stage} total`} invalid={!!se.totalSkills} value={r.totalSkills ?? null} onChange={(v) => setStage(i, 'totalSkills', v)} />{se.totalSkills && <div className="tmo-ferr">{se.totalSkills}</div>}</td>
+                        <td data-label="Total">{sharedTotal(teams, r.stage) ?? '—'}</td>
                         <td data-label="Committed"><NumberInput aria-label={`${r.stage} committed`} invalid={!!se.committed} value={r.committed ?? null} onChange={(v) => setStage(i, 'committed', v)} />{se.committed && <div className="tmo-ferr">{se.committed}</div>}</td>
-                        <td data-label="Using"><NumberInput aria-label={`${r.stage} using`} invalid={!!se.using} value={r.using ?? null} onChange={(v) => setStage(i, 'using', v)} />{se.using && <div className="tmo-ferr" role="alert">{se.using}</div>}</td>
+                        <td data-label="Using"><NumberInput aria-label={`${r.stage} using`} invalid={!!se.using} value={r.using ?? null} onChange={(v) => setStage(i, 'using', v)} />{se.using && <div className="tmo-ferr" role="alert">{se.using}</div>}{sw.using && <div className="tmo-warnt" role="status">{sw.using}</div>}</td>
                         <td data-label="Adoption" className={pctText(r.using, r.committed) === '—' ? 'off' : ''}>{pctText(r.using, r.committed)}</td>
                         <td data-label="Evidence / use case"><TextInput aria-label={`${r.stage} evidence`} value={r.evidence} onChange={(v) => setStage(i, 'evidence', v)} /></td>
                         <td><button type="button" className="tmo-mb link sm" aria-expanded={!!open[key]} onClick={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}>{open[key] ? 'ซ่อน' : 'เพิ่มเติม'}</button></td>

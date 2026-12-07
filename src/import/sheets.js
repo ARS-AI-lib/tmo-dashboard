@@ -163,6 +163,28 @@ export const SECTION_LABEL = {
   downloads: 'Downloads',
 }
 
+// Manage page -> its template sheets. ONE place that drives both the per-page "Download Template"
+// and the scoped "Import Excel". `section` = the current/<section> doc the sheets write to
+// (ตารางเรียน shares the training doc). `slug` is ASCII, used in the file name.
+export const TEMPLATE_PAGES = {
+  pilot: { section: 'pilot', label: 'Pilot Teams', slug: 'Pilot', sheets: ['Pilot_Teams', 'SDLC_Pilot'] },
+  training: { section: 'training', label: 'Training & Community', slug: 'Training', sheets: ['TrainingPrograms', 'TrainingSessions', 'JourneySteps'] },
+  schedule: { section: 'training', label: 'ตารางเรียน', slug: 'Schedule', sheets: ['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'] },
+  wolfy: { section: 'wolfy', label: 'Wolfy Roadmap', slug: 'Wolfy', sheets: ['WolfyInfo', 'WolfyFeatures'] },
+  certificates: { section: 'certificates', label: 'AI Certificate', slug: 'Certificate', sheets: ['Certificates'] },
+  downloads: { section: 'downloads', label: 'Portal Downloads', slug: 'Downloads', sheets: ['Downloads'] },
+}
+export const sheetsForPage = (page) => [...(TEMPLATE_PAGES[page]?.sheets || [])]
+// sheet names a scoped import reads: the page sheets + their aliases + legacy sheets of a page
+// that owns its whole section (pilot)
+export function pageImportSheets(page) {
+  const p = TEMPLATE_PAGES[page]
+  if (!p) return []
+  const own = ALL_SHEETS.filter((s) => p.sheets.includes(s.name))
+  const legacy = LEGACY_FORMAT_SHEETS.filter((s) => s.section === p.section && Object.values(TEMPLATE_PAGES).filter((x) => x.section === p.section).length === 1)
+  return [...own, ...legacy].flatMap((s) => [s.name, ...(s.aliases || [])])
+}
+
 // Sheet names used by the team's original workbook, and where that data goes now.
 // Shown by the import page / parser hint and in the template README ("ย้ายข้อมูลจากไฟล์เดิม").
 export const LEGACY_SHEETS = [

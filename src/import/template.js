@@ -1,8 +1,8 @@
 // Excel template writer (exceljs, loaded lazily) built from current data or a sample.
-import { SHEETS, DEFAULT_STAGES, WEEKDAY_NAMES, PROVIDERS, LEGACY_SHEETS, PILOT_METRIC_ROWS } from './sheets.js'
+import { SHEETS, DEFAULT_STAGES, WEEKDAY_NAMES, PROVIDERS, LEGACY_SHEETS, PILOT_METRIC_ROWS, TEMPLATE_PAGES, SECTION_LABEL } from './sheets.js'
+import { stampRows, templateFileName } from './stamp.js'
 import { learnersCount } from '../lib/viewModels8b.js'
 
-export const TEMPLATE_FILE_NAME = 'TMO_Import_Template.xlsx'
 const FONT = 'IBM Plex Sans Thai'
 
 // Total skills is one number per stage shared by all teams (SDLC_Pilot column B)
@@ -127,15 +127,17 @@ export function toRows(current) {
   return rows
 }
 
+// sheets: [] = rule for every template; otherwise only when one of these sheets is in the file
 const README_RULES = [
-  'ห้ามเปลี่ยนชื่อ sheet และหัวตาราง (แถวบนสุด) ระบบอ่านตามชื่อที่กำหนดไว้ คอลัมน์ที่ไม่มีหัวหรือไม่รู้จักจะถูกข้าม คำอธิบายแต่ละคอลัมน์ดูได้จาก note ที่หัวคอลัมน์',
-  'Pilot_Teams: แถว = ตัวชี้วัด คอลัมน์ = ทีม (เพิ่มทีม = เพิ่มคอลัมน์ ชื่อทีมอยู่แถวที่ 1) Maturity ใช้ Individual uses หรือ Team uses',
-  'SDLC_Pilot: แถว = SDLC stage, Total skills ใส่ครั้งเดียวต่อ stage (ใช้ร่วมทุกทีม) แล้วแต่ละทีมมีคู่คอลัมน์ Committed / Using ทีมต้องมีใน Pilot_Teams ไม่ต้องใส่แถวรวม (เว็บคำนวณให้) ช่องว่างทั้งคู่ = ทีมไม่มี stage นี้ Using มากกว่า Committed ได้ (ระบบเตือน และแสดง adoption สูงสุด 100%) ส่วน Evidence / Notes / Owner แก้ในฟอร์มบนเว็บ',
-  'วันที่ใช้ปี ค.ศ. รูปแบบ yyyy-mm-dd เช่น 2026-11-30',
-  'เปอร์เซ็นต์ใส่ 58 หรือ 58% ก็ได้ คะแนนใส่ 3.8 หรือ 3.8/4 ก็ได้ (คะแนนต้องไม่เกินคะแนนเต็ม 4 หรือ 5)',
-  'sheet ที่ไม่ใส่ในไฟล์ = ไม่แตะข้อมูลส่วนนั้น ส่วน sheet ที่ใส่ = ข้อมูลในไฟล์ถือเป็นฉบับเต็ม รายการเดิมที่ไม่อยู่ในไฟล์จะถูกลบ (ดูตัวอย่างก่อนยืนยันเสมอ)',
-  'ระบบจับคู่รายการด้วยชื่อ (ไม่สนตัวพิมพ์เล็กใหญ่และช่องว่างหัวท้าย) ถ้าแก้ชื่อ ระบบจะนับเป็นรายการใหม่ ควรแก้ชื่อผ่านฟอร์มในเว็บ',
-  'รูปภาพ (cover, journey, โลโก้, รูปผู้ได้รับ, หลักฐาน, TMO Roadmap) อัปโหลดผ่านเว็บเท่านั้น รูปเดิมจะคงอยู่เมื่อชื่อรายการตรงกัน',
+  { sheets: [], text: 'ห้ามเปลี่ยนชื่อ sheet และหัวตาราง (แถวบนสุด) ระบบอ่านตามชื่อที่กำหนดไว้ คอลัมน์ที่ไม่มีหัวหรือไม่รู้จักจะถูกข้าม คำอธิบายแต่ละคอลัมน์ดูได้จาก note ที่หัวคอลัมน์' },
+  { sheets: ['Pilot_Teams'], text: 'Pilot_Teams: แถว = ตัวชี้วัด คอลัมน์ = ทีม (เพิ่มทีม = เพิ่มคอลัมน์ ชื่อทีมอยู่แถวที่ 1) Maturity ใช้ Individual uses หรือ Team uses' },
+  { sheets: ['SDLC_Pilot'], text: 'SDLC_Pilot: แถว = SDLC stage, Total skills ใส่ครั้งเดียวต่อ stage (ใช้ร่วมทุกทีม) แล้วแต่ละทีมมีคู่คอลัมน์ Committed / Using ทีมต้องมีใน Pilot_Teams ไม่ต้องใส่แถวรวม (เว็บคำนวณให้) ช่องว่างทั้งคู่ = ทีมไม่มี stage นี้ Using มากกว่า Committed ได้ (ระบบเตือน และแสดง adoption สูงสุด 100%) ส่วน Evidence / Notes / Owner แก้ในฟอร์มบนเว็บ' },
+  { sheets: ['TrainingSessions', 'ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides', 'Certificates'], text: 'วันที่ใช้ปี ค.ศ. รูปแบบ yyyy-mm-dd เช่น 2026-11-30' },
+  { sheets: ['Pilot_Teams', 'TrainingSessions'], text: 'เปอร์เซ็นต์ใส่ 58 หรือ 58% ก็ได้ คะแนนใส่ 3.8 หรือ 3.8/4 ก็ได้ (คะแนนต้องไม่เกินคะแนนเต็ม 4 หรือ 5)' },
+  { sheets: [], text: 'sheet ที่ไม่ใส่ในไฟล์ = ไม่แตะข้อมูลส่วนนั้น ส่วน sheet ที่ใส่ = ข้อมูลในไฟล์ถือเป็นฉบับเต็ม รายการเดิมที่ไม่อยู่ในไฟล์จะถูกลบ (ดูตัวอย่างก่อนยืนยันเสมอ)' },
+  { sheets: [], text: 'ระบบจับคู่รายการด้วยชื่อ (ไม่สนตัวพิมพ์เล็กใหญ่และช่องว่างหัวท้าย) ถ้าแก้ชื่อ ระบบจะนับเป็นรายการใหม่ ควรแก้ชื่อผ่านฟอร์มในเว็บ' },
+  { sheets: ['Pilot_Teams', 'TrainingPrograms', 'JourneySteps', 'Certificates'], text: 'รูปภาพ (cover, journey, โลโก้, รูปผู้ได้รับ, หลักฐาน, TMO Roadmap) อัปโหลดผ่านเว็บเท่านั้น รูปเดิมจะคงอยู่เมื่อชื่อรายการตรงกัน' },
+  { sheets: ['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'], text: 'Program ต้องเป็นชื่อหลักสูตรที่มีอยู่แล้วบนเว็บ (เพิ่มหลักสูตรที่หน้า Training & Community)' },
 ]
 const README_SHEET_DESC = {
   Pilot_Teams: 'ผลรายทีม (ตัวชี้วัด × ทีม): Maturity, Actual adoption, Package adoption, Satisfaction',
@@ -195,7 +197,15 @@ function writeMatrix(ws, def, aoa, listRef) {
   ws.views = [{ state: 'frozen', xSplit: 1, ySplit: 2 }]
 }
 
-export async function buildTemplateBuffer(current) {
+// opts.page (TEMPLATE_PAGES key): README + only that page's sheets (+ hidden Lists when a dropdown needs it).
+// opts.meta ({section: {updatedAt}}) + opts.now: written to README as the export stamp (TMO_STAMP rows).
+export async function buildTemplateBuffer(current, opts = {}) {
+  const { page = null, meta = null, now = new Date() } = opts
+  const pg = page ? TEMPLATE_PAGES[page] : null
+  if (page && !pg) throw new Error(`unknown template page ${page}`)
+  const defs = pg ? SHEETS.filter((d) => d.name === 'README' || pg.sheets.includes(d.name)) : SHEETS
+  const inFile = new Set(defs.map((d) => d.name))
+  const stamped = pg ? [pg.section] : Object.keys(SECTION_LABEL)
   const { default: ExcelJS } = await import('exceljs')
   const wb = new ExcelJS.Workbook()
   wb.creator = 'TMO Performance Dashboard'
@@ -209,23 +219,31 @@ export async function buildTemplateBuffer(current) {
     listRef[name] = `Lists!$${col}$1:$${col}$${listCols[name].length}`
   })
 
-  for (const def of SHEETS) {
+  for (const def of defs) {
     const ws = wb.addWorksheet(def.name)
     if (def.name === 'README') {
       ws.getColumn(1).width = 26
       ws.getColumn(2).width = 110
-      ws.addRow(['TMO Performance Dashboard: Import Template']).font = { name: FONT, bold: true, size: 14 }
+      ws.addRow([pg ? `TMO Performance Dashboard: Template ${pg.label}` : 'TMO Performance Dashboard: Import Template']).font = { name: FONT, bold: true, size: 14 }
+      if (pg) ws.addRow(['', `ไฟล์นี้มีเฉพาะข้อมูลหน้า ${pg.label} นำเข้าได้ที่ปุ่ม Import Excel ของหน้านี้ หรือหน้า Import Excel`])
       ws.addRow([])
       ws.addRow(['วิธีใช้']).font = { name: FONT, bold: true }
-      README_RULES.forEach((t, i) => ws.addRow([`${i + 1}`, t]))
+      README_RULES.filter((r) => !r.sheets.length || r.sheets.some((n) => inFile.has(n))).forEach((r, i) => ws.addRow([`${i + 1}`, r.text]))
       ws.addRow([])
       ws.addRow(['Sheet', 'ข้อมูลที่ใส่']).font = { name: FONT, bold: true }
-      SHEETS.filter((s) => s.name !== 'README').forEach((s) => ws.addRow([s.name, README_SHEET_DESC[s.name]]))
-      ws.addRow([])
-      ws.addRow(['ย้ายข้อมูลจากไฟล์เดิม']).font = { name: FONT, bold: true }
-      ws.addRow(['', 'ไฟล์ Template เดิม (sheet PilotTeams / TeamStages) ยังนำเข้าได้ และ sheet Template_SDLC_Pilot ของไฟล์เดิมนำเข้าได้ตรงๆ (อ่านเป็น SDLC_Pilot)'])
-      ws.addRow(['Sheet เดิม', 'ย้ายไปที่ (sheet ในไฟล์นี้)']).font = { name: FONT, bold: true }
-      LEGACY_SHEETS.forEach((l) => ws.addRow([l.name, l.to]))
+      defs.filter((s) => s.name !== 'README').forEach((s) => ws.addRow([s.name, README_SHEET_DESC[s.name]]))
+      if (!pg) {
+        ws.addRow([])
+        ws.addRow(['ย้ายข้อมูลจากไฟล์เดิม']).font = { name: FONT, bold: true }
+        ws.addRow(['', 'ไฟล์ Template เดิม (sheet PilotTeams / TeamStages) ยังนำเข้าได้ และ sheet Template_SDLC_Pilot ของไฟล์เดิมนำเข้าได้ตรงๆ (อ่านเป็น SDLC_Pilot)'])
+        ws.addRow(['Sheet เดิม', 'ย้ายไปที่ (sheet ในไฟล์นี้)']).font = { name: FONT, bold: true }
+        LEGACY_SHEETS.forEach((l) => ws.addRow([l.name, l.to]))
+      }
+      if (meta) {
+        ws.addRow([])
+        ws.addRow(['ข้อมูลสำหรับระบบ (ห้ามแก้)', 'ใช้ตรวจว่าข้อมูลบนเว็บถูกแก้หลังดาวน์โหลดไฟล์นี้หรือไม่ (เวลาเป็น UTC)']).font = { name: FONT, bold: true }
+      }
+      if (meta) stampRows({ page, sections: stamped, meta, now }).forEach((r) => { ws.addRow(r).getCell(1).font = { name: FONT, color: { argb: 'FF8A93A6' } } })
       ws.eachRow((row) => row.eachCell((c) => { c.font = { name: FONT, ...(c.font || {}) }; c.alignment = { vertical: 'top', wrapText: true } }))
       continue
     }
@@ -253,18 +271,23 @@ export async function buildTemplateBuffer(current) {
     ws.views = [{ state: 'frozen', ySplit: 1 }]
   }
   // hidden list source for dropdowns (stage names contain commas, so inline lists would break)
-  const lists = wb.addWorksheet('Lists', { state: 'hidden' })
-  Object.values(listCols).forEach((arr, i) => arr.forEach((v, r) => { lists.getCell(r + 1, i + 1).value = v }))
+  const needsLists = defs.some((d) => d.matrix === 'stages' || (d.columns || []).some((c) => typeof c.list === 'string'))
+  if (needsLists) {
+    const lists = wb.addWorksheet('Lists', { state: 'hidden' })
+    Object.values(listCols).forEach((arr, i) => arr.forEach((v, r) => { lists.getCell(r + 1, i + 1).value = v }))
+  }
   return wb.xlsx.writeBuffer()
 }
 
-export async function downloadTemplate(current) {
-  const buf = await buildTemplateBuffer(current)
+// page = TEMPLATE_PAGES key, or null for the full all-sections template
+export async function downloadTemplate(current, { page = null, meta = null } = {}) {
+  const now = new Date()
+  const buf = await buildTemplateBuffer(current, { page, meta, now })
   const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = TEMPLATE_FILE_NAME
+  a.download = templateFileName(page, now)
   document.body.appendChild(a)
   a.click()
   a.remove()

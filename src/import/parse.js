@@ -5,8 +5,9 @@ import { nanoid } from 'nanoid'
 import { parseScore } from '../lib/scores.js'
 import {
   ALL_SHEETS, SECTION_OF, LEGACY_SHEETS, NO_KNOWN_SHEET_MESSAGE, DEFAULT_STAGES, MATURITY, WOLFY_STATUS, HOLIDAY_TYPES, OVERRIDE_STATUS, WEEKDAY_NAMES,
-  PILOT_METRIC_ROWS, VALUE_ALIASES,
+  PILOT_METRIC_ROWS, VALUE_ALIASES, TEMPLATE_PAGES, pageImportSheets,
 } from './sheets.js'
+import { readStampRows } from './stamp.js'
 
 const norm = (s) => String(s ?? '').trim().toLowerCase()
 const show = (v) => (v == null || v === '' ? '-' : String(v))
@@ -719,9 +720,24 @@ function buildDownloads(ctx, cur) {
 const SHEETS_BY = Object.fromEntries(ALL_SHEETS.map((s) => [s.name, s]))
 const BUILDERS = { pilot: buildPilot, training: buildTraining, wolfy: buildWolfy, certificates: buildCertificates, downloads: buildDownloads }
 
-export function parseWorkbook(buf, current = {}) {
+// opts.page (a TEMPLATE_PAGES key): scoped import, sheets of other pages are dropped and listed in `ignored`.
+// Result also carries `stamp` (export stamp from README or null) and `touched` (sections the file updates).
+export function parseWorkbook(buf, current = {}, opts = {}) {
   const wb = XLSX.read(buf, { type: 'array', cellDates: true, cellNF: true })
   const errors = [], warnings = [], notices = []
+  const stamp = wb.Sheets.README ? readStampRows(XLSX.utils.sheet_to_json(wb.Sheets.README, { header: 1, raw: true, defval: null })) : null
+  const ignored = []
+  const page = opts.page ? TEMPLATE_PAGES[opts.page] : null
+  if (page) {
+    const keep = new Set(pageImportSheets(opts.page))
+    const known = new Set(ALL_SHEETS.flatMap((d) => [d.name, ...(d.aliases || [])]).filter((n) => n !== 'README'))
+    for (const n of [...wb.SheetNames]) {
+      if (!known.has(n) || keep.has(n)) continue
+      ignored.push(n)
+      delete wb.Sheets[n]
+      wb.SheetNames = wb.SheetNames.filter((x) => x !== n)
+    }
+  }
   const sections = {}
   const blocked = []
   const cur = current || {}
@@ -740,7 +756,11 @@ export function parseWorkbook(buf, current = {}) {
   }
   // guidance when the file has none of the template's sheets (e.g. the team's original workbook)
   const present = new Set(wb.SheetNames.map(norm))
-  if (!ALL_SHEETS.some((s) => s.name !== 'README' && getWs(wb, s))) notices.push({ level: 'warn', message: NO_KNOWN_SHEET_MESSAGE })
+  if (!ALL_SHEETS.some((s) => s.name !== 'README' && getWs(wb, s))) {
+    notices.push({ level: 'warn', message: page
+      ? `ไฟล์นี้ไม่มี sheet ของหน้า ${page.label} (${page.sheets.join(', ')}) กด Download Template ในหน้านี้เพื่อรับไฟล์ที่ถูกต้อง`
+      : NO_KNOWN_SHEET_MESSAGE })
+  }
   const found = LEGACY_SHEETS.filter((l) => present.has(norm(l.name)))
   if (found.length) {
     notices.push({ level: 'info', message: 'พบ sheet จากไฟล์เดิม (ระบบไม่อ่าน sheet เหล่านี้) ให้ย้ายข้อมูลตามนี้: ' + found.map((l) => `${l.name} → ${l.to}`).join(' · ') })
@@ -767,5 +787,6 @@ export function parseWorkbook(buf, current = {}) {
     if (s && !blocked.includes(s)) blocked.push(s)
   }
   for (const b of blocked) delete sections[b]
-  return { sections, errors, warnings, notices, blocked }
+  const touched = Object.keys(BUILDERS).filter((k) => sections[k] || blocked.includes(k))
+  return { sections, errors, warnings, notices, blocked, stamp, ignored, touched }
 }

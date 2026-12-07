@@ -1,8 +1,10 @@
 import StaleBanner from '../../components/forms/StaleBanner.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
+import TemplateActions from './TemplateActions.jsx'
 
 // Shared page chrome for section forms: title, loading, stale banner (reload asks to confirm when dirty).
-export default function FormFrame({ title, lede, form, actions, children }) {
+// page (TEMPLATE_PAGES key) adds Download Template + Import Excel to the header actions.
+export default function FormFrame({ title, lede, form, actions, page, children }) {
   const { ask, dialog } = useConfirm()
   if (!form.ready) return <p className="tmo-loading">กำลังโหลด</p>
   const reload = async () => {
@@ -17,7 +19,10 @@ export default function FormFrame({ title, lede, form, actions, children }) {
           {lede && <p className="tmo-mlede">{lede}</p>}
         </div>
         <div className="tmo-sp" />
-        {actions}
+        <div className="tmo-mh-acts">
+          {page && <TemplateActions page={page} form={form} />}
+          {actions}
+        </div>
       </div>
       {form.stale && <StaleBanner onReload={reload} />}
       {children}

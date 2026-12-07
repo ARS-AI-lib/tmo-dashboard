@@ -33,7 +33,7 @@ export const MANAGE_GROUPS = [
   ] },
   { label: 'นำเข้า', items: [
     { key: 'import', label: 'Import Excel' },
-    { key: 'template', label: 'ดาวน์โหลด Template', action: true },
+    { key: 'template', label: 'Download Template', action: true },
   ] },
   { label: 'Admin', admin: true, items: [
     { key: 'users', label: 'ผู้ใช้และสิทธิ์' },
@@ -70,7 +70,7 @@ function NoPerm({ text = 'หน้านี้สำหรับผู้ดู
 }
 
 export default function ManageLayout({ sub, role }) {
-  const { data } = useCurrent()
+  const { data, meta } = useCurrent()
   const [tpl, setTpl] = useState(null) // {busy}|{err}
   const dirtyRef = useRef({ dirty: false, discard: null })
   const { ask, dialog } = useConfirm()
@@ -97,7 +97,7 @@ export default function ManageLayout({ sub, role }) {
   const k = resolveManageKey(sub)
   const onTemplate = async () => {
     setTpl({ busy: true })
-    try { await downloadTemplate(data); setTpl(null) } catch (e) { setTpl({ err: e?.message || 'ดาวน์โหลดไม่สำเร็จ' }) }
+    try { await downloadTemplate(data, { meta }); setTpl(null) } catch (e) { setTpl({ err: e?.message || 'ดาวน์โหลดไม่สำเร็จ' }) }
   }
   return (
     <div className="tmo-admin">

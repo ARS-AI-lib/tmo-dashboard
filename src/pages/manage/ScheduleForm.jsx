@@ -119,7 +119,7 @@ export default function ScheduleForm() {
 
   if (form.ready && programs.length === 0) {
     return (
-      <FormFrame title="ตารางเรียน" form={form}>
+      <FormFrame page="schedule" title="ตารางเรียน" form={form}>
         <div className="tmo-notice"><p>ยังไม่มี program ไปเพิ่มที่หน้า <a className="tmo-link" href="#/manage/training">Training & Community</a> ก่อน</p></div>
       </FormFrame>
     )
@@ -135,7 +135,7 @@ export default function ScheduleForm() {
   )
 
   return (
-    <FormFrame title="ตารางเรียน" form={form} lede="กฎการสร้าง batch, วันหยุด และการแก้รายตัว · บันทึกรวมกับหน้า Training เพราะเป็นข้อมูลชุดเดียวกัน">
+    <FormFrame page="schedule" title="ตารางเรียน" form={form} lede="กฎการสร้าง batch, วันหยุด และการแก้รายตัว · บันทึกรวมกับหน้า Training เพราะเป็นข้อมูลชุดเดียวกัน">
       {prog && (
         <>
           <div className="tmo-mpanel">

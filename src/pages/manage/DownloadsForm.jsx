@@ -19,7 +19,7 @@ export default function DownloadsForm() {
   const areas = useMemo(() => [...new Set((d?.items || []).map((i) => (i.area || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th')), [d])
   const top = [...valid].sort((a, b) => b.count - a.count).slice(0, 5)
   return (
-    <FormFrame title="Portal Downloads" form={form} lede="จำนวนดาวน์โหลดของแต่ละ skill บน portal · Area ใช้จัดกลุ่มในหน้าภาพรวม · ยอดรวมและ Top 5 คำนวณให้อัตโนมัติ"
+    <FormFrame page="downloads" title="Portal Downloads" form={form} lede="จำนวนดาวน์โหลดของแต่ละ skill บน portal · Area ใช้จัดกลุ่มในหน้าภาพรวม · ยอดรวมและ Top 5 คำนวณให้อัตโนมัติ"
       actions={<button type="button" className="tmo-mb" onClick={() => form.update((x) => { x.items.push({ name: '', count: 0 }) })}>เพิ่มรายการ</button>}>
       {d && (
         <div className="tmo-mpanel">

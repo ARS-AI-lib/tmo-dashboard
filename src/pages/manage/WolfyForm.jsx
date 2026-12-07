@@ -21,7 +21,7 @@ export default function WolfyForm() {
   const move = (i, dir) => form.update((x) => { x.features = moveItem(x.features, i, dir) })
   const del = (i) => form.update((x) => { x.features.splice(i, 1) })
   return (
-    <FormFrame title="Wolfy Roadmap" form={form} actions={<button type="button" className="tmo-mb" onClick={add}>เพิ่ม feature</button>}>
+    <FormFrame page="wolfy" title="Wolfy Roadmap" form={form} actions={<button type="button" className="tmo-mb" onClick={add}>เพิ่ม feature</button>}>
       {d && (
         <div className="tmo-mpanel">
           <div className="tmo-msec">

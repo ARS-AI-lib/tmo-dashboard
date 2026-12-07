@@ -16,6 +16,7 @@
 
 .tmo-mh { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .tmo-mh > div:first-child { min-width: 0; }
+.tmo-mh-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; max-width: 100%; }
 .tmo-mh1 { margin: 0; font-size: var(--fs-h1); line-height: var(--lh-head); font-weight: var(--fw-bold); color: var(--tx); overflow-wrap: anywhere; }
 .tmo-mlede { color: var(--tx2); margin: 6px 0 0; max-width: 720px; }
 .tmo-mm { font-size: var(--fs-xs); color: var(--tx2); }

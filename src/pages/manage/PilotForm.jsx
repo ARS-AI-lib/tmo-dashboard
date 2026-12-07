@@ -74,7 +74,7 @@ export default function PilotForm() {
   const missing = team ? draft.stages.filter((s) => !team.stages.some((r) => r.stage === s)) : []
 
   return (
-    <FormFrame title="Pilot Teams" form={form} actions={<button type="button" className="tmo-mb" onClick={addTeam}>เพิ่มทีม</button>}>
+    <FormFrame page="pilot" title="Pilot Teams" form={form} actions={<button type="button" className="tmo-mb" onClick={addTeam}>เพิ่มทีม</button>}>
       {form.ready && teams.length === 0 && (
         <div className="tmo-mpanel">
           <div className="tmo-msec"><span className="tmo-cnt">ยังไม่มีทีม กด เพิ่มทีม เพื่อเริ่มต้น</span></div>

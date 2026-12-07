@@ -55,7 +55,7 @@ export default function CertForm() {
   }
 
   return (
-    <FormFrame title="AI Certificate" form={form} lede="ถ้ายังไม่มีประเภท certificate ที่ต้องการ เลือก เพิ่มประเภทใหม่ ในช่อง Certificate ของผู้ได้รับ"
+    <FormFrame page="certificates" title="AI Certificate" form={form} lede="ถ้ายังไม่มีประเภท certificate ที่ต้องการ เลือก เพิ่มประเภทใหม่ ในช่อง Certificate ของผู้ได้รับ"
       actions={<button type="button" className="tmo-mb" onClick={() => form.update((x) => { x.types.push({ id: nanoid(), name: '', provider: 'AWS', logo: null }) })}>เพิ่มประเภท</button>}>
       {d && (
         <>

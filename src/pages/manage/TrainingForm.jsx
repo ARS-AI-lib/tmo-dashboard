@@ -60,7 +60,7 @@ export default function TrainingForm() {
   })
 
   return (
-    <FormFrame title="Training & Community" form={form} lede="Program, ผู้เข้าอบรม, ขั้นตอน journey และรูป · ตารางเรียนแก้ที่หน้า ตารางเรียน"
+    <FormFrame page="training" title="Training & Community" form={form} lede="Program, ผู้เข้าอบรม, ขั้นตอน journey และรูป · ตารางเรียนแก้ที่หน้า ตารางเรียน"
       actions={<button type="button" className="tmo-mb" onClick={addProgram}>เพิ่ม program</button>}>
       {form.ready && programs.length === 0 && (
         <div className="tmo-mpanel">

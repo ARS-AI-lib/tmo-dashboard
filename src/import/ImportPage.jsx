@@ -4,8 +4,9 @@ import { useCurrent, saveSection } from '../hooks/useCurrent.js'
 import { roleAtLeast } from '../lib/auth.js'
 import { parseWorkbook } from './parse.js'
 import { downloadTemplate } from './template.js'
-import { SECTION_LABEL, SECTION_OF } from './sheets.js'
+import { SECTION_LABEL, SECTION_OF, TEMPLATE_PAGES } from './sheets.js'
 import { expectedMap, runImport } from './importRun.js'
+import { staleSections, defaultPicked, staleMessage } from './stamp.js'
 import { STALE_MESSAGE } from '../lib/concurrency.js'
 import '../styles/import.css'
 
@@ -20,9 +21,11 @@ function Rows({ kind, k, items }) {
   ))
 }
 
-export default function ImportPage() {
-  const { role, loading: roleLoading } = useAuthRole()
+// Import flow. page = TEMPLATE_PAGES key -> scoped to that page's sheets (others listed as unused);
+// null = every section. onDone(doneSections) after a run that saved at least one section.
+export function ImportPanel({ page = null, onDone, onCancel }) {
   const { data, loading, meta } = useCurrent()
+  const pg = page ? TEMPLATE_PAGES[page] : null
   const fileRef = useRef(null)
   const [over, setOver] = useState(false)
   const [file, setFile] = useState(null) // {name, size}
@@ -31,23 +34,20 @@ export default function ImportPage() {
   const [status, setStatus] = useState(null) // {kind:'busy'|'ok'|'err', text}
   const [readErr, setReadErr] = useState('')
   const parsed = useMemo(() => {
-    if (!buf) return { result: null, err: '', expected: {} }
+    if (!buf) return { result: null, err: '', expected: {}, stale: {} }
     try {
-      // expected timestamps are captured with the very data the preview is computed from
-      return { result: parseWorkbook(buf, data), err: '', expected: expectedMap(SECTION_KEYS, meta) }
+      // expected timestamps + stale flags are captured with the very data the preview is computed from
+      const result = parseWorkbook(buf, data, { page })
+      return { result, err: '', expected: expectedMap(SECTION_KEYS, meta), stale: staleSections(result.stamp, meta) }
     } catch (e) {
       console.error('parse failed', e)
-      return { result: null, err: 'อ่านไฟล์ไม่สำเร็จ ตรวจสอบว่าเป็นไฟล์ .xlsx', expected: {} }
+      return { result: null, err: 'อ่านไฟล์ไม่สำเร็จ ตรวจสอบว่าเป็นไฟล์ .xlsx', expected: {}, stale: {} }
     }
-  }, [buf, data, meta])
-  const result = parsed.result
-
-  if (roleLoading) return <div className="tmo-page tmo-imp"><p className="tmo-imp-lede">กำลังโหลด...</p></div>
-  if (!roleAtLeast(role, 'editor')) {
-    return <div className="tmo-page tmo-imp"><h1>Import Excel</h1><p className="tmo-imp-lede">เฉพาะผู้ใช้สิทธิ์ editor ขึ้นไปเท่านั้นที่นำเข้าข้อมูลได้</p></div>
-  }
+  }, [buf, data, meta, page])
+  const { result, stale } = parsed
 
   const reset = () => { setFile(null); setBuf(null); setPicked({}); setStatus(null); setReadErr(''); if (fileRef.current) fileRef.current.value = '' }
+  const getTemplate = () => downloadTemplate(data, { page, meta }).catch((e) => setReadErr(`สร้าง template ไม่สำเร็จ: ${e.message}`))
 
   async function handleFile(f) {
     if (!f || loading) return
@@ -63,7 +63,7 @@ export default function ImportPage() {
     }
   }
 
-  const isOn = (k) => picked[k] ?? (hasChanges(result.sections[k]) && result.sections[k].removed.length === 0)
+  const isOn = (k) => picked[k] ?? defaultPicked(k, result.sections, stale)
   const chosen = result ? Object.keys(result.sections).filter((k) => isOn(k) && hasChanges(result.sections[k])) : []
   const busy = status?.kind === 'busy'
 
@@ -87,6 +87,7 @@ export default function ImportPage() {
       }
       setStatus({ kind: r.failed || r.stale.length ? 'err' : 'ok', text: parts.join(' · ') })
       setPicked((p) => ({ ...p, ...Object.fromEntries(r.done.map((x) => [x, false])) }))
+      if (r.done.length) onDone?.(r.done)
     } catch (e) {
       console.error('import failed', e)
       setStatus({ kind: 'err', text: `บันทึกไม่สำเร็จ: ${e.message || e}` })
@@ -95,14 +96,11 @@ export default function ImportPage() {
 
   const blockedSections = result?.blocked || []
   const errorsBySection = (s) => result.errors.filter((e) => SECTION_OF[e.sheet] === s)
+  const touched = result?.touched || []
+  const untouched = SECTION_KEYS.filter((k) => !touched.includes(k))
 
   return (
-    <div className="tmo-page tmo-imp">
-      <h1>Import Excel</h1>
-      <p className="tmo-imp-lede">ตรวจรายการที่จะเปลี่ยนก่อนบันทึก เลือกได้ว่าจะนำเข้า section ไหน</p>
-      <div className="tmo-imp-tools">
-        <button className="tmo-imp-btn" disabled={loading} onClick={() => downloadTemplate(data).catch((e) => setReadErr(`สร้าง template ไม่สำเร็จ: ${e.message}`))}>ดาวน์โหลด Template</button>
-      </div>
+    <>
       <input ref={fileRef} type="file" accept=".xlsx" hidden onChange={(e) => handleFile(e.target.files[0])} />
       {!result && (
         <div
@@ -112,7 +110,8 @@ export default function ImportPage() {
           onDrop={(e) => { e.preventDefault(); setOver(false); if (!loading) handleFile(e.dataTransfer.files[0]) }}
         >
           <p><b>ลากไฟล์ .xlsx มาวางที่นี่</b></p>
-          <button className="tmo-imp-btn" disabled={loading} onClick={() => fileRef.current?.click()}>เลือกไฟล์</button>
+          {pg && <p>อ่านเฉพาะ sheet {pg.sheets.join(', ')}</p>}
+          <button type="button" className="tmo-imp-btn" disabled={loading} onClick={() => fileRef.current?.click()}>เลือกไฟล์</button>
           {loading && <p className="tmo-imp-msg">กำลังโหลดข้อมูลปัจจุบัน...</p>}
           {(readErr || parsed.err) && <p className="tmo-imp-msg err">{readErr || parsed.err}</p>}
         </div>
@@ -122,14 +121,19 @@ export default function ImportPage() {
           <div className="tmo-imp-panel">
             <div className="tmo-imp-row">
               <div className="tmo-imp-ic" />
-              <div><b>{file.name}</b><div className="tmo-imp-meta">{(file.size / 1024).toFixed(0)} KB</div></div>
+              <div className="tmo-imp-file"><b>{file.name}</b><div className="tmo-imp-meta">{(file.size / 1024).toFixed(0)} KB</div></div>
               <div className="tmo-imp-grow" />
-              <button className="tmo-imp-btn link" onClick={reset}>เปลี่ยนไฟล์</button>
+              <button type="button" className="tmo-imp-btn link" onClick={reset}>เปลี่ยนไฟล์</button>
+            </div>
+            <div className="tmo-imp-scope">
+              <p><b>จะอัปเดต:</b> {touched.length ? touched.map((k) => SECTION_LABEL[k]).join(', ') : '-'}</p>
+              {!pg && <p><b>ไม่แตะ:</b> {untouched.length ? untouched.map((k) => SECTION_LABEL[k]).join(', ') : '-'}</p>}
+              {result.ignored.length > 0 && <p><b>ไม่ได้ใช้ในหน้านี้:</b> {result.ignored.join(', ')}</p>}
             </div>
             {result.notices.length > 0 && (
               <div className="tmo-imp-notice" role="alert">
                 {result.notices.map((n, i) => <p key={i} className={n.level}>{n.message}</p>)}
-                <button className="tmo-imp-btn" disabled={loading} onClick={() => downloadTemplate(data).catch((e) => setReadErr(`สร้าง template ไม่สำเร็จ: ${e.message}`))}>ดาวน์โหลด Template</button>
+                <button type="button" className="tmo-imp-btn" disabled={loading} onClick={getTemplate}>Download Template</button>
               </div>
             )}
             {result.errors.length > 0 && (
@@ -152,6 +156,7 @@ export default function ImportPage() {
                   <b>{SECTION_LABEL[key]}</b>
                   <span className="tmo-imp-cnt">{hasChanges(s) ? counts(s) : 'ไม่มีการเปลี่ยนแปลง'}</span>
                 </label>
+                {stale[key] && <div className="tmo-imp-stale" role="alert">{staleMessage(stale[key])}</div>}
                 <Rows kind="add" k="+" items={s.added} />
                 <Rows kind="mod" k="~" items={s.changed} />
                 <Rows kind="del" k={'−'} items={s.removed} />
@@ -169,11 +174,27 @@ export default function ImportPage() {
           <div className="tmo-imp-actions">
             <span className={`tmo-imp-msg ${status?.kind === 'err' ? 'err' : status?.kind === 'ok' ? 'ok' : ''}`}>{status?.text}</span>
             <div className="tmo-imp-grow" />
-            <button className="tmo-imp-btn" onClick={reset} disabled={busy}>ยกเลิก</button>
-            <button className="tmo-imp-btn pri" disabled={busy || chosen.length === 0} onClick={doImport}>นำเข้า {chosen.length} section</button>
+            <button type="button" className="tmo-imp-btn" onClick={onCancel || reset} disabled={busy}>{onCancel ? 'ปิด' : 'ยกเลิก'}</button>
+            <button type="button" className="tmo-imp-btn pri" disabled={busy || chosen.length === 0} onClick={doImport}>นำเข้า {chosen.length} section</button>
           </div>
         </>
       )}
+      {!result && onCancel && <div className="tmo-imp-actions"><div className="tmo-imp-grow" /><button type="button" className="tmo-imp-btn" onClick={onCancel}>ปิด</button></div>}
+    </>
+  )
+}
+
+export default function ImportPage() {
+  const { role, loading: roleLoading } = useAuthRole()
+  if (roleLoading) return <div className="tmo-page tmo-imp"><p className="tmo-imp-lede">กำลังโหลด...</p></div>
+  if (!roleAtLeast(role, 'editor')) {
+    return <div className="tmo-page tmo-imp"><h1>Import Excel</h1><p className="tmo-imp-lede">เฉพาะผู้ใช้สิทธิ์ editor ขึ้นไปเท่านั้นที่นำเข้าข้อมูลได้</p></div>
+  }
+  return (
+    <div className="tmo-page tmo-imp">
+      <h1>Import Excel</h1>
+      <p className="tmo-imp-lede">รับทั้งไฟล์รวมทุกหน้าและไฟล์ของแต่ละหน้า ตรวจรายการที่จะเปลี่ยนก่อนบันทึก เลือกได้ว่าจะนำเข้า section ไหน</p>
+      <ImportPanel />
     </div>
   )
 }

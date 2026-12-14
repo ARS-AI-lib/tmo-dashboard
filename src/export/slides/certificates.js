@@ -84,7 +84,7 @@ export function certificatesSlides(pptx, ctx) {
       ch.holders.forEach((hd, ri) => {
         const ry = ry0 + ri * ROW_H
         hline(s, pptx, cx, ry, cw)
-        const av = 0.5 // +8% (was 0.46)
+        const av = 0.55 // +10% (was 0.5)
         const box = { x: cx, y: ry + (ROW_H - av) / 2, w: av, h: av }
         const photo = images?.[hd.photo?.storagePath]
         if (photo) placeImage(s, photo, box, { mode: 'cover', rounding: true })

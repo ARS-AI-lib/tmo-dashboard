@@ -581,7 +581,7 @@ describe('certificates', () => {
     view.certificates.holders[0].photo = { storagePath: 'ph.png' }
     const [x] = await deck({ view, slides: ['certificates'], images: { 'ph.png': PNG_1PX } })
     const pics = [...x.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => +/<a:ext cx="(\d+)"/.exec(m[0])[1] / 914400)
-    expect(pics.some((w) => Math.abs(w - 0.5) < 0.01)).toBe(true) // avatar 0.46 -> 0.5
+    expect(pics.some((w) => Math.abs(w - 0.55) < 0.01)).toBe(true) // avatar 0.5 -> 0.55 (+10%)
   })
   it('long courses continue in the next column and then the next slide', async () => {
     const view = sampleView()

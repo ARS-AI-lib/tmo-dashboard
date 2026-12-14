@@ -21,8 +21,13 @@
 .tmo-mlede { color: var(--tx2); margin: 6px 0 0; max-width: 720px; }
 .tmo-mm { font-size: var(--fs-xs); color: var(--tx2); }
 
-.tmo-mpanel { container: mp / inline-size; background: var(--sf); border: 1px solid var(--line2); border-radius: var(--r-card); box-shadow: var(--shadow-card); overflow: clip; margin-top: 20px; }
-.tmo-msec { padding: 24px; }
+.tmo-mpanel { container: mp / inline-size; background: var(--sf); border: 1px solid var(--line2); border-radius: var(--r-card); box-shadow: var(--shadow-card); overflow: clip; margin-top: 14px; }
+.tmo-msec { padding: var(--pad-card); }
+.tmo-msec.tmo-msec-tight { padding-top: 10px; padding-bottom: 14px; }
+/* ตั้งค่าร่วมทุกทีม (Pilot): ช่องเล็กเรียงชิดกัน ไม่ยืดเต็มแถว */
+.tmo-cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 10rem)); gap: 10px 14px; align-items: end; }
+.tmo-cgrid .tmo-in.n { width: 100%; }
+.tmo-cgrid-cap { margin-bottom: 8px; }
 .tmo-msec + .tmo-msec { border-top: 1px solid var(--line2); }
 
 /* buttons: 40px (--h-ctl) หลัก, .sm = 32px, .tmo-ib = ปุ่มไอคอนสี่เหลี่ยม 36px (40px บนจอสัมผัส) */
@@ -40,14 +45,14 @@
 .tmo-ib.danger { color: var(--bad); border-color: var(--bad); }
 .tmo-ib:disabled { opacity: .45; cursor: default; }
 
-.tmo-tabs2 { display: flex; gap: 6px 22px; border-bottom: 1px solid var(--line2); margin-top: 22px; flex-wrap: wrap; }
+.tmo-tabs2 { display: flex; gap: 6px 22px; border-bottom: 1px solid var(--line2); margin-top: 16px; flex-wrap: wrap; }
 .tmo-tabs2 > button { min-height: 36px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 0 8px; font: inherit; font-size: var(--fs-sm); color: var(--tx2); cursor: pointer; }
 .tmo-tabs2 > button.on { color: var(--tx); font-weight: var(--fw-semi); border-color: var(--tx); }
 .tmo-tabs2 > button.has-err::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--bad); margin-left: 6px; vertical-align: 2px; }
 .tmo-tabs2 .tmo-reorder { margin-left: auto; display: flex; gap: 6px; align-items: center; padding-bottom: 6px; min-height: 0; }
 
 /* fields */
-.tmo-mform { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; }
+.tmo-mform { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; }
 .tmo-mform.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tmo-fld { display: block; min-width: 0; }
 .tmo-fl { display: block; margin-bottom: 6px; font-size: var(--fs-xs); color: var(--tx2); font-weight: var(--fw-med); }
@@ -87,24 +92,24 @@
 .tmo-tscroll .tmo-mtable tr.sub td > .tmo-mform { position: sticky; left: 14px; width: calc(100cqw - 28px); }
 .tmo-mtable td > .tmo-ferr:first-of-type { margin-top: 4px; }
 
-.tmo-bar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line2); background: var(--sf); flex-wrap: wrap; }
+.tmo-bar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px var(--pad-card); border-top: 1px solid var(--line2); background: var(--sf); flex-wrap: wrap; }
 .tmo-dirty { font-size: var(--fs-xs); color: var(--watch-fg); }
 .tmo-saved { font-size: var(--fs-xs); color: var(--st-ready); }
 
 .tmo-stale { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 12px 16px; border: 1px solid var(--bad); border-radius: var(--r-ctl); background: var(--bad-bg); font-size: var(--fs-sm); }
-.tmo-notice { margin-top: 24px; padding: 20px 24px; border: 1px solid var(--line2); border-radius: var(--r-card); background: var(--sf); }
+.tmo-notice { margin-top: 16px; padding: 14px var(--pad-card); border: 1px solid var(--line2); border-radius: var(--r-card); background: var(--sf); }
 .tmo-notice h2 { margin: 0 0 6px; font-size: var(--fs-xl); }
 .tmo-notice p { margin: 0; color: var(--tx2); }
 .tmo-cnt { font-size: var(--fs-sm); color: var(--tx2); }
 
 /* list rows (Wolfy features, Downloads, Certificate types). ตั้งค่าเริ่มต้น = การ์ดซ้อน; ขยายด้วย container query */
 .tmo-rows { display: grid; gap: 10px; }
-.tmo-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 14px; align-items: start; padding: 14px 24px; border-top: 1px solid var(--line2); }
+.tmo-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 14px; align-items: start; padding: var(--pad-row) var(--pad-card); border-top: 1px solid var(--line2); }
 .tmo-row:first-child { border-top: 0; }
 .tmo-row > * { min-width: 0; }
 .tmo-rowact { display: flex; gap: 6px; padding-top: 24px; justify-self: end; }
 .tmo-row-err { grid-column: 1 / -1; }
-.tmo-subh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 16px 24px 8px; }
+.tmo-subh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 12px var(--pad-card) 6px; }
 .tmo-subh h3 { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-semi); }
 
 .tmo-preview { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; font-size: var(--fs-base); }
@@ -114,12 +119,12 @@
 .tmo-rank .i { color: var(--tx2); font-size: var(--fs-xs); }
 
 .tmo-roadimg img { object-fit: contain; background: var(--sf); }
-.tmo-imgpair { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 18px; }
+.tmo-imgpair { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 12px; }
 .tmo-picwrap { width: 6rem; max-width: 100%; }
 .tmo-imgact { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-.tmo-holder { padding: 20px 24px; border-top: 1px solid var(--line2); }
+.tmo-holder { padding: 14px var(--pad-card); border-top: 1px solid var(--line2); }
 .tmo-holder:first-of-type { border-top: 0; }
-.tmo-holder .tmo-mform { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 18px; }
+.tmo-holder .tmo-mform { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
 .tmo-holder-act { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; padding-top: 0; }
 .tmo-typeadd { display: grid; grid-template-columns: minmax(0, 1fr) 10rem auto; gap: 10px; align-items: end; margin-top: 10px; padding: 12px; background: var(--sf2); border-radius: var(--r-ctl); }
 .tmo-typeadd.two { grid-template-columns: minmax(0, 1fr) auto; margin-top: 0; }
@@ -157,7 +162,7 @@
 .tmo-mtable .tmo-wrap { overflow-wrap: anywhere; }
 .tmo-mtable .tmo-nowrap { white-space: nowrap; }
 
-.tmo-dlg { border: 1px solid var(--line2); border-radius: var(--r-card); padding: 24px; width: min(420px, calc(100vw - 32px)); color: var(--tx); }
+.tmo-dlg { border: 1px solid var(--line2); border-radius: var(--r-card); padding: var(--pad-card); width: min(420px, calc(100vw - 32px)); color: var(--tx); }
 .tmo-dlg::backdrop { background: var(--scrim); }
 .tmo-dlg h3 { margin: 0 0 8px; font-size: var(--fs-lg); }
 .tmo-dlg p { margin: 0 0 16px; color: var(--tx2); overflow-wrap: anywhere; }

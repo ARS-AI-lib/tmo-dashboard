@@ -57,10 +57,11 @@ describe('type scale', () => {
     for (const n of ['2xs', 'xs', 'sm', 'base', 'md', 'lg', 'xl', '2xl', 'h1', 'num', 'display']) {
       expect(t, `--fs-${n}`).toMatch(new RegExp(`--fs-${n}\\s*:`))
     }
-    expect(t).toMatch(/--fs-base:\s*14px/)
-    expect(t).toMatch(/--fs-h1:\s*clamp\(22px,[^,]+,\s*28px\)/)
-    expect(t).toMatch(/--fs-num:\s*clamp\(24px,[^,]+,\s*32px\)/)
-    expect(t).toMatch(/--fs-display:\s*clamp\(28px,/)
+    // compact density (docs/design/system-spec.json overrides, user feedback 2026-12-14)
+    expect(t).toMatch(/--fs-base:\s*13px/)
+    expect(t).toMatch(/--fs-h1:\s*clamp\(20px,[^,]+,\s*24px\)/)
+    expect(t).toMatch(/--fs-num:\s*clamp\(22px,[^,]+,\s*28px\)/)
+    expect(t).toMatch(/--fs-display:\s*clamp\(24px,/)
     // ขนาดเล็กสุดห้ามต่ำกว่า 11px
     for (const m of t.matchAll(/--fs-(?:2xs|xs|sm|base|md|lg|xl|2xl):\s*(\d+(?:\.\d+)?)px/g)) {
       expect(Number(m[1])).toBeGreaterThanOrEqual(11)
@@ -73,9 +74,10 @@ describe('type scale', () => {
     expect(Number(t.match(/--lh-head:\s*([\d.]+)/)[1])).toBeGreaterThanOrEqual(1.3)
   })
 
-  it('control height token is the System value (42px), a valid touch target (>= 40px)', () => {
+  it('control height token is the compact override (38px, System 42px), still a touch target (>= 36px)', () => {
     const h = Number(read('tokens.css').match(/--h-ctl:\s*(\d+)px/)[1])
-    expect(h).toBe(42)
+    expect(h).toBe(38)
+    expect(h).toBeGreaterThanOrEqual(36)
   })
 
   it('every font-size outside tokens.css uses var(--fs-*) (or the empty allowlist)', () => {

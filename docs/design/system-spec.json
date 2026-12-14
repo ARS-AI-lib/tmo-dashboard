@@ -411,5 +411,111 @@
       "radius": "pill (System has no square bars; Main/Pilot canvases use radius = height/2)",
       "adoptHeight": "6px"
     }
+  },
+  "overrides": {
+    "$comment": "User-approved deviations from System.dc.html (compact density). designConformance.test.js compares tokens.css against tokens[] with these values applied: an override must name the System value it replaces (system = null for a token System does not have), so any other drift still fails. Colours, radii and shadows are NOT overridden.",
+    "approvedBy": "user (TMO dashboard owner) via controller, 2026-12-14",
+    "tokens": {
+      "--h-ctl": {
+        "value": "38px",
+        "system": "42px",
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "button/input/segmented-track height; touch targets on <=860px stay >= 40px via min-height rules (>= 36px required)"
+      },
+      "--gap": {
+        "value": "12px",
+        "system": "16px",
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "gap between cards"
+      },
+      "--gap-sec": {
+        "value": "16px",
+        "system": "24px",
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "vertical rhythm between page sections (was an allowed extra token at 24px)"
+      },
+      "--pad-card": {
+        "value": "18px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "card / panel padding; System components.card.padding = 24px"
+      },
+      "--pad-row": {
+        "value": "9px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "table / list row vertical padding and compact stat tile padding (System rows ~14px)"
+      },
+      "--fs-sm": {
+        "value": "12.5px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "type scale one step smaller (was 13px)"
+      },
+      "--fs-base": {
+        "value": "13px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "was 14px; body line-height stays 1.5"
+      },
+      "--fs-md": {
+        "value": "14px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "was 15px"
+      },
+      "--fs-lg": {
+        "value": "15px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "was 16px"
+      },
+      "--fs-xl": {
+        "value": "16px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "was 18px"
+      },
+      "--fs-2xl": {
+        "value": "20px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "unchanged: heat-cell values need >= 19px bold (large-text contrast 3:1)"
+      },
+      "--fs-xs": {
+        "value": "12px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "unchanged: Thai caption legibility floor"
+      },
+      "--fs-2xs": {
+        "value": "11px",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "unchanged: smallest allowed"
+      },
+      "--fs-h1": {
+        "value": "clamp(20px, 2vw, 24px)",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "was clamp(22px, 2.2vw, 28px)"
+      },
+      "--fs-num": {
+        "value": "clamp(22px, 2.2vw, 28px)",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "was clamp(24px, 2.4vw, 32px)"
+      },
+      "--fs-display": {
+        "value": "clamp(24px, 2.4vw, 28px)",
+        "system": null,
+        "reason": "user feedback 2026-12-14: reduce vertical space",
+        "note": "was clamp(28px, 2.6vw, 32px)"
+      }
+    },
+    "components": {
+      "kpi-compact": "Overview stat row: icon tile = --h-ctl (38px) instead of 44px, value --fs-2xl, padding --pad-row --pad-card",
+      "schedule": "Training schedule slide box no longer fixed at 16:9 (height follows content)"
+    }
   }
 }

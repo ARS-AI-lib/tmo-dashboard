@@ -1,6 +1,6 @@
 /* TMO Dashboard design tokens v2.
    SOURCE OF TRUTH = docs/design/canvas-v2/System.dc.html, extracted to docs/design/system-spec.json.
-   designConformance.test.js asserts every value below equals that spec (ยกเว้นกลุ่ม fs, lh, fw: ขนาดตัวอักษรปรับได้อย่างเดียว).
+   designConformance.test.js asserts every value below equals that spec (+ spec.overrides = ความหนาแน่นแบบ compact ที่ผู้ใช้อนุมัติ 2026-12-14).
    ห้ามเพิ่ม/แก้ค่าที่นี่โดยไม่แก้ spec ก่อน; ห้ามมี token ซ้ำ/ใกล้เคียงกัน */
 :root {
   /* neutrals */
@@ -38,17 +38,19 @@
      คู่มือ: 2xs = ป้าย/legend เล็กสุด · xs = caption/label/meta · sm = ข้อความรอง/ปุ่ม/ตาราง
      base = เนื้อหา/input · md = ค่าเน้น/หัวการ์ดเล็ก · lg = หัวการ์ด · xl-2xl = หัว section/dialog
      h1 = หัวหน้า · num = ตัวเลข KPI · display = hero ของ Training (ใช้ครั้งเดียว) */
-  --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14px; --fs-md: 15px; --fs-lg: 16px;
-  --fs-xl: 18px; --fs-2xl: 20px;
-  --fs-h1: clamp(22px, 2.2vw, 28px);
-  --fs-num: clamp(24px, 2.4vw, 32px);
-  --fs-display: clamp(28px, 2.6vw, 32px);
+  /* compact (user feedback 2026-12-14): เล็กลงหนึ่งขั้น ยกเว้น 2xs/xs (ขั้นต่ำอ่านไทย) และ 2xl (ค่าใน heat cell ต้อง >= 19px ตัวหนา) */
+  --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 12.5px; --fs-base: 13px; --fs-md: 14px; --fs-lg: 15px;
+  --fs-xl: 16px; --fs-2xl: 20px;
+  --fs-h1: clamp(20px, 2vw, 24px);
+  --fs-num: clamp(22px, 2.2vw, 28px);
+  --fs-display: clamp(24px, 2.4vw, 28px);
   /* line-height: ไทยมีสระ/วรรณยุกต์ซ้อน body >= 1.5, หัวข้อ >= 1.3, ตัวเลขล้วน 1.2 */
   --lh-body: 1.5; --lh-head: 1.3; --lh-num: 1.2;
   --fw-reg: 400; --fw-med: 500; --fw-semi: 600; --fw-bold: 700;
   /* geometry: การ์ด 20 · tile/ชิปสถานะ 14 · ปุ่ม/ช่องกรอก/แทร็ก segmented 12 · swatch/heat cell 10 · item segmented 9 · legend swatch 4 · ป้าย pill */
   --r-card: 20px; --r-tile: 14px; --r-ctl: 12px; --r-sm: 10px; --r-seg: 9px; --r-xs: 4px; --r-pill: 999px;
-  --h-ctl: 42px; --h-seg: 32px; --gap: 16px; --gap-sec: 24px;
+  /* density = compact (spec.overrides, user feedback 2026-12-14): System 42 / 16 / 24 / card padding 24 */
+  --h-ctl: 38px; --h-seg: 32px; --gap: 12px; --gap-sec: 16px; --pad-card: 18px; --pad-row: 9px;
   --shadow-card: 0 1px 2px rgba(15,27,45,.04), 0 10px 28px rgba(31,91,224,.05);
   --shadow-primary: 0 6px 16px rgba(31,91,224,.26);
   --shadow-seg: 0 1px 2px rgba(15,27,45,.10);

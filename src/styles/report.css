@@ -3,7 +3,7 @@
 /* top report bar = white card */
 .tmo-ctx {
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  margin: 20px clamp(16px, 2.4vw, 32px) 0; padding: 16px;
+  margin: 14px clamp(16px, 2.4vw, 32px) 0; padding: 10px 16px;
   background: var(--sf); border: 1px solid var(--line2); border-radius: var(--r-card); box-shadow: var(--shadow-card);
 }
 
@@ -45,6 +45,8 @@
 .tmo-img { position: relative; background: var(--sf2); display: grid; place-items: center; color: var(--tx2); font-size: var(--fs-sm); text-align: center; overflow: hidden; border-radius: var(--r-ctl); }
 .tmo-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tmo-img-up { position: absolute; right: 12px; bottom: 12px; min-height: 32px; font: inherit; font-size: var(--fs-xs); background: var(--sf); color: var(--tx); border: 0; border-radius: var(--r-ctl); padding: 4px 12px; cursor: pointer; }
+.tmo-img-rule { display: block; margin-top: 4px; font-size: var(--fs-2xs); color: var(--tx2); line-height: var(--lh-head); }
+.tmo-imgwrap { min-width: 0; }
 .tmo-img-err { position: absolute; left: 12px; bottom: 12px; font-size: var(--fs-xs); color: var(--bad); background: var(--sf); border-radius: var(--r-sm); padding: 2px 8px; }
 
 @media (max-width: 860px) {

@@ -29,11 +29,15 @@ export function summarizeAiSdlc(allAgents, processes) {
   const agents = (allAgents || []).filter((a) => a?.approvalStatus === 'approved' && a.archived !== true)
   const status = { ru: 0, pilot: 0, ip: 0, td: 0 }
   let nSkills = 0
+  let readyAgents = 0
+  let readySkills = 0
   const perProc = new Map() // pid -> {ru, pilot, n}
   for (const a of agents) {
     const ph = phaseForProgress(normalizeProgress(a.devProgress))
     status[ph] += 1
-    if (getType(a) === 'skill') nSkills += 1
+    const isSkill = getType(a) === 'skill'
+    if (isSkill) nSkills += 1
+    if (ph === 'ru') { if (isSkill) readySkills += 1; else readyAgents += 1 }
     for (const pid of new Set(agentProcessIds(a))) {
       const e = perProc.get(pid) || { ru: 0, pilot: 0, n: 0 }
       e.n += 1
@@ -66,5 +70,9 @@ export function summarizeAiSdlc(allAgents, processes) {
     total: agents.length,
     status,
     stages,
+    // additive (2026-12-14): older snapshots lack these, the web shows nothing then
+    readyAgents,
+    readySkills,
+    totalProcesses: procs.length,
   }
 }

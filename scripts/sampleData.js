@@ -54,6 +54,7 @@ function pilot() {
     ['Next', 'Individual uses', 'Individual uses', null, 9, { score: 4.2, max: 5 }, [[1, 0, 0], [2, 2, 2], [3, 3, 1], [10, 10, 3], [3, 1, 0], [1, 0, 0], [1, 0, 0]]],
   ]
   return {
+    pilotAgents: 9, pilotSkills: 27,
     stages: [...S],
     teams: rows.map(([n, mb, ma, ad, pkg, sat, ss], i) => T(n, mb, ma, ad, pkg, sat, ss.map(([t, c, u, ev], k) => st(S[k], t, c, u, ev || '', '')), i)),
   }
@@ -172,6 +173,7 @@ export function buildAiSdlc(f = 1) {
   const skills = k(64)
   return {
     agents: total - skills, skills, processes: k(41), total, status,
+    readyAgents: k(30), readySkills: status.ru - k(30), totalProcesses: 57,
     stages: AI_STAGES.map(([phase, stage, sampleProcess, ru, pilot]) => ({ phase, stage, sampleProcess, ru: k(ru), pilot: k(pilot) })),
   }
 }

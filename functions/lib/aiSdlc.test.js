@@ -44,6 +44,12 @@ describe('summarizeAiSdlc', () => {
     expect(ph).toMatchObject({ Initiation: 'DISCOVERY', Design: 'DEVELOPMENT', Deployment: 'POST DEV', 'Post Development': 'POST DEV' })
     expect(r.stages.find((s) => s.stage === 'Deployment')).toMatchObject({ sampleProcess: null, ru: 0, pilot: 0 })
   })
+  it('counts Ready per type and the catalog size (additive fields)', () => {
+    expect(r.readyAgents).toBe(1) // a3
+    expect(r.readySkills).toBe(1) // a2
+    expect(r.totalProcesses).toBe(7)
+    expect(summarizeAiSdlc([], null)).toMatchObject({ readyAgents: 0, readySkills: 0, totalProcesses: 0 })
+  })
   it('does not mutate inputs', () => {
     const copy = JSON.stringify(agents)
     summarizeAiSdlc(agents, processes)

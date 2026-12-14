@@ -38,9 +38,9 @@
      คู่มือ: 2xs = ป้าย/legend เล็กสุด · xs = caption/label/meta · sm = ข้อความรอง/ปุ่ม/ตาราง
      base = เนื้อหา/input · md = ค่าเน้น/หัวการ์ดเล็ก · lg = หัวการ์ด · xl-2xl = หัว section/dialog
      h1 = หัวหน้า · num = ตัวเลข KPI · display = hero ของ Training (ใช้ครั้งเดียว) */
-  /* compact (user feedback 2026-12-14): เล็กลงหนึ่งขั้น ยกเว้น 2xs/xs (ขั้นต่ำอ่านไทย) และ 2xl (ค่าใน heat cell ต้อง >= 19px ตัวหนา) */
+  /* compact (user feedback 2026-12-14): เล็กลงหนึ่งขั้น ยกเว้น 2xs/xs (ขั้นต่ำอ่านไทย) และ 2xl; heat = % ในช่อง heatmap (15px ตัวหนา, user-approved 2026-12-14 รอบ 2) */
   --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 12.5px; --fs-base: 13px; --fs-md: 14px; --fs-lg: 15px;
-  --fs-xl: 16px; --fs-2xl: 20px;
+  --fs-xl: 16px; --fs-2xl: 20px; --fs-heat: 15px;
   --fs-h1: clamp(20px, 2vw, 24px);
   --fs-num: clamp(22px, 2.2vw, 28px);
   --fs-display: clamp(24px, 2.4vw, 28px);

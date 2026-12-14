@@ -480,7 +480,13 @@
         "value": "20px",
         "system": null,
         "reason": "user feedback 2026-12-14: reduce vertical space",
-        "note": "unchanged: heat-cell values need >= 19px bold (large-text contrast 3:1)"
+        "note": "unchanged value (no longer used for heat-cell values)"
+      },
+      "--fs-heat": {
+        "value": "15px",
+        "system": null,
+        "reason": "user feedback 2026-12-14 (round 2): heatmap rows too tall and percentages too big",
+        "note": "heat-cell % numeral, bold; fraction uses --fs-xs. Not large text, so every bin uses an ink that passes 4.5:1 (--tx on --h0/--h3; heat colours unchanged)"
       },
       "--fs-xs": {
         "value": "12px",

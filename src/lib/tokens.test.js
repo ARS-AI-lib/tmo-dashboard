@@ -172,14 +172,16 @@ describe('design tokens + css hygiene', () => {
     expect(ratio(hexOf(fg), hexOf(bg))).toBeGreaterThanOrEqual(4.5)
   })
 
-  // คู่ที่ System กำหนดแต่ไม่ถึง 4.5: ใช้ได้กับ large text เท่านั้น (>= 18.66px ตัวหนา หรือ >= 24px = ต้องถึง 3:1)
-  // .tmo-cell ใช้ --fs-2xl (20px) + --fw-bold สำหรับค่าในช่อง heatmap
-  const LARGE_PAIRS = [['hf0', 'h0'], ['hf3', 'h3']]
-  it.each(LARGE_PAIRS)('large-text contrast --%s on --%s is at least 3:1 (heat cell value, 20px bold)', (fg, bg) => {
-    expect(ratio(hexOf(fg), hexOf(bg))).toBeGreaterThanOrEqual(3)
+  // ค่าในช่อง heatmap = 15px ตัวหนา (ไม่ใช่ large text) จึงต้อง 4.5:1 ทุก bin โดยสีพื้น --h* ไม่เปลี่ยน:
+  // --hf0 (#7B8AA0 บน --h0) และ --hf3 (ขาว บน --h3) ไม่ผ่าน 4.5 จึงใช้ --tx แทนใน bin 0 และ 3 (คู่ ['tx','h0'], ['tx','h3'] อยู่ใน PAIRS ข้างบน)
+  it('heat cell values are 15px bold with AA ink on every bin (b0/b3 use --tx, not --hf0/--hf3)', () => {
     const css = read('pages.css')
-    expect(css).toMatch(/\.tmo-cell\s*\{[^}]*font-size:\s*var\(--fs-2xl\)/)
-    expect(Number(read(TOKENS).match(/--fs-2xl:\s*(\d+)px/)[1])).toBeGreaterThanOrEqual(19)
+    expect(css).toMatch(/\.tmo-cell\s*\{[^}]*font-size:\s*var\(--fs-heat\)/)
+    expect(css).toMatch(/\.tmo-cell\.b0\s*\{[^}]*color:\s*var\(--tx\)/)
+    expect(css).toMatch(/\.tmo-cell\.b3\s*\{[^}]*color:\s*var\(--tx\)/)
+    expect(ratio(hexOf('hf0'), hexOf('h0'))).toBeLessThan(4.5) // documents why --hf0 is not used
+    expect(ratio(hexOf('hf3'), hexOf('h3'))).toBeLessThan(4.5)
+    expect(Number(read(TOKENS).match(/--fs-heat:\s*(\d+)px/)[1])).toBeLessThanOrEqual(16)
   })
 
   // ค่า System ที่ห้ามใช้เป็นข้อความเลย เพราะต่ำกว่า 3:1 แม้เป็น large text (--mu บนพื้นขาว 3.16, --hna-fg ถูกตัดออก)
@@ -191,7 +193,7 @@ describe('design tokens + css hygiene', () => {
   it('every rule that sets both background and color as tokens meets AA', () => {
     const tok = {}
     for (const m of read(TOKENS).matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) tok[m[1]] = m[2]
-    const LARGE_OK = new Set(['.tmo-cell.b0', '.tmo-cell.b3', '.tmo-wchip-rel']) // wchip-rel = ไอคอนล้วน (non-text 3:1)
+    const LARGE_OK = new Set(['.tmo-wchip-rel']) // wchip-rel = ไอคอนล้วน (non-text 3:1)
     const bad = []
     for (const f of CLASS_FILES) {
       const bare = read(f + '.css').replace(/\/\*[\s\S]*?\*\//g, '')

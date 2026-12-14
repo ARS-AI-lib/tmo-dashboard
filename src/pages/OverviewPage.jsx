@@ -86,8 +86,6 @@ export default function OverviewPage() {
         <section className="tmo-panel tmo-sec tmo-stg" aria-labelledby="tmo-stg-h">
           <div className="tmo-stg-hd">
             <h3 id="tmo-stg-h">ความคืบหน้าตาม SDLC stage</h3>
-            <div className="tmo-stg-sub">แถบแสดงสัดส่วน Ready : Pilot ของแต่ละ stage · ตัวเลขด้านขวาคือจำนวนจริง</div>
-            <div className="tmo-stg-sub2">process ตัวอย่างที่ Ready + Pilot สูงสุด</div>
           </div>
           {sdlc.groups.length === 0 ? <p className="tmo-meta2">ยังไม่มีข้อมูล stage</p> : (
             <>

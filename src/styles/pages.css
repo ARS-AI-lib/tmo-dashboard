@@ -1,6 +1,6 @@
 /* Dashboard pages. Class prefix .tmo-; tokens come from tokens.css / base.css. */
 /* ทุกหน้ารายงาน: คอลัมน์เดียว ระยะห่างระหว่างบล็อกบนสุดทุกใบ = --gap-sec (ไม่ใช้ margin เฉพาะจุด) */
-.tmo-pg { max-width: 1160px; margin: 0 auto; padding: 4px 0 24px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: var(--gap-sec); }
+.tmo-pg { margin: 0 auto; padding: 4px 0 24px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: var(--gap-sec); }
 .tmo-pg > * { min-width: 0; }
 .tmo-pg > .tmo-foot, .tmo-ov > .tmo-foot { margin-top: 0; }
 .tmo-pghead { display: block; }

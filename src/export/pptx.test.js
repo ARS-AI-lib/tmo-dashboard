@@ -336,7 +336,7 @@ describe('overview card order, column widths and counter-card secondary text', (
     const xs = labels.map((l) => geo(sp(x).find((b) => b.includes(`<a:t>${l}</a:t>`))).x)
     expect([...xs].sort((a, b) => a - b)).toEqual(xs)
   })
-  it('the Portal downloads column is 20% narrower than the old 48.8% share and the left column took the width', async () => {
+  it('the Portal downloads column is 20% then 5% narrower than the old 48.8% share and the left column took the width', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['overview'] })
     const head = geo(sp(x).find((b) => b.includes('<a:t>Portal downloads</a:t>')))
     const left = geo(sp(x).find((b) => b.includes('<a:t>สถานะรวม</a:t>')))
@@ -344,7 +344,7 @@ describe('overview card order, column widths and counter-card secondary text', (
     const gapIn = 13.33 * 0.034
     const oldRw = (CWD - gapIn) / 2.05
     const rightW = left.x + (CWD) - head.x // right column spans from its x to the right margin
-    expect(rightW).toBeCloseTo(oldRw * 0.8, 1)
+    expect(rightW).toBeCloseTo(oldRw * 0.8 * 0.95, 1)
   })
   it('secondary text in a counter card is right-aligned to the card padding and bottom-aligned with the value row; "/ 4" style continuations stay attached', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
@@ -385,11 +385,11 @@ describe('overview', () => {
     expect(t).toContain('อันดับ 1 · ')
     expect(t).toEqual(expect.arrayContaining(['Ready to Use', 'Pilot', 'In Progress', 'To Do', 'SDLC Stage', 'Initiation', 'Discovery']))
   })
-  it('says how many areas are left out', async () => {
+  it('does not print an "and N more areas" line (removed on purpose)', async () => {
     const view = sampleView()
     view.downloads.items.push(...['A1', 'A2', 'A3'].map((area) => ({ name: `x${area}`, count: 1, area })))
     const [x] = await deck({ view, slides: ['overview'] })
-    expect(texts(x).some((s) => /^และอีก \d+ Area$/.test(s))).toBe(true)
+    expect(texts(x).some((s) => /^และอีก \d+ Area$/.test(s))).toBe(false)
   })
   it('no downloads: a plain empty note instead of a broken list', async () => {
     const view = sampleView()

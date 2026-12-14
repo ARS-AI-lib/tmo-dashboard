@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DOT_BLOCK, DOT_D, LEG_LINE, SEG_GAP, drawSegmentBar, layoutSegmentBar, legendItemWidth, segmentBlockHeight } from './segmentBar.js'
+import { LEG_OVERHANG, DOT_BLOCK, DOT_D, LEG_LINE, SEG_GAP, drawSegmentBar, layoutSegmentBar, legendItemWidth, segmentBlockHeight } from './segmentBar.js'
 import { segmentStarts } from '../lib/legendLayout.js'
 
 const seg = (key, value, label = key) => ({ key, label, value, color: '112233' })
@@ -16,14 +16,17 @@ describe('layoutSegmentBar (placeLegendRows: dot at the segment start, never mov
     expect(lay.aboveLines).toBe(0)
     expect(lay.belowLines).toBe(1)
   })
-  it('real overview numbers 177/84/84/36: first three below on one row; the To Do item flips, and goes above only because flipping collides', () => {
-    for (const w of [5.7, 5.99, 6.2]) {
+  it('real overview numbers 177/84/84/36: all four on ONE row at bar widths 5.7 to 6.4, text right of the dot, none flipped, none above', () => {
+    for (const w of [5.7, 5.99, 6.2, 6.4]) {
       const lay = real(w)
       expect(lay.items.map((i) => i.pct.toFixed(1))).toEqual(['46.5', '22.0', '22.0', '9.4'])
-      expect(lay.items.slice(0, 3).every((i) => i.row === 'below' && !i.flip)).toBe(true)
-      expect(['below', 'above']).toContain(lay.items[3].row)
+      expect(lay.items.every((i) => i.row === 'below' && !i.flip)).toBe(true)
+      expect(lay.aboveLines).toBe(0)
+      expect(lay.belowLines).toBe(1)
       const starts = segmentStarts(lay.items.map((i) => i.pct), w, SEG_GAP)
       lay.items.forEach((it, i) => expect(it.start).toBeCloseTo(starts[i], 6))
+      // an item may pass the bar end, but only into the gutter (LEG_OVERHANG)
+      for (const it of lay.items) expect(it.left + it.w).toBeLessThanOrEqual(w + LEG_OVERHANG + 1e-9)
     }
   })
   it('a flipped item keeps its dot at the segment start and its text left of it, inside the bar', () => {

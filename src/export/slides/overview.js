@@ -33,7 +33,7 @@ export function overviewSlide(pptx, ctx) {
 
   const top = stats.bottom + 0.26
   const gap = cq(3.4)
-  const rw = ((CW - gap) / 2.05) * 1.0 * 0.8 // Portal downloads column: 20% narrower than before
+  const rw = ((CW - gap) / 2.05) * 0.8 * 0.95 // Portal downloads column: 20% narrower, then another 5%
   const lw = CW - gap - rw
   const rx = MX + lw + gap
 
@@ -43,13 +43,13 @@ export function overviewSlide(pptx, ctx) {
     x: MX, y: top + 0.4, w: lw, h: 0.17,
     segments: vm.statusBar.map((st, i) => ({ key: st.key, label: st.label, value: st.count, color: STATUS_COLOR[st.key], delta: diff(st.count, pv?.statusBar[i].count) })),
   })
-  y += 0.14
+  y += 0.36
   sectionHead(s, { x: MX, y, w: lw, title: 'SDLC Stage', small: 'Ready · Pilot' })
-  y += 0.42
+  y += 0.5
   const stages = orderStages(vm.phases.flatMap((ph) => ph.items))
   if (!stages.length) addText(s, 'ยังไม่มีข้อมูล stage', { x: MX, y, w: 4, h: 0.3, fontSize: 9.5, color: C.tx2 })
   else {
-    const rowH = Math.min(0.4, (6.88 - y) / stages.length)
+    const rowH = Math.min(0.5, (6.82 - y) / stages.length)
     const labW = 2.3
     const numW = 0.9
     const barX = MX + labW + 0.12
@@ -85,8 +85,8 @@ export function overviewSlide(pptx, ctx) {
   }
   addText(s, compact([run(fmt(dl.total), { fontSize: 24, bold: true, color: C.accent }), run('  ครั้ง', { fontSize: 11, color: C.tx2 }), pdl ? deltaRun(diff(dl.total, pdl.total), { fontSize: 9.5 }) : null]), { x: rx + rw * 0.4, y: top, w: rw * 0.6, h: 0.55, valign: 'middle', align: 'right' })
   let ay = top + 0.62
-  const room = 6.65 - ay - (dl.otherAreasCount ? 0.3 : 0)
-  const pitch = Math.min(0.64, room / dl.areas.length)
+  const room = 6.82 - ay
+  const pitch = Math.min(0.8, room / dl.areas.length)
   const cntW = 1.7
   dl.areas.forEach((a) => {
     hline(s, pptx, rx, ay, rw)
@@ -102,6 +102,5 @@ export function overviewSlide(pptx, ctx) {
     addText(s, cnt, { x: rx + rw - cw, y: ay + 0.37, w: cw, h: 0.26, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
     ay += pitch
   })
-  if (dl.otherAreasCount) addText(s, `และอีก ${dl.otherAreasCount} Area`, { x: rx, y: ay + 0.02, w: rw, h: 0.26, fontSize: 9.5, color: C.tx2 })
   return s
 }

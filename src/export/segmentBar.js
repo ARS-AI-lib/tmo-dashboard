@@ -8,6 +8,7 @@ export const SEG_GAP = 0.02 // gap between segments (inches)
 export const DOT_D = 0.08 // legend dot diameter
 export const DOT_BLOCK = 0.16 // dot + gap = indent of the text
 export const LEG_PAD = 0.16 // minimum space between two items on a row
+export const LEG_OVERHANG = 0.3 // an item may run this far past the bar end (into the gutter next to the bar) before it moves above / flips
 export const LEG_LINE = 0.42 // height of one legend row (label line + value line)
 const LABEL_PT = 8
 const VALUE_PT = 9
@@ -40,7 +41,7 @@ export function layoutSegmentBar(segments, width, { gap = SEG_GAP } = {}) {
   const { shown, zero } = splitSegments(segments)
   const starts = segmentStarts(shown.map((s) => s.pct), width, gap)
   const widths = shown.map((s) => legendItemWidth(s, { withDelta: true }))
-  const place = placeLegendRows(starts, width, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
+  const place = placeLegendRows(starts, width, widths, { dot: DOT_BLOCK, pad: LEG_PAD, overhang: LEG_OVERHANG })
   const items = shown.map((s, i) => {
     const segW = (shown[i + 1] ? starts[i + 1] - gap : width) - starts[i]
     const p = place[i]

@@ -1,11 +1,11 @@
 # TMO Performance Dashboard · สถานะล่าสุด
 
-อัปเดต: 2026-12-07 · Repo: https://github.com/ARS-AI-lib/tmo-dashboard · Production: https://wolfy-tmo.web.app
+อัปเดต: 2026-12-14 · Repo: https://github.com/ARS-AI-lib/tmo-dashboard · Production: https://wolfy-tmo.web.app
 
 ## 1. สรุป
 - ระบบ **deploy ขึ้น production แล้ว** (Hosting, Firestore rules, Functions, Storage rules) แอดมินคนแรกคือ `tinnapat.p@arise.tech`
-- งานพัฒนา Task 1–10 ตามแผนเดิมเสร็จและผ่านรีวิวครบ · ตามด้วย **Redesign v2** (ดีไซน์ใหม่ทั้งเว็บ) และหลายรอบของการปรับ data-viz/responsive/Excel ตามฟีดแบ็กผู้ใช้ — ทั้งหมด deploy ขึ้น production แล้ว
-- มีข้อมูลตัวอย่าง (`sample:true`) อยู่บน production ให้ทดลองดูทุกหน้า ลบออกได้ด้วย `node scripts/seed-sample-data.js --clear --yes`
+- งานพัฒนา Task 1–10 ตามแผนเดิมเสร็จและผ่านรีวิวครบ · ตามด้วย **Redesign v2** (ดีไซน์ใหม่ทั้งเว็บ) และหลายรอบของการปรับ data-viz/responsive/Excel/compact-density ตามฟีดแบ็กผู้ใช้ — **ทั้งหมด deploy ขึ้น production แล้ว**
+- ข้อมูลตัวอย่างบน production: **ล้างเฉพาะรายการที่ไม่มีใครแก้ (4 รายการ: AI for Business program, 3 Wolfy features) แล้ว** ด้วย item-level cleanup (2026-12-14) · flag `sample` ถูกเอาออก เพื่อไม่ให้ `--clear` ในอนาคตลบงานของทีมโดยไม่ตั้งใจ
 
 ## 2. โครงสร้างบน GCP (project `wolfy-481609` ใช้ร่วมกับแอปอื่น)
 | ส่วน | ค่า | สถานะ |
@@ -37,14 +37,19 @@
 - **แยก Template ต่อหน้า:** ทุกหน้าจัดการข้อมูล (Pilot Teams, Training, ตารางเรียน, Wolfy, Certificate, Downloads) มีปุ่ม **Download Template** (เฉพาะ sheet ของหน้านั้น) + **Import Excel** (scoped เฉพาะหน้านั้น sheet อื่นถูกข้าม) หน้า Import รวมเดิมยังอยู่ (`#/manage/import`) ใช้ไฟล์แบบไหนก็ได้ และบอกชัดว่า "จะอัปเดต/ไม่แตะ" ส่วนไหน
 - **กันข้อมูลใหม่ถูกทับ:** template ที่ดาวน์โหลดมีตราเวลา+ผู้แก้ล่าสุดของแต่ละ section ฝังไว้ (ใน sheet README) ถ้า import แล้วพบว่าเว็บถูกแก้หลังดาวน์โหลด จะเตือนและ**ไม่ติ๊กให้อัตโนมัติ** ไฟล์ที่ไม่ได้มาจากระบบ (ไม่มีตราเวลา) ทำงานแบบเดิม
 
-## 5.1 Compact feedback (2026-12-14, ยังไม่ deploy)
-- ทั้งเว็บกระชับขึ้น (density compact ที่ผู้ใช้อนุมัติ บันทึกใน `system-spec.json` → `overrides`): การ์ด padding 18, ปุ่ม/ช่องกรอก 38px, ระยะระหว่าง section 16, ตัวอักษรเล็กลงหนึ่งขั้น
-- AI-SDLC: แถวสถิติแบบเตี้ย, AI Agents/Skills มีบรรทัด Ready to Use, ช่อง 3 = SDLC coverage (x / ทั้งหมด · %), ช่อง 4 = กำลังพัฒนา + To Do (ต้อง redeploy `functions:tmo` เพื่อให้ได้ `readyAgents/readySkills/totalProcesses`; snapshot เก่าไม่มีฟิลด์นี้จะไม่แสดง)
-- Pilot: หัวหน้า "ผลการ Pilot by AI Package" + บรรทัด Agents/Skills ที่ใช้ Pilot (ค่าร่วม `pilotAgents/pilotSkills`, sheet `Pilot_Common`) · ตัวชี้วัด "Adoption package" · ฟอร์มมีการ์ด "ตั้งค่าร่วมทุกทีม"
-- Training: KPI "ผู้เรียนเป้าหมาย" + ความคืบหน้าเรียนแล้ว · ตารางเรียนเน้นเดือนปัจจุบัน (Asia/Bangkok)
-- Certificate: ข้อความรูปแบบ/ขนาดไฟล์ใต้ปุ่มอัปโหลดทุกจุด, error ของการอัปโหลด/โหลดรูปแสดงใต้รูปพร้อมรหัส Firebase, โลโก้ประเภทแสดงในสรุปด้วย
+## 5.1 Compact feedback batch (deploy แล้ว 2026-12-14)
+- **Density compact บันทึกไป `system-spec.json` → `overrides`** โดยตั้งค่า `--h-ctl: 38` (ปุ่ม/ช่องกรอก), `--pad-card: 18` (การ์ด), `--pad-row: 9` (แถวภายในการ์ด), `--gap: 12` (ระยะระหว่าง item), `--gap-sec: 16` (ระยะ section) และ type scale ลดหนึ่งขั้น · `src/lib/designConformance.test.js` บังคับให้ `tokens.css` ตรงกับ spec + overrides
+- **AI-SDLC row:** สัติ KPI compact, Agents/Skills/Coverage ชัด row แสดง Ready + Total (ต้อง redeploy `functions:tmo` เพื่อให้ได้ `readyAgents/readySkills/totalProcesses`)
+- **Pilot page:** หัวหน้า "ผลการ Pilot by AI Package" + บรรทัด Agents/Skills ใช้ Pilot (ค่าร่วมทีม) · ตัวชี้วัด "Adoption package" · ฟอร์มมีการ์ด "ตั้งค่าร่วมทุกทีม"
+- **Training page:** บรรทัด "ผู้เรียนเป้าหมาย" (Target Learners) + ความคืบหน้า · ตารางเรียนเน้นเดือนปัจจุบัน (Asia/Bangkok) max 3 column
+- **Certificate page:** ข้อความรูปแบบ/ขนาดไฟล์ใต้ปุ่มอัปโหลด, error แสดงใต้รูป, โลโก้ประเภทแสดงในสรุป
+- **Satisfaction numbers:** ใช้ `satTone()` helper ทั่ว dashboard (ดีมาก `--st-ready` / ดี `--accent` / ควรปรับ `--watch-fg` / ไม่มี `--tx2`)
 
-## 6. ยังไม่ได้ verify / ข้อจำกัดที่รู้
+## 6. Infrastructure & data fixes (2026-12-14)
+- **Storage bucket linked to Firebase:** เปิด `firebasestorage.googleapis.com` API + รัน `addFirebase` ให้กับ bucket `wolfy-tmo-assets` (แก้ 412 Precondition Failed → ให้ upload PPTX export ทำได้)
+- **Sample data cleanup:** ลบ 4 รายการตัวอย่างที่ไม่มีใครแก้ (item-level cleanup): `training/sample-prog-ai4b` (AI for Business), `wolfy/sample-f{1,3,4}` (Epic & User Story, AI Chat Assistant, Confluence & JIRA Integration) · เก็บไว้ 41 รายการ (pilot ทั้ง 5 ทีม + training 5 program ที่มีคนแก้ + wolfy 7 feature ที่มีคนแก้ + certificates 2 type + 4 holder) · ลบ flag `sample` จากทั้ง 4 section เพื่อป้องกันการลบอีก batch ครั้งหน้า
+
+## 7. ยังไม่ได้ verify / ข้อจำกัดที่รู้
 - ปุ่ม Download Template / Import Excel บนฟอร์มแต่ละหน้า, หน้าต่าง import แบบ scoped และคำเตือนข้อมูลเก่า **ยังไม่ได้เปิดดูบน browser จริง** (รอบล่าสุดไม่มี dev server รัน) ตรวจจากเทสอย่างเดียว — ทดลองก่อนใช้งานจริง
 - ตราเวลาเก็บเป็นแถวใน sheet README เท่านั้น ถ้ามีคนลบแถวนั้นในไฟล์ จะ import แบบไม่มีคำเตือนข้อมูลเก่า (เหมือนไฟล์เก่า)
 - **PPTX export ยังเป็นดีไซน์เดิม** (ก่อน v2) — ตามที่ผู้ใช้สั่งเลื่อนไว้ ไม่มีคอลัมน์ Area ใน Downloads, ไม่มีสีสถานะแบบ v2
@@ -54,7 +59,7 @@
 - มี dev server/emulator ค้างจากหลาย session ก่อนหน้า (พอร์ต 5173/5190-5198) ปิดด้วย `lsof -nP -iTCP:<port> -sTCP:LISTEN` แล้ว `kill <PID>`
 - รายงานละเอียดของแต่ละรอบงาน (การตัดสินใจ, สิ่งที่ยังไม่ verify, ตัวเลข contrast ฯลฯ) อยู่ใน `.superpowers/sdd/*.md` (git-ignored, อยู่ในเครื่องนี้เท่านั้น): `redesign-v2-fix-report.md`, `sample-and-downloads-report.md`, `dataviz-polish-report.md`, `legend-sdlc-downloads-report.md`, `responsive-type-manage-report.md`, `layout-sdlc-ratio-report.md`, `design-conformance-report.md`, `excel-template-v2-report.md`, `per-section-template-report.md`
 
-## 7. ไฟล์อ้างอิงดีไซน์
+## 8. ไฟล์อ้างอิงดีไซน์
 - Canvas v1 (แนวทางแรก เลิกใช้แล้ว): `docs/design/canvas-v1/`
 - **Canvas v2 (ใช้งานจริง):** `docs/design/canvas-v2/*.dc.html` + `_preview/*.html` — `System.dc.html` = ของจริงที่ต้องตรงเป๊ะ (ยกเว้นขนาดตัวอักษร), `Main/Pilot/Training/Certificate/Manage.dc.html` = หน้าอ้างอิง, `Pptx.dc.html` = ยังไม่ implement
 - แผนเดิม: `docs/superpowers/plans/2026-12-02-tmo-dashboard.md` · แผน redesign v2: `docs/superpowers/plans/2026-12-04-tmo-redesign-v2.md`

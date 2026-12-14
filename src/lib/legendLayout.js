@@ -46,3 +46,26 @@ export function placeLegend(starts, width, widths, { dot = 14, pad = 12 } = {}) 
     return { x: s, line: starts.length, flip: false }
   })
 }
+
+// placeLegendRows: THE legend standard (web and PPTX). Every dot sits at its segment start x, never moved.
+// Candidate order per item: below the bar (text right of the dot), below flipped (text left of the dot, when it would pass
+// the bar end), above the bar (same two), then the extra rows 'below2' / 'above2' only when those are all taken.
+// Returns [{ x, row: 'below'|'above'|'below2'|'above2', flip }].
+export function placeLegendRows(starts, width, widths, { dot = 14, pad = 12 } = {}) {
+  const ROWS = ['below', 'above', 'below2', 'above2']
+  const used = Object.fromEntries(ROWS.map((r) => [r, []]))
+  const free = (row, a, b) => !used[row].some(([c, d]) => a < d + pad && b > c - pad)
+  return starts.map((s, i) => {
+    const L = Array.isArray(widths) ? widths[i] : widths
+    const cands = []
+    if (s + L <= width) cands.push([s, s + L, false])
+    if (s + dot - L >= 0) cands.push([s + dot - L, s + dot, true])
+    if (!cands.length) cands.push([s, s + L, false])
+    for (const row of ROWS) {
+      const c = cands.find(([a, b]) => free(row, a, b))
+      if (c) { used[row].push([c[0], c[1]]); return { x: s, row, flip: c[2] } }
+    }
+    used.below2.push([s, s + L])
+    return { x: s, row: 'below2', flip: false }
+  })
+}

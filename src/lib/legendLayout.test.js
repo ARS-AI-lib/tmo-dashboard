@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { segmentStarts, placeLegend, splitSegments } from './legendLayout.js'
+import { segmentStarts, placeLegendRows, splitSegments } from './legendLayout.js'
 
 describe('segmentStarts', () => {
   it('maps percentages to pixel starts with a fixed gap between segments', () => {
@@ -15,38 +15,48 @@ describe('segmentStarts', () => {
   })
 })
 
-describe('placeLegend (dot pinned at segment start)', () => {
+describe('placeLegendRows (the one legend standard: dot at the segment start, else above the bar)', () => {
   const DOT = 14
-  it('puts every dot at its segment start when labels fit to the right', () => {
-    const out = placeLegend([0, 300, 600], 900, [120, 120, 120], { dot: DOT, pad: 12 })
+  const box = (o, w) => (o.flip ? [o.x + DOT - w, o.x + DOT] : [o.x, o.x + w])
+  it('puts every dot at its segment start, text to the right, below the bar, when everything fits', () => {
+    const out = placeLegendRows([0, 300, 600], 900, [120, 120, 120], { dot: DOT, pad: 12 })
     expect(out.map((o) => o.x)).toEqual([0, 300, 600])
-    expect(out.every((o) => o.line === 0 && !o.flip)).toBe(true)
+    expect(out.every((o) => o.row === 'below' && !o.flip)).toBe(true)
   })
-  it('last narrow segment keeps its dot at the start; text extends leftward', () => {
-    const out = placeLegend([0, 400, 840], 900, [120, 120, 120], { dot: DOT, pad: 12 })
-    expect(out[2]).toEqual({ x: 840, line: 0, flip: true })
+  it('an item that would pass the bar end flips (text to the LEFT of its dot) on the same row when that is free', () => {
+    const out = placeLegendRows([0, 400, 840], 900, [120, 120, 120], { dot: DOT, pad: 12 })
+    expect(out[2]).toEqual({ x: 840, row: 'below', flip: true })
   })
-  it('a label that cannot sit on line 0 goes to a second line, still starting at its segment start', () => {
-    const out = placeLegend([0, 60, 840], 900, [120, 120, 120], { dot: DOT, pad: 12 })
-    expect(out[0]).toEqual({ x: 0, line: 0, flip: false })
-    expect(out[1]).toEqual({ x: 60, line: 1, flip: false })
-    expect(out[2].x).toBe(840)
+  it('an item that has no room below (overhang and flipping collides) moves ABOVE the bar, dot still at its start', () => {
+    // item 1 sits below at 420..760; item 2 at 860 overhangs and its flipped box (754..874) collides with it -> above
+    const out = placeLegendRows([0, 420, 860], 900, [120, 340, 120], { dot: DOT, pad: 12 })
+    expect(out[2].row).toBe('above')
+    expect(out[2].x).toBe(860)
+  })
+  it('an item colliding with the previous one goes above instead of to a second line below', () => {
+    const out = placeLegendRows([0, 60, 840], 900, [120, 120, 120], { dot: DOT, pad: 12 })
+    expect(out[0]).toEqual({ x: 0, row: 'below', flip: false })
+    expect(out[1].row).toBe('above')
+    expect(out[1].x).toBe(60)
+    expect(out.some((o) => o.row === 'below2')).toBe(false)
   })
   it('never moves a dot away from its segment start, whatever the crowding', () => {
     const starts = [0, 10, 20, 30, 880]
-    const out = placeLegend(starts, 900, [120, 120, 120, 120, 120], { dot: DOT, pad: 12 })
+    const out = placeLegendRows(starts, 900, [120, 120, 120, 120, 120], { dot: DOT, pad: 12 })
     expect(out.map((o) => o.x)).toEqual(starts)
-    expect(new Set(out.map((o) => o.line)).size).toBeGreaterThan(1)
   })
-  it('labels on the same line never overlap', () => {
-    const w = [120, 120, 120, 120]
-    const out = placeLegend([0, 100, 250, 700], 900, w, { dot: DOT, pad: 12 })
-    const box = (o, i) => (o.flip ? [o.x + DOT - w[i], o.x + DOT] : [o.x, o.x + w[i]])
+  it('items on the same row never overlap', () => {
+    const w = [120, 120, 120, 120, 120, 120]
+    const out = placeLegendRows([0, 40, 100, 250, 700, 860], 900, w, { dot: DOT, pad: 12 })
     out.forEach((a, i) => out.forEach((b, j) => {
-      if (i >= j || a.line !== b.line) return
-      const [a0, a1] = box(a, i); const [b0, b1] = box(b, j)
+      if (i >= j || a.row !== b.row) return
+      const [a0, a1] = box(a, w[i]); const [b0, b1] = box(b, w[j])
       expect(a1 <= b0 || b1 <= a0).toBe(true)
     }))
+  })
+  it('only the rows below and above are used first; extra rows appear only when both are full', () => {
+    const out = placeLegendRows([0, 20, 40], 900, [120, 120, 120], { dot: DOT, pad: 12 })
+    expect(out.map((o) => o.row)).toEqual(['below', 'above', 'below2'])
   })
 })
 

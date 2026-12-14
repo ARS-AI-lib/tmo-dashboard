@@ -1,5 +1,5 @@
 import { useReport } from '../report/ReportContext.jsx'
-import { pilotVM } from '../lib/viewModels.js'
+import { pilotVM, pilotCommon } from '../lib/viewModels.js'
 import Delta from '../components/Delta.jsx'
 import Heatmap, { HeatLegend } from '../components/Heatmap.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -9,7 +9,6 @@ import '../styles/pages.css'
 
 const short = (v) => (v ? v.replace(/ uses$/, '') : '—')
 const LV = (v) => (v === 'Team uses' ? 'team' : 'ind')
-const initial = (name) => (name ? name.trim().charAt(0) : '?')
 
 // ไอคอน stroke path อย่างเดียว (ตามสไตล์ nav) สำหรับ 3 insight cards
 const SUM_ICON = {
@@ -58,14 +57,19 @@ export default function PilotPage() {
   const cmpLabel = cmpSnap?.label ?? null
   const vm = pilotVM(view.pilot, prev?.pilot ?? null)
   const { teams } = vm
+  const common = pilotCommon(view.pilot)
   const gridStyle = { gridTemplateColumns: `var(--tmo-lab-w, 200px) repeat(${teams.length}, minmax(124px, 1fr))` }
 
   return (
     <div className="tmo-pg">
       <header className="tmo-pghead">
         <div className="tmo-eyebrow tmo-eyebrow-en">AI Adoption Coaching · By Team</div>
-        <h1 className="tmo-h1">ผลการ Pilot ด้วย AI Library</h1>
+        <h1 className="tmo-h1">ผลการ Pilot by AI Package</h1>
         <div className="tmo-rule" />
+        <p className="tmo-pl-common">
+          Agents <b>{common.agents ?? '—'}</b><span className="tmo-np-sep"> · </span>Skills <b>{common.skills ?? '—'}</b> ที่ถูกนำไปใช้ Pilot
+          {common.asOf && <><span className="tmo-np-sep"> · </span>ข้อมูล ณ {common.asOf}</>}
+        </p>
         <p className="tmo-lede">{title}{cmpLabel ? ` เทียบกับ ${cmpLabel}` : ''} · {teams.length} ทีม</p>
       </header>
       <Summary s={vm.summary} />
@@ -75,10 +79,9 @@ export default function PilotPage() {
           <div className="tmo-team-grid" role="table" aria-label="ตัวชี้วัดการ Pilot รายทีม" style={{ minWidth: 200 + teams.length * 124 }}>
             <div className="tmo-tg-row tmo-tg-head" role="row" style={gridStyle}>
               <div className="tmo-tg-lab" role="columnheader">ตัวชี้วัด</div>
-              {teams.map((t, i) => (
+              {teams.map((t) => (
                 <div className="tmo-tg-team" role="columnheader" key={t.id}>
-                  <span className="tmo-avatar" style={{ background: `var(--avatar-${i % 5})` }} aria-hidden="true">{initial(t.name)}</span>
-                  <span className="tmo-tg-name">{t.name}</span>
+                  <span className="tmo-tg-name" title={t.name}>{t.name}</span>
                   {t.isNew && <span className="tmo-chip-new">ใหม่</span>}
                 </div>
               ))}
@@ -116,7 +119,7 @@ export default function PilotPage() {
             </div>
 
             <div className="tmo-tg-row" role="row" style={gridStyle}>
-              <div className="tmo-tg-lab" role="rowheader">AI Package adoption</div>
+              <div className="tmo-tg-lab" role="rowheader">Adoption package</div>
               {teams.map((t) => (
                 <div className="tmo-tg-cell" role="cell" key={t.id}>
                   {t.packagePct == null ? <span className="tmo-off">ยังไม่มีข้อมูล</span> : (

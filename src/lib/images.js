@@ -1,10 +1,26 @@
-const OK_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-const MAX = 10 * 1024 * 1024
+// ONE place for the upload limits (storage.rules enforces the same: image/(png|jpeg|webp), < 10 MB).
+export const IMAGE_TYPES = [['image/png', 'PNG'], ['image/jpeg', 'JPG'], ['image/webp', 'WebP']]
+export const IMAGE_MAX_MB = 10
+const OK_TYPES = IMAGE_TYPES.map(([t]) => t)
+const MAX = IMAGE_MAX_MB * 1024 * 1024
+const TYPE_NAMES = IMAGE_TYPES.map(([, n]) => n).join(', ')
+export const IMAGE_ACCEPT = OK_TYPES.join(',')
+export const IMAGE_RULE_TEXT = `รองรับ ${TYPE_NAMES} · ไม่เกิน ${IMAGE_MAX_MB} MB`
 
 export function validateImage(file) {
-  if (!file || !OK_TYPES.includes(file.type)) return 'รองรับเฉพาะไฟล์ PNG, JPG, WebP'
-  if (file.size > MAX) return 'ไฟล์ต้องไม่เกิน 10 MB'
+  if (!file || !OK_TYPES.includes(file.type)) return `รองรับเฉพาะไฟล์ ${TYPE_NAMES}`
+  if (file.size > MAX) return `ไฟล์ต้องไม่เกิน ${IMAGE_MAX_MB} MB`
   return null
+}
+
+// Thai message for a failed upload / URL lookup; the Firebase code stays visible so a real cause
+// (rules, bucket, network) can be reported instead of a silent blank image.
+export function uploadErrorText(e) {
+  const code = typeof e?.code === 'string' && e.code.startsWith('storage/') ? e.code : null
+  if (!code) return e?.message || 'อัปโหลดไม่สำเร็จ'
+  if (code === 'storage/unauthorized' || code === 'storage/unauthenticated') return `ไม่มีสิทธิ์อัปโหลด/อ่านรูป (${code})`
+  if (code === 'storage/object-not-found') return `ไม่พบไฟล์รูป (${code})`
+  return `อัปโหลดไม่สำเร็จ (${code})`
 }
 
 // Pure: insert -<id> before the extension of the last path segment (or append if none).

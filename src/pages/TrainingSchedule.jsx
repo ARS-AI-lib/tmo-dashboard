@@ -1,6 +1,7 @@
 import { trainingVM } from '../lib/viewModels8b.js'
 import { thaiShortBE, weekdayText } from '../lib/thaiDate.js'
 import EmptyState from '../components/EmptyState.jsx'
+import { calendarLayout } from '../lib/calLayout.js'
 
 const HEAD = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
 
@@ -11,7 +12,7 @@ function statusClass(batches) {
   return 'tmo-day-mixed'
 }
 
-function Day({ c }) {
+function Day({ c, today }) {
   if (!c) return <div className="day e" />
   const { batches, holiday } = c
   const conflict = batches.some((b) => b.conflict)
@@ -19,28 +20,30 @@ function Day({ c }) {
   if (batches.length) cls += ` ${statusClass(batches)}`
   else if (holiday) cls += holiday.type === 'NoClass' ? ' v' : ' h'
   if (conflict) cls += ' x'
+  if (today) cls += ' tmo-day-today'
   const title = [holiday && `${holiday.type === 'NoClass' ? 'ไม่มีเรียน' : 'วันหยุด'}${holiday.label ? ` ${holiday.label}` : ''}`, ...batches.map((b) => `${b.code} · ${b.seats} คน${b.status !== 'Scheduled' ? ` · ${b.status}` : ''}`)].filter(Boolean).join(' / ')
   return (
-    <div className={cls} title={title || undefined} aria-label={title ? `วันที่ ${c.day} ${title}` : undefined}>
+    <div className={cls} title={title || undefined} aria-label={title || today ? `วันที่ ${c.day}${today ? ' วันนี้' : ''}${title ? ` ${title}` : ''}` : undefined} aria-current={today ? 'date' : undefined}>
       {c.day}
       {batches.length > 0 && <b>{batches[0].code}{batches.length > 1 ? ` +${batches.length - 1}` : ''}</b>}
     </div>
   )
 }
 
-function Cal({ m }) {
+function Cal({ m, todayDay }) {
+  const now = todayDay != null
   return (
-    <div className="cal">
-      <h5>{m.labelBE}<span>{m.count} batch</span></h5>
+    <div className={`cal${now ? ' tmo-cal-cur' : ''}`}>
+      <h5>{m.labelBE}{now && <em className="tmo-cal-now">เดือนนี้</em>}<span>{m.count} batch</span></h5>
       <div className="cg">
         {HEAD.map((x) => <i key={x}>{x}</i>)}
-        {m.cells.map((c, i) => <Day key={i} c={c} />)}
+        {m.cells.map((c, i) => <Day key={i} c={c} today={now && c?.day === todayDay} />)}
       </div>
     </div>
   )
 }
 
-export default function TrainingSchedule({ program, globalHolidays }) {
+export default function TrainingSchedule({ program, globalHolidays, now }) {
   const vm = trainingVM(program, globalHolidays)
   const rule = program.schedule?.rule
   if (!vm.pages.length || !rule) {
@@ -77,7 +80,10 @@ export default function TrainingSchedule({ program, globalHolidays }) {
               {hasConflict && <span><i className="x" />ชนวันหยุด</span>}
             </div>
           </div>
-          <div className="cals">{months.map((m) => <Cal key={m.key} m={m} />)}</div>
+          {(() => {
+            const lay = calendarLayout(months.map((m) => m.key), now)
+            return <div className={`cals tmo-cals-${lay.mode}`}>{months.map((m) => <Cal key={m.key} m={m} todayDay={m.key === lay.currentKey ? lay.todayDay : null} />)}</div>
+          })()}
           {pi === vm.pages.length - 1 && (
             <div className="sfoot">
               <span>เรียนแล้ว <b>{f.done} batch</b></span>

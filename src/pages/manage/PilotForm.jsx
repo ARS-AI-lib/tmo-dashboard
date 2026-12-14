@@ -71,14 +71,39 @@ export default function PilotForm() {
     }
   })
   const totalErr = (v) => (v != null && !(Number.isInteger(v) && v >= 0) ? 'ต้องเป็นจำนวนเต็มไม่ติดลบ' : null)
+  const commonErr = draft ? totalErr(draft.pilotAgents ?? null) || totalErr(draft.pilotSkills ?? null) : null
+  const stageTotalErr = draft ? draft.stages.some((s) => totalErr(sharedTotal(teams, s))) : false
+  const blocked = anyError || !!commonErr || stageTotalErr
   const missing = team ? draft.stages.filter((s) => !team.stages.some((r) => r.stage === s)) : []
 
   return (
-    <FormFrame page="pilot" title="Pilot Teams" form={form} actions={<button type="button" className="tmo-mb" onClick={addTeam}>เพิ่มทีม</button>}>
+    <FormFrame page="pilot" title="Pilot Teams" form={form} lede="ข้อมูลของหน้า ผลการ Pilot by AI Package (เมนู Pilot by Team)" actions={<button type="button" className="tmo-mb" onClick={addTeam}>เพิ่มทีม</button>}>
+      {form.ready && (
+        <div className="tmo-mpanel tmo-common">
+          <div className="tmo-subh"><h3>ตั้งค่าร่วมทุกทีม</h3><span className="tmo-cnt">ใช้กับทุกทีม แก้ที่นี่ครั้งเดียว</span></div>
+          <div className="tmo-msec tmo-msec-tight">
+            <div className="tmo-cgrid">
+              <Field label="Agents ที่ใช้ Pilot" error={totalErr(draft.pilotAgents ?? null)} hint="แสดงใต้หัวหน้า Pilot">{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={draft.pilotAgents ?? null} onChange={(v) => form.update((d) => { d.pilotAgents = v })} />}</Field>
+              <Field label="Skills ที่ใช้ Pilot" error={totalErr(draft.pilotSkills ?? null)} hint="เว้นว่าง = แสดง —">{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={draft.pilotSkills ?? null} onChange={(v) => form.update((d) => { d.pilotSkills = v })} />}</Field>
+            </div>
+          </div>
+          <div className="tmo-msec tmo-msec-tight">
+            <div className="tmo-cnt tmo-cgrid-cap">Total skills ต่อ SDLC stage</div>
+            {teams.length === 0 ? <span className="tmo-cnt">เพิ่มทีมก่อน แล้วค่อยกรอก Total skills</span> : (
+              <div className="tmo-cgrid stages">
+                {draft.stages.map((st) => {
+                  const v = sharedTotal(teams, st)
+                  return <Field key={st} label={st} error={totalErr(v)}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={v} onChange={(x) => setTotal(st, x)} />}</Field>
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       {form.ready && teams.length === 0 && (
         <div className="tmo-mpanel">
           <div className="tmo-msec"><span className="tmo-cnt">ยังไม่มีทีม กด เพิ่มทีม เพื่อเริ่มต้น</span></div>
-          <SaveBar dirty={form.dirty} busy={form.busy} saved={form.saved} error={form.error} meta={form.meta} onSave={() => form.save()} onCancel={form.reset} />
+          <SaveBar dirty={form.dirty} busy={form.busy} canSave={!blocked} saved={form.saved} error={form.error} meta={form.meta} onSave={() => form.save()} onCancel={form.reset} />
         </div>
       )}
       {team && (
@@ -106,9 +131,9 @@ export default function PilotForm() {
                     <span>skills</span>
                   </div>
                 </Field>
-                <Field label="AI Package adoption" error={err.pkg}>
+                <Field label="Adoption package" error={err.pkg}>
                   <div className="tmo-pair">
-                    <NumberInput aria-label="AI Package adoption percent" integer={false} invalid={!!err.pkg} value={team.packageAdoptionPct ?? null} onChange={(v) => setTeam((t) => { t.packageAdoptionPct = v })} />
+                    <NumberInput aria-label="Adoption package percent" integer={false} invalid={!!err.pkg} value={team.packageAdoptionPct ?? null} onChange={(v) => setTeam((t) => { t.packageAdoptionPct = v })} />
                     <span>%</span>
                   </div>
                 </Field>
@@ -119,17 +144,6 @@ export default function PilotForm() {
                     <Select aria-label="Satisfaction max" invalid={!!err.max} value={String(team.satisfaction?.max ?? 4)} options={['4', '5']} onChange={(v) => setSat('max', Number(v))} />
                   </div>
                 </Field>
-              </div>
-            </div>
-            <div className="tmo-msec">
-              <div className="tmo-cnt">Total skills ต่อ stage (ใช้ร่วมกันทุกทีม แก้ที่นี่ครั้งเดียว)</div>
-              <div className="tmo-mform">
-                {draft.stages.map((s) => {
-                  const v = sharedTotal(teams, s)
-                  return (
-                    <Field key={s} label={s} error={totalErr(v)}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={v} onChange={(x) => setTotal(s, x)} />}</Field>
-                  )
-                })}
               </div>
             </div>
             <div className="tmo-tscroll">
@@ -172,7 +186,7 @@ export default function PilotForm() {
                 {missing.map((s) => <button key={s} type="button" className="tmo-mb sm" onClick={() => setTeam((t) => { t.stages.push(newStage(s)) })}>{s}</button>)}
               </div>
             )}
-            <SaveBar dirty={form.dirty} busy={form.busy} canSave={!anyError} saved={form.saved} error={form.error} meta={form.meta} onSave={() => form.save()} onCancel={form.reset}>
+            <SaveBar dirty={form.dirty} busy={form.busy} canSave={!blocked} saved={form.saved} error={form.error} meta={form.meta} onSave={() => form.save()} onCancel={form.reset}>
               <button type="button" className="tmo-mb danger" onClick={remove}>ลบทีม</button>
             </SaveBar>
           </div>

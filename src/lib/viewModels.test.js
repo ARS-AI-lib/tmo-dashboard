@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { overviewVM, pilotVM } from './viewModels.js'
+import { overviewVM, pilotVM, pilotCommon } from './viewModels.js'
 import { SAMPLE } from '../import/template.js'
 
 const ai = {
@@ -15,12 +15,20 @@ const ai = {
 describe('overviewVM', () => {
   it('computes kpis and status percentages', () => {
     const vm = overviewVM(ai, null)
-    expect(vm.kpis).toEqual({ agents: 79, skills: 278, processes: 58, pilotUpPct: 60, pilotUpCount: 215, total: 357 })
+    expect(vm.kpis).toEqual({
+      agents: 79, skills: 278, processes: 58, pilotUpPct: 60, pilotUpCount: 215, total: 357,
+      readyAgents: null, readySkills: null, totalProcesses: null, coveragePct: null, inProgress: 107, todo: 35,
+    })
     expect(vm.statusBar.map((s) => s.pct)).toEqual([42.6, 17.6, 30, 9.8])
     expect(vm.statusBar.map((s) => s.key)).toEqual(['ru', 'pilot', 'ip', 'td'])
   })
   it('groups phases in order', () => {
     expect(overviewVM(ai, null).phases.map((p) => p.phase)).toEqual(['DISCOVERY', 'DEVELOPMENT', 'POST DEV'])
+  })
+  it('per-type Ready, SDLC coverage % and the In Progress / To Do pipeline (new summary fields)', () => {
+    const vm = overviewVM({ ...ai, readyAgents: 12, readySkills: 30, processes: 40, totalProcesses: 57 }, null)
+    expect(vm.kpis).toMatchObject({ readyAgents: 12, readySkills: 30, processes: 40, totalProcesses: 57, coveragePct: 70 })
+    expect(overviewVM({ ...ai, totalProcesses: 0 }, null).kpis.coveragePct).toBeNull()
   })
   it('top 5 downloads sorted desc with bar pct relative to max', () => {
     const items = [['a', 10], ['b', 312], ['c', 5], ['d', 100], ['e', 50], ['f', 1]].map(([name, count]) => ({ name, count }))
@@ -117,5 +125,16 @@ describe('pilotVM', () => {
     expect(e.totals[0].using).toBe(2)
     expect(e.heat.find((r) => r.stage === 'Test').cells[0].reason).toBe('no-commit')
     expect(vm.heat.find((r) => r.stage === 'Design (HLD, requirement)').cells[0].reason).toBeNull()
+  })
+})
+
+describe('pilotCommon (summary line under the Pilot title)', () => {
+  it('reads the common counts and the Bangkok date of the last update', () => {
+    // 2026-12-13 18:30 UTC = 14 Dec 01:30 in Bangkok
+    const at = new Date('2026-12-13T18:30:00Z')
+    expect(pilotCommon({ pilotAgents: 12, pilotSkills: 0, updatedAt: { toDate: () => at } })).toEqual({ agents: 12, skills: 0, asOf: '14 ธ.ค. 2026' })
+    expect(pilotCommon({ updatedAt: at })).toEqual({ agents: null, skills: null, asOf: '14 ธ.ค. 2026' })
+    expect(pilotCommon({ updatedAt: { seconds: at.getTime() / 1000 } }).asOf).toBe('14 ธ.ค. 2026')
+    expect(pilotCommon(null)).toEqual({ agents: null, skills: null, asOf: null })
   })
 })

@@ -89,7 +89,7 @@ export default function TrainingForm() {
                 <Field label="คะแนนเต็ม feedback" error={err.scoreMax} hint={prog.scoreMax === 4 && prog.sessions.some((s) => s.score > 4) ? 'มีคะแนน session ที่เกิน 4 ต้องแก้ก่อนบันทึก' : undefined}>
                   {({ id, invalid }) => <Select id={id} invalid={invalid} value={String(prog.scoreMax)} options={['4', '5']} onChange={(x) => setProg((p) => { p.scoreMax = Number(x) })} />}
                 </Field>
-                <Field label="ผู้เรียนเป้าหมาย (คน)" error={err.targetLearners} hint={legacyTargetLearnersText(prog.targetLearners) ? `ค่าเดิม: "${legacyTargetLearnersText(prog.targetLearners)}" · กรอกเป็นตัวเลขเพื่อแทนที่` : undefined}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={legacyTargetLearnersText(prog.targetLearners) ? null : prog.targetLearners ?? null} onChange={(x) => form.update((d) => { d.programs[idx] = setTargetLearners(d.programs[idx], x) })} />}</Field>
+                <Field label="ผู้เรียนเป้าหมาย (คน)" error={err.targetLearners} hint={legacyTargetLearnersText(prog.targetLearners) ? `ค่าเดิม: "${legacyTargetLearnersText(prog.targetLearners)}" · กรอกเป็นตัวเลขเพื่อแทนที่` : 'ใช้แสดงเป้าหมายและความคืบหน้าผู้เรียนในหน้า Training'}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={legacyTargetLearnersText(prog.targetLearners) ? null : prog.targetLearners ?? null} onChange={(x) => form.update((d) => { d.programs[idx] = setTargetLearners(d.programs[idx], x) })} />}</Field>
                 <Field label="Headline" className="tmo-span">{({ id }) => <TextInput id={id} value={prog.headline} onChange={(x) => setProg((p) => { p.headline = x })} />}</Field>
               </div>
             </div>

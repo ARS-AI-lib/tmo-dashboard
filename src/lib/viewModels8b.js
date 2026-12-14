@@ -74,6 +74,9 @@ export function trainingVM(program, globalHolidays) {
     }
     : null
   const learners = learnersCount(p.targetLearners)
+  // ผู้เรียนเป้าหมาย (targetLearners) vs เรียนแล้ว (sum of session attendees); bar capped at 100%
+  const attended = sum(sessions.map((s) => num(s.attendees) || 0))
+  const progress = { attended, target: learners, pct: learners > 0 ? Math.min(100, Math.round((attended / learners) * 100)) : null }
 
   const journeyAll = [...(p.journey || [])].sort((a, b) => (a.stepNo ?? 0) - (b.stepNo ?? 0))
   const isGate = (j) => /decision/i.test(`${j.phase || ''} ${j.title || ''}`)
@@ -108,7 +111,7 @@ export function trainingVM(program, globalHolidays) {
     }
   }
   return {
-    kpis: { learners, durationWeeks, batches: { total, done, remaining: total - done }, satisfaction },
+    kpis: { learners, progress, durationWeeks, batches: { total, done, remaining: total - done }, satisfaction },
     journey, gate: gateStep && { id: gateStep.id, title: gateStep.title, description: gateStep.description },
     schedule, pages, months, footer,
   }

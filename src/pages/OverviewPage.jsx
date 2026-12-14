@@ -17,7 +17,7 @@ const ICON = {
   agents: 'M4 4h7v7H4z M13 4h7v4h-7z M13 10h7v10h-7z M4 13h7v7H4z',
   skills: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.2 13.9 7 22l5-3 5 3-1.2-8.1',
   processes: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14',
-  pilot: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  dev: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z',
 }
 
 export default function OverviewPage() {
@@ -68,11 +68,13 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      <KpiRow items={[
-        { label: 'AI Agents', value: kpis.agents, icon: ICON.agents, delta: diff(kpis.agents, pv?.kpis.agents) },
-        { label: 'Skills', value: kpis.skills, icon: ICON.skills, delta: diff(kpis.skills, pv?.kpis.skills) },
-        { label: 'SDLC Processes', value: kpis.processes, icon: ICON.processes, caption: 'มี agent อย่างน้อย 1 ตัว', delta: diff(kpis.processes, pv?.kpis.processes) },
-        { label: 'Pilot สำเร็จ', value: kpis.pilotUpPct, unit: '%', icon: ICON.pilot, caption: `${kpis.pilotUpCount} จาก ${kpis.total} รายการ`, delta: diff(kpis.pilotUpPct, pv?.kpis.pilotUpPct) },
+      <KpiRow compact items={[
+        { label: 'AI Agents', value: kpis.agents, icon: ICON.agents, delta: diff(kpis.agents, pv?.kpis.agents), sub: kpis.readyAgents != null ? `Ready to Use ${kpis.readyAgents}` : null },
+        { label: 'Skills', value: kpis.skills, icon: ICON.skills, delta: diff(kpis.skills, pv?.kpis.skills), sub: kpis.readySkills != null ? `Ready to Use ${kpis.readySkills}` : null },
+        kpis.totalProcesses
+          ? { label: 'SDLC coverage', value: `${kpis.processes} / ${kpis.totalProcesses}`, icon: ICON.processes, sub: `${kpis.coveragePct}% ของ process มี agent แล้ว`, delta: diff(kpis.processes, pv?.kpis.processes) }
+          : { label: 'SDLC coverage', value: kpis.processes, unit: 'process', icon: ICON.processes, sub: 'มี agent อย่างน้อย 1 ตัว', delta: diff(kpis.processes, pv?.kpis.processes) },
+        { label: 'กำลังพัฒนา', value: kpis.inProgress, icon: ICON.dev, sub: `To Do ${kpis.todo}`, delta: diff(kpis.inProgress, pv?.kpis.inProgress) },
       ]} />
 
       <section className="tmo-status-card">

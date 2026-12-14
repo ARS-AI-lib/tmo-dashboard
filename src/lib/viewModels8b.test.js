@@ -14,6 +14,16 @@ const AI4B = () => ({
 })
 const cell = (m, day) => m.cells.find((c) => c && c.day === day)
 
+describe('learner progress (target vs attended)', () => {
+  it('attended = sum of session attendees, pct of the target', () => {
+    const p = { ...AI4B(), targetLearners: 490, sessions: [{ date: '2026-11-30', attendees: 12 }, { date: '2026-12-01', attendees: 11 }, { date: '2026-12-02' }] }
+    expect(trainingVM(p, []).kpis.progress).toEqual({ attended: 23, target: 490, pct: 5 })
+    expect(trainingVM({ ...p, targetLearners: null }, []).kpis.progress).toEqual({ attended: 23, target: null, pct: null })
+    expect(trainingVM({ ...p, targetLearners: 10 }, []).kpis.progress.pct).toBe(100) // capped
+    expect(trainingVM({ ...p, sessions: [] }, []).kpis.progress).toEqual({ attended: 0, target: 490, pct: 0 })
+  })
+})
+
 describe('targetLearners', () => {
   it('numeric value feeds the KPI, legacy strings still parse their first number', () => {
     expect(trainingVM({ ...AI4B(), targetLearners: 1200 }, []).kpis.learners).toBe(1200)

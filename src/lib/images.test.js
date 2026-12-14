@@ -1,11 +1,21 @@
 import { describe, it, expect, vi } from 'vitest'
-import { validateImage, safeDeleteImage } from './images.js'
+import { validateImage, safeDeleteImage, IMAGE_RULE_TEXT, uploadErrorText } from './images.js'
 
 const P = 'tmo/a.png'
 describe('validateImage', () => {
   it('rejects pdf', () => expect(validateImage({ type: 'application/pdf', size: 10 })).toBe('รองรับเฉพาะไฟล์ PNG, JPG, WebP'))
   it('rejects 11MB', () => expect(validateImage({ type: 'image/png', size: 11 * 1024 * 1024 })).toBe('ไฟล์ต้องไม่เกิน 10 MB'))
   it('accepts small png', () => expect(validateImage({ type: 'image/png', size: 1024 })).toBeNull())
+})
+describe('upload rules text (shown next to every upload control)', () => {
+  it('is built from the same limits validateImage enforces', () => {
+    expect(IMAGE_RULE_TEXT).toBe('รองรับ PNG, JPG, WebP · ไม่เกิน 10 MB')
+  })
+  it('turns Firebase Storage errors into Thai with the code kept for support', () => {
+    expect(uploadErrorText({ code: 'storage/unauthorized', message: 'x' })).toBe('ไม่มีสิทธิ์อัปโหลด/อ่านรูป (storage/unauthorized)')
+    expect(uploadErrorText({ code: 'storage/unknown' })).toBe('อัปโหลดไม่สำเร็จ (storage/unknown)')
+    expect(uploadErrorText(new Error('ไฟล์ต้องไม่เกิน 10 MB'))).toBe('ไฟล์ต้องไม่เกิน 10 MB')
+  })
 })
 describe('safeDeleteImage', () => {
   it('refuses when referenced deep (incl. arrays)', async () => {

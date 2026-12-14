@@ -37,7 +37,7 @@ export default function TrainingPage({ sub = '' }) {
             </select>
           </label>
         )}
-        {sub === 'schedule' && <span className="tmo-meta">กรอบนี้คือขนาด 1 สไลด์ 16:9</span>}
+        {sub === 'schedule' && <span className="tmo-meta">กรอบนี้คือเนื้อหา 1 สไลด์ (สูงสุด 6 เดือน)</span>}
         <div className="tmo-sp" />
       </div>
       {sub === 'schedule' && <TrainingSchedule program={program} globalHolidays={training.globalHolidays} />}

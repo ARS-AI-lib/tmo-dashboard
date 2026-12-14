@@ -1,11 +1,15 @@
 import { adoptionPct, heatBin, satisfactionLevel } from './scores.js'
 import { diffNumber } from './compare.js'
 import { DEFAULT_STAGES } from '../import/sheets.js'
+import { bangkokDate } from '../import/stamp.js'
+import { thaiShort } from './thaiDate.js'
 
 const round1 = (n) => Math.round(n * 10) / 10
 const PHASES = ['DISCOVERY', 'DEVELOPMENT', 'POST DEV']
 const STATUS = [['ru', 'Ready to Use'], ['pilot', 'Pilot'], ['ip', 'In Progress'], ['td', 'To Do']]
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
+const optNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
 export function overviewVM(aiSdlc, downloads) {
   const a = aiSdlc || {}
@@ -24,6 +28,10 @@ export function overviewVM(aiSdlc, downloads) {
     kpis: {
       agents: a.agents || 0, skills: a.skills || 0, processes: a.processes || 0,
       pilotUpPct: total ? Math.round((pilotUpCount / total) * 100) : 0, pilotUpCount, total,
+      // fields added 2026-12-14: null on older snapshots (the page then shows nothing / no %)
+      readyAgents: optNum(a.readyAgents), readySkills: optNum(a.readySkills), totalProcesses: optNum(a.totalProcesses),
+      coveragePct: a.totalProcesses > 0 ? Math.round(((a.processes || 0) / a.totalProcesses) * 100) : null,
+      inProgress: st.ip || 0, todo: st.td || 0,
     },
     statusBar: STATUS.map(([key, label]) => ({ key, label, count: st[key] || 0, pct: pct(st[key] || 0) })),
     phases,
@@ -116,4 +124,12 @@ export function pilotVM(pilot, prevPilot) {
       watch: watch ? { name: watch.name, using: watch.using, committed: watch.committed, pct: watch.pct } : null,
     },
   }
+}
+
+// Pilot page summary line: common counts (shared by every team) + the Bangkok date of the section's last update.
+// updatedAt may be a Firestore Timestamp, a {seconds} object (snapshot copy) or a Date.
+const asDate = (v) => (v?.toDate ? v.toDate() : v instanceof Date ? v : typeof v?.seconds === 'number' ? new Date(v.seconds * 1000) : null)
+export function pilotCommon(pilot) {
+  const d = asDate(pilot?.updatedAt)
+  return { agents: num(pilot?.pilotAgents), skills: num(pilot?.pilotSkills), asOf: d && !Number.isNaN(d.getTime()) ? thaiShort(bangkokDate(d)) : null }
 }

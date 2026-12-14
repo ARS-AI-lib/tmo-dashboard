@@ -1,168 +1,261 @@
 import { trainingSummaryVM, trainingVM, targetLearnersText } from '../../lib/viewModels8b.js'
-import { thaiShort, thaiShortBE, weekdayText } from '../../lib/thaiDate.js'
-import { C, MX, CW, FONT, addNote, addText, card, clipLine, compact, frame, kpiRow, placeImage, run } from '../theme.js'
-import { maxRowsFor } from '../fit.js'
-
-// training-all table geometry (inches): ends above the 'and N more' note and the footer
-export const ALL_TOP = 3.15
-export const ALL_HEAD_H = 0.34
-export const ALL_ROW_H = 0.52
-export const ALL_NOTE_Y = 6.7
-export const allMaxRows = () => maxRowsFor(ALL_NOTE_Y - 0.05 - ALL_TOP - ALL_HEAD_H, ALL_ROW_H)
+import { calendarLayout } from '../../lib/calLayout.js'
+import { satChip } from '../../lib/satLabel.js'
+import { thaiShortBE, thaiShortBE2, weekdayText } from '../../lib/thaiDate.js'
+import { C, MX, CW, Y0, BOTTOM, addNote, addText, clipLine, compact, cq, drawIcon, frame, hline, pill, pillW, placeImage, run, satColor, sectionHead, statsRow, textW, thinBar, vline } from '../theme.js'
 
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
+const CAL_PER_SLIDE = 3
+export const ALL_PER_SLIDE = 4
+export const JOURNEY_MAX = 8
+const pctOf = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0)
 
-export function trainingAllSlide(pptx, { view, prev, footer }) {
+// ---- all programs: 4 per slide ----
+export const allPages = (vm) => Math.max(1, Math.ceil(vm.cards.length / ALL_PER_SLIDE))
+
+const yearsOf = (training) => {
+  const ys = new Set()
+  for (const p of training?.programs || []) for (const se of p.sessions || []) { const m = /^(\d{4})-/.exec(se?.date || ''); if (m) ys.add(+m[1] + 543) }
+  return [...ys].sort()
+}
+
+export function trainingAllSlides(pptx, ctx) {
+  const { view, prev } = ctx
   const vm = trainingSummaryVM(view.training)
   const pv = prev?.training ? trainingSummaryVM(prev.training) : null
   const prevIds = pv ? new Set(pv.cards.map((c) => c.id)) : null
   const k = vm.kpis
-  const s = frame(pptx, { eyebrow: 'Training & Community', title: 'ทุก program', footer })
-  kpiRow(s, pptx, [
-    { label: 'Programs', value: k.programs, delta: diff(k.programs, pv?.kpis.programs) },
-    { label: 'Sessions', value: k.sessions, delta: diff(k.sessions, pv?.kpis.sessions) },
-    { label: 'ผู้เข้าร่วม', value: k.attendees, unit: 'คน', delta: diff(k.attendees, pv?.kpis.attendees) },
-    { label: 'ความพึงพอใจเฉลี่ย', value: k.avgScore4 ?? '—', unit: k.avgScore4 != null ? '/ 4' : undefined, hero: true, delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
-  ], 1.85)
-  const base = { fontFace: FONT, fontSize: 11, color: C.tx, fill: { color: C.sf }, valign: 'middle' }
-  const hd = (t, o = {}) => ({ text: t, options: { ...base, bold: true, fontSize: 10, color: C.tx2, fill: { color: C.sf2 }, ...o } })
-  const cap = allMaxRows()
-  const shown = vm.cards.slice(0, cap)
-  const rows = shown.map((c) => [
-    { text: compact([run(clipLine(s, c.name, 3.6 - 0.16 - 0.5, 11), { bold: true }), prevIds && !prevIds.has(c.id) ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 9 }) : null, c.subtitle ? run(`\n${clipLine(s, c.subtitle, 3.6 - 0.16, 9)}`, { color: C.tx2, fontSize: 9 }) : null]), options: base },
-    { text: clipLine(s, c.dateText || '—', 2.0 - 0.16, 10), options: { ...base, color: C.tx2, fontSize: 10 } },
-    { text: String(c.sessionCount), options: { ...base, align: 'right', bold: true } },
-    { text: c.attendees ?? '—', options: { ...base, align: 'right', bold: true } },
-    { text: c.score ? compact([run(c.score.value, { bold: true }), run(` / ${c.score.max}`, { color: C.mu, fontSize: 9 })]) : '—', options: { ...base, align: 'right' } },
-    { text: c.sessionScores.length ? clipLine(s, c.sessionScores.join(' · '), CW - 9.3 - 0.16, 9) : '—', options: { ...base, color: C.tx2, fontSize: 9 } },
-  ])
-  s.addTable([[hd('Program'), hd('ช่วงเวลา'), hd('Sessions', { align: 'right' }), hd('ผู้เข้าร่วม', { align: 'right' }), hd('ความพึงพอใจ', { align: 'right' }), hd('คะแนนรายรอบ')], ...rows], {
-    x: MX, y: ALL_TOP, w: CW, colW: [3.6, 2.0, 1.0, 1.1, 1.6, CW - 9.3], rowH: [ALL_HEAD_H, ...rows.map(() => ALL_ROW_H)], margin: [0.02, 0.08, 0.02, 0.08], border: { type: 'solid', pt: 0.5, color: C.line2 },
+  const years = yearsOf(view.training)
+  const pages = allPages(vm)
+  const sat = k.avgScore4 != null ? satChip(k.avgScore4, 4) : null
+  return Array.from({ length: pages }, (_, pi) => {
+    const s = frame(pptx, ctx, {
+      eyebrow: `Training & Community${pages > 1 ? ` ${pi + 1}/${pages}` : ''}`, title: 'ทุก program',
+      lead: years.length ? `ปี ${years.length > 1 ? `${years[0]} ถึง ${years[years.length - 1]}` : years[0]}` : undefined,
+    })
+    const stats = statsRow(s, pptx, [
+      { label: 'Programs', value: k.programs, delta: diff(k.programs, pv?.kpis.programs) },
+      { label: 'Sessions', value: k.sessions, delta: diff(k.sessions, pv?.kpis.sessions) },
+      { label: 'ผู้เข้าร่วม', value: k.attendees, unit: 'คน', delta: diff(k.attendees, pv?.kpis.attendees) },
+      { label: 'ความพึงพอใจเฉลี่ย', value: k.avgScore4 != null ? k.avgScore4.toFixed(2) : '—', color: sat ? satColor(sat.level) : undefined, tail: k.avgScore4 != null ? `/ 4 · ${sat.word}` : undefined, delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
+    ], { y: Y0 })
+    const top = stats.bottom + cq(1.4)
+    hline(s, pptx, MX, top, CW)
+    const cols = ALL_PER_SLIDE
+    const colW = CW / cols
+    const pad = cq(1.6)
+    vm.cards.slice(pi * cols, pi * cols + cols).forEach((c, i) => {
+      const x0 = MX + i * colW
+      const cx = i ? x0 + pad : x0
+      const cw = colW - pad - (i ? pad : 0)
+      if (i) vline(s, pptx, x0, top + 0.18, 3.5)
+      let y = top + 0.18
+      const chip = c.score ? satChip(c.score.value, c.score.max) : null
+      const chipW = chip ? pillW(chip.word, 7.5, 0.22) : 0
+      const isNew = prevIds && !prevIds.has(c.id)
+      addText(s, compact([run(c.name, { bold: true }), isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 8 }) : null]), { x: cx, y, w: cw - chipW - (chip ? 0.08 : 0), h: 0.5, fontSize: 12, minPt: 9 })
+      if (chip) pill(s, pptx, { x: cx + cw - chipW, y: y + 0.02, w: chipW, h: 0.2, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 7.5 })
+      addText(s, clipLine(s, c.subtitle || '', cw, 8.5), { x: cx, y: y + 0.53, w: cw, h: 0.2, fontSize: 8.5, color: C.tx2 })
+      y += 0.88
+      const block = (label, value, o = {}) => {
+        addText(s, label, { x: cx, y, w: cw, h: 0.19, fontSize: 8.5, color: C.tx2, minPt: 7 })
+        addText(s, compact([run(value, { fontSize: 18, bold: true, color: o.color || C.tx }), o.unit ? run(` ${o.unit}`, { fontSize: 10, color: C.tx2 }) : null]), { x: cx, y: y + 0.17, w: cw, h: 0.42 })
+        y += 0.62
+      }
+      block('Sessions', c.sessionCount)
+      block('ผู้เข้าร่วม', c.attendees ?? '—', { unit: c.attendees != null ? 'คน' : null })
+      block('ความพึงพอใจ', c.score ? c.score.value.toFixed(2) : '—', { color: chip ? satColor(chip.level) : undefined, unit: c.score ? `/ ${c.score.max}` : null })
+      if (c.respondents != null && c.attendees) {
+        addText(s, `ตอบแบบประเมิน ${c.respondents}/${c.attendees} (${pctOf(c.respondents, c.attendees)}%)`, { x: cx, y, w: cw, h: 0.19, fontSize: 8.5, color: C.tx2, minPt: 7 })
+        thinBar(s, pptx, { x: cx, y: y + 0.24, w: cw, pct: pctOf(c.respondents, c.attendees) })
+        y += 0.34
+      }
+      if (c.sessionScores.length > 1) addText(s, `คะแนนรายรอบ ${c.sessionScores.join(' · ')}`, { x: cx, y: y + 0.04, w: cw, h: 0.38, fontSize: 8.5, color: C.tx2, minPt: 7 })
+    })
+    return s
   })
-  if (vm.cards.length > cap) {
-    addText(s, `และอีก ${vm.cards.length - cap} program`, { x: MX, y: ALL_NOTE_Y, w: 5, h: 0.22, fontSize: 9, color: C.mu })
-    addNote(s, `Program ที่ไม่แสดง: ${vm.cards.slice(cap).map((c) => c.name).join(', ')}`)
-  }
-  return s
 }
 
-export function trainingOverviewSlide(pptx, { program, prevProgram, globalHolidays, images, footer }) {
+// ---- one program: overview ----
+export function trainingOverviewSlide(pptx, ctx) {
+  const { program, prevProgram, globalHolidays, images } = ctx
   const vm = trainingVM(program, globalHolidays)
   const pv = prevProgram ? trainingVM(prevProgram, globalHolidays) : null
   const { kpis } = vm
   const rule = program.schedule?.rule
   const sat = kpis.satisfaction
-  const range = rule?.startDate && rule?.endDate ? `${thaiShort(rule.startDate)} ถึง ${thaiShort(rule.endDate)}` : null
+  const satLevel = sat ? satChip(sat.score, sat.max) : null
+  const range = rule?.startDate && rule?.endDate ? `${thaiShortBE2(rule.startDate)} ถึง ${thaiShortBE2(rule.endDate)}` : null
   const coverData = images?.[program.cover?.storagePath]
   const learnersTxt = targetLearnersText(program.targetLearners)
 
-  const s = frame(pptx, {
-    eyebrow: `${program.name}${program.subtitle ? ` · ${program.subtitle}` : ''}`, title: program.headline || program.name, footer,
-    lede: learnersTxt ? `กลุ่มเป้าหมาย ${learnersTxt}` : undefined,
+  const s = frame(pptx, ctx, {
+    eyebrow: `${program.name}${program.subtitle ? ` · ${program.subtitle}` : ''}`, title: program.headline || program.name, titlePt: 28,
+    lead: learnersTxt ? `กลุ่มเป้าหมาย ${learnersTxt}` : undefined, maxW: coverData ? 8.6 : undefined,
   })
-  if (coverData) placeImage(s, coverData, { x: 9.2, y: 0.4, w: 3.53, h: 1.4 }, { mode: 'cover' })
-  kpiRow(s, pptx, [
-    { label: 'ผู้เรียนทั้งหมด', value: kpis.learners ?? '—', unit: kpis.learners != null ? 'คน' : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
-    { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, caption: range },
-    { label: 'Batch', value: kpis.batches.total, caption: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
-    { label: 'ความพึงพอใจ', hero: true, value: sat ? sat.score : '—', unit: sat ? `/ ${sat.max}` : undefined, caption: sat ? `จาก ${sat.attendees} คนที่เรียนแล้ว · ตอบ ${sat.respondents}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
-  ], 1.95)
+  if (coverData) placeImage(s, coverData, { x: 9.6, y: 0.85, w: 3.14, h: 1.2 }, { mode: 'cover' })
+  // chips under the lead
+  const formats = [...new Set(vm.journey.map((j) => String(j.format || '').trim()).filter(Boolean))].slice(0, 3)
+  const chips = compact([
+    formats.length ? [formats.join(' · '), C.accentSoft, C.accent] : null,
+    kpis.durationWeeks != null ? [`ระยะเวลา ${kpis.durationWeeks} สัปดาห์`, C.h0, C.tx2] : null,
+    kpis.batches.total ? [`${kpis.batches.total} batch`, C.h0, C.tx2] : null,
+  ])
+  let cxp = MX
+  const chipY = 1.78
+  for (const [text, fill, color] of chips) {
+    const w = Math.min(4, pillW(text, 8, 0.3))
+    pill(s, pptx, { x: cxp, y: chipY, w, h: 0.24, text: clipLine(s, text, w - 0.2, 8), fill, color, pt: 8 })
+    cxp += w + cq(0.7)
+  }
+  const att = kpis.progress.attended
+  const stats = statsRow(s, pptx, [
+    { label: 'ผู้เรียนเป้าหมาย', value: kpis.learners ?? '—', unit: kpis.learners != null ? 'คน' : undefined, sub: kpis.learners ? `เรียนแล้ว ${att} คน (${kpis.progress.pct ?? 0}%)` : undefined, bar: kpis.learners ? kpis.progress.pct ?? 0 : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
+    { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, sub: range || undefined },
+    { label: 'Batch', value: kpis.batches.total, sub: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
+    { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `จาก ${sat.attendees} คนที่เรียนแล้ว · ตอบ ${sat.respondents}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
+  ], { y: 2.2, h: 1.3 })
 
-  addText(s, 'Learning journey', { x: MX, y: 3.2, w: 5, h: 0.28, fontSize: 13, bold: true })
-  const steps = vm.journey.slice(0, 8)
+  // ---- learning journey ----
+  const jy = stats.bottom + 0.3
+  sectionHead(s, { x: MX, y: jy, w: CW, title: 'Learning journey' })
+  const steps = vm.journey.slice(0, JOURNEY_MAX)
   if (vm.journey.length > steps.length) {
-    addText(s, `และอีก ${vm.journey.length - steps.length} ขั้นตอน`, { x: MX + 2.2, y: 3.23, w: 4, h: 0.22, fontSize: 10, color: C.mu })
+    addText(s, `และอีก ${vm.journey.length - steps.length} ขั้นตอน`, { x: MX + 2.2, y: jy + 0.03, w: 4, h: 0.2, fontSize: 9, color: C.tx2 })
     addNote(s, `ขั้นตอนที่ไม่แสดง: ${vm.journey.slice(steps.length).map((j) => `${j.stepNo}. ${j.title}`).join('; ')}`)
   }
   if (!steps.length && !vm.gate) {
-    addText(s, 'ยังไม่มี learning journey', { x: MX, y: 3.6, w: 5, h: 0.25, fontSize: 10, color: C.mu })
+    addText(s, 'ยังไม่มี learning journey', { x: MX, y: jy + 0.4, w: 5, h: 0.22, fontSize: 9, color: C.tx2 })
     return s
   }
-  const perRow = 4
-  const rows = Math.max(1, Math.ceil(steps.length / perRow))
-  const gap = 0.18
-  const bw = (CW - gap * (perRow - 1)) / perRow
-  const gateH = vm.gate ? 0.5 : 0
-  const top = 3.6
-  const availH = 6.95 - top - (gateH ? gateH + 0.1 : 0)
-  const bh = Math.min(2.8, (availH - gap * (rows - 1)) / rows)
-  const withImg = rows === 1
-  steps.forEach((j, i) => {
-    const x = MX + (i % perRow) * (bw + gap)
-    const y = top + Math.floor(i / perRow) * (bh + gap)
-    card(s, pptx, x, y, bw, bh)
-    let ty = y + 0.1
-    const img = withImg && images?.[j.image?.storagePath]
-    if (img) { placeImage(s, img, { x: x + 0.1, y: y + 0.1, w: bw - 0.2, h: 0.85 }, { mode: 'contain' }); ty += 0.92 }
-    addText(s, `Step ${j.stepNo}${j.phase ? ` · ${j.phase}` : ''}`, { x: x + 0.15, y: ty, w: bw - 0.3, h: 0.2, fontSize: 9, bold: true, color: C.accent, minPt: 7 })
-    addText(s, j.title || '', { x: x + 0.15, y: ty + 0.2, w: bw - 0.3, h: 0.3, fontSize: 11, bold: true, minPt: 8 })
-    const meta = [j.duration, j.format].filter(Boolean).join(' · ')
-    const descH = y + bh - (ty + 0.52) - (meta ? 0.28 : 0.08)
-    if (j.description && descH > 0.2) addText(s, j.description, { x: x + 0.15, y: ty + 0.52, w: bw - 0.3, h: descH, fontSize: 9, color: C.tx2, minPt: 7 })
-    if (meta) addText(s, meta, { x: x + 0.15, y: y + bh - 0.3, w: bw - 0.3, h: 0.22, fontSize: 9, bold: true, color: C.tx, minPt: 7 })
+  const items = [...steps.map((j) => ({ kind: 'step', j })), ...(vm.gate ? [{ kind: 'gate', g: vm.gate }] : [])]
+  const perRow = Math.min(5, items.length)
+  const rows = Math.ceil(items.length / perRow)
+  const gx = cq(2)
+  const iw = (CW - gx * (perRow - 1)) / perRow
+  const top = jy + 0.4
+  const rowH = Math.min(2.0, (BOTTOM - top) / rows)
+  const cd = cq(3)
+  items.forEach((it, i) => {
+    const r = Math.floor(i / perRow)
+    const x = MX + (i % perRow) * (iw + gx)
+    const y = top + r * rowH
+    if (i % perRow === 0) { // connector through the circle centres of this row
+      const inRow = Math.min(perRow, items.length - r * perRow)
+      if (inRow > 1) s.addShape(pptx.ShapeType.line, { x: x + cd / 2, y: y + cd / 2, w: (inRow - 1) * (iw + gx), h: 0, line: { color: C.h3, width: 1.5, transparency: 65 } })
+    }
+    if (it.kind === 'step') {
+      s.addText([run(String(it.j.stepNo ?? i + 1), { fontSize: 10.5, bold: true, color: 'FFFFFF' })], { x, y, w: cd, h: cd, shape: pptx.ShapeType.ellipse, fill: { color: C.accent }, line: { color: C.sf, width: 2 }, align: 'center', valign: 'middle', margin: 0, fontFace: 'IBM Plex Sans Thai' })
+      addText(s, it.j.title || '', { x, y: y + cd + 0.1, w: iw - 0.1, h: 0.46, fontSize: 13, bold: true, minPt: 9 })
+      const meta = [it.j.duration, it.j.format].filter(Boolean).join(' · ')
+      if (meta) addText(s, meta, { x, y: y + cd + 0.58, w: iw - 0.1, h: 0.19, fontSize: 8.5, bold: true, color: C.accent, minPt: 7 })
+      const dy = y + cd + (meta ? 0.82 : 0.58)
+      if (it.j.description) addText(s, it.j.description, { x, y: dy, w: iw - 0.1, h: Math.max(0.3, y + rowH - dy - 0.1), fontSize: 10, color: C.tx2, minPt: 7 })
+    } else {
+      s.addShape(pptx.ShapeType.ellipse, { x, y, w: cd, h: cd, fill: { color: C.okBg }, line: { color: C.sf, width: 2 } })
+      drawIcon(s, pptx, 'tick', x + cd / 2 - 0.1, y + cd / 2 - 0.1, 0.2, C.ready, 1.75)
+      addText(s, it.g.title || 'ผ่านเกณฑ์', { x, y: y + cd + 0.1, w: iw - 0.1, h: 0.46, fontSize: 13, bold: true, minPt: 9 })
+      if (it.g.description) addText(s, it.g.description, { x, y: y + cd + 0.58, w: iw - 0.1, h: Math.max(0.3, rowH - cd - 0.68), fontSize: 10, color: C.tx2, minPt: 7 })
+    }
   })
-  if (vm.gate) {
-    const gy = 6.95 - gateH
-    s.addShape(pptx.ShapeType.roundRect, { x: MX, y: gy, w: CW, h: gateH, rectRadius: 0.06, fill: { color: 'EEF3FF' }, line: { color: C.h2, width: 0.75 } })
-    addText(s, [run(vm.gate.title || '', { bold: true }), run(`  ${vm.gate.description || ''}`, { color: C.tx2 })], { x: MX + 0.2, y: gy, w: CW - 0.4, h: gateH, fontSize: 10, valign: 'middle', minPt: 8 })
-  }
   return s
 }
 
+// ---- one program: class calendar, 3 months per slide ----
 const HEAD = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
+export const schedulePages = (vm) => {
+  const out = []
+  for (let i = 0; i < vm.months.length; i += CAL_PER_SLIDE) out.push(vm.months.slice(i, i + CAL_PER_SLIDE))
+  return out
+}
 
-// One slide per page of up to 6 months.
-export function trainingScheduleSlides(pptx, { program, globalHolidays, footer }) {
+function dayStyle(c) {
+  if (c.batches.length) {
+    if (c.batches.every((b) => b.status === 'Done')) return { fill: C.h2, color: C.hf1 }
+    if (c.batches.every((b) => b.status === 'Cancelled')) return { fill: C.track, color: C.tx2 }
+    return { fill: C.accent, color: 'FFFFFF' }
+  }
+  if (c.holiday) return c.holiday.type === 'NoClass' ? { fill: C.navy, color: 'FFFFFF' } : { fill: C.watchBg, color: C.watchFg }
+  return null
+}
+
+export function trainingScheduleSlides(pptx, ctx) {
+  const { program, globalHolidays, now = new Date() } = ctx
   const vm = trainingVM(program, globalHolidays)
   const rule = program.schedule?.rule
-  if (!vm.pages.length || !rule) return []
+  const pages = schedulePages(vm)
+  if (!pages.length || !rule) return []
   const f = vm.footer
-  const noClassLabel = vm.months.flatMap((m) => m.cells).find((c) => c?.holiday?.type === 'NoClass')?.holiday.label
+  const all = vm.months.flatMap((m) => m.cells)
+  const noClassLabel = all.find((c) => c?.holiday?.type === 'NoClass')?.holiday.label
+  const hasNoClass = all.some((c) => c?.holiday?.type === 'NoClass')
+  const hasDone = vm.schedule.batches.some((b) => b.status === 'Done')
+  const hasCancelled = vm.schedule.batches.some((b) => b.status === 'Cancelled')
   const meta = [`${thaiShortBE(rule.startDate)} ถึง ${thaiShortBE(rule.endDate)}`, `${weekdayText(rule.weekdays)} ${rule.batchesPerDay || 1} batch ต่อวัน`, `${rule.seatsPerBatch} คนต่อ batch`].join(' · ')
-  return vm.pages.map((months, pi) => {
-    const s = frame(pptx, {
-      eyebrow: `${program.name} · Delivery timeline${vm.pages.length > 1 ? ` ${pi + 1}/${vm.pages.length}` : ''}`,
-      title: `ตารางเรียน ${vm.kpis.batches.total} batch`, lede: meta, footer,
+  const lay = calendarLayout(vm.months.map((m) => m.key), now)
+
+  // legend (right aligned)
+  const legend = compact([
+    [C.accent, 'มี batch'], hasDone ? [C.h2, 'เรียนแล้ว'] : null, hasCancelled ? [C.track, 'ยกเลิก'] : null, [C.watchBg, 'วันหยุด'], hasNoClass ? [C.navy, `ไม่มีเรียน${noClassLabel ? ` · ${noClassLabel}` : ''}`] : null,
+  ])
+  const lpt = 8.5
+  const lw = legend.map(([, t]) => 0.107 + 0.06 + textW(t, lpt) + 0.06)
+  const lgap = cq(1.4)
+
+  const sumY = 6.42
+  return pages.map((months, pi) => {
+    const s = frame(pptx, ctx, {
+      eyebrow: `${program.name} · Delivery timeline${pages.length > 1 ? ` ${pi + 1}/${pages.length}` : ''}`,
+      title: `ตารางเรียน ${vm.kpis.batches.total} batch`, lead: meta,
     })
-    const cols = months.length >= 4 ? 3 : months.length
-    const gx = 0.28
-    const calW = (CW - gx * (cols - 1)) / Math.max(1, cols)
-    const rowsOfCals = Math.ceil(months.length / cols)
-    const calH = 2.1
+    let lx = MX + CW - (lw.reduce((a, b) => a + b, 0) + lgap * (legend.length - 1))
+    legend.forEach(([col, t], i) => {
+      s.addShape(pptx.ShapeType.roundRect, { x: lx, y: 1.5 + 0.045, w: 0.107, h: 0.107, rectRadius: 0.02, fill: { color: col }, line: { color: C.line2, width: 0.5 } })
+      addText(s, t, { x: lx + 0.167, y: 1.5, w: lw[i] - 0.1, h: 0.2, fontSize: lpt, color: C.tx2, valign: 'middle' })
+      lx += lw[i] + lgap
+    })
+    const padX = cq(1.2)
+    const gx = cq(2.4)
+    const calW = (CW - padX * 2 - gx * (CAL_PER_SLIDE - 1)) / CAL_PER_SLIDE
+    const cg = cq(0.25)
+    const cellW = (calW - cg * 6) / 7
+    const calTop = 2.05
+    const cellH = Math.min(0.5, (sumY - 0.3 - (calTop + 0.55)) / 6 - cg)
     months.forEach((m, i) => {
-      const cx = MX + (i % cols) * (calW + gx)
-      const cy = 1.95 + Math.floor(i / cols) * (calH + 0.1)
-      addText(s, compact([run(m.labelBE, { bold: true, fontSize: 11 }), run(`   ${m.count} batch`, { color: C.mu, fontSize: 9 })]), { x: cx, y: cy, w: calW, h: 0.24, minPt: 8 })
-      const base = { fontFace: FONT, fontSize: 8, align: 'center', valign: 'middle', color: C.tx, fill: { color: C.sf } }
-      const rows = [HEAD.map((h) => ({ text: h, options: { ...base, bold: true, color: C.tx2, fill: { color: C.sf2 } } }))]
-      for (let w = 0; w * 7 < m.cells.length; w++) {
-        rows.push(Array.from({ length: 7 }, (_, d) => {
-          const c = m.cells[w * 7 + d]
-          if (!c) return { text: '', options: { ...base, fill: { color: C.bg } } }
-          if (c.batches.length) {
-            return { text: compact([run(c.day, { fontSize: 8 }), run(` ${c.batches[0].code}${c.batches.length > 1 ? `+${c.batches.length - 1}` : ''}`, { bold: true, fontSize: 7 })]), options: { ...base, fill: { color: C.h2 } } }
-          }
-          if (c.holiday) {
-            return c.holiday.type === 'NoClass'
-              ? { text: String(c.day), options: { ...base, color: 'FFFFFF', fill: { color: C.navy } } }
-              : { text: String(c.day), options: { ...base, color: C.down, fill: { color: C.holBg } } }
-          }
-          return { text: String(c.day), options: { ...base, color: C.tx2 } }
-        }))
+      const x = MX + padX + i * (calW + gx)
+      const cur = m.key === lay.currentKey
+      if (cur) s.addShape(pptx.ShapeType.roundRect, { x: x - padX, y: calTop - cq(1), w: calW + padX * 2, h: 0.55 + 6 * (cellH + cg) + cq(1.6), rectRadius: cq(1.4), fill: { color: 'F3F6FF' }, line: { color: C.line2, width: 0.5 } })
+      const hp = cur ? 13.5 : 12.5
+      addText(s, m.labelBE, { x, y: calTop, w: Math.min(calW - 1, textW(m.labelBE, hp) + 0.1), h: 0.3, fontSize: hp, bold: true, valign: 'middle' })
+      if (cur) addText(s, 'เดือนนี้', { x: x + textW(m.labelBE, hp) + 0.14, y: calTop + 0.02, w: 0.7, h: 0.26, fontSize: 7.5, bold: true, color: C.purple, valign: 'middle' })
+      addText(s, `${m.count} batch`, { x: x + calW - 1.2, y: calTop + 0.02, w: 1.2, h: 0.26, fontSize: 8.5, color: C.tx2, align: 'right', valign: 'middle' })
+      HEAD.forEach((h, d) => addText(s, h, { x: x + d * (cellW + cg), y: calTop + 0.34, w: cellW, h: 0.19, fontSize: 8.5, bold: true, color: C.tx2, align: 'center', valign: 'middle' }))
+      m.cells.forEach((c, ci) => {
+        if (!c) return
+        const cx = x + (ci % 7) * (cellW + cg)
+        const cy = calTop + 0.58 + Math.floor(ci / 7) * (cellH + cg)
+        const st = dayStyle(c)
+        const lines = [run(c.day, { fontSize: 10, color: st?.color || C.tx2, bold: !!st, ...(c.batches.length ? { breakLine: true } : {}) })]
+        if (c.batches.length) lines.push(run(`${c.batches[0].code}${c.batches.length > 1 ? `+${c.batches.length - 1}` : ''}`, { fontSize: 7, bold: true, color: st?.color }))
+        addText(s, lines, { x: cx, y: cy, w: cellW, h: cellH, shape: pptx.ShapeType.roundRect, rectRadius: cq(0.6), ...(st ? { fill: { color: st.fill } } : {}), align: 'center', valign: 'middle' })
+        if (cur && c.day === lay.todayDay) s.addShape(pptx.ShapeType.roundRect, { x: cx - 0.01, y: cy - 0.01, w: cellW + 0.02, h: cellH + 0.02, rectRadius: cq(0.6), fill: { type: 'none' }, line: { color: C.purple, width: 2 } })
+      })
+    })
+    if (pi === pages.length - 1) {
+      hline(s, pptx, MX, sumY, CW)
+      const parts = compact([
+        ['เรียนแล้ว ', `${f.done} batch`],
+        f.busiestMonth ? ['เดือนที่หนาแน่นที่สุด ', `${f.busiestMonth.label} · ${f.busiestMonth.count} batch`] : null,
+        f.seatsTotal ? ['ที่นั่งที่จองแล้ว ', `${f.seatsBooked.toLocaleString('en-US')} / ${f.seatsTotal.toLocaleString('en-US')}`] : null,
+        ['วันหยุดที่ข้าม ', `${f.holidays} วัน${f.noClass ? ` · งดเรียน ${f.noClass} วัน` : ''}`],
+      ])
+      let px = MX
+      for (const [a, b] of parts) {
+        const w = textW(a + b, 9.5) + 0.1
+        addText(s, [run(a), run(b, { bold: true, color: C.tx })], { x: px, y: sumY + 0.13, w, h: 0.22, fontSize: 9.5, color: C.tx2, valign: 'middle' })
+        px += w + cq(3)
       }
-      s.addTable(rows, { x: cx, y: cy + 0.28, w: calW, colW: Array(7).fill(calW / 7), rowH: 0.24, margin: 0, border: { type: 'solid', pt: 0.75, color: C.bg } })
-    })
-    // legend
-    const ly = 1.95 + rowsOfCals * (calH + 0.1) + 0.0
-    const items = [[C.h2, 'มี batch'], [C.holBg, 'วันหยุด'], [C.navy, noClassLabel || 'ไม่มีเรียน']]
-    let lx = MX
-    items.forEach(([col, label]) => {
-      s.addShape(pptx.ShapeType.rect, { x: lx, y: ly + 0.04, w: 0.16, h: 0.16, fill: { color: col }, line: { color: C.line, width: 0.5 } })
-      addText(s, label, { x: lx + 0.24, y: ly, w: 2.2, h: 0.24, fontSize: 9, color: C.tx2, minPt: 7 })
-      lx += 0.4 + Math.min(2.2, 0.1 * label.length + 0.5)
-    })
-    const parts = [`เรียนแล้ว ${f.done}/${vm.kpis.batches.total} batch`, f.busiestMonth ? `เดือนที่หนาแน่นสุด ${f.busiestMonth.label} (${f.busiestMonth.count} batch)` : null, f.seatsTotal ? `ที่นั่ง ${f.seatsBooked}/${f.seatsTotal}` : null, f.holidays ? `วันหยุดที่เลื่อน ${f.holidays} วัน` : null, f.noClass ? `ไม่มีเรียน ${f.noClass} วัน` : null].filter(Boolean)
-    addText(s, parts.join(' · '), { x: MX, y: ly + 0.32, w: CW, h: 0.26, fontSize: 10, color: C.tx, minPt: 8 })
+    }
     return s
   })
 }

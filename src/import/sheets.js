@@ -34,13 +34,6 @@ export const SHEETS = [
   // matrix sheets: same shape as the web Pilot page (parsed by readPilotTeamsMatrix / readStageMatrix)
   { name: 'Pilot_Teams', section: 'pilot', matrix: 'teams' },
   { name: 'SDLC_Pilot', section: 'pilot', matrix: 'stages', aliases: ['Template_SDLC_Pilot'] },
-  // ค่าร่วมทุกทีม (แถวหัวด้านบน + ข้อมูล 1 แถว) แสดงใต้หัวหน้า Pilot: "Agents X · Skills Y ที่ถูกนำไปใช้ Pilot"
-  {
-    name: 'Pilot_Common', section: 'pilot', columns: [
-      c('PilotAgents', 'ค่าร่วมทุกทีม: จำนวน Agent ที่ถูกนำไปใช้ Pilot (จำนวนเต็ม ไม่ติดลบ เว้นว่างได้) กรอกแถวเดียว', 16),
-      c('PilotSkills', 'ค่าร่วมทุกทีม: จำนวน Skill ที่ถูกนำไปใช้ Pilot (จำนวนเต็ม ไม่ติดลบ เว้นว่างได้)', 16),
-    ],
-  },
   {
     name: 'TrainingPrograms', section: 'training', columns: [
       c('Program', 'ชื่อหลักสูตร (ใช้จับคู่กับข้อมูลเดิมและคงรูป cover ไว้)', 26),
@@ -175,7 +168,7 @@ export const SECTION_LABEL = {
 // and the scoped "Import Excel". `section` = the current/<section> doc the sheets write to
 // (ตารางเรียน shares the training doc). `slug` is ASCII, used in the file name.
 export const TEMPLATE_PAGES = {
-  pilot: { section: 'pilot', label: 'Pilot Teams', slug: 'Pilot', sheets: ['Pilot_Teams', 'SDLC_Pilot', 'Pilot_Common'] },
+  pilot: { section: 'pilot', label: 'Pilot Teams', slug: 'Pilot', sheets: ['Pilot_Teams', 'SDLC_Pilot'] },
   training: { section: 'training', label: 'Training & Community', slug: 'Training', sheets: ['TrainingPrograms', 'TrainingSessions', 'JourneySteps'] },
   schedule: { section: 'training', label: 'ตารางเรียน', slug: 'Schedule', sheets: ['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'] },
   wolfy: { section: 'wolfy', label: 'Wolfy Roadmap', slug: 'Wolfy', sheets: ['WolfyInfo', 'WolfyFeatures'] },

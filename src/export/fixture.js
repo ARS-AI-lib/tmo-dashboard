@@ -9,7 +9,17 @@ export const AI_SDLC = {
   stages: stages.map((stage, i) => ({ phase: i < 2 ? 'DISCOVERY' : i < 4 ? 'DEVELOPMENT' : 'POST DEV', stage, sampleProcess: `2.${i + 1} Sample process for ${stage}`, ru: 8 - i, pilot: 4 + i })),
 }
 
-export const sampleView = () => ({ ...structuredClone(SAMPLE), aiSdlc: structuredClone(AI_SDLC), tmoRoadmap: null })
+const FEATURE_DESC = { 's-f1': 'สร้าง Epic และ User Story จากเอกสารความต้องการ', 's-f2': 'ผู้ช่วยสนทนาสำหรับค้นหาและสรุปข้อมูลโปรเจกต์', 's-f4': 'แบ่ง task จาก story อัตโนมัติ' }
+export const sampleView = () => {
+  const v = { ...structuredClone(SAMPLE), aiSdlc: structuredClone(AI_SDLC), tmoRoadmap: null }
+  delete v.pilot.pilotAgents // pilot common line = sum of team actualAdoption.total (no separate agents/skills counts)
+  delete v.pilot.pilotSkills
+  v.wolfy.features = v.wolfy.features.map((f) => ({ ...f, description: f.description || FEATURE_DESC[f.id] || '' }))
+  // a second course with more holders so the certificate columns have different heights
+  v.certificates.holders.push({ id: 's-h3', typeId: 's-c1', holder: 'Saranya Kaewsaard', date: '2026-09-24', credentialUrl: '', photo: null, proof: null })
+  v.downloads.items.push({ name: 'Story Maker', count: 120, area: 'Product' }, { name: 'sql optimization', count: 90, area: 'Data' }, { name: 'Gherkin-Test-Writer', count: 80, area: 'SIT' })
+  return v
+}
 
 // a plausible earlier snapshot: smaller numbers so compare mode shows positive deltas
 export function samplePrev() {

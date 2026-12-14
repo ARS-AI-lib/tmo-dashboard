@@ -1,79 +1,90 @@
 import { certVM } from '../../lib/viewModels8b.js'
-import { thaiMonthYear } from '../../lib/thaiDate.js'
-import { C, MX, CW, addText, card, compact, frame, initials, kpiRow, placeImage, run } from '../theme.js'
+import { thaiShortBE } from '../../lib/thaiDate.js'
+import { C, MX, CW, Y0, addText, compact, cq, frame, hline, initials, placeImage, run, statsRow, vline } from '../theme.js'
 
 const abbr = (s) => String(s || '').split(/\s+/).filter(Boolean).map((x) => x[0]).join('').slice(0, 3).toUpperCase()
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
 
-const TOP = 3.1
-const BOTTOM = 6.95
-const HEAD_H = 0.62
-const ROW_H = 0.34
-const COLS = 3
+export const CERT_COLS = 3
+export const ROW_H = 0.5
+const LOGO = cq(6)
+const HEAD_H = LOGO + cq(1)
+const BOTTOM = 6.85
+export const CERT_TOP_FIRST = 2.95 // columns start below the summary cards on the first slide
+export const CERT_TOP_NEXT = Y0 + 0.05
+const rowsFit = (top) => Math.max(1, Math.floor((BOTTOM - top - HEAD_H) / ROW_H))
+export const CAP_FIRST = rowsFit(CERT_TOP_FIRST)
+export const CAP_NEXT = rowsFit(CERT_TOP_NEXT)
 
-// Pack group chunks into columns; start a new slide when nothing fits.
+// Pack course groups into slides: up to 3 course columns per slide; a long course continues in the next column.
 export function packCertificates(groups) {
-  const maxRows = Math.floor((BOTTOM - TOP - HEAD_H - 0.1) / ROW_H)
-  const chunks = []
+  const pages = []
+  let cur = null
   for (const g of groups) {
-    for (let i = 0; i < g.holders.length; i += maxRows) chunks.push({ group: g, holders: g.holders.slice(i, i + maxRows), cont: i > 0 })
+    let i = 0
+    let first = true
+    while (first || i < g.holders.length) {
+      if (!cur || cur.length >= CERT_COLS) { cur = []; pages.push(cur) }
+      const cap = pages.length === 1 ? CAP_FIRST : CAP_NEXT
+      cur.push({ group: g, holders: g.holders.slice(i, i + cap), cont: !first })
+      i += cap
+      first = false
+    }
   }
-  const slides = []
-  const fresh = () => ({ cols: Array.from({ length: COLS }, () => ({ h: 0, chunks: [] })) })
-  let cur = fresh()
-  for (const ch of chunks) {
-    const need = HEAD_H + ch.holders.length * ROW_H + 0.1
-    let col = cur.cols.filter((c) => c.h + need <= BOTTOM - TOP + 0.001).sort((a, b) => a.h - b.h)[0]
-    if (!col) { slides.push(cur); cur = fresh(); col = cur.cols[0] }
-    col.chunks.push(ch)
-    col.h += need + 0.15
-  }
-  if (cur.cols.some((c) => c.chunks.length)) slides.push(cur)
-  return slides
+  return pages.map((cols) => ({ cols }))
 }
 
-export function certificatesSlides(pptx, { view, prev, images, footer }) {
+export function certificatesSlides(pptx, ctx) {
+  const { view, prev, images } = ctx
   const vm = certVM(view.certificates, prev?.certificates ?? null)
   if (!vm.groups.length) return []
   const pv = prev?.certificates ? certVM(prev.certificates) : null
   const provDelta = (name) => (pv ? diff(vm.byProvider.find((p) => p.provider === name)?.count, pv.byProvider.find((p) => p.provider === name)?.count ?? 0) : null)
   const pages = packCertificates(vm.groups)
-  const colW = (CW - 0.2 * (COLS - 1)) / COLS
   return pages.map((page, pi) => {
-    const s = frame(pptx, {
-      eyebrow: `Certificate${pages.length > 1 ? ` ${pi + 1}/${pages.length}` : ''}`, title: 'AI Certificate', footer,
-      lede: `พนักงานที่ได้รับ certificate ด้าน AI${vm.byProvider.length ? ` จาก ${vm.byProvider.map((p) => p.provider).filter(Boolean).join(' และ ')}` : ''}`,
-    })
+    const s = frame(pptx, ctx, { eyebrow: `AI Certificate${pages.length > 1 ? ` ${pi + 1}/${pages.length}` : ''}`, title: 'AI Certificate' })
+    let top = CERT_TOP_NEXT
     if (pi === 0) {
-      kpiRow(s, pptx, [
-        { label: 'ผู้ได้รับทั้งหมด', value: vm.total, unit: 'คน', hero: true, delta: pv ? vm.total - pv.total : null },
-        ...vm.byProvider.slice(0, 3).map((p) => ({ label: p.provider || 'ไม่ระบุผู้ให้บริการ', value: p.count, delta: provDelta(p.provider) })),
-      ], 1.9, 0.95)
+      const st = statsRow(s, pptx, [
+        { label: 'ผู้ได้รับ Certificate', value: vm.total, color: C.accent, delta: pv ? vm.total - pv.total : null },
+        { label: 'หลักสูตร', value: vm.groups.length },
+        ...vm.byProvider.slice(0, 4).map((p) => ({ label: p.provider || 'ไม่ระบุผู้ให้บริการ', value: p.count, unit: 'คน', delta: provDelta(p.provider) })),
+      ], { y: Y0 })
+      top = Math.max(CERT_TOP_FIRST, st.bottom + 0.4)
     }
-    const top = pi === 0 ? TOP : 1.85
-    page.cols.forEach((col, ci) => {
-      let y = top
-      for (const ch of col.chunks) {
-        const x = MX + ci * (colW + 0.2)
-        const h = HEAD_H + ch.holders.length * ROW_H + 0.1
-        card(s, pptx, x, y, colW, h)
-        const logo = images?.[ch.group.type.logo?.storagePath]
-        if (logo) placeImage(s, logo, { x: x + 0.12, y: y + 0.1, w: 0.42, h: 0.42 }, { mode: 'contain' })
-        else addText(s, abbr(ch.group.type.provider || ch.group.type.name), { x: x + 0.12, y: y + 0.1, w: 0.42, h: 0.42, shape: pptx.ShapeType.ellipse, fill: { color: C.h1 }, fontSize: 9, bold: true, color: C.h4, align: 'center', valign: 'middle' })
-        addText(s, compact([run(ch.group.type.name, { bold: true, fontSize: 11 }), ch.cont ? run(' (ต่อ)', { color: C.mu, fontSize: 9 }) : null]), { x: x + 0.65, y: y + 0.1, w: colW - 1.35, h: 0.26, valign: 'middle', minPt: 7 })
-        addText(s, ch.group.type.provider, { x: x + 0.65, y: y + 0.36, w: colW - 1.35, h: 0.2, fontSize: 9, color: C.mu, minPt: 7 })
-        addText(s, String(ch.group.holders.length), { x: x + colW - 0.65, y: y + 0.1, w: 0.5, h: 0.42, fontSize: 18, bold: true, color: C.accent, align: 'right', valign: 'middle' })
-        ch.holders.forEach((hd, ri) => {
-          const ry = y + HEAD_H + ri * ROW_H
-          const photo = images?.[hd.photo?.storagePath]
-          const box = { x: x + 0.14, y: ry + 0.02, w: 0.28, h: 0.28 }
-          if (photo) placeImage(s, photo, box, { mode: 'cover', rounding: true })
-          else addText(s, initials(hd.holder), { ...box, shape: pptx.ShapeType.ellipse, fill: { color: C.sf2 }, fontSize: 7, bold: true, color: C.tx2, align: 'center', valign: 'middle' })
-          addText(s, compact([run(hd.holder, { fontSize: 10 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 8 }) : null]), { x: x + 0.52, y: ry, w: colW - 1.6, h: 0.32, valign: 'middle', minPt: 7 })
-          addText(s, thaiMonthYear(hd.date), { x: x + colW - 1.1, y: ry, w: 0.95, h: 0.32, fontSize: 9, color: C.mu, align: 'right', valign: 'middle' })
-        })
-        y += h + 0.15
-      }
+    const n = page.cols.length
+    const colW = CW / n
+    const pad = n >= 3 ? cq(1.6) : cq(3)
+    page.cols.forEach((ch, ci) => {
+      const x0 = MX + ci * colW
+      const cx = ci ? x0 + pad : x0
+      const cw = colW - pad - (ci ? pad : 0)
+      if (ci) vline(s, pptx, x0, top, BOTTOM - top)
+      // course header: logo tile + provider + course name
+      s.addShape(pptx.ShapeType.roundRect, { x: cx, y: top, w: LOGO, h: LOGO, rectRadius: cq(1.2), fill: { color: C.sf }, line: { color: C.line2, width: 0.75 } })
+      const logo = images?.[ch.group.type.logo?.storagePath]
+      const inner = LOGO - cq(1.2)
+      if (logo) placeImage(s, logo, { x: cx + cq(0.6), y: top + cq(0.6), w: inner, h: inner }, { mode: 'contain' })
+      else addText(s, abbr(ch.group.type.provider || ch.group.type.name), { x: cx + cq(0.6), y: top + cq(0.6), w: inner, h: inner, shape: pptx.ShapeType.roundRect, rectRadius: cq(0.7), fill: { color: C.sf2 }, fontSize: 11, bold: true, color: C.tx2, align: 'center', valign: 'middle' })
+      const hx = cx + LOGO + cq(1.5)
+      const hw = cw - LOGO - cq(1.5)
+      if (ch.group.type.provider) addText(s, ch.group.type.provider, { x: hx, y: top + 0.02, w: hw, h: 0.19, fontSize: 8.5, color: C.tx2, minPt: 7 })
+      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 9, color: C.tx2 }) : null]), { x: hx, y: top + 0.22, w: hw, h: 0.62, fontSize: 14, minPt: 8 })
+      // holders: plain rows with hairlines
+      const ry0 = top + HEAD_H
+      ch.holders.forEach((hd, ri) => {
+        const ry = ry0 + ri * ROW_H
+        hline(s, pptx, cx, ry, cw)
+        const av = 0.36
+        const box = { x: cx, y: ry + (ROW_H - av) / 2, w: av, h: av }
+        const photo = images?.[hd.photo?.storagePath]
+        if (photo) placeImage(s, photo, box, { mode: 'cover', rounding: true })
+        else addText(s, initials(hd.holder), { ...box, shape: pptx.ShapeType.ellipse, fill: { color: C.accentSoft }, fontSize: 8.5, bold: true, color: C.navy, align: 'center', valign: 'middle' })
+        const dw = 1.0
+        const nx = cx + av + cq(1.2)
+        addText(s, compact([run(hd.holder, { bold: true, fontSize: 11 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 8 }) : null]), { x: nx, y: ry, w: cw - av - cq(1.2) - dw - 0.05, h: ROW_H, fontSize: 11, valign: 'middle', minPt: 7 })
+        addText(s, thaiShortBE(hd.date), { x: cx + cw - dw, y: ry, w: dw, h: ROW_H, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
+      })
     })
     return s
   })

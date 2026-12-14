@@ -44,16 +44,6 @@ button { font: inherit; cursor: pointer; }
   overflow-y: auto;
 }
 .tmo-side-logo { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
-.tmo-side-badge {
-  width: 38px; height: 38px; border-radius: var(--r-ctl); flex: none;
-  background: var(--grad-logo);
-  display: flex; align-items: flex-end; justify-content: center; gap: 3px;
-  padding-bottom: 9px;
-}
-.tmo-side-badge span { width: 5px; background: var(--sf); border-radius: var(--r-xs); }
-.tmo-side-badge span:nth-child(1) { height: 9px; opacity: .7; }
-.tmo-side-badge span:nth-child(2) { height: 15px; opacity: .85; }
-.tmo-side-badge span:nth-child(3) { height: 21px; }
 .tmo-side-name { font-weight: var(--fw-bold); font-size: var(--fs-lg); line-height: var(--lh-head); color: var(--tx); }
 .tmo-side-sub { font-size: var(--fs-xs); color: var(--tx2); }
 

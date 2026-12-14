@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { thaiShort, thaiMonthYear, thaiMonthFullBE, thaiMonthShortBE, thaiShortBE, weekdayText, thaiWeekdayShort } from './thaiDate.js'
+import { thaiShort, thaiMonthYear, thaiMonthFullBE, thaiMonthShortBE, thaiShortBE, thaiShortBE2, weekdayText, thaiWeekdayShort } from './thaiDate.js'
 
 describe('thaiDate', () => {
   it('formats', () => {
@@ -24,5 +24,14 @@ describe('thaiDate', () => {
     expect(thaiWeekdayShort('2026-12-03')).toBe('พฤ.')
     expect(thaiWeekdayShort('')).toBe('')
     expect(thaiWeekdayShort('2026-02-30')).toBe('')
+  })
+})
+
+describe('thaiShortBE2', () => {
+  it('formats day, short month and 2-digit Buddhist year', () => {
+    expect(thaiShortBE2('2026-10-07')).toBe('7 ต.ค. 69')
+    expect(thaiShortBE2('2027-03-08')).toBe('8 มี.ค. 70')
+    expect(thaiShortBE2('2026-10')).toBe('')
+    expect(thaiShortBE2('')).toBe('')
   })
 })

@@ -132,9 +132,9 @@ describe('pilotCommon (summary line under the Pilot title)', () => {
   it('reads the common counts and the Bangkok date of the last update', () => {
     // 2026-12-13 18:30 UTC = 14 Dec 01:30 in Bangkok
     const at = new Date('2026-12-13T18:30:00Z')
-    expect(pilotCommon({ pilotAgents: 12, pilotSkills: 0, updatedAt: { toDate: () => at } })).toEqual({ agents: 12, skills: 0, asOf: '14 ธ.ค. 2026' })
-    expect(pilotCommon({ updatedAt: at })).toEqual({ agents: null, skills: null, asOf: '14 ธ.ค. 2026' })
+    expect(pilotCommon({ teams: [{ actualAdoption: { used: 3, total: 12 } }, { actualAdoption: null }, { actualAdoption: { used: 1, total: 0 } }], updatedAt: { toDate: () => at } })).toEqual({ total: 12, teams: 2, asOf: '14 ธ.ค. 2026' })
+    expect(pilotCommon({ updatedAt: at })).toEqual({ total: null, teams: 0, asOf: '14 ธ.ค. 2026' })
     expect(pilotCommon({ updatedAt: { seconds: at.getTime() / 1000 } }).asOf).toBe('14 ธ.ค. 2026')
-    expect(pilotCommon(null)).toEqual({ agents: null, skills: null, asOf: null })
+    expect(pilotCommon(null)).toEqual({ total: null, teams: 0, asOf: null })
   })
 })

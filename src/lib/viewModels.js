@@ -126,10 +126,12 @@ export function pilotVM(pilot, prevPilot) {
   }
 }
 
-// Pilot page summary line: common counts (shared by every team) + the Bangkok date of the section's last update.
+// Pilot page summary line: Agents + Skills in use for Pilot (summed by team) + the Bangkok date of the section's last update.
 // updatedAt may be a Firestore Timestamp, a {seconds} object (snapshot copy) or a Date.
 const asDate = (v) => (v?.toDate ? v.toDate() : v instanceof Date ? v : typeof v?.seconds === 'number' ? new Date(v.seconds * 1000) : null)
+// total = sum of each team's actualAdoption.total (combined Agents + Skills in use, not split); null when no team has it.
 export function pilotCommon(pilot) {
   const d = asDate(pilot?.updatedAt)
-  return { agents: num(pilot?.pilotAgents), skills: num(pilot?.pilotSkills), asOf: d && !Number.isNaN(d.getTime()) ? thaiShort(bangkokDate(d)) : null }
+  const counted = (pilot?.teams || []).map((t) => num(t?.actualAdoption?.total)).filter((n) => n != null)
+  return { total: counted.length ? counted.reduce((a, b) => a + b, 0) : null, teams: counted.length, asOf: d && !Number.isNaN(d.getTime()) ? thaiShort(bangkokDate(d)) : null }
 }

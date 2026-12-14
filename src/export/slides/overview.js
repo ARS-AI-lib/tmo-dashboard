@@ -1,69 +1,99 @@
 import { overviewVM } from '../../lib/viewModels.js'
-import { C, MX, CW, FONT, STATUS_COLOR, addText, clipLine, compact, deltaRun, frame, kpiRow, run } from '../theme.js'
+import { downloadsVM } from '../../lib/downloadsVM.js'
+import { C, MX, CW, Y0, BOTTOM, STATUS_COLOR, addText, clipLine, compact, cq, deltaRun, frame, hline, run, sectionHead, statsRow, textW, thinBar } from '../theme.js'
+import { drawSegmentBar } from '../segmentBar.js'
 
 const diff = (a, b) => (a == null || b == null ? null : a - b)
-const hdr = (t, o = {}) => ({ text: t, options: { fontFace: FONT, fontSize: 9, bold: true, color: C.tx2, fill: { color: C.sf2 }, ...o } })
-const cell = (t, o = {}) => ({ text: String(t), options: { fontFace: FONT, fontSize: 9, color: C.tx, ...o } })
+const fmt = (n) => n.toLocaleString('en-US')
 
-export function overviewSlide(pptx, { view, prev, footer }) {
+export function overviewSlide(pptx, ctx) {
+  const { view, prev } = ctx
   const vm = overviewVM(view.aiSdlc, view.downloads)
   const pv = prev?.aiSdlc ? overviewVM(prev.aiSdlc, prev.downloads) : null
+  const dl = downloadsVM(view.downloads)
+  const pdl = prev ? downloadsVM(prev.downloads) : null
   const { kpis } = vm
-  const s = frame(pptx, {
-    eyebrow: 'AI Agent Library · SDLC AI Adoption', title: 'AI - SDLC', footer,
-    lede: `ความก้าวหน้าการนำ AI Agent มาใช้ตลอดวงจรพัฒนาซอฟต์แวร์ · ${kpis.pilotUpPct}% ของรายการอยู่ในระดับ Pilot ขึ้นไป (${kpis.pilotUpCount} จาก ${kpis.total})`,
+  const ru = vm.statusBar.find((x) => x.key === 'ru')
+  const s = frame(pptx, ctx, {
+    eyebrow: 'AI Agent Library', title: 'ภาพรวม AI-SDLC',
+    lead: [run(`ทั้งหมด ${kpis.total} รายการ พร้อมใช้งานแล้ว `), run(`${Math.round(ru.pct)}%`, { bold: true, color: C.tx })],
   })
-  kpiRow(s, pptx, [
+  const stats = statsRow(s, pptx, [
     { label: 'AI Agents', value: kpis.agents, delta: diff(kpis.agents, pv?.kpis.agents) },
     { label: 'Skills', value: kpis.skills, delta: diff(kpis.skills, pv?.kpis.skills) },
-    { label: 'Processes covered', value: kpis.processes, caption: 'มี agent อย่างน้อย 1 ตัว', delta: diff(kpis.processes, pv?.kpis.processes) },
-    { label: 'Pilot ขึ้นไป', value: kpis.pilotUpPct, unit: '%', caption: `${kpis.pilotUpCount} จาก ${kpis.total} รายการ`, hero: true, delta: diff(kpis.pilotUpPct, pv?.kpis.pilotUpPct) },
-  ], 1.85)
+    { label: 'Ready to Use', value: ru.count, tail: `${Math.round(ru.pct)}%`, color: C.ready, delta: diff(ru.count, pv?.statusBar[0].count) },
+    { label: 'SDLC process ที่ครอบคลุม', value: kpis.totalProcesses ? `${kpis.processes} / ${kpis.totalProcesses}` : kpis.processes, delta: diff(kpis.processes, pv?.kpis.processes) },
+  ], { y: Y0 })
 
-  // status stacked bar (rectangles, proportional)
-  addText(s, 'สถานะรวม', { x: MX, y: 3.05, w: 3, h: 0.25, fontSize: 12, bold: true })
-  const total = vm.statusBar.reduce((a, b) => a + b.count, 0)
-  let x = MX
-  for (const st of vm.statusBar) {
-    if (!st.count || !total) continue
-    const w = (CW * st.count) / total
-    s.addShape(pptx.ShapeType.rect, { x, y: 3.35, w, h: 0.3, fill: { color: STATUS_COLOR[st.key] }, line: { color: 'FFFFFF', width: 1 } })
-    x += w
-  }
-  const lw = CW / vm.statusBar.length
-  vm.statusBar.forEach((st, i) => {
-    const d = pv ? deltaRun(diff(st.count, pv.statusBar[i].count), { fontSize: 10 }) : null
-    s.addShape(pptx.ShapeType.rect, { x: MX + i * lw, y: 3.82, w: 0.14, h: 0.14, fill: { color: STATUS_COLOR[st.key] }, line: { type: 'none' } })
-    addText(s, compact([run(`${st.label}  `, { color: C.tx2 }), run(st.count, { bold: true }), run(`  (${st.pct}%)`, { color: C.mu, fontSize: 9 }), d]), { x: MX + i * lw + 0.22, y: 3.76, w: lw - 0.3, h: 0.26, fontSize: 11, minPt: 8 })
+  const top = stats.bottom + cq(1.6)
+  const gap = cq(3.4)
+  const lw = ((CW - gap) * 1.05) / 2.05
+  const rw = CW - gap - lw
+  const rx = MX + lw + gap
+
+  // ---- left: status bar + SDLC stage rows ----
+  sectionHead(s, { x: MX, y: top, w: lw, title: 'สถานะรวม', small: `${kpis.total} รายการ` })
+  let y = drawSegmentBar(s, pptx, {
+    x: MX, y: top + 0.32, w: lw, h: cq(1.2),
+    segments: vm.statusBar.map((st, i) => ({ key: st.key, label: st.label, value: st.count, color: STATUS_COLOR[st.key], delta: diff(st.count, pv?.statusBar[i].count) })),
   })
-
-  // phase x stage list
-  const y0 = 4.25
-  const rows = vm.phases.flatMap((ph) => ph.items.map((it, i) => [i === 0 ? ph.phase : '', it.stage, it.sampleProcess || '—', it.ru, it.pilot]))
-  const lw2 = 7.6
-  addText(s, 'ตาม SDLC Stage', { x: MX, y: y0, w: 4, h: 0.25, fontSize: 12, bold: true })
-  if (rows.length) {
-    const avail = 6.95 - (y0 + 0.3)
-    const rh = Math.max(0.17, Math.min(0.27, avail / (rows.length + 1)))
-    const fs = rh < 0.22 ? 8 : 9
-    const body = rows.map((r) => [
-      cell(r[0], { bold: true, color: C.accent, fontSize: fs, fill: { color: C.sf } }), cell(clipLine(s, r[1], 2.2 - 0.12, fs), { fontSize: fs, fill: { color: C.sf } }), cell(clipLine(s, r[2], 2.7 - 0.12, fs), { color: C.tx2, fontSize: fs, fill: { color: C.sf } }),
-      cell(r[3], { align: 'right', bold: true, color: C.ready, fontSize: fs, fill: { color: C.sf } }), cell(r[4], { align: 'right', bold: true, color: C.pilot, fontSize: fs, fill: { color: C.sf } }),
-    ])
-    s.addTable([[hdr('Phase', { fontSize: fs }), hdr('Stage', { fontSize: fs }), hdr('Process ตัวอย่าง', { fontSize: fs }), hdr('Ready', { align: 'right', fontSize: fs }), hdr('Pilot', { align: 'right', fontSize: fs })], ...body], {
-      x: MX, y: y0 + 0.3, w: lw2, colW: [1.4, 2.2, 2.7, 0.65, 0.65], rowH: rh, margin: [0, 0.06, 0, 0.06], valign: 'middle', border: { type: 'solid', pt: 0.5, color: C.line2 },
+  y += 0.08
+  sectionHead(s, { x: MX, y, w: lw, title: 'SDLC Stage', small: 'Ready · Pilot' })
+  y += 0.34
+  const stages = vm.phases.flatMap((ph) => ph.items)
+  if (!stages.length) addText(s, 'ยังไม่มีข้อมูล stage', { x: MX, y, w: 4, h: 0.22, fontSize: 9, color: C.tx2 })
+  else {
+    const rowH = Math.min(0.31, (BOTTOM - y) / stages.length)
+    const labW = cq(11)
+    const numW = 0.7
+    const barX = MX + labW + cq(1)
+    const barW = lw - labW - cq(1) * 2 - numW
+    const bh = cq(0.9)
+    stages.forEach((st, i) => {
+      const ry = y + i * rowH
+      if (i > 0) hline(s, pptx, MX, ry, lw)
+      const fs = rowH < 0.27 ? 8 : 9
+      addText(s, clipLine(s, st.stage, labW, fs), { x: MX, y: ry + 0.02, w: labW, h: rowH - 0.04, fontSize: fs, bold: true, valign: 'middle' })
+      const by = ry + (rowH - bh) / 2
+      const sum = st.ru + st.pilot
+      if (!sum) s.addShape(pptx.ShapeType.roundRect, { x: barX, y: by, w: barW, h: bh, rectRadius: bh / 2, fill: { color: C.track }, line: { type: 'none' } })
+      else {
+        const g = 0.02
+        const rwid = ((barW - g) * st.ru) / sum
+        if (st.ru) s.addShape(pptx.ShapeType.roundRect, { x: barX, y: by, w: st.pilot ? rwid : barW, h: bh, rectRadius: bh / 2, fill: { color: C.ready }, line: { type: 'none' } })
+        if (st.pilot) s.addShape(pptx.ShapeType.roundRect, { x: st.ru ? barX + rwid + g : barX, y: by, w: st.ru ? barW - rwid - g : barW, h: bh, rectRadius: bh / 2, fill: { color: C.pilot }, line: { type: 'none' } })
+        if (st.ru && st.pilot) { // square the inner ends so the two parts meet as one bar
+          s.addShape(pptx.ShapeType.rect, { x: barX + rwid - bh / 2, y: by, w: bh / 2, h: bh, fill: { color: C.ready }, line: { type: 'none' } })
+          s.addShape(pptx.ShapeType.rect, { x: barX + rwid + g, y: by, w: bh / 2, h: bh, fill: { color: C.pilot }, line: { type: 'none' } })
+        }
+      }
+      addText(s, `${st.ru} · ${st.pilot}`, { x: MX + lw - numW, y: ry + 0.02, w: numW, h: rowH - 0.04, fontSize: fs, color: C.tx2, align: 'right', valign: 'middle' })
     })
-  } else addText(s, 'ยังไม่มีข้อมูล stage', { x: MX, y: y0 + 0.35, w: 4, h: 0.25, fontSize: 10, color: C.mu })
+  }
 
-  // top downloads
-  const dx = MX + lw2 + 0.3
-  const dw = CW - lw2 - 0.3
-  addText(s, compact([run('Portal Downloads', { bold: true, fontSize: 12 }), vm.downloads.top.length ? run(`   ${vm.downloads.total.toLocaleString('en-US')} ครั้ง`, { color: C.tx2, fontSize: 10 }) : null]), { x: dx, y: y0, w: dw, h: 0.25 })
-  if (vm.downloads.top.length) {
-    const rows2 = vm.downloads.top.map((d, i) => [cell(i + 1, { color: C.mu, align: 'center' }), cell(clipLine(s, d.name, dw - 1.5 - 0.12, 10)), cell(d.count.toLocaleString('en-US'), { bold: true, align: 'right' })])
-    s.addTable([[hdr('#', { align: 'center' }), hdr('Skill / Agent'), hdr('Downloads', { align: 'right' })], ...rows2.map((r) => r.map((c) => ({ ...c, options: { ...c.options, fill: { color: C.sf }, fontSize: 10 } })))], {
-      x: dx, y: y0 + 0.3, w: dw, colW: [0.4, dw - 1.5, 1.1], rowH: 0.3, margin: [0, 0.06, 0, 0.06], valign: 'middle', border: { type: 'solid', pt: 0.5, color: C.line2 },
-    })
-  } else addText(s, 'ยังไม่มีข้อมูลดาวน์โหลด', { x: dx, y: y0 + 0.35, w: dw, h: 0.25, fontSize: 10, color: C.mu })
+  // ---- right: portal downloads by area ----
+  sectionHead(s, { x: rx, y: top, w: rw, title: 'Portal downloads', small: 'แยกตาม Area · Top Agent/Skill ของแต่ละ Area' })
+  if (!dl.areas.length) {
+    addText(s, 'ยังไม่มีข้อมูลดาวน์โหลด', { x: rx, y: top + 0.4, w: rw, h: 0.22, fontSize: 9, color: C.tx2 })
+    return s
+  }
+  addText(s, compact([run(fmt(dl.total), { fontSize: 22, bold: true, color: C.accent }), run('  ครั้ง', { fontSize: 8.5, color: C.tx2 }), pdl ? deltaRun(diff(dl.total, pdl.total), { fontSize: 9 }) : null]), { x: rx, y: top + 0.3, w: rw, h: 0.52, valign: 'middle' })
+  const bh = 0.5
+  let ay = top + 0.9
+  const room = BOTTOM - ay - (dl.otherAreasCount ? 0.22 : 0)
+  const pitch = Math.min(bh + 0.02, room / dl.areas.length)
+  dl.areas.forEach((a) => {
+    hline(s, pptx, rx, ay, rw)
+    const nameW = rw - 1.9
+    addText(s, clipLine(s, a.area, nameW, 9.5), { x: rx, y: ay + 0.03, w: nameW, h: 0.22, fontSize: 9.5, bold: true, valign: 'middle' })
+    addText(s, [run(fmt(a.total), { bold: true, color: C.tx }), run(` · ${a.share}%`)], { x: rx + rw - 1.9, y: ay + 0.03, w: 1.9, h: 0.22, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
+    thinBar(s, pptx, { x: rx, y: ay + 0.28, w: rw, pct: a.share })
+    const cnt = fmt(a.top.count)
+    const topW = rw - textW(cnt, 8.5) - 0.2
+    addText(s, [run('อันดับ 1 · '), run(clipLine(s, a.top.name, topW - 0.8, 8.5), { bold: true, color: C.tx })], { x: rx, y: ay + 0.335, w: topW, h: 0.19, fontSize: 8.5, color: C.tx2, valign: 'middle' })
+    addText(s, cnt, { x: rx + rw - textW(cnt, 8.5) - 0.12, y: ay + 0.335, w: textW(cnt, 8.5) + 0.12, h: 0.19, fontSize: 8.5, color: C.tx2, align: 'right', valign: 'middle' })
+    ay += pitch
+  })
+  if (dl.otherAreasCount) addText(s, `และอีก ${dl.otherAreasCount} Area`, { x: rx, y: ay + 0.02, w: rw, h: 0.17, fontSize: 8, color: C.tx2 })
   return s
 }

@@ -1,16 +1,23 @@
 // PPTX export: pure deck builder (pptxgenjs is loaded lazily so it stays out of the main bundle).
-import { certVM, trainingVM } from '../lib/viewModels8b.js'
+// Design: docs/mockups/pptx-v2-mockup.html (10 slides for a full export).
+import { certVM, trainingSummaryVM, trainingVM } from '../lib/viewModels8b.js'
+import { bangkokDate } from '../import/stamp.js'
+import { thaiShortBE } from '../lib/thaiDate.js'
+import { coverSlide } from './slides/cover.js'
+import { contentsSlide } from './slides/contents.js'
 import { overviewSlide } from './slides/overview.js'
 import { pilotSlide } from './slides/pilot.js'
-import { trainingAllSlide, trainingOverviewSlide, trainingScheduleSlides } from './slides/training.js'
+import { allPages, schedulePages, trainingAllSlides, trainingOverviewSlide, trainingScheduleSlides } from './slides/training.js'
 import { wolfySlide } from './slides/wolfy.js'
 import { roadmapSlide } from './slides/roadmap.js'
 import { certificatesSlides, packCertificates } from './slides/certificates.js'
+import { numberSlides } from './theme.js'
 
-export const SLIDE_IDS = ['overview', 'pilot', 'training-all', 'training-overview', 'training-schedule', 'wolfy', 'roadmap', 'certificates']
+export const SLIDE_IDS = ['cover', 'contents', 'overview', 'pilot', 'training-overview', 'training-schedule', 'training-all', 'wolfy', 'roadmap', 'certificates']
 export const SLIDE_LABEL = {
-  overview: 'AI - SDLC ภาพรวม', pilot: 'Pilot ตามทีม', 'training-all': 'Training ทุก program',
-  'training-overview': 'Training ภาพรวม program', 'training-schedule': 'Training ตารางเรียน',
+  cover: 'หน้าปก', contents: 'สารบัญ',
+  overview: 'AI - SDLC ภาพรวม', pilot: 'Pilot ตามทีม', 'training-overview': 'Training ภาพรวม program',
+  'training-schedule': 'Training ตารางเรียน', 'training-all': 'Training ทุก program',
   wolfy: 'Wolfy Roadmap', roadmap: 'TMO Roadmap', certificates: 'AI Certificate',
 }
 const TRAINING_PER_PROGRAM = new Set(['training-overview', 'training-schedule'])
@@ -28,6 +35,8 @@ export function selectPrograms(view, programIds) {
 export function slideAvailability(view, id) {
   if (!view) return { ok: false, reason: 'ไม่มีข้อมูลในงวดนี้' }
   switch (id) {
+    case 'cover':
+    case 'contents': return { ok: true }
     case 'overview': return view.aiSdlc ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล AI-SDLC' }
     case 'pilot': return view.pilot?.teams?.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Pilot' }
     case 'training-all':
@@ -40,19 +49,13 @@ export function slideAvailability(view, id) {
   }
 }
 
-// Storage paths needed by the selected slides only.
+// Storage paths needed by the selected slides only (journey step pictures are no longer drawn: the design uses numbered steps).
 export function collectImagePaths(view, slides = SLIDE_IDS, programIds) {
   const out = new Set()
   const add = (img) => { if (img?.storagePath) out.add(img.storagePath) }
   if (!view) return []
   if (slides.includes('roadmap')) add(view.tmoRoadmap?.image)
-  if (slides.includes('training-overview')) {
-    for (const p of selectPrograms(view, programIds)) {
-      add(p.cover)
-      const j = trainingVM(p, view.training?.globalHolidays).journey.slice(0, 8)
-      if (j.length <= 4) j.forEach((x) => add(x.image)) // step images are only drawn on a single row of boxes
-    }
-  }
+  if (slides.includes('training-overview')) for (const p of selectPrograms(view, programIds)) add(p.cover)
   if (slides.includes('certificates')) {
     for (const g of certVM(view.certificates).groups) { add(g.type.logo); g.holders.forEach((h) => add(h.photo)) }
   }
@@ -70,28 +73,58 @@ export function exportFileName(title, now = new Date()) {
   return `TMO-Dashboard-${slug ? `${slug}-` : ''}${d}.pptx`
 }
 
-// Builds the deck. images = {[storagePath]: dataUrl}. Returns {pptx, skipped:[{id,reason}]}.
-export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_IDS, images = {}, programIds, cmpLabel = null, PptxGenJS } = {}) {
-  const Ctor = PptxGenJS || (await import('pptxgenjs')).default
-  const pptx = new Ctor()
-  pptx.layout = 'LAYOUT_WIDE'
-  pptx.title = `TMO Performance Dashboard ${title}`.trim()
-  pptx.author = 'TMO'
-  const skipped = []
-  const footer = `TMO Performance Dashboard · ${title}`
-  const ctx = { view, prev, title, cmpLabel, images, footer }
-  const skip = (id, reason) => skipped.push({ id, reason })
+// How many slides each requested id produces, in order: [{id, count, reason?}] (count 0 = skipped, reason says why).
+// images (optional): the loaded image map; with it a roadmap whose picture did not load counts 0.
+export function planSlides(view, slides = SLIDE_IDS, programIds, images) {
   const programs = selectPrograms(view, programIds)
-
+  const plan = []
   for (const id of slides) {
     if (!SLIDE_IDS.includes(id)) continue
     const av = slideAvailability(view, id)
-    if (!av.ok) { skip(id, av.reason); continue }
-    if (id === 'overview') overviewSlide(pptx, ctx)
+    if (!av.ok) { plan.push({ id, count: 0, reason: av.reason }); continue }
+    let count = 1
+    if (id === 'training-overview') count = programs.length
+    else if (id === 'training-schedule') count = programs.reduce((a, p) => a + schedulePages(trainingVM(p, view.training.globalHolidays)).length * (p.schedule?.rule ? 1 : 0), 0)
+    else if (id === 'training-all') count = allPages(trainingSummaryVM(view.training))
+    else if (id === 'certificates') count = packCertificates(certVM(view.certificates).groups).length
+    else if (id === 'roadmap' && images && !images[view.tmoRoadmap.image.storagePath]) { plan.push({ id, count: 0, reason: 'โหลดรูป roadmap ไม่สำเร็จ' }); continue }
+    if (id === 'contents') { plan.push({ id, count: 1 }); continue }
+    if (!count) plan.push({ id, count: 0, reason: TRAINING_PER_PROGRAM.has(id) && !programs.length ? 'ไม่ได้เลือก program' : 'ยังไม่มีตารางเรียน' })
+    else plan.push({ id, count })
+  }
+  // contents only makes sense when it has something to list
+  const listed = plan.filter((x) => x.count > 0 && x.id !== 'cover' && x.id !== 'contents')
+  for (const x of plan) if (x.id === 'contents' && !listed.length) { x.count = 0; x.reason = 'ไม่มีหัวข้อให้แสดงในสารบัญ' }
+  return plan
+}
+
+const asOfDate = (asOf, now) => (typeof asOf === 'string' && /^\d{4}-\d{2}-\d{2}/.test(asOf) ? asOf.slice(0, 10) : bangkokDate(asOf instanceof Date ? asOf : now))
+
+// Builds the deck. images = {[storagePath]: dataUrl}. asOf = data date (Date or 'yyyy-mm-dd', default today in Bangkok).
+// Returns {pptx, skipped:[{id,reason}]}.
+export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_IDS, images = {}, programIds, cmpLabel = null, asOf, now = new Date(), PptxGenJS } = {}) {
+  const Ctor = PptxGenJS || (await import('pptxgenjs')).default
+  const pptx = new Ctor()
+  pptx.layout = 'LAYOUT_WIDE'
+  pptx.title = `TMO Performance Report ${title}`.trim()
+  pptx.author = 'TMO'
+  const skipped = []
+  const asOfText = thaiShortBE(asOfDate(asOf, now))
+  const footer = `TMO Performance Report · ข้อมูล ณ ${asOfText}`
+  const ctx = { view, prev, title, cmpLabel, images, footer, asOfText, now, pages: [] }
+  const skip = (id, reason) => skipped.push({ id, reason })
+  const programs = selectPrograms(view, programIds)
+  const plan = planSlides(view, slides, programIds, images)
+  const listed = plan.filter((x) => x.count > 0 && x.id !== 'cover' && x.id !== 'contents').map((x) => x.id)
+
+  for (const { id, count, reason } of plan) {
+    if (!count) { skip(id, reason); continue }
+    if (id === 'cover') coverSlide(pptx, ctx)
+    else if (id === 'contents') contentsSlide(pptx, ctx, listed)
+    else if (id === 'overview') overviewSlide(pptx, ctx)
     else if (id === 'pilot') pilotSlide(pptx, ctx)
-    else if (id === 'training-all') trainingAllSlide(pptx, ctx)
+    else if (id === 'training-all') trainingAllSlides(pptx, ctx)
     else if (TRAINING_PER_PROGRAM.has(id)) {
-      if (!programs.length) { skip(id, 'ไม่ได้เลือก program'); continue }
       for (const program of programs) {
         const prevProgram = (prev?.training?.programs || []).find((p) => p.id === program.id) || null
         const pctx = { ...ctx, program, prevProgram, globalHolidays: view.training.globalHolidays }
@@ -99,11 +132,10 @@ export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_
         else if (!trainingScheduleSlides(pptx, pctx).length) skip(id, `${program.name}: ยังไม่มีตารางเรียน`)
       }
     } else if (id === 'wolfy') wolfySlide(pptx, ctx)
-    else if (id === 'roadmap') {
-      if (!images[view.tmoRoadmap.image.storagePath]) { skip(id, 'โหลดรูป roadmap ไม่สำเร็จ'); continue }
-      roadmapSlide(pptx, ctx)
-    } else if (id === 'certificates') certificatesSlides(pptx, ctx)
+    else if (id === 'roadmap') roadmapSlide(pptx, ctx)
+    else if (id === 'certificates') certificatesSlides(pptx, ctx)
   }
+  numberSlides(pptx, ctx)
   return { pptx, skipped }
 }
 
@@ -149,27 +181,18 @@ export async function loadImages(paths, { getUrl = defaultGetUrl, fetchFn = (u) 
 }
 
 // Full export: load images -> build -> download. onStatus('images'|'build'|'done').
-export async function exportDeck({ view, prev, title, slides = SLIDE_IDS, programIds, cmpLabel, onStatus, now = new Date(), loader = loadImages } = {}) {
+export async function exportDeck({ view, prev, title, slides = SLIDE_IDS, programIds, cmpLabel, asOf, onStatus, now = new Date(), loader = loadImages } = {}) {
   onStatus?.('images')
   const { images, failed } = await loader(collectImagePaths(view, slides, programIds))
   onStatus?.('build')
-  const { pptx, skipped } = await buildDeck({ view, prev, title, slides, images, programIds, cmpLabel })
+  const { pptx, skipped } = await buildDeck({ view, prev, title, slides, images, programIds, cmpLabel, asOf, now })
   const fileName = exportFileName(title, now)
   await pptx.writeFile({ fileName })
   onStatus?.('done')
   return { fileName, failed, skipped }
 }
 
-// Number of slides the selection will produce (mirrors buildDeck without rendering).
-export function countSlides(view, slides = SLIDE_IDS, programIds) {
-  const programs = selectPrograms(view, programIds)
-  let n = 0
-  for (const id of slides) {
-    if (!slideAvailability(view, id).ok) continue
-    if (id === 'training-overview') n += programs.length
-    else if (id === 'training-schedule') n += programs.reduce((a, p) => a + trainingVM(p, view.training.globalHolidays).pages.length, 0)
-    else if (id === 'certificates') n += packCertificates(certVM(view.certificates).groups).length
-    else n += 1
-  }
-  return n
+// Number of slides the selection will produce (mirrors buildDeck without rendering). images: see planSlides.
+export function countSlides(view, slides = SLIDE_IDS, programIds, images) {
+  return planSlides(view, slides, programIds, images).reduce((a, x) => a + x.count, 0)
 }

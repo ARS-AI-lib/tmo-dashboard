@@ -15,8 +15,6 @@ const team = (name, mb, ma, ad, pkg, sat, stages) => ({
 
 export const SAMPLE = {
   pilot: {
-    pilotAgents: 12,
-    pilotSkills: 34,
     stages: DEFAULT_STAGES,
     teams: [
       team('VA', 'Team uses', 'Team uses', { used: 3, total: 6 }, 12, { score: 3.8, max: 4 },
@@ -92,7 +90,6 @@ export function toRows(current) {
   }
   // matrices (array of arrays): same shape as the web Pilot page
   rows.Pilot_Teams = [['Metric', ...teams.map((t) => t.name)], ...PILOT_METRIC_ROWS.map((m) => [m.label, ...teams.map((t) => nz(metric[m.key](t)))])]
-  rows.Pilot_Common = [{ PilotAgents: nz(pilot.pilotAgents), PilotSkills: nz(pilot.pilotSkills) }]
   const stages = pilot.stages?.length ? pilot.stages : DEFAULT_STAGES
   const rowOf = (t, st) => (t.stages || []).find((r) => r.stage === st)
   rows.SDLC_Pilot = [
@@ -135,7 +132,6 @@ const README_RULES = [
   { sheets: [], text: 'ห้ามเปลี่ยนชื่อ sheet และหัวตาราง (แถวบนสุด) ระบบอ่านตามชื่อที่กำหนดไว้ คอลัมน์ที่ไม่มีหัวหรือไม่รู้จักจะถูกข้าม คำอธิบายแต่ละคอลัมน์ดูได้จาก note ที่หัวคอลัมน์' },
   { sheets: ['Pilot_Teams'], text: 'Pilot_Teams: แถว = ตัวชี้วัด คอลัมน์ = ทีม (เพิ่มทีม = เพิ่มคอลัมน์ ชื่อทีมอยู่แถวที่ 1) Maturity ใช้ Individual uses หรือ Team uses' },
   { sheets: ['SDLC_Pilot'], text: 'SDLC_Pilot: แถว = SDLC stage, Total skills ใส่ครั้งเดียวต่อ stage (ใช้ร่วมทุกทีม) แล้วแต่ละทีมมีคู่คอลัมน์ Committed / Using ทีมต้องมีใน Pilot_Teams ไม่ต้องใส่แถวรวม (เว็บคำนวณให้) ช่องว่างทั้งคู่ = ทีมไม่มี stage นี้ Using มากกว่า Committed ได้ (ระบบเตือน และแสดง adoption สูงสุด 100%) ส่วน Evidence / Notes / Owner แก้ในฟอร์มบนเว็บ' },
-  { sheets: ['Pilot_Common'], text: 'Pilot_Common: กรอกแถวเดียวใต้หัวตาราง PilotAgents / PilotSkills = จำนวน Agents และ Skills ที่ถูกนำไปใช้ Pilot (ใช้ร่วมทุกทีม) เว้นว่าง = ไม่แสดงตัวเลข' },
   { sheets: ['TrainingSessions', 'ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides', 'Certificates'], text: 'วันที่ใช้ปี ค.ศ. รูปแบบ yyyy-mm-dd เช่น 2026-11-30' },
   { sheets: ['Pilot_Teams', 'TrainingSessions'], text: 'เปอร์เซ็นต์ใส่ 58 หรือ 58% ก็ได้ คะแนนใส่ 3.8 หรือ 3.8/4 ก็ได้ (คะแนนต้องไม่เกินคะแนนเต็ม 4 หรือ 5)' },
   { sheets: [], text: 'sheet ที่ไม่ใส่ในไฟล์ = ไม่แตะข้อมูลส่วนนั้น ส่วน sheet ที่ใส่ = ข้อมูลในไฟล์ถือเป็นฉบับเต็ม รายการเดิมที่ไม่อยู่ในไฟล์จะถูกลบ (ดูตัวอย่างก่อนยืนยันเสมอ)' },
@@ -145,7 +141,6 @@ const README_RULES = [
 ]
 const README_SHEET_DESC = {
   Pilot_Teams: 'ผลรายทีม (ตัวชี้วัด × ทีม): Maturity, Actual adoption, Adoption package, Satisfaction',
-  Pilot_Common: 'ค่าร่วมทุกทีม: จำนวน Agents และ Skills ที่ถูกนำไปใช้ Pilot (แสดงใต้หัวหน้า ผลการ Pilot by AI Package)',
   SDLC_Pilot: 'SDLC stage × ทีม: Total skills ต่อ stage และ Committed / Using ของแต่ละทีม',
   TrainingPrograms: 'หลักสูตร Training', TrainingSessions: 'รอบการจัดอบรมและคะแนน feedback',
   JourneySteps: 'ขั้นตอน Learning journey', ScheduleRules: 'กติกาสร้างตารางเรียนอัตโนมัติ',

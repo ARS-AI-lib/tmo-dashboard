@@ -67,7 +67,7 @@ export default function PilotPage() {
         <h1 className="tmo-h1">ผลการ Pilot by AI Package</h1>
         <div className="tmo-rule" />
         <p className="tmo-pl-common">
-          Agents <b>{common.agents ?? '—'}</b><span className="tmo-np-sep"> · </span>Skills <b>{common.skills ?? '—'}</b> ที่ถูกนำไปใช้ Pilot
+          Agents และ Skills ที่ถูกนำไปใช้ Pilot <b>{common.total ?? '—'}</b>{common.total != null && ' รายการ'}{common.total != null && <><span className="tmo-np-sep"> · </span>{common.teams} ทีม</>}
           {common.asOf && <><span className="tmo-np-sep"> · </span>ข้อมูล ณ {common.asOf}</>}
         </p>
         <p className="tmo-lede">{title}{cmpLabel ? ` เทียบกับ ${cmpLabel}` : ''} · {teams.length} ทีม</p>

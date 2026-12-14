@@ -16,7 +16,7 @@ const meta = (at = AT, by = 'a@arise.tech') => Object.fromEntries(Object.keys(SE
 
 describe('section -> sheets mapping (one place)', () => {
   it('maps every manage page to its sheets', () => {
-    expect(sheetsForPage('pilot')).toEqual(['Pilot_Teams', 'SDLC_Pilot', 'Pilot_Common'])
+    expect(sheetsForPage('pilot')).toEqual(['Pilot_Teams', 'SDLC_Pilot'])
     expect(sheetsForPage('training')).toEqual(['TrainingPrograms', 'TrainingSessions', 'JourneySteps'])
     expect(sheetsForPage('schedule')).toEqual(['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'])
     expect(sheetsForPage('wolfy')).toEqual(['WolfyInfo', 'WolfyFeatures'])
@@ -58,17 +58,6 @@ describe('per-section template', () => {
     expect(r.sections[sec].added).toEqual([])
     expect(r.sections[sec].changed).toEqual([])
     expect(r.sections[sec].removed).toEqual([])
-  })
-  it('pilot common settings (Agents / Skills used in Pilot) round-trip and changes are listed', async () => {
-    const s = sample()
-    expect(s.pilot).toMatchObject({ pilotAgents: expect.any(Number), pilotSkills: expect.any(Number) })
-    const buf = await buildTemplateBuffer(s, { page: 'pilot' })
-    const back = parseWorkbook(buf, s, { page: 'pilot' })
-    expect(back.sections.pilot.next).toMatchObject({ pilotAgents: s.pilot.pilotAgents, pilotSkills: s.pilot.pilotSkills })
-    const older = sample(); older.pilot.pilotAgents = 1; delete older.pilot.pilotSkills
-    const r = parseWorkbook(buf, older, { page: 'pilot' })
-    expect(r.sections.pilot.changed.join(' ')).toMatch(/Agents.*1.*→/)
-    expect(r.sections.pilot.next.pilotSkills).toBe(s.pilot.pilotSkills)
   })
   it('adds the hidden Lists sheet only when a dropdown needs it', async () => {
     const names = async (page) => XLSX.read(await buildTemplateBuffer(sample(), { page }), { type: 'array' }).SheetNames

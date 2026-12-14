@@ -193,19 +193,7 @@ describe('parseWorkbook', () => {
     const r = parseWorkbook(book({ WolfyFeatures: [['R', 'F', '', 'Done', 'Q']], PilotTeams: [['VA', 'Solo', '', null, null, null, null, null]] }), cur())
     expect(r.errors.map((e) => e.sheet).sort()).toEqual(['PilotTeams', 'WolfyFeatures'])
   })
-  describe('Pilot_Common + renamed Adoption package row', () => {
-    it('reads PilotAgents / PilotSkills; blank = not set; negative or fraction = error', () => {
-      const ok = parseWorkbook(book({ Pilot_Common: [[12, null]] }), cur())
-      expect(ok.errors).toEqual([])
-      expect(ok.sections.pilot.next).toMatchObject({ pilotAgents: 12, pilotSkills: null })
-      const bad = parseWorkbook(book({ Pilot_Common: [[-1, 2.5]] }), cur())
-      expect(bad.errors.map((e) => e.sheet)).toEqual(['Pilot_Common', 'Pilot_Common'])
-    })
-    it('a file without Pilot_Common keeps the current common values', () => {
-      const c = cur(); c.pilot.pilotAgents = 7; c.pilot.pilotSkills = 9
-      const r = parseWorkbook(book({ PilotTeams: [['OpenAPI', 'Individual uses', 'Team uses', 13, 20, 20, 3.8, 4]] }), c)
-      expect(r.sections.pilot.next).toMatchObject({ pilotAgents: 7, pilotSkills: 9 })
-    })
+  describe('renamed Adoption package row', () => {
     it("the metric row is labelled 'Adoption package %' and the old 'AI Package adoption %' still imports", () => {
       expect(PILOT_METRIC_ROWS.find((m) => m.key === 'PackageAdoptionPct').label).toBe('Adoption package %')
       for (const label of ['AI Package adoption %', 'Adoption package %']) {

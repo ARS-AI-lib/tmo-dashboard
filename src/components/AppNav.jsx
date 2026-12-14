@@ -33,9 +33,6 @@ export default function AppNav({ active, role, email, onSignOut }) {
   return (
     <aside className="tmo-side">
       <div className="tmo-side-logo">
-        <div className="tmo-side-badge">
-          <span /><span /><span />
-        </div>
         <div className="tmo-side-brand">
           <div className="tmo-side-name">Wolfy</div>
           <div className="tmo-side-sub">TMO Performance Dashboard</div>

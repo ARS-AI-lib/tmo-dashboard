@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMO PPTX Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6FB;--sf:#FFFFFF;--sf2:#F7F9FC;--line2:#E6ECF4;--tx:#0F1B2D;--tx2:#4A5B73;
+--accent:#1F5BE0;--accent-soft:#EAF2FF;--navy:#0F2A6B;--purple:#6B4FD8;--watch-bg:#FFF3DC;--watch-fg:#9A5B00;
+--ok-bg:#E3F7EB;--st-ready:#15803d;--st-pilot:#4a6fa5;--st-progress:#f5a623;--st-todo:#9ca3af;
+--h0:#EEF2F8;--h1:#D9E8FF;--h2:#A9C8FF;--h3:#4F8DF7;--h4:#1A4FD1;--hf0:#7B8AA0;--hf1:#0F2A6B;--hf3:#FFFFFF;
+--adopt-fill:#3374F5;--grad-hero:linear-gradient(155deg,#FFFFFF 0%,#EEF4FF 46%,#F2EDFE 100%)}
+*{box-sizing:border-box;margin:0}
+body{background:#DDE3EC;font-family:'IBM Plex Sans Thai',sans-serif;color:var(--tx);padding:32px 16px}
+.deck{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.cap{font-size:13px;color:var(--tx2);margin-bottom:8px;font-weight:600}
+.frame{width:100%;aspect-ratio:16/9;container-type:inline-size;box-shadow:0 12px 40px rgba(15,27,45,.18);border-radius:6px;overflow:hidden}
+.slide{width:100%;height:100%;background:#fff;padding:3.2cqw 4.4cqw 3cqw;display:flex;flex-direction:column;gap:1.6cqw;font-size:1.1cqw;position:relative;overflow:hidden}
+.slide::before{content:"";position:absolute;right:-14cqw;top:-18cqw;width:42cqw;height:42cqw;border-radius:50%;background:radial-gradient(circle,rgba(79,141,247,.13) 0%,rgba(107,79,216,.06) 45%,rgba(255,255,255,0) 70%);pointer-events:none}
+.slide>*{position:relative}
+.brand{position:absolute;top:2.4cqw;right:3.2cqw;display:flex;align-items:center;gap:1.2cqw;z-index:2}
+.brand img{height:2.3cqw;display:block}
+.brand .sep{width:1px;height:1.8cqw;background:var(--line2)}
+.eyebrow{font-size:.86cqw;font-weight:600;color:var(--accent)}
+.title{font-size:2.4cqw;font-weight:700;line-height:1.25;margin-top:.2cqw}
+.lead{font-size:1.05cqw;color:var(--tx2);margin-top:.3cqw}
+.lead b{color:var(--tx)}
+.ft{position:absolute;left:4.4cqw;right:4.4cqw;bottom:1.4cqw;display:flex;justify-content:space-between;font-size:.78cqw;color:var(--tx2)}
+.ft::before{content:"";position:absolute;left:0;top:-.8cqw;width:3cqw;height:.25cqw;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--purple))}
+.lab{font-size:.9cqw;color:var(--tx2);font-weight:500}
+.big{font-size:2.8cqw;font-weight:700;line-height:1.1}
+.big small{font-size:1.1cqw;font-weight:500;color:var(--tx2);margin-left:.4cqw}
+.stats{display:flex;gap:1.1cqw}
+.stats>div{flex:1;padding:1cqw 1.4cqw;border:1px solid rgba(214,222,234,.7);border-radius:1.3cqw;background:linear-gradient(150deg,rgba(255,255,255,.95) 0%,rgba(238,244,255,.9) 60%,rgba(243,238,254,.85) 100%);box-shadow:0 1px 2px rgba(15,27,45,.04),0 10px 24px rgba(31,91,224,.07)}
+.sec{font-size:1.15cqw;font-weight:700;margin-bottom:.8cqw;display:flex;justify-content:space-between;align-items:baseline}
+.sec small{font-weight:500;color:var(--tx2);font-size:.88cqw}
+.leg{display:flex;gap:1.4cqw;font-size:.88cqw;color:var(--tx2);flex-wrap:wrap;align-items:center}
+.leg i{display:inline-block;width:.8cqw;height:.8cqw;border-radius:3px;margin-right:.4cqw;vertical-align:-.05cqw}
+.row{display:grid;align-items:center;gap:1cqw;padding:.6cqw 0;border-top:1px solid var(--line2)}
+.row:first-of-type{border-top:0}
+.bar{display:flex;height:.9cqw;border-radius:999px;overflow:hidden;gap:2px}
+.num{text-align:right;color:var(--tx2);font-variant-numeric:tabular-nums}
+.sat{font-weight:700}
+.chip{display:inline-block;padding:.12cqw .65cqw;border-radius:999px;font-size:.78cqw;font-weight:600;white-space:nowrap}
+.panel{background:var(--sf2);border-radius:1.4cqw;padding:1.4cqw}
+.grad{background:linear-gradient(135deg,#4F8DF7,#6B4FD8);-webkit-background-clip:text;color:transparent}
+.thin{height:.4cqw;border-radius:9px;background:var(--h0);overflow:hidden}
+.thin i{display:block;height:100%;background:var(--adopt-fill);border-radius:9px}
+.note{max-width:1280px;margin:0 auto 20px;background:#fff;border-radius:12px;padding:16px 20px;font-size:14px;line-height:1.6;color:var(--tx2)}
+.note b{color:var(--tx)}
+.pg{display:grid;gap:.4cqw;align-items:center}
+.pg .th{font-size:1.1cqw;font-weight:700;text-align:center}
+.pg .rl{font-size:.95cqw;font-weight:600;color:var(--tx)}
+.pg .rl small{display:block;font-weight:400;color:var(--tx2);font-size:.75cqw}
+.pg .c{text-align:center;font-size:1.05cqw}
+.pg .hc{border-radius:.6cqw;height:2.1cqw;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1cqw}
+.pill{display:inline-block;padding:.12cqw .6cqw;border-radius:999px;font-size:.78cqw;font-weight:600}
+.cals{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4cqw}
+.cal h5{font-size:1.3cqw;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.7cqw}
+.cal h5 span{font-weight:500;color:var(--tx2);font-size:.85cqw}
+.cal.cur{background:linear-gradient(150deg,#F1F5FF,#F6F2FE);border-radius:1.4cqw;padding:1cqw 1.2cqw;margin:-1cqw -1.2cqw}
+.cal.cur h5{font-size:1.4cqw}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:.25cqw;text-align:center}
+.cg i{font-style:normal;font-size:.85cqw;color:var(--tx2);font-weight:600}
+.cg div{height:3.2cqw;border-radius:.6cqw;font-size:1.05cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.cg div b{font-size:.68cqw;font-weight:600}
+.d-done{background:var(--h2);color:var(--hf1)}.d-sch{background:var(--accent);color:#fff}.d-hol{background:var(--watch-bg);color:var(--watch-fg)}.d-today{box-shadow:0 0 0 .2cqw var(--purple)}
+.wcols{display:grid;grid-template-columns:repeat(3,1fr);gap:2.6cqw;flex:1;min-height:0}
+.wh{display:flex;align-items:center;gap:.9cqw;padding-bottom:.9cqw;border-bottom:2px solid var(--line2)}
+.wch{width:2.6cqw;height:2.6cqw;border-radius:.9cqw;display:flex;align-items:center;justify-content:center;flex:none}
+.wch svg{width:1.4cqw;height:1.4cqw;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wcnt{margin-left:auto;font-weight:700;font-size:1.1cqw;padding:.1cqw .7cqw;border-radius:999px}
+.wver{font-weight:700;font-size:1.05cqw;margin:1cqw 0 .3cqw}
+.wf{padding:.55cqw 0 .55cqw .9cqw;border-left:2px solid var(--line2);margin-left:.15cqw}
+.wf .n{font-weight:600;font-size:1.02cqw}
+.wf .d{color:var(--tx2);font-size:.82cqw;margin-top:.1cqw}
+.qtag{display:inline-block;margin-left:.6cqw;font-size:.72cqw;font-weight:600;color:var(--tx2);background:var(--h0);padding:.05cqw .5cqw;border-radius:999px}
+.sgl .bar{height:1.1cqw}
+.sglg{position:relative;margin-top:.5cqw}
+.sgi{position:absolute;white-space:nowrap;line-height:1.25}
+.sgi .l{display:flex;align-items:center;gap:.4cqw;font-size:.78cqw;color:var(--tx2);font-weight:500}
+.sgi .l i{width:.62cqw;height:.62cqw;border-radius:50%;flex:none}
+.sgi .v{font-size:1.05cqw;font-weight:700;padding-left:1.02cqw}
+.sgi .v small{font-size:.72cqw;font-weight:500;color:var(--tx2);margin-left:.25cqw}
+.sgi.flip .l{flex-direction:row-reverse}.sgi.flip .v{padding-left:0;padding-right:1.02cqw;text-align:right}
+</style></head><body>
+<div class="note"><b>Mockup PPTX v2 รอบ 3 (16:9, 10 สไลด์)</b> · ข้อมูลจริงจาก production: AI-SDLC (W50), Pilot, Wolfy, Certificate, ผู้เข้าเรียนและคะแนน Training · <b>ข้อมูลตัวอย่างเพื่อแสดงดีไซน์ (ยังไม่มีใน production):</b> Portal downloads, Learning journey, ตารางเรียน (ปฏิทิน), Agents/Skills ที่ใช้ Pilot · ตอนทำจริงจะดึงจากระบบ ไม่ใช้ตัวเลขนี้</div>
+<div class="deck" id="deck"></div>
+<script>
+const D = {
+ ai:{agents:79,skills:302,processes:40,status:{ru:177,pilot:81,ip:87,td:36},
+  stages:[["Initiation",7,1],["Discovery",8,1],["Design",12,3],["Build",26,18],["Test",12,10],["Deployment",3,0],["Post Development",0,0]]},
+ dl:{total:12480,areas:[["Engineering",4120,"golang-integration-testing",820],["QA & Testing",2860,"Gherkin-Test-Writer",1280],["Product",2210,"Story Maker",1105],["Data",1640,"sql optimization",540],["Design",1050,"drawio-solution-design",310]],others:3},
+ stages:["Initiation","Discovery","Design","Development","Test","Deployment"],
+ common:{agents:12,skills:38},
+ teams:[["VA",[[1,10],[2,12],[2,20],[6,13],[2,6],[0,1]],35,3.8,4,['Team','Team'],[4,6]],["OpenAPI",[[0,10],[1,12],[4,20],[12,13],[1,6],[1,1]],48,3.42,4,['Individual','Team'],[17,24]],["Capybara",[[0,10],[1,12],[9,20],[22,13],[0,6],[0,1]],63,3.4,4,['Individual','Team'],[31,49]],["Mookrob",[[0,10],[1,12],[3,20],[10,13],[2,6],[0,1]],60,2.9,4,['Individual','Individual'],[34,57]],["Next",[[0,10],[2,12],[1,20],[3,13],[0,6],[0,1]],9,4.2,5,['Individual','Individual'],null]],
+ progs:[["Agile Fundamental","สำหรับ On Boarding พนักงานใหม่",[[21,3.86,12],[23,3.93,22],[15,3.86,15],[20,3.81,17]],100],["AI for PTT","สอนที่ PTT office",[[45,3.78,14]],null],["Workshop for Talent","กลุ่ม Talent",[[199,3.49,184]],199],["Course Training on Sphere","JIRA for new joiner",[[83,3.92,12]],null]],
+ journey:[["Orientation","1 ชม.","Online","แนะนำภาพรวมและเครื่องมือ"],["Hands-on workshop","3 ชม.","Workshop","ฝึกใช้ AI ในงาน Agile จริง"],["Practice project","2 สัปดาห์","Project","นำไปใช้กับงานของทีมตัวเอง"],["Review & Q&A","1 ชม.","Online","สรุปผลและตอบคำถาม"]],
+ wolfy:{cur:"Release 1.5",hl:"Session History และ Basic Access Control",items:[
+  ["Knowledge Base Management","Released","Release 1.0","Q1 2026","จัดการฐานความรู้ของแต่ละ product"],["Session History","Released","Release 1.5","Q3 2026","ย้อนดูบทสนทนาเดิมได้"],["Basic Access Control","Released","Release 1.5","Q3 2026","กำหนดสิทธิ์ผู้ใช้พื้นฐาน"],
+  ["Usage Story Curator","Developing","Release 2.0","Q1 2027","โต้ตอบกับ canvas เพื่อปรับ PRD และ requirement"],["Product-Level Access Control","Developing","Release 2.0","Q1 2027","จำกัดการเข้าถึงข้อมูลตามสิทธิ์รายผลิตภัณฑ์"],
+  ["Cross Product Impact Analysis","Upcoming","","Q1 2027",""],["Task Spliter","Upcoming","","Q1 2027",""]]},
+ certs:[["Google Cloud Generative AI Leader","Google Cloud",["Pisit Piamwattanamongkol","2026-11-24"],["Tinnapat Pongtongmuang","2026-11-23"]],["AWS AI Practitioner","AWS",["Tanyarat Ruedeesirichot","2026-09-16"],["Saranya Kaewsaard","2026-09-24",1]]]
+};
+const N=10, fmt=n=>n.toLocaleString('en-US');
+const ST=[["ru","Ready to Use","var(--st-ready)"],["pilot","Pilot","var(--st-pilot)"],["ip","In Progress","var(--st-progress)"],["td","To Do","var(--st-todo)"]];
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const satTone=(s,m)=>{const r=s/m;return r>=.9?'var(--st-ready)':r>=.75?'var(--accent)':'var(--watch-fg)'};
+const satWord=(s,m)=>{const r=s/m;return r>=.9?'ดีมาก':r>=.75?'ดี':'ควรปรับ'};
+const heat=p=>p===0?['var(--h0)','var(--hf0)']:p<25?['var(--h1)','var(--hf1)']:p<50?['var(--h2)','var(--hf1)']:p<75?['var(--h3)','var(--hf3)']:['var(--h4)','var(--hf3)'];
+const brand=`<div class="brand"><img src="BRAND_IMG" alt="Arise"><span class="sep"></span><img src="BRAND_IMG" alt="Infinitas"></div>`;
+const hd=(eb,t,lead)=>`<div><div class="eyebrow">${eb}</div><div class="title">${t}</div>${lead?`<div class="lead">${lead}</div>`:''}</div>`;
+const ft=n=>`<div class="ft"><span>TMO Performance Report · ข้อมูล ณ 14 ธ.ค. 2569</span><span>${n} / ${N}</span></div>`;
+const thDate=d=>new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Bangkok'});
+const sgl=(segs,h)=>{const t=segs.reduce((a,x)=>a+x.v,0);let acc=0;const st=segs.map(x=>{const r=acc/t*100;acc+=x.v;return r});
+ return `<div class="sgl"><div class="bar"${h?` style="height:${h}cqw"`:''}>${segs.map(x=>x.v?`<div style="flex:${x.v};background:${x.c}"></div>`:'').join('')}</div><div class="sglg">${segs.map((x,i)=>x.v?`<div class="sgi" data-s="${st[i]}"><div class="l"><i style="background:${x.c}"></i>${x.label}</div><div class="v">${x.v}<small>${Math.round(x.v/t*1000)/10}%</small></div></div>`:'').join('')}</div></div>`};
+const S=[];
+
+S.push(['Cover',`<div class="slide" style="background:var(--grad-hero);padding:4cqw 5.5cqw;justify-content:space-between">
+ <div style="position:absolute;top:3.4cqw;right:5.5cqw;display:flex;align-items:center;gap:1.8cqw"><img src="BRAND_IMG" style="height:3.6cqw"><span style="width:1px;height:3cqw;background:#D6DEEA"></span><img src="BRAND_IMG" style="height:3.6cqw"></div>
+ <div></div><svg viewBox="0 0 600 600" style="position:absolute;right:-8cqw;top:6cqw;width:52cqw;opacity:.55" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F8DF7"/><stop offset="1" stop-color="#6B4FD8"/></linearGradient></defs>
+  ${[120,175,230,285].map((r,i)=>`<circle cx="330" cy="300" r="${r}" stroke="url(#g)" stroke-width="${i?1:1.5}" opacity="${.55-i*.11}"/>`).join('')}<circle cx="330" cy="180" r="6" fill="#4F8DF7"/><circle cx="505" cy="300" r="5" fill="#6B4FD8"/><circle cx="215" cy="465" r="4" fill="#4F8DF7" opacity=".6"/></svg>
+ <div style="max-width:52cqw"><div class="eyebrow" style="font-size:1.15cqw">AI-SDLC ADOPTION REPORT</div>
+  <div style="font-size:4.4cqw;font-weight:700;line-height:1.2;margin-top:.8cqw">รายงานผลการดำเนินงาน<br><span class="grad" style="background:linear-gradient(90deg,#1F5BE0,#6B4FD8);-webkit-background-clip:text">TMO Performance</span></div>
+  <div style="font-size:1.35cqw;color:var(--tx2);margin-top:1.2cqw">Transformation Management Office</div></div>
+ <div style="display:flex;gap:3cqw;font-size:1cqw;color:var(--tx2)"><div>งวดรายงาน<div style="font-weight:700;font-size:1.4cqw;color:var(--tx)">W50 · ธันวาคม 2569</div></div><div style="border-left:1px solid #D6DEEA;padding-left:3cqw">ข้อมูล ณ<div style="font-weight:700;font-size:1.4cqw;color:var(--tx)">14 ธ.ค. 2569</div></div></div></div>`]);
+
+{const IC={chart:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',rocket:'<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14 4c4-1 6 1 6 1s2 2 1 6l-7 7-7-7z"/><circle cx="15" cy="9" r="1.5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21V5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c-.5-2.6-2-4.3-4-5"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',award:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>'};
+const items=[['AI-SDLC Overview','Agents, Skills, SDLC coverage, Portal downloads','chart'],['Pilot by AI Package','Team indicators and SDLC stage heatmap','rocket'],['Training · Program overview','Journey, KPIs, satisfaction','book'],['Training · Schedule','Class calendar by month','cal'],['Training · All programs','Summary across programs','users'],['Wolfy Roadmap','Released, Developing, Upcoming','map'],['TMO Roadmap','Overall plan','flag'],['AI Certificate','Certificate holders by course','award']];
+S.push(['Contents',`<div class="slide">${brand}${hd('','Contents')}
+ <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:5cqw;margin-top:.6cqw;grid-auto-flow:column;grid-template-rows:repeat(4,auto)">${items.map(([t,d,k])=>`<div style="display:flex;gap:1.5cqw;align-items:center;padding:1.2cqw 0;border-top:1px solid var(--line2)"><span style="width:3.4cqw;height:3.4cqw;border-radius:1.1cqw;background:linear-gradient(150deg,#EAF2FF,#F3EEFE);display:flex;align-items:center;justify-content:center;flex:none"><svg viewBox="0 0 24 24" style="width:1.8cqw;height:1.8cqw" fill="none" stroke="#1F5BE0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span><div><div style="font-weight:700;font-size:1.4cqw">${t}</div><div style="color:var(--tx2);font-size:.95cqw;margin-top:.2cqw">${d}</div></div></div>`).join('')}</div>${ft(2)}</div>`]);}
+
+{const a=D.ai,t=Object.values(a.status).reduce((x,y)=>x+y,0),dl=D.dl;
+S.push(['AI-SDLC Overview',`<div class="slide">${brand}${hd('AI AGENT LIBRARY','ภาพรวม AI-SDLC',`ทั้งหมด ${t} รายการ พร้อมใช้งานแล้ว ${pct(a.status.ru,t)}%`)}
+<div class="stats"><div><div class="lab">AI Agents</div><div class="big">${a.agents}</div></div><div><div class="lab">Skills</div><div class="big">${a.skills}</div></div><div><div class="lab">Ready to Use</div><div class="big" style="color:var(--st-ready)">${a.status.ru}<small>${pct(a.status.ru,t)}%</small></div></div><div><div class="lab">SDLC process ที่ครอบคลุม</div><div class="big">${a.processes}</div></div></div>
+<div style="display:grid;grid-template-columns:1.05fr 1fr;gap:3.4cqw;flex:1;min-height:0">
+ <div><div class="sec">สถานะรวม<small>${t} รายการ</small></div>
+  ${sgl(ST.map(x=>({label:x[1],v:a.status[x[0]],c:x[2]})),1.2)}<div style="height:1.6cqw"></div>
+  <div class="sec">SDLC Stage<small>Ready · Pilot</small></div>
+  ${a.stages.map(([n,r,p])=>`<div class="row" style="grid-template-columns:8cqw 1fr 3.6cqw;padding:.5cqw 0"><span style="font-weight:600;font-size:.92cqw">${n}</span><div class="bar">${r+p?`<div style="flex:${r};background:var(--st-ready)"></div><div style="flex:${p};background:var(--st-pilot)"></div>`:'<div style="flex:1;background:#E3E9F2"></div>'}</div><span class="num" style="font-size:.9cqw">${r} · ${p}</span></div>`).join('')}</div>
+ <div><div class="sec">Portal downloads<small>แยกตาม Area · Top Agent/Skill ของแต่ละ Area</small></div>
+  <div style="display:flex;align-items:baseline;gap:.5cqw;margin-bottom:.4cqw"><span class="big grad" style="font-size:2.3cqw">${fmt(dl.total)}</span><span class="lab">ครั้ง</span></div>
+  ${dl.areas.map(([n,c,tn,tc])=>`<div style="padding:.4cqw 0;border-top:1px solid var(--line2)"><div style="display:flex;justify-content:space-between;font-size:.95cqw"><span style="font-weight:700">${n}</span><span class="num"><b style="color:var(--tx)">${fmt(c)}</b> · ${pct(c,dl.total)}%</span></div><div class="thin" style="margin:.2cqw 0 .25cqw"><i style="width:${pct(c,dl.total)}%"></i></div><div style="display:flex;justify-content:space-between;font-size:.85cqw;color:var(--tx2)"><span>อันดับ 1 · <b style="color:var(--tx);font-weight:600">${tn}</b></span><span class="num">${fmt(tc)}</span></div></div>`).join('')}
+  <div class="lab" style="margin-top:.1cqw;font-size:.8cqw">และอีก ${dl.others} Area</div></div></div>${ft(3)}</div>`]);}
+
+{const T=D.teams,cols=`grid-template-columns:11.5cqw repeat(${T.length},1fr)`;
+const lv=l=>l==='Team'?'background:var(--accent);color:#fff':'background:var(--h1);color:var(--hf1)';
+S.push(['Pilot by AI Package',`<div class="slide">${brand}${hd('PILOT TEAMS','ผลการ Pilot by AI Package',`Agents <b>${D.common.agents}</b> · Skills <b>${D.common.skills}</b> ที่ถูกนำไปใช้ Pilot · ${T.length} ทีม`)}
+<div class="pg" style="${cols};row-gap:.5cqw"><span></span>${T.map(t=>`<span class="th">${t[0]}</span>`).join('')}
+ <span class="rl">AI Maturity<small>ก่อน → หลัง</small></span>${T.map(t=>`<span class="c"><span class="pill" style="${lv(t[5][0])}">${t[5][0]}</span> → <span class="pill" style="${lv(t[5][1])}">${t[5][1]}</span></span>`).join('')}
+ <span class="rl">Actual adoption<small>ใช้จริง / ทั้งหมด</small></span>${T.map(t=>t[6]?`<span class="c"><b>${pct(t[6][0],t[6][1])}%</b> <span style="color:var(--tx2);font-size:.82cqw">${t[6][0]}/${t[6][1]}</span><div class="thin" style="margin:.2cqw 22% 0"><i style="width:${pct(t[6][0],t[6][1])}%"></i></div></span>`:'<span class="c" style="color:var(--tx2);font-size:.85cqw">ยังไม่มีข้อมูล</span>').join('')}
+ <span class="rl">Adoption package</span>${T.map(t=>`<span class="c"><b>${t[2]}%</b><div class="thin" style="margin:.2cqw 22% 0"><i style="width:${t[2]}%"></i></div></span>`).join('')}
+ <span class="rl">AI Satisfaction</span>${T.map(t=>`<span class="c"><span class="sat" style="color:${satTone(t[3],t[4])}">${t[3]}</span><span style="color:var(--tx2);font-size:.82cqw"> / ${t[4]}</span> <span style="color:${satTone(t[3],t[4])};font-size:.78cqw;font-weight:600">${satWord(t[3],t[4])}</span></span>`).join('')}</div>
+<div style="border-top:1px solid var(--line2);padding-top:1cqw;flex:1">
+ <div class="sec" style="margin-bottom:.5cqw">ความคืบหน้าตาม SDLC stage<small>ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก</small></div>
+ <div class="pg" style="${cols}">${D.stages.map((s,si)=>`<span class="rl">${s}</span>${T.map(t=>{const [u,tot]=t[1][si],p=Math.min(100,pct(u,tot)),h=heat(p);return `<span class="hc" style="background:${h[0]};color:${h[1]}">${p}%</span>`}).join('')}`).join('')}</div>
+ <div class="leg" style="margin-top:.6cqw"><span><i style="background:var(--h0)"></i>0%</span><span><i style="background:var(--h1)"></i>1-24%</span><span><i style="background:var(--h2)"></i>25-49%</span><span><i style="background:var(--h3)"></i>50-74%</span><span><i style="background:var(--h4)"></i>75% ขึ้นไป</span><span style="margin-left:auto">Deployment นับรวมใน Development</span></div></div>${ft(4)}</div>`]);}
+
+{const p=D.progs[0],ss=p[2],att=ss.reduce((a,x)=>a+x[0],0),avg=ss.reduce((a,x)=>a+x[1],0)/ss.length,resp=ss.reduce((a,x)=>a+x[2],0),tg=p[3];
+S.push(['Training · Program overview',`<div class="slide">${brand}
+ <div><div class="eyebrow">${p[0]} · ${p[1]}</div><div class="title" style="font-size:3cqw">สำหรับ On Boarding</div><div class="lead">กลุ่มเป้าหมาย ${tg} คน</div>
+  <div style="display:flex;gap:.7cqw;margin-top:.8cqw"><span class="chip" style="background:var(--accent-soft);color:var(--accent)">Online · Workshop</span><span class="chip" style="background:var(--h0);color:var(--tx2)">ระยะเวลา 12 สัปดาห์</span><span class="chip" style="background:var(--h0);color:var(--tx2)">12 batch</span></div></div>
+ <div class="stats"><div><div class="lab">ผู้เรียนเป้าหมาย</div><div class="big">${tg}<small>คน</small></div><div class="lab">เรียนแล้ว ${att} คน (${pct(att,tg)}%)</div><div class="thin" style="margin-top:.4cqw;width:80%"><i style="width:${pct(att,tg)}%"></i></div></div>
+  <div><div class="lab">ระยะเวลา</div><div class="big">12<small>สัปดาห์</small></div><div class="lab">7 ต.ค. ถึง 23 ธ.ค. 69</div></div>
+  <div><div class="lab">Batch</div><div class="big">12</div><div class="lab">เรียนแล้ว 8 · คงเหลือ 4</div></div>
+  <div><div class="lab">ความพึงพอใจ</div><div class="big"><span style="color:${satTone(avg,4)}">${avg.toFixed(2)}</span><small>/ 4 · ${satWord(avg,4)}</small></div><div class="lab">จาก ${att} คนที่เรียนแล้ว · ตอบ ${resp}</div></div></div>
+ <div style="flex:1"><div class="sec">Learning journey</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:2cqw;position:relative"><div style="position:absolute;left:1.5cqw;right:2cqw;top:1.5cqw;height:2px;background:linear-gradient(90deg,#4F8DF7,#6B4FD8);opacity:.35"></div>
+  ${D.journey.map((j,i)=>`<div style="position:relative"><span style="display:flex;width:3cqw;height:3cqw;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-weight:700">${i+1}</span><div style="font-weight:700;font-size:1.4cqw;margin-top:.9cqw">${j[0]}</div><div class="lab" style="color:var(--accent);font-weight:600">${j[1]} · ${j[2]}</div><div style="color:var(--tx2);font-size:1.05cqw;margin-top:.4cqw;line-height:1.5">${j[3]}</div></div>`).join('')}
+  <div style="position:relative"><span style="display:flex;width:3cqw;height:3cqw;border-radius:50%;background:var(--ok-bg);color:var(--st-ready);align-items:center;justify-content:center;font-weight:700">✓</span><div style="font-weight:700;font-size:1.4cqw;margin-top:.9cqw">ผ่านเกณฑ์</div><div style="color:var(--tx2);font-size:1.05cqw;margin-top:.4cqw">เข้าร่วมครบทุกขั้นตอน</div></div></div></div>${ft(5)}</div>`]);}
+
+{const mons=[[2026,9,'ตุลาคม 2569'],[2026,10,'พฤศจิกายน 2569'],[2026,11,'ธันวาคม 2569']],hol={'2026-12-10':1,'2026-12-31':1},wd=3,today='2026-12-14';
+const cal=([y,m,l])=>{const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let cells='',cnt=0;for(let i=0;i<first;i++)cells+='<div></div>';
+ for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,isB=dt.getDay()===wd&&k>='2026-10-07'&&k<='2026-12-23';let c='',b='';if(hol[k])c='d-hol';else if(isB){cnt++;c=k<today?'d-done':'d-sch';b=`<b>B${cnt}</b>`}if(k===today)c+=' d-today';cells+=`<div class="${c}">${d}${b}</div>`}
+ return `<div class="cal${m===11?' cur':''}"><h5>${l}${m===11?' <em style="font-style:normal;font-size:.8cqw;color:var(--purple);font-weight:700">เดือนนี้</em>':''}<span>${cnt} batch</span></h5><div class="cg">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<i>${x}</i>`).join('')}${cells}</div></div>`};
+S.push(['Training · Schedule',`<div class="slide">${brand}${hd('AGILE FUNDAMENTAL · DELIVERY TIMELINE','ตารางเรียน 12 batch','7 ต.ค. ถึง 23 ธ.ค. 69 · พุธ 1 batch ต่อวัน · 25 คนต่อ batch')}
+ <div class="leg" style="justify-content:flex-end"><span><i style="background:var(--accent)"></i>มี batch</span><span><i style="background:var(--h2)"></i>เรียนแล้ว</span><span><i style="background:var(--watch-bg)"></i>วันหยุด</span></div>
+ <div class="cals" style="padding:0 1.2cqw">${mons.map(cal).join('')}</div>
+ <div style="display:flex;gap:3cqw;font-size:.95cqw;color:var(--tx2);border-top:1px solid var(--line2);padding-top:1cqw;margin-top:auto;margin-bottom:1cqw"><span>เรียนแล้ว <b style="color:var(--tx)">8 batch</b></span><span>เดือนที่หนาแน่นที่สุด <b style="color:var(--tx)">ตุลาคม · 4 batch</b></span><span>ที่นั่งที่จองแล้ว <b style="color:var(--tx)">300 / 300</b></span><span>วันหยุดที่ข้าม <b style="color:var(--tx)">2 วัน</b></span></div>${ft(6)}</div>`]);}
+
+{const P=D.progs.map(([n,s,ss])=>({n,s,att:ss.reduce((a,x)=>a+x[0],0),resp:ss.reduce((a,x)=>a+x[2],0),sat:ss.reduce((a,x)=>a+x[1],0)/ss.length,k:ss.length,sc:ss.map(x=>x[1])}));
+const tot=P.reduce((a,p)=>a+p.att,0),rounds=P.reduce((a,p)=>a+p.k,0),avg=P.reduce((a,p)=>a+p.sat*p.k,0)/rounds;
+S.push(['Training · All programs',`<div class="slide">${brand}${hd('TRAINING & COMMUNITY','ทุก program','ปี 2569')}
+<div class="stats"><div><div class="lab">Programs</div><div class="big">${P.length}</div></div><div><div class="lab">Sessions</div><div class="big">${rounds}</div></div><div><div class="lab">ผู้เข้าร่วม</div><div class="big">${tot}<small>คน</small></div></div><div><div class="lab">ความพึงพอใจเฉลี่ย</div><div class="big"><span style="color:${satTone(avg,4)}">${avg.toFixed(2)}</span><small>/ 4 · ${satWord(avg,4)}</small></div></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);flex:1;border-top:1px solid var(--line2);padding-top:1.4cqw">${P.map((p,i)=>`<div style="padding:0 1.6cqw;${i?'border-left:1px solid var(--line2)':'padding-left:0'}">
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.6cqw"><div style="font-weight:700;font-size:1.25cqw;line-height:1.3">${p.n}</div><span class="chip" style="background:var(--accent-soft);color:${satTone(p.sat,4)};flex:none">${satWord(p.sat,4)}</span></div>
+ <div style="color:var(--tx2);font-size:.88cqw;margin:.3cqw 0 1.2cqw">${p.s}</div>
+ <div class="lab">Sessions</div><div class="big" style="font-size:1.9cqw">${p.k}</div>
+ <div class="lab" style="margin-top:.7cqw">ผู้เข้าร่วม</div><div class="big" style="font-size:1.9cqw">${p.att}<small>คน</small></div>
+ <div class="lab" style="margin-top:.7cqw">ความพึงพอใจ</div><div class="big" style="font-size:1.9cqw"><span style="color:${satTone(p.sat,4)}">${p.sat.toFixed(2)}</span><small>/ 4</small></div>
+ <div class="lab" style="margin-top:.9cqw">ตอบแบบประเมิน ${p.resp}/${p.att} (${pct(p.resp,p.att)}%)</div><div class="thin" style="margin-top:.3cqw"><i style="width:${Math.min(100,pct(p.resp,p.att))}%"></i></div>
+ ${p.sc.length>1?`<div class="lab" style="margin-top:.7cqw">คะแนนรายรอบ ${p.sc.join(' · ')}</div>`:''}</div>`).join('')}</div>${ft(7)}</div>`]);}
+
+{const W=D.wolfy,cfg={Released:{v:'--st-ready',w:'เปิดใช้แล้ว',ic:'M22 11.1V12a10 10 0 1 1-5.9-9.1 M22 4 12 14l-3-3'},Developing:{v:'--st-progress',w:'กำลังพัฒนา',ic:'M12 2v4 M12 18v4 M4.9 4.9l2.8 2.8 M16.3 16.3l2.8 2.8 M2 12h4 M18 12h4 M4.9 19.1l2.8-2.8 M16.3 7.7l2.8-2.8'},Upcoming:{v:'--st-todo',w:'แผนถัดไป',ic:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 6v6l4 2'}},keys=Object.keys(cfg),cnt=k=>W.items.filter(f=>f[1]===k).length;
+S.push(['Wolfy Roadmap',`<div class="slide">${brand}${hd('WOLFY · AI SMARTFLOW','Wolfy Roadmap')}
+<div style="display:grid;grid-template-columns:auto 1fr 1.4fr;gap:3cqw;align-items:center;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:1cqw 0">
+ <div><div class="lab">เวอร์ชันปัจจุบัน</div><div class="big grad" style="font-size:2.2cqw">${W.cur}</div></div>
+ <div><div class="lab">ไฮไลต์รอบนี้</div><div style="font-weight:600;font-size:1.05cqw">${W.hl}</div></div>
+ <div><div class="lab">ความคืบหน้า ${W.items.length} features</div><div style="margin-top:.4cqw">${sgl(keys.map(k=>({label:k,v:cnt(k),c:`var(${cfg[k].v})`})),1)}</div></div></div>
+<div class="wcols">${keys.map(k=>{const its=W.items.filter(f=>f[1]===k),rels=[...new Set(its.map(f=>f[2]))];return `<div><div class="wh"><span class="wch" style="background:color-mix(in srgb,var(${cfg[k].v}) 16%,#fff);color:var(${cfg[k].v})"><svg viewBox="0 0 24 24"><path d="${cfg[k].ic}"/></svg></span><div><div style="font-weight:700;font-size:1.25cqw;line-height:1.2">${k}</div><div class="lab" style="font-size:.8cqw">${cfg[k].w}</div></div><span class="wcnt" style="background:color-mix(in srgb,var(${cfg[k].v}) 16%,#fff);color:var(--tx)">${its.length}</span></div>
+ ${rels.map(r=>`<div class="wver">${r||'<span class="lab">ยังไม่กำหนดเวอร์ชัน</span>'}</div>${its.filter(f=>f[2]===r).map(f=>`<div class="wf" style="border-color:color-mix(in srgb,var(${cfg[k].v}) 55%,#fff)"><div class="n">${f[0]}<span class="qtag">${f[3]}</span></div>${f[4]?`<div class="d">${f[4]}</div>`:''}</div>`).join('')}`).join('')}</div>`}).join('')}</div>${ft(8)}</div>`]);}
+
+S.push(['TMO Roadmap',`<div class="slide">${brand}${hd('TMO','TMO Roadmap')}
+<div style="flex:1;border-radius:1.2cqw;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sf2) 0 12px,#fff 12px 24px);border:1px dashed #D6DEEA;color:var(--tx2);font-size:1.1cqw;text-align:center;margin-bottom:1.4cqw">ตัวอย่างตำแหน่งรูป TMO Roadmap ที่อัปโหลดในหน้าจัดการข้อมูล<br>วางเต็มกรอบตามสัดส่วนเดิม ไม่มีกรอบหรือพื้นหลังเพิ่ม</div>${ft(9)}</div>`]);
+
+{const all=D.certs.reduce((a,x)=>a+x.length-2,0);
+const logo=(pv)=>`<div style="width:6cqw;height:6cqw;border-radius:1.2cqw;background:#fff;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;flex:none;padding:.6cqw"><div style="width:100%;height:100%;border-radius:.7cqw;background:repeating-linear-gradient(135deg,var(--sf2) 0 6px,#fff 6px 12px);display:flex;align-items:center;justify-content:center;font-size:.72cqw;color:var(--tx2);text-align:center;line-height:1.2">โลโก้<br>${pv}</div></div>`;
+const face=(p,photo)=>photo?`<span style="width:3.2cqw;height:3.2cqw;border-radius:50%;background:linear-gradient(150deg,#CFE0FF,#E6D9F7);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none"><svg viewBox="0 0 24 24" style="width:2.4cqw;height:2.4cqw" fill="#fff" opacity=".9"><circle cx="12" cy="8" r="4.2"/><path d="M3 24c0-5.5 4-9 9-9s9 3.5 9 9z"/></svg></span>`:`<span style="width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy);flex:none">${p[0]}</span>`;
+S.push(['AI Certificate',`<div class="slide">${brand}${hd('AI CERTIFICATE','AI Certificate')}
+<div class="stats"><div><div class="lab">ผู้ได้รับ Certificate</div><div class="big grad">${all}</div></div><div><div class="lab">หลักสูตร</div><div class="big">${D.certs.length}</div></div>${D.certs.map(c=>`<div><div class="lab">${c[1]}</div><div class="big">${c.length-2}<small>คน</small></div></div>`).join('')}</div>
+<div style="display:grid;grid-template-columns:repeat(${D.certs.length},1fr);flex:1;padding-top:.4cqw">${D.certs.map(([n,pv,...h],ci)=>`<div style="padding:0 3cqw;${ci?'border-left:1px solid var(--line2)':'padding-left:0'}">
+ <div style="display:flex;gap:1.5cqw;align-items:center;margin-bottom:1cqw">${logo(pv)}<div style="flex:1"><div class="lab">${pv}</div><div style="font-weight:700;font-size:1.45cqw;line-height:1.3">${n}</div></div></div>
+ ${h.map(([p,d,photo])=>`<div style="display:flex;align-items:center;gap:1.2cqw;padding:.85cqw 0;border-top:1px solid var(--line2)">${face(p,photo)}<span style="flex:1;font-weight:600;font-size:1.1cqw">${p}</span><span style="color:var(--tx2);font-size:.95cqw">${thDate(d)}</span></div>`).join('')}</div>`).join('')}</div>${ft(10)}</div>`]);}
+
+document.getElementById('deck').innerHTML=S.map(([c,h],i)=>`<div><div class="cap">สไลด์ ${i+1} · ${c}</div><div class="frame">${h}</div></div>`).join('');
+const layoutLegends=()=>document.querySelectorAll('.sgl').forEach(box=>{const W=box.clientWidth,g=box.querySelector('.sglg'),its=[...g.querySelectorAll('.sgi')];if(!W)return;const dot=W*.0102*0+box.closest('.frame').clientWidth*.0062,pad=box.closest('.frame').clientWidth*.012,lines=[];let lh=0;
+ its.forEach(el=>{const w=el.offsetWidth;lh=Math.max(lh,el.offsetHeight);const x=+el.dataset.s/100*W,flip=x+w>W+1;const L=flip?x+dot-w:x;let ln=0;while((lines[ln]||[]).some(([a,b])=>L<b+pad&&L+w>a))ln++;(lines[ln]=lines[ln]||[]).push([L,L+w]);el.classList.toggle('flip',flip);el.style.left=L+'px';el.dataset.ln=ln});
+ its.forEach(el=>el.style.top=(+el.dataset.ln*(lh+4))+'px');g.style.height=(lines.length*(lh+4))+'px'});
+(document.fonts?document.fonts.ready:Promise.resolve()).then(layoutLegends);addEventListener('resize',layoutLegends);
+</script></body></html>

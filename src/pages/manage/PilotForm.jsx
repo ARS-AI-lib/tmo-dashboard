@@ -71,9 +71,8 @@ export default function PilotForm() {
     }
   })
   const totalErr = (v) => (v != null && !(Number.isInteger(v) && v >= 0) ? 'ต้องเป็นจำนวนเต็มไม่ติดลบ' : null)
-  const commonErr = draft ? totalErr(draft.pilotAgents ?? null) || totalErr(draft.pilotSkills ?? null) : null
   const stageTotalErr = draft ? draft.stages.some((s) => totalErr(sharedTotal(teams, s))) : false
-  const blocked = anyError || !!commonErr || stageTotalErr
+  const blocked = anyError || stageTotalErr
   const missing = team ? draft.stages.filter((s) => !team.stages.some((r) => r.stage === s)) : []
 
   return (
@@ -81,12 +80,6 @@ export default function PilotForm() {
       {form.ready && (
         <div className="tmo-mpanel tmo-common">
           <div className="tmo-subh"><h3>ตั้งค่าร่วมทุกทีม</h3><span className="tmo-cnt">ใช้กับทุกทีม แก้ที่นี่ครั้งเดียว</span></div>
-          <div className="tmo-msec tmo-msec-tight">
-            <div className="tmo-cgrid">
-              <Field label="Agents ที่ใช้ Pilot" error={totalErr(draft.pilotAgents ?? null)} hint="แสดงใต้หัวหน้า Pilot">{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={draft.pilotAgents ?? null} onChange={(v) => form.update((d) => { d.pilotAgents = v })} />}</Field>
-              <Field label="Skills ที่ใช้ Pilot" error={totalErr(draft.pilotSkills ?? null)} hint="เว้นว่าง = แสดง —">{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={draft.pilotSkills ?? null} onChange={(v) => form.update((d) => { d.pilotSkills = v })} />}</Field>
-            </div>
-          </div>
           <div className="tmo-msec tmo-msec-tight">
             <div className="tmo-cnt tmo-cgrid-cap">Total skills ต่อ SDLC stage</div>
             {teams.length === 0 ? <span className="tmo-cnt">เพิ่มทีมก่อน แล้วค่อยกรอก Total skills</span> : (

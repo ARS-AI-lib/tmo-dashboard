@@ -33,6 +33,12 @@ export function thaiShortBE(s) {
   return p && p.d ? `${p.d} ${MONTH_SHORT[p.m]} ${p.y + 543}` : ''
 }
 
+// '2026-10-07' -> '7 ต.ค. 69' (day, short month, 2-digit Buddhist year) as in the PPTX mockup meta lines
+export function thaiShortBE2(s) {
+  const p = parts(s)
+  return p && p.d ? `${p.d} ${MONTH_SHORT[p.m]} ${String(p.y + 543).slice(-2)}` : ''
+}
+
 const WD = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์']
 // [1,2,3] -> 'จันทร์ถึงพุธ'; [1,3,5] -> 'จันทร์ พุธ ศุกร์'; [] -> ''
 export function weekdayText(days) {

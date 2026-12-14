@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest'
+import { DOT_BLOCK, DOT_D, LEG_PAD, SEG_GAP, drawSegmentBar, layoutSegmentBar, legendItemWidth } from './segmentBar.js'
+import { segmentStarts } from '../lib/legendLayout.js'
+
+const seg = (key, value, label = key) => ({ key, label, value, color: '112233' })
+const STATUS = [seg('ru', 60, 'Ready to Use'), seg('pilot', 30, 'Pilot'), seg('ip', 34, 'In Progress'), seg('td', 20, 'To Do')]
+
+describe('layoutSegmentBar (legend dot sits at the start of its own segment)', () => {
+  it('every dot is pinned at the segment start x', () => {
+    const lay = layoutSegmentBar(STATUS, 6)
+    const starts = segmentStarts(lay.items.map((i) => i.pct), 6, SEG_GAP)
+    lay.items.forEach((it, i) => expect(it.start).toBeCloseTo(starts[i], 6))
+    expect(lay.items[0].start).toBe(0)
+    expect(lay.items.every((it) => !it.flip)).toBe(true)
+    expect(lay.lines).toBe(1)
+  })
+  it('flips to the left of the dot when the label would pass the bar end, never leaving the bar', () => {
+    const lay = layoutSegmentBar([seg('a', 90, 'Released'), seg('b', 6, 'Developing'), seg('c', 4, 'Upcoming')], 4)
+    const last = lay.items[2]
+    expect(last.flip).toBe(true)
+    expect(last.left).toBeCloseTo(last.start + DOT_BLOCK - last.w, 6)
+    for (const it of lay.items) {
+      expect(it.left).toBeGreaterThanOrEqual(-1e-9)
+      if (!it.flip) expect(it.left + it.w).toBeLessThanOrEqual(4 + 1e-9)
+    }
+  })
+  it('staggers to a second line when two labels would collide', () => {
+    const lay = layoutSegmentBar([seg('a', 50, 'Released'), seg('b', 2, 'Developing'), seg('c', 2, 'Upcoming'), seg('d', 46, 'Other')], 6)
+    expect(lay.lines).toBeGreaterThan(1)
+    // items on the same line never overlap (with the pad between them)
+    for (let l = 0; l < lay.lines; l++) {
+      const row = lay.items.filter((i) => i.line === l).sort((a, b) => a.left - b.left)
+      row.forEach((it, i) => { if (i) expect(it.left).toBeGreaterThanOrEqual(row[i - 1].left + row[i - 1].w + LEG_PAD - 1e-9) })
+    }
+  })
+  it('zero segments are left out of the bar and reported separately', () => {
+    const lay = layoutSegmentBar([seg('a', 5, 'A'), seg('b', 0, 'B'), seg('c', 5, 'C')], 5)
+    expect(lay.items.map((i) => i.key)).toEqual(['a', 'c'])
+    expect(lay.zero.map((z) => z.key)).toEqual(['b'])
+  })
+  it('an all-zero bar draws nothing', () => {
+    expect(layoutSegmentBar([seg('a', 0), seg('b', 0)], 5).items).toEqual([])
+  })
+  it('item width grows with the label and the value text', () => {
+    const base = { label: 'X', value: 1, pct: 10 }
+    expect(legendItemWidth({ ...base, label: 'Ready to Use today' })).toBeGreaterThan(legendItemWidth(base))
+    expect(legendItemWidth({ ...base, value: 123456 })).toBeGreaterThan(legendItemWidth(base))
+  })
+})
+
+describe('drawSegmentBar', () => {
+  const fake = () => {
+    const calls = []
+    const slide = { addShape: (t, o) => calls.push({ kind: 'shape', t, o }), addText: (r, o) => calls.push({ kind: 'text', r, o }), addNotes: () => {} }
+    const pptx = { ShapeType: { rect: 'rect', roundRect: 'roundRect', ellipse: 'ellipse' } }
+    return { calls, slide, pptx }
+  }
+  it('puts each colour dot at x0 + segment start (unflipped) and keeps the bar inside its width', () => {
+    const { calls, slide, pptx } = fake()
+    const bottom = drawSegmentBar(slide, pptx, { x: 1, y: 2, w: 6, h: 0.16, segments: STATUS })
+    const lay = layoutSegmentBar(STATUS, 6)
+    const dots = calls.filter((c) => c.t === 'ellipse')
+    expect(dots.length).toBe(4)
+    dots.forEach((d, i) => {
+      if (!lay.items[i].flip) expect(d.o.x).toBeCloseTo(1 + lay.items[i].start, 6)
+      expect(d.o.w).toBe(DOT_D)
+    })
+    const bars = calls.filter((c) => (c.t === 'rect' || c.t === 'roundRect') && c.o.h === 0.16)
+    for (const b of bars) { expect(b.o.x).toBeGreaterThanOrEqual(1 - 1e-9); expect(b.o.x + b.o.w).toBeLessThanOrEqual(7 + 1e-9) }
+    expect(bottom).toBeGreaterThan(2.16)
+  })
+})

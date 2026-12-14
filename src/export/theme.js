@@ -241,18 +241,23 @@ export function statsRow(slide, pptx, allItems, { y = Y0, h } = {}) {
     const iw = w - cq(2.4)
     statCard(slide, pptx, { x, y, w, h: ch })
     addText(slide, k.label, { x: px, y: top, w: iw, h: labelH, fontSize: 9.5, color: C.tx2, minPt: 9 })
+    // a short "/ 4"-style continuation of the value stays attached to it (same unit, same baseline)
+    const attach = k.sub && /^\//.test(k.sub) && k.sub.length <= 14
     const lead = compact([
       run(k.value ?? '—', { fontSize: 22, bold: true, color: k.color || C.tx }),
       k.unit ? run(` ${k.unit}`, { fontSize: 11, color: C.tx2 }) : null,
       k.tail ? run(` ${k.tail}`, { fontSize: 11, color: C.tx2 }) : null,
+      attach ? run(` ${k.sub}`, { fontSize: 11, color: C.tx2 }) : null,
       deltaRun(k.delta, { fontSize: 11 }),
     ])
     const leadW = Math.min(iw, lead.reduce((a, r) => a + textW(r.text, r.options.fontSize || 11, !!r.options.bold), 0) + 0.12)
     addText(slide, lead, { x: px, y: top + labelH, w: leadW, h: valueH, valign: 'middle' })
-    if (k.sub) {
+    if (k.sub && !attach) {
+      // other secondary text: right-aligned to the card's right padding, bottom-aligned with the value row (hugs the right edge)
       const rx = px + leadW + 0.1
       const rw = x + w - cq(1.2) - rx
-      if (rw > 0.5) addText(slide, k.sub, { x: rx, y: top + labelH - 0.02, w: rw, h: valueH + 0.04, fontSize: 9.5, color: C.tx2, minPt: 9, valign: 'middle' })
+      if (rw <= 1.0 && textW(k.sub, 9.5) > rw) addNote(slide, `${k.label}: ${k.sub}`) // no room for a one-line right column: kept in the notes instead of wrapping
+      else if (rw > 0.5) addText(slide, k.sub, { x: rx, y: top + labelH, w: rw, h: valueH, fontSize: 9.5, color: C.tx2, minPt: 9, align: 'right', valign: 'bottom', wrap: true })
     }
     if (k.bar != null) thinBar(slide, pptx, { x: px, y: top + labelH + valueH + 0.06, w: iw, pct: k.bar })
   })

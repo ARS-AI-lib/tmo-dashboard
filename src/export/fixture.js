@@ -17,6 +17,8 @@ export const sampleView = () => {
   v.wolfy.features = v.wolfy.features.map((f) => ({ ...f, description: f.description || FEATURE_DESC[f.id] || '' }))
   // a second course with more holders so the certificate columns have different heights
   v.certificates.holders.push({ id: 's-h3', typeId: 's-c1', holder: 'Saranya Kaewsaard', date: '2026-09-24', credentialUrl: '', photo: null, proof: null })
+  // the shared template sample no longer carries downloads (they come from AI Library usage): define them here
+  v.downloads = { items: [['Daily Scrum', 312, 'Delivery Management'], ['Daily Scrum Detail', 268, 'Delivery Management'], ['Drawio Solution Design', 215, 'Architecture'], ['ConfigRadar', 187, 'Platform, DevOps & Operations'], ['Test Case Generator', 142, 'SIT']].map(([name, count, area]) => ({ name, count, area })) }
   v.downloads.items.push({ name: 'Story Maker', count: 120, area: 'Product' }, { name: 'sql optimization', count: 90, area: 'Data' }, { name: 'Gherkin-Test-Writer', count: 80, area: 'SIT' })
   return v
 }

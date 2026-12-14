@@ -327,6 +327,39 @@ describe('all-programs layout is computed from content', () => {
   })
 })
 
+describe('overview card order, column widths and counter-card secondary text', () => {
+  const sp = (x) => [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0])
+  const geo = (b) => ({ x: +/<a:off x="(\d+)"/.exec(b)[1] / 914400, y: +/<a:off x="\d+" y="(\d+)"/.exec(b)[1] / 914400, w: +/<a:ext cx="(\d+)"/.exec(b)[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(b)[1] / 914400 })
+  it('cards run AI Agents, Skills, SDLC process, Ready to Use', async () => {
+    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
+    const labels = ['AI Agents', 'Skills', 'SDLC process ที่ครอบคลุม', 'Ready to Use']
+    const xs = labels.map((l) => geo(sp(x).find((b) => b.includes(`<a:t>${l}</a:t>`))).x)
+    expect([...xs].sort((a, b) => a - b)).toEqual(xs)
+  })
+  it('the Portal downloads column is 20% narrower than the old 48.8% share and the left column took the width', async () => {
+    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
+    const head = geo(sp(x).find((b) => b.includes('<a:t>Portal downloads</a:t>')))
+    const left = geo(sp(x).find((b) => b.includes('<a:t>สถานะรวม</a:t>')))
+    const CWD = 13.33 * (1 - 0.088)
+    const gapIn = 13.33 * 0.034
+    const oldRw = (CWD - gapIn) / 2.05
+    const rightW = left.x + (CWD) - head.x // right column spans from its x to the right margin
+    expect(rightW).toBeCloseTo(oldRw * 0.8, 1)
+  })
+  it('secondary text in a counter card is right-aligned to the card padding and bottom-aligned with the value row; "/ 4" style continuations stay attached', async () => {
+    const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
+    const sub = sp(x).find((b) => b.includes('<a:t>เรียนแล้ว 0 · คงเหลือ 38</a:t>'))
+    expect(sub).toContain('algn="r"')
+    expect(sub).toContain('anchor="b"')
+    const card = sp(x).filter((b) => b.includes('outerShdw')).map(geo).find((c) => geo(sub).x > c.x && geo(sub).x < c.x + c.w)
+    expect(geo(sub).x + geo(sub).w).toBeCloseTo(card.x + card.w - 13.33 * 0.012, 2)
+    const [ya] = await deck({ view: sampleView(), slides: ['training-all'] })
+    // "/ 4 · ดีมาก" is a tail: it sits in the same paragraph as the value
+    const val = sp(ya).find((b) => b.includes('/ 4 · '))
+    expect(val).toMatch(/<a:t>3\.|<a:t>4\./)
+  })
+})
+
 describe('overview stage order and bar', () => {
   it('stage rows run Initiation, Discovery, Design, Build, Test, Deployment, Post Development; unknown stages come last', async () => {
     const view = sampleView()

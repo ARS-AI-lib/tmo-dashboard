@@ -122,7 +122,7 @@ export function trainingOverviewSlide(pptx, ctx) {
   const rule = program.schedule?.rule
   const sat = kpis.satisfaction
   const satLevel = sat ? satChip(sat.score, sat.max) : null
-  const range = rule?.startDate && rule?.endDate ? `${thaiShortBE2(rule.startDate)} ถึง ${thaiShortBE2(rule.endDate)}` : null
+  const range = rule?.startDate && rule?.endDate ? `${thaiShortBE2(rule.startDate).replace(/ \d{2}$/, '')} ถึง ${thaiShortBE2(rule.endDate)}` : null
   const coverData = images?.[program.cover?.storagePath]
   const learnersTxt = targetLearnersText(program.targetLearners)
 
@@ -150,7 +150,7 @@ export function trainingOverviewSlide(pptx, ctx) {
     { label: 'ผู้เรียนเป้าหมาย', value: kpis.learners ?? '—', unit: kpis.learners != null ? 'คน' : undefined, sub: kpis.learners ? `เรียนแล้ว ${att} คน · ${kpis.progress.pct ?? 0}%` : undefined, bar: kpis.learners ? kpis.progress.pct ?? 0 : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
     { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, sub: range || undefined },
     { label: 'Batch', value: kpis.batches.total, sub: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
-    { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `ตอบ ${sat.respondents} จาก ${sat.attendees}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
+    { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `ตอบ ${sat.respondents}/${sat.attendees}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
   ], { y: 1.85 })
 
   // ---- learning journey ----

@@ -27,14 +27,14 @@ export function overviewSlide(pptx, ctx) {
   const stats = statsRow(s, pptx, [
     { label: 'AI Agents', value: kpis.agents, delta: diff(kpis.agents, pv?.kpis.agents) },
     { label: 'Skills', value: kpis.skills, delta: diff(kpis.skills, pv?.kpis.skills) },
-    { label: 'Ready to Use', value: ru.count, tail: `· ${Math.round(ru.pct)}%`, color: C.ready, delta: diff(ru.count, pv?.statusBar[0].count) },
     { label: 'SDLC process ที่ครอบคลุม', value: kpis.totalProcesses ? `${kpis.processes} / ${kpis.totalProcesses}` : kpis.processes, delta: diff(kpis.processes, pv?.kpis.processes) },
+    { label: 'Ready to Use', value: ru.count, tail: `· ${Math.round(ru.pct)}%`, color: C.ready, delta: diff(ru.count, pv?.statusBar[0].count) },
   ], { y: Y0 })
 
   const top = stats.bottom + 0.26
   const gap = cq(3.4)
-  const lw = ((CW - gap) * 1.05) / 2.05
-  const rw = CW - gap - lw
+  const rw = ((CW - gap) / 2.05) * 1.0 * 0.8 // Portal downloads column: 20% narrower than before
+  const lw = CW - gap - rw
   const rx = MX + lw + gap
 
   // ---- left: status bar + SDLC stage rows ----
@@ -91,7 +91,7 @@ export function overviewSlide(pptx, ctx) {
   dl.areas.forEach((a) => {
     hline(s, pptx, rx, ay, rw)
     const nameW = rw - cntW
-    addText(s, clipLine(s, a.area, nameW, 13), { x: rx, y: ay + 0.02, w: nameW, h: 0.3, fontSize: 13, bold: true, valign: 'middle' })
+    addText(s, clipLine(s, a.area, nameW - 0.15, 13), { x: rx, y: ay + 0.02, w: nameW, h: 0.3, fontSize: 13, bold: true, valign: 'middle' })
     addText(s, [run(fmt(a.total), { bold: true, color: C.tx }), run(` · ${a.share}%`)], { x: rx + rw - cntW, y: ay + 0.02, w: cntW, h: 0.3, fontSize: 13, color: C.tx2, align: 'right', valign: 'middle' })
     thinBar(s, pptx, { x: rx, y: ay + 0.33, w: rw, pct: a.share })
     const cnt = fmt(a.top.count)

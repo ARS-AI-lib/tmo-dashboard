@@ -7,7 +7,7 @@ const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b :
 
 export const CERT_COLS = 3
 export const ROW_H = 0.62
-const LOGO = cq(5.5)
+const LOGO = cq(5.95) // +8% (was 5.5)
 const HEAD_H = LOGO + cq(1)
 const BOTTOM = 6.95
 export const CERT_TOP_FIRST = 2.65 // columns start below the summary cards on the first slide
@@ -34,13 +34,22 @@ export function packCertificates(groups) {
   return pages.map((cols) => ({ cols }))
 }
 
+// holders by date, oldest first; holders without a date last; stable for equal dates
+export function sortHolders(holders) {
+  return holders.map((h, i) => [h, i]).sort((a, b) => {
+    const da = a[0].date || '', db = b[0].date || ''
+    if (!da !== !db) return da ? -1 : 1
+    return da < db ? -1 : da > db ? 1 : a[1] - b[1]
+  }).map((x) => x[0])
+}
+
 export function certificatesSlides(pptx, ctx) {
   const { view, prev, images } = ctx
   const vm = certVM(view.certificates, prev?.certificates ?? null)
   if (!vm.groups.length) return []
   const pv = prev?.certificates ? certVM(prev.certificates) : null
   const provDelta = (name) => (pv ? diff(vm.byProvider.find((p) => p.provider === name)?.count, pv.byProvider.find((p) => p.provider === name)?.count ?? 0) : null)
-  const pages = packCertificates(vm.groups)
+  const pages = packCertificates(vm.groups.map((g) => ({ ...g, holders: sortHolders(g.holders) })))
   return pages.map((page, pi) => {
     const s = frame(pptx, ctx, { eyebrow: `AI Certificate${pages.length > 1 ? ` ${pi + 1}/${pages.length}` : ''}`, title: 'AI Certificate' })
     let top = CERT_TOP_NEXT
@@ -75,7 +84,7 @@ export function certificatesSlides(pptx, ctx) {
       ch.holders.forEach((hd, ri) => {
         const ry = ry0 + ri * ROW_H
         hline(s, pptx, cx, ry, cw)
-        const av = 0.46
+        const av = 0.5 // +8% (was 0.46)
         const box = { x: cx, y: ry + (ROW_H - av) / 2, w: av, h: av }
         const photo = images?.[hd.photo?.storagePath]
         if (photo) placeImage(s, photo, box, { mode: 'cover', rounding: true })

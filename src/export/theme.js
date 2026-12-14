@@ -219,18 +219,40 @@ export function statCard(slide, pptx, { x, y, w, h }) {
   })
 }
 // items: [{label, value, unit?, color?, delta?, sub?, subColor?, bar?, tail?}]; tail = extra run after the big number (e.g. '/ 4 · ดี')
-export function statsRow(slide, pptx, items, { y = Y0, h } = {}) {
+export function statsRow(slide, pptx, items, { y = Y0, h, layout = 'two' } = {}) {
   const gap = cq(1.1)
   const w = (CW - gap * (items.length - 1)) / items.length
-  const hasSub = items.some((i) => i.sub)
+  const hasSub = items.some((i) => i.sub || i.tail)
   const hasBar = items.some((i) => i.bar != null)
-  const ch = h ?? (hasBar ? 1.12 : hasSub ? 0.98 : 0.85)
+  const two = layout === 'two'
+  const ch = h ?? (two ? 0.85 : hasBar ? 1.12 : hasSub ? 0.98 : 0.85)
   items.forEach((k, i) => {
     const x = MX + i * (w + gap)
     const px = x + cq(1.2)
     const iw = w - cq(2.4)
     statCard(slide, pptx, { x, y, w, h: ch })
     addText(slide, k.label, { x: px, y: y + 0.07, w: iw, h: 0.25, fontSize: 9.5, color: C.tx2, minPt: 9 })
+    if (two) {
+      // two columns in one card: label + value (+ unit, delta) on the left, tail / secondary line / bar on the right
+      const lead = compact([
+        run(k.value ?? '—', { fontSize: 24, bold: true, color: k.color || C.tx }),
+        k.unit ? run(` ${k.unit}`, { fontSize: 11, color: C.tx2 }) : null,
+        k.tail && /^·/.test(k.tail) ? run(` ${k.tail}`, { fontSize: 11, color: C.tx2 }) : null, // "· 42%" belongs right after its count
+        deltaRun(k.delta, { fontSize: 11 }),
+      ])
+      const leftW = Math.min(iw * 0.6, lead.reduce((a, r) => a + textW(r.text, r.options.fontSize || 11, !!r.options.bold), 0) + 0.12)
+      addText(slide, lead, { x: px, y: y + 0.27, w: leftW, h: 0.54 })
+      const rx = px + leftW + 0.12
+      const rw = iw - leftW - 0.12
+      const sideTail = k.tail && !/^·/.test(k.tail) ? k.tail : null
+      if (rw > 0.5 && (sideTail || k.sub || k.bar != null)) {
+        const lines = compact([sideTail ? run(sideTail, { fontSize: 11, color: C.tx2, breakLine: !!k.sub }) : null, k.sub ? run(k.sub, { fontSize: 9.5, color: C.tx2 }) : null])
+        const lh = k.sub ? 0.5 : 0.28
+        addText(slide, lines, { x: rx, y: y + 0.3, w: rw, h: lh, fontSize: 9.5, color: C.tx2, minPt: 9, valign: 'top' })
+        if (k.bar != null) thinBar(slide, pptx, { x: rx, y: y + 0.72, w: rw, pct: k.bar })
+      }
+      return
+    }
     addText(slide, compact([
       run(k.value ?? '—', { fontSize: 24, bold: true, color: k.color || C.tx }),
       k.unit ? run(` ${k.unit}`, { fontSize: 11, color: C.tx2 }) : null,

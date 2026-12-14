@@ -88,11 +88,11 @@ describe('buildDeck slide counts', () => {
     expect(await count({ view, slides: ['training-overview'], programIds: ['s-ai4b', 'p2'] })).toBe(2)
     expect(await count({ view, slides: ['training-overview'] })).toBe(1)
   })
-  it('training-all paginates at 4 programs per slide', async () => {
+  it('training-all paginates at 6 programs per slide (three columns per row)', async () => {
     const view = sampleView()
     view.training.programs = progs(9)
-    expect(await count({ view, slides: ['training-all'] })).toBe(3)
-    expect(countSlides(view, ['training-all'])).toBe(3)
+    expect(await count({ view, slides: ['training-all'] })).toBe(2)
+    expect(countSlides(view, ['training-all'])).toBe(2)
   })
 })
 
@@ -432,14 +432,27 @@ describe('training', () => {
     expect(t).toEqual(expect.arrayContaining(['ผู้เรียนเป้าหมาย', 'ระยะเวลา', 'Batch', 'ความพึงพอใจ', 'Learning journey', 'AI Foundations', 'ระยะเวลา 15 สัปดาห์']))
     expect(t.join(' ')).toContain('ดีมาก')
   })
-  it('all programs: 4 columns per slide with sessions, attendees and satisfaction', async () => {
+  it('all programs: three columns per row, six per slide, with sessions, attendees and satisfaction', async () => {
     const view = sampleView()
-    view.training.programs = progs(5)
+    view.training.programs = progs(7)
     const xs = await deck({ view, slides: ['training-all'] })
     expect(xs.length).toBe(2)
     expect(texts(xs[0])).toEqual(expect.arrayContaining(['Sessions', 'ผู้เข้าร่วม', 'ความพึงพอใจ']))
-    expect(texts(xs[0]).filter((s) => s === 'Sessions').length).toBe(5) // stat card + 4 program columns
+    expect(texts(xs[0]).filter((s) => s === 'Sessions').length).toBe(7) // stat card + 6 program cells
     expect(texts(xs[1]).filter((s) => s === 'Sessions').length).toBe(2)
+    // three cells share a row: their x positions repeat in groups of three
+    const xsOf = [...xs[0].matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => sp.includes('<a:t>Sessions</a:t>')).slice(1).map((sp) => Math.round(+/<a:off x="(\d+)" y="(\d+)"/.exec(sp)[1] / 91440))
+    const ys = [...xs[0].matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => sp.includes('<a:t>Sessions</a:t>')).slice(1).map((sp) => +/<a:off x="\d+" y="(\d+)"/.exec(sp)[1])
+    expect(new Set(ys.slice(0, 3)).size).toBe(1)
+    expect(ys[3]).toBeGreaterThan(ys[0])
+    expect(new Set(xsOf.slice(0, 3)).size).toBe(3)
+    expect(xsOf[3]).toBe(xsOf[0])
+  })
+  it('counter cards use two columns inside one card: 0.85in even with a secondary line and a bar', async () => {
+    const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
+    const hs = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400)
+    expect(hs.length).toBe(4)
+    for (const h of hs) expect(h).toBeCloseTo(0.85, 2)
   })
 })
 
@@ -493,6 +506,20 @@ describe('certificates', () => {
     expect(texts(withImg)).not.toContain('TR')
     expect(texts(withImg)).toContain('SK')
     expect(withImg.match(/<p:pic>/g).length).toBe(none.match(/<p:pic>/g).length + 2)
+  })
+  it('holders are listed by date, oldest first, undated last, stable', async () => {
+    const view = sampleView()
+    view.certificates.holders = [['A', '2026-10-05'], ['B', ''], ['C', '2026-09-01'], ['D', '2026-10-05'], ['E', '2026-01-02']].map(([n, date], i) => ({ id: `h${i}`, typeId: 's-c1', holder: `Person ${n}`, date, credentialUrl: '', photo: null, proof: null }))
+    const [x] = await deck({ view, slides: ['certificates'] })
+    const names = texts(x).filter((t) => t.startsWith('Person '))
+    expect(names).toEqual(['Person E', 'Person C', 'Person A', 'Person D', 'Person B'])
+  })
+  it('holder photos and logo tiles are about 8% larger than before', async () => {
+    const view = sampleView()
+    view.certificates.holders[0].photo = { storagePath: 'ph.png' }
+    const [x] = await deck({ view, slides: ['certificates'], images: { 'ph.png': PNG_1PX } })
+    const pics = [...x.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => +/<a:ext cx="(\d+)"/.exec(m[0])[1] / 914400)
+    expect(pics.some((w) => Math.abs(w - 0.5) < 0.01)).toBe(true) // avatar 0.46 -> 0.5
   })
   it('long courses continue in the next column and then the next slide', async () => {
     const view = sampleView()

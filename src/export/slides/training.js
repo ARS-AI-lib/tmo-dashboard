@@ -6,7 +6,7 @@ import { C, FONT, MX, CW, Y0, BOTTOM, addNote, addText, clipLine, compact, cq, d
 
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
 const CAL_PER_SLIDE = 3
-export const ALL_PER_SLIDE = 4
+export const ALL_PER_SLIDE = 6
 export const JOURNEY_MAX = 8
 const pctOf = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0)
 
@@ -41,10 +41,10 @@ export function trainingAllSlides(pptx, ctx) {
     ], { y: Y0 })
     const top = stats.bottom + 0.3
     const pageCards = vm.cards.slice(pi * ALL_PER_SLIDE, pi * ALL_PER_SLIDE + ALL_PER_SLIDE)
-    const wide = pageCards.length <= 2 // 1-2 programs: one full-width row each; 3-4: a 2 x 2 grid
-    const cols = wide ? 1 : 2
+    const wide = pageCards.length <= 2 // 1-2 programs: one full-width row each; 3+: three columns per row
+    const cols = wide ? 1 : 3
     const rows = Math.ceil(pageCards.length / cols)
-    const colGap = cq(3)
+    const colGap = cq(2.4)
     const cellW = (CW - colGap * (cols - 1)) / cols
     const avail = 6.92 - top
     const cellH = Math.min(wide ? 2.2 : 2.6, avail / rows)
@@ -62,7 +62,7 @@ export function trainingAllSlides(pptx, ctx) {
       const headW = wide ? 4.2 : cellW // name block width
       const stack = chip && textW(c.name, 13, true) + chipW + 0.14 > headW
       const nameW = chip && !stack ? headW - chipW - 0.12 : headW
-      let y = y0 + 0.18
+      let y = y0 + 0.14
       addText(s, compact([run(clipLine(s, c.name, nameW, 13), { bold: true }), isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: x0, y, w: nameW, h: 0.3, fontSize: 13 })
       if (chip && !stack) pill(s, pptx, { x: x0 + headW - chipW, y: y + 0.01, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 })
       y += 0.38
@@ -75,12 +75,12 @@ export function trainingAllSlides(pptx, ctx) {
       // metrics: to the right of the name block (wide) or in a row below it (grid)
       const mx0 = wide ? x0 + headW + 0.4 : x0
       const mW = wide ? cellW - headW - 0.4 : cellW
-      const my = wide ? y0 + 0.18 : y + 0.36
+      const my = wide ? y0 + 0.18 : y + 0.3
       const colw = mW / 3
       metric('Sessions', c.sessionCount, mx0, colw - 0.1, { y: my })
       metric('ผู้เข้าร่วม', c.attendees ?? '—', mx0 + colw, colw - 0.1, { y: my, unit: c.attendees != null ? 'คน' : null })
       metric('ความพึงพอใจ', c.score ? c.score.value.toFixed(2) : '—', mx0 + colw * 2, colw, { y: my, color: chip ? satColor(chip.level) : undefined, unit: c.score ? `/ ${c.score.max}` : null })
-      let ry = my + (wide ? 0.9 : 0.8)
+      let ry = my + (wide ? 0.9 : 0.76)
       if (c.respondents != null && c.attendees) {
         addText(s, `ตอบแบบประเมิน ${c.respondents}/${c.attendees} · ${pctOf(c.respondents, c.attendees)}%`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
         thinBar(s, pptx, { x: mx0, y: ry + 0.31, w: mW, pct: pctOf(c.respondents, c.attendees) })
@@ -129,7 +129,7 @@ export function trainingOverviewSlide(pptx, ctx) {
     { label: 'ผู้เรียนเป้าหมาย', value: kpis.learners ?? '—', unit: kpis.learners != null ? 'คน' : undefined, sub: kpis.learners ? `เรียนแล้ว ${att} คน · ${kpis.progress.pct ?? 0}%` : undefined, bar: kpis.learners ? kpis.progress.pct ?? 0 : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
     { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, sub: range || undefined },
     { label: 'Batch', value: kpis.batches.total, sub: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
-    { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `เรียนแล้ว ${sat.attendees} คน · ตอบ ${sat.respondents}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
+    { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `ตอบ ${sat.respondents} จาก ${sat.attendees}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
   ], { y: 1.9 })
 
   // ---- learning journey ----

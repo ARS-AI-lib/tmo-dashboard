@@ -9,9 +9,9 @@ export const DOT_BLOCK = 0.2 // dot + gap = indent of the value line
 export const LEG_SLACK = 0.3 // a legend item may overhang the bar end by this much (into the margin) before it flips
 export const LEG_PAD = 0.22 // minimum space between two labels on a line
 export const LEG_LINE = 0.52 // height of one legend line (label row + value row)
-const LABEL_PT = 11
-const VALUE_PT = 12
-const PCT_PT = 10.5
+const LABEL_PT = 10
+const VALUE_PT = 11
+const PCT_PT = 10
 const fmtPct = (p) => Math.round(p * 10) / 10
 
 // Estimated width of one legend item: max of its label row and its value row.
@@ -73,7 +73,7 @@ export function drawSegmentBar(slide, pptx, { x, y, w, h = 0.16, segments, bigPt
   })
   let bottom = top + lay.lines * LEG_LINE
   if (lay.zero.length) {
-    addText(slide, lay.zero.map((s) => `${s.label} 0`).join(' · '), { x, y: bottom, w, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
+    addText(slide, lay.zero.map((s) => `${s.label} 0`).join(' · '), { x, y: bottom, w, h: 0.26, fontSize: 10, color: C.tx2 })
     bottom += 0.3
   }
   return bottom

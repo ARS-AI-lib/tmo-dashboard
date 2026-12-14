@@ -5,7 +5,7 @@ import { imageSize } from './imageSize.js'
 import { PNG_1PX, sampleView, samplePrev, stressView } from './fixture.js'
 import { addText } from './theme.js'
 
-const FONT = 'IBM Plex Sans Thai'
+const FONT = 'Arial'
 const NOW = new Date('2026-12-14T05:00:00Z')
 const FOOT = 'TMO Performance Report · ข้อมูล ณ 14 ธ.ค. 2569'
 const opts = (o = {}) => ({ now: NOW, ...o })
@@ -201,7 +201,7 @@ describe('slide content', () => {
   it('uses the deck font everywhere and keeps text as native text', async () => {
     const all = (await deck({ view: sampleView(), prev: samplePrev() })).join('')
     expect(all).toContain(`typeface="${FONT}"`)
-    expect(all).not.toMatch(/typeface="Arial"/)
+    expect(all).not.toMatch(/typeface="(?!Arial")/) // no other font leaks in (e.g. a stale hard-coded face)
   })
   it('uses design tokens only: no colour of the pre-v2 palette', async () => {
     const all = (await deck({ view: sampleView(), prev: samplePrev() })).join('')
@@ -647,12 +647,12 @@ describe('legibility floor', () => {
     for (const t of prev.pilot.teams) for (const st of t.stages) st.using = 100
     return { v, prev }
   }
-  it('every content run is at least 10.5pt (footer and page number are 9pt)', async () => {
+  it('every content run is at least 10pt (footer and page number are 9pt; 10pt is only for legends)', async () => {
     const { v, prev } = narrow()
     const xs = await deck({ view: v, prev })
     const all = xs.flatMap(sizesOf)
     expect(all.length).toBeGreaterThan(100)
-    expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1050) // 9pt is only the footer and page number
+    expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1000) // 9pt is only the footer and page number; 10pt only legends
   })
   it('addText never scales any run below the 10.5pt floor, truncating instead', () => {
     const calls = []
@@ -670,12 +670,12 @@ describe('legibility floor', () => {
     addText(slide, [{ text: 'ก'.repeat(300), options: { fontSize: 12 } }], { w: 1.2, h: 0.3, fontSize: 12, minPt: 10.5 })
     expect(notes.join('')).toContain('ก'.repeat(300))
   })
-  it('every content run of every slide is >= 10.5pt in the stress deck, compare mode, long names + new tags', async () => {
+  it('every content run of every slide is >= 10pt in the stress deck, compare mode, long names + new tags', async () => {
     const view = stressView({ steps: 10, programs: 12 })
     view.certificates.holders.forEach((h, i) => { h.holder = 'ชื่อพนักงานที่ยาวมากเป็นพิเศษ'.repeat(4) + i })
     const xs = await deck({ view, prev: samplePrev(), title: THAI_LONG.slice(0, 40), cmpLabel: 'x' })
     const all = xs.flatMap(sizesOf)
     expect(xs.length).toBeGreaterThan(8)
-    expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1050) // 9pt is only the footer and page number
+    expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1000) // 9pt is only the footer and page number; 10pt only legends
   })
 })

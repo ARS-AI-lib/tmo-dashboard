@@ -2,7 +2,7 @@ import { trainingSummaryVM, trainingVM, targetLearnersText } from '../../lib/vie
 import { calendarLayout } from '../../lib/calLayout.js'
 import { satChip } from '../../lib/satLabel.js'
 import { thaiShortBE, thaiShortBE2, weekdayText } from '../../lib/thaiDate.js'
-import { C, MX, CW, Y0, BOTTOM, addNote, addText, clipLine, compact, cq, drawIcon, frame, hline, pill, pillW, placeImage, run, satColor, sectionHead, statsRow, textW, thinBar, vline } from '../theme.js'
+import { C, FONT, MX, CW, Y0, BOTTOM, addNote, addText, clipLine, compact, cq, drawIcon, frame, hline, pill, pillW, placeImage, run, satColor, sectionHead, statsRow, textW, thinBar, vline } from '../theme.js'
 
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
 const CAL_PER_SLIDE = 3
@@ -155,7 +155,7 @@ export function trainingOverviewSlide(pptx, ctx) {
       if (inRow > 1) s.addShape(pptx.ShapeType.line, { x: x + cd / 2, y: y + cd / 2, w: (inRow - 1) * (iw + gx), h: 0, line: { color: C.h3, width: 1.5, transparency: 65 } })
     }
     if (it.kind === 'step') {
-      s.addText([run(String(it.j.stepNo ?? i + 1), { fontSize: 12, bold: true, color: 'FFFFFF' })], { x, y, w: cd, h: cd, shape: pptx.ShapeType.ellipse, fill: { color: C.accent }, line: { color: C.sf, width: 2 }, align: 'center', valign: 'middle', margin: 0, fontFace: 'IBM Plex Sans Thai' })
+      s.addText([run(String(it.j.stepNo ?? i + 1), { fontSize: 12, bold: true, color: 'FFFFFF' })], { x, y, w: cd, h: cd, shape: pptx.ShapeType.ellipse, fill: { color: C.accent }, line: { color: C.sf, width: 2 }, align: 'center', valign: 'middle', margin: 0, fontFace: FONT })
       addText(s, it.j.title || '', { x, y: y + cd + 0.1, w: iw - 0.1, h: 0.7, fontSize: 14, bold: true, minPt: 12 })
       const meta = [it.j.duration, it.j.format].filter(Boolean).join(' · ')
       if (meta) addText(s, meta, { x, y: y + cd + 0.82, w: iw - 0.1, h: 0.27, fontSize: 11, color: C.accent, minPt: 10.5 })
@@ -208,7 +208,7 @@ export function trainingScheduleSlides(pptx, ctx) {
   const legend = compact([
     [C.accent, 'มี batch'], hasDone ? [C.h2, 'เรียนแล้ว'] : null, hasCancelled ? [C.track, 'ยกเลิก'] : null, [C.watchBg, 'วันหยุด'], hasNoClass ? [C.navy, `ไม่มีเรียน${noClassLabel ? ` · ${noClassLabel}` : ''}`] : null,
   ])
-  const lpt = 11
+  const lpt = 10
   const lw = legend.map(([, t]) => 0.15 + 0.08 + textW(t, lpt) + 0.06)
   const lgap = cq(1.4)
 

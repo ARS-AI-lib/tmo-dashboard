@@ -72,7 +72,7 @@ export default function ExportModal({ onClose }) {
       )}
 
       <p className="tmo-exp-sum"><b>{total}</b> สไลด์</p>
-      <p className="tmo-exp-note">ถ้าเครื่องไม่มี font IBM Plex Sans Thai PowerPoint จะใช้ font อื่นแทน</p>
+      <p className="tmo-exp-note">ไฟล์ใช้ font Arial ตัวอักษรไทยจะใช้ font สำรองของ PowerPoint</p>
 
       <div role="status" aria-live="polite" className="tmo-exp-st">
         {busy && STATUS_TEXT[status]}

@@ -4,7 +4,7 @@ import { imageSize } from './imageSize.js'
 import { FLOOR_PT, LINE, fitText, textWidth, truncateRuns } from './fit.js'
 import { ACCENT_LINE, ARISE_LOGO, GLOW, INFINITAS_LOGO } from './brandAssets.js'
 
-export const FONT = 'IBM Plex Sans Thai'
+export const FONT = 'Arial'
 export const W = 13.33
 export const H = 7.5
 export const cq = (n) => (n * W) / 100

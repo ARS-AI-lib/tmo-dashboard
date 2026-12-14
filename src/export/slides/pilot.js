@@ -22,9 +22,10 @@ export function pilotSlide(pptx, ctx) {
     ]),
   })
 
-  const labW = 1.9
   const gx = cq(0.4)
-  const colW = (CW - labW - gx * n) / n
+  const colW0 = (CW - 1.9 - gx * n) / n
+  const colW = colW0 * 0.92 // heatmap/metric columns are 8% narrower, the freed width goes to the label column
+  const labW = 1.9 + n * (colW0 - colW)
   const colX = (i) => MX + labW + gx * (i + 1) + colW * i
   const dense = n > 7
   const hp = dense ? 12 : 13 // team name size
@@ -124,7 +125,7 @@ export function pilotSlide(pptx, ctx) {
   })
   // legend (same as the web: 0% [5 shades] 100% · not committed)
   let lx = MX
-  const lp = 11
+  const lp = 10
   const put = (text) => { addText(s, text, { x: lx, y: legendY, w: textW(text, lp) + 0.1, h: 0.26, fontSize: lp, color: C.tx2, valign: 'middle' }); lx += textW(text, lp) + 0.14 }
   put('0%')
   for (const k of ['h0', 'h1', 'h2', 'h3', 'h4']) { s.addShape(pptx.ShapeType.roundRect, { x: lx, y: legendY + 0.06, w: 0.2, h: 0.14, rectRadius: 0.03, fill: { color: C[k] }, line: { type: 'none' } }); lx += 0.22 }
@@ -134,6 +135,6 @@ export function pilotSlide(pptx, ctx) {
   s.addShape(pptx.ShapeType.roundRect, { x: lx, y: legendY + 0.06, w: 0.2, h: 0.14, rectRadius: 0.03, fill: { color: HEAT_FILL.na }, line: { color: C.line, width: 0.5 } })
   lx += 0.3
   put('ยังไม่ commit')
-  addText(s, 'Deployment นับรวมใน Development', { x: MX + CW - 4, y: legendY, w: 4, h: 0.26, fontSize: 11, color: C.tx2, align: 'right', valign: 'middle' })
+  addText(s, 'Deployment นับรวมใน Development', { x: MX + CW - 4, y: legendY, w: 4, h: 0.26, fontSize: 10, color: C.tx2, align: 'right', valign: 'middle' })
   return s
 }

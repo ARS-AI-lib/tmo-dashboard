@@ -19,10 +19,10 @@ export default function KpiRow({ items, compact = false }) {
               </span>
             )}
             <span className="tmo-kpi-label">{k.label}</span>
+            {k.chip && <span className={`tmo-sat ${k.chip.level} tmo-kpi-chip`}>{k.chip.word}</span>}
           </div>
           <div className="tmo-kpi-val">
             {k.sat ? <span className={satTone(k.chip?.level)}>{k.value}</span> : k.value}{k.unit && <small>{k.unit}</small>}
-            {k.chip && <span className={`tmo-sat ${k.chip.level}`}>{k.chip.word}</span>}
             <Delta value={k.delta} />
           </div>
           {k.sub && <div className="tmo-kpi-sub">{k.sub}</div>}

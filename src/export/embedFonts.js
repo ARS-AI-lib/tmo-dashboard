@@ -101,7 +101,8 @@ export async function embedFonts(pptxData, fonts = [googleSansFonts()]) {
   const after = pres.match(/<p:notesSz[^>]*\/>/)
   if (!after) throw new Error('presentation.xml has no notesSz')
   pres = pres.replace(after[0], `${after[0]}${block}`)
-  if (!/embedTrueTypeFonts=/.test(pres)) pres = pres.replace(/<p:presentation\b/, '<p:presentation embedTrueTypeFonts="1" saveSubsetFonts="1"')
+  // never duplicate an attribute on the root (pptxgenjs already writes saveSubsetFonts): a duplicate makes PowerPoint ask to repair
+  if (!/<p:presentation\b[^>]*\bembedTrueTypeFonts=/.test(pres)) pres = pres.replace(/<p:presentation\b/, '<p:presentation embedTrueTypeFonts="1"')
   if (!/Extension="fntdata"/.test(ct)) ct = ct.replace('<Default ', '<Default Extension="fntdata" ContentType="application/x-fontdata"/><Default ')
   zip.file(relsPath, rels); zip.file('ppt/presentation.xml', pres); zip.file('[Content_Types].xml', ct)
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })

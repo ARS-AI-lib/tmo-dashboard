@@ -43,6 +43,15 @@ describe('embedded Google Sans', () => {
     expect(new Set([...rels.matchAll(/Id="(rId\d+)"/g)].map((m) => m[1])).size).toBe([...rels.matchAll(/Id="(rId\d+)"/g)].length) // unique ids
     expect(await zip.file('[Content_Types].xml').async('string')).toContain('Extension="fntdata" ContentType="application/x-fontdata"')
   })
+  it('writes well-formed XML: no duplicate attribute on any element of presentation.xml', async () => {
+    const zip = await JSZip.loadAsync(await embedFonts(await makeDeck()))
+    const pres = await zip.file('ppt/presentation.xml').async('string')
+    for (const tag of pres.match(/<[a-zA-Z][^<>]*>/g)) {
+      const names = [...tag.replace(/"[^"]*"/g, '""').matchAll(/\s([\w:.-]+)=/g)].map((m) => m[1])
+      expect(new Set(names).size, tag.slice(0, 120)).toBe(names.length)
+    }
+    expect(pres.match(/embedTrueTypeFonts=/g)).toHaveLength(1)
+  })
   it('refuses a deck that already embeds fonts', async () => {
     const once = await embedFonts(await makeDeck())
     await expect(embedFonts(once)).rejects.toThrow(/already embeds/)

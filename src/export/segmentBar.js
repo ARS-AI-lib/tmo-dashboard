@@ -10,7 +10,7 @@ export const DOT_BLOCK = 0.16 // dot + gap = indent of the text
 export const LEG_PAD = 0.16 // minimum space between two items on a row
 export const LEG_LINE = 0.42 // height of one legend row (label line + value line)
 const LABEL_PT = 8
-const VALUE_PT = 10.5
+const VALUE_PT = 9
 const PCT_PT = 8
 const fmtPct = (p) => Math.round(p * 10) / 10
 

@@ -250,16 +250,16 @@ describe('compact headers and counter cards', () => {
     const [t] = await deck({ view: sampleView(), slides: ['training-overview'] })
     expect(sizeOf(t, 'ใช้ AI ในงานธุรกิจจริง')).toBe(2200)
   })
-  it('stat cards are small: about 0.85in without a sub line, never above 1.2in; numbers 24pt', async () => {
+  it('stat cards are small: 0.72in single-line (0.86in with a bar), numbers 22pt', async () => {
     for (const id of ['overview', 'training-overview', 'training-all', 'certificates']) {
       const [x] = await deck({ view: sampleView(), slides: [id] })
       const cards = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400)
       expect(cards.length).toBeGreaterThan(1)
       for (const h of cards) expect(h).toBeLessThanOrEqual(1.2)
-      if (id === 'overview') for (const h of cards) expect(h).toBeCloseTo(0.85, 2)
+      if (id === 'overview') for (const h of cards) expect(h).toBeCloseTo(0.72, 2)
     }
     const [o] = await deck({ view: sampleView(), slides: ['overview'] })
-    expect(sizeOf(o, '120')).toBe(2400)
+    expect(sizeOf(o, '120')).toBe(2200)
   })
   it('content starts at about 1.45in (nothing but the header above it)', async () => {
     const [o] = await deck({ view: sampleView(), slides: ['overview'] })
@@ -305,6 +305,25 @@ describe('a count and its share are separated by " · " (like NumPair on the web
     expect(p).toMatch(/50% · 3\/6/)
     const t = paragraphs((await deck({ view, slides: ['training-all'] }))[0]).join('\n')
     expect(t).toMatch(/ตอบแบบประเมิน \d+\/\d+ · \d+%/)
+  })
+})
+
+describe('all-programs layout is computed from content', () => {
+  const mk = (n, scores) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Program ${i + 1}`, subtitle: 'sub', dateText: '', order: i, scoreMax: 4, sessions: Array.from({ length: scores[i] || 1 }, (_, k) => ({ id: `s${k}`, date: '2026-11-12', attendees: 20, respondents: 10, score: 3.5 + k / 10 })), journey: [], schedule: null }))
+  it('rows with a คะแนนรายรอบ line are taller; every text box stays inside its row and above the footer; no rule above the grid', async () => {
+    const view = sampleView()
+    view.training.programs = mk(6, [4, 1, 1, 1, 1, 1])
+    const [x] = await deck({ view, slides: ['training-all'] })
+    const boxes = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => /<a:t>/.test(sp)).map((sp) => ({ t: /<a:t>([^<]*)/.exec(sp)[1], y: +/<a:off x="\d+" y="(\d+)"/.exec(sp)[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(sp)[1] / 914400 }))
+    const scores = boxes.find((b) => b.t.startsWith('คะแนนรายรอบ'))
+    expect(scores).toBeTruthy()
+    const row2 = boxes.filter((b) => b.t === 'Program 4')[0]
+    expect(scores.y + scores.h).toBeLessThanOrEqual(row2.y - 0.05) // inside row 1, not overlapping row 2
+    for (const b of boxes.filter((b) => b.y > 2 && b.y < 7)) expect(b.y + b.h).toBeLessThanOrEqual(7.0)
+    // no horizontal rule between rows or above the grid (only thin vertical dividers)
+    const lines = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => sp.includes('prst="line"')).map((sp) => +/<a:ext cx="(\d+)"/.exec(sp)[1])
+    const logoDivider = 0
+    expect(lines.filter((cx) => cx > 0 && cx !== logoDivider).length).toBe(0)
   })
 })
 
@@ -448,11 +467,21 @@ describe('training', () => {
     expect(new Set(xsOf.slice(0, 3)).size).toBe(3)
     expect(xsOf[3]).toBe(xsOf[0])
   })
-  it('counter cards use two columns inside one card: 0.85in even with a secondary line and a bar', async () => {
+  it('counter cards: the content block is vertically centred (equal padding), one baseline for value+unit+tail, empty cards dropped', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
-    const hs = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400)
-    expect(hs.length).toBe(4)
-    for (const h of hs) expect(h).toBeCloseTo(0.85, 2)
+    const cards = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => ({ y: +/<a:off x="\d+" y="(\d+)"/.exec(m[0])[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400 }))
+    expect(cards.length).toBe(4)
+    for (const c of cards) expect(c.h).toBeCloseTo(0.86, 2) // a bar is present in one card
+    // label top padding equals the bottom padding below the lowest element (bar)
+    const first = cards[0]
+    const label = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((sp) => sp.includes('<a:t>ผู้เรียนเป้าหมาย</a:t>'))
+    const ly = +/<a:off x="\d+" y="(\d+)"/.exec(label)[1] / 914400
+    const bar = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => sp.includes('prst="roundRect"') && !sp.includes('outerShdw')).map((sp) => ({ y: +/<a:off x="\d+" y="(\d+)"/.exec(sp)[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(sp)[1] / 914400 })).find((b) => b.y > first.y + 0.5 && b.y < first.y + first.h)
+    expect(ly - first.y).toBeCloseTo(first.y + first.h - (bar.y + bar.h), 1)
+    const view = sampleView()
+    view.training.programs[0].schedule = null // no duration -> an empty "ระยะเวลา" card is dropped
+    const [y] = await deck({ view, slides: ['training-overview'] })
+    expect(texts(y)).not.toContain('ระยะเวลา')
   })
 })
 

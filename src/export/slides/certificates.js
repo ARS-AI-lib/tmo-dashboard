@@ -10,7 +10,7 @@ export const ROW_H = 0.62
 const LOGO = cq(5.95) // +8% (was 5.5)
 const HEAD_H = LOGO + cq(1)
 const BOTTOM = 6.95
-export const CERT_TOP_FIRST = 2.65 // columns start below the summary cards on the first slide
+export const CERT_TOP_FIRST = 2.4 // columns start below the summary cards on the first slide
 export const CERT_TOP_NEXT = Y0 + 0.05
 const rowsFit = (top) => Math.max(1, Math.floor((BOTTOM - top - HEAD_H) / ROW_H))
 export const CAP_FIRST = rowsFit(CERT_TOP_FIRST)
@@ -59,7 +59,7 @@ export function certificatesSlides(pptx, ctx) {
         { label: 'หลักสูตร', value: vm.groups.length },
         ...vm.byProvider.slice(0, 4).map((p) => ({ label: p.provider || 'ไม่ระบุผู้ให้บริการ', value: p.count, unit: 'คน', delta: provDelta(p.provider) })),
       ], { y: Y0 })
-      top = Math.max(CERT_TOP_FIRST, st.bottom + 0.35)
+      top = Math.max(CERT_TOP_FIRST, st.bottom + 0.3)
     }
     const n = page.cols.length
     const colW = CW / n

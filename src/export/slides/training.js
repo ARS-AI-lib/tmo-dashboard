@@ -11,6 +11,34 @@ export const JOURNEY_MAX = 8
 const pctOf = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0)
 
 // ---- all programs: 4 per slide ----
+// Layout of the all-programs grid from the CONTENT of each card (nothing is clipped; rows with a 'คะแนนรายรอบ' line get the extra height).
+// Returns {wide, cols, cellW, colGap, headW, k, rows:[{y,h,cards}], stackOf}. k (<= 1) squeezes vertical steps if the rows would not fit.
+export function allProgramsLayout(cards, { top, bottom }) {
+  const wide = cards.length <= 2 // 1-2 programs: one full-width row each; 3+: three columns per row
+  const cols = wide ? 1 : 3
+  const colGap = cq(2.4)
+  const cellW = (CW - colGap * (cols - 1)) / cols
+  const headW = wide ? 4.2 : cellW
+  const stackOf = (c) => !!c.score && textW(c.name, 13, true) + Math.max(0.7, pillW(satChip(c.score.value, c.score.max).word, 11, 0.3)) + 0.14 > headW
+  const heightOf = (c) => {
+    const head = 0.1 + 0.38 + (stackOf(c) ? 0.38 : 0) + 0.3 // name (+ chip row) + subtitle
+    const my = wide ? 0.1 : head // where the metrics row starts
+    let end = my + 0.8
+    if (c.respondents != null && c.attendees) end += 0.46
+    if (c.sessionScores.length > 1) end += 0.3
+    return Math.max(wide ? head : 0, end) + 0.1
+  }
+  const rowsOf = []
+  for (let i = 0; i < cards.length; i += cols) rowsOf.push(cards.slice(i, i + cols))
+  const hs = rowsOf.map((r) => Math.max(...r.map(heightOf)))
+  const gap = 0.18
+  const total = hs.reduce((a, b) => a + b, 0) + gap * (hs.length - 1)
+  const k = total > bottom - top ? Math.max(0.8, (bottom - top - gap * (hs.length - 1)) / hs.reduce((a, b) => a + b, 0)) : 1
+  let y = top
+  const rows = rowsOf.map((r, i) => { const h = hs[i] * k; const o = { y, h, cards: r }; y += h + gap; return o })
+  return { wide, cols, cellW, colGap, headW, k, rows, stackOf }
+}
+
 export const allPages = (vm) => Math.max(1, Math.ceil(vm.cards.length / ALL_PER_SLIDE))
 
 const yearsOf = (training) => {
@@ -39,54 +67,47 @@ export function trainingAllSlides(pptx, ctx) {
       { label: 'ผู้เข้าร่วม', value: k.attendees, unit: 'คน', delta: diff(k.attendees, pv?.kpis.attendees) },
       { label: 'ความพึงพอใจเฉลี่ย', value: k.avgScore4 != null ? k.avgScore4.toFixed(2) : '—', color: sat ? satColor(sat.level) : undefined, tail: k.avgScore4 != null ? `/ 4 · ${sat.word}` : undefined, delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
     ], { y: Y0 })
-    const top = stats.bottom + 0.3
+    const top = stats.bottom + 0.26
     const pageCards = vm.cards.slice(pi * ALL_PER_SLIDE, pi * ALL_PER_SLIDE + ALL_PER_SLIDE)
-    const wide = pageCards.length <= 2 // 1-2 programs: one full-width row each; 3+: three columns per row
-    const cols = wide ? 1 : 3
-    const rows = Math.ceil(pageCards.length / cols)
-    const colGap = cq(2.4)
-    const cellW = (CW - colGap * (cols - 1)) / cols
-    const avail = 6.92 - top
-    const cellH = Math.min(wide ? 2.2 : 2.6, avail / rows)
-    const rowPitch = rows > 1 ? (avail - cellH) / (rows - 1) : 0
-    pageCards.forEach((c, i) => {
-      const col = i % cols
-      const row = Math.floor(i / cols)
-      const x0 = MX + col * (cellW + colGap)
-      const y0 = top + row * rowPitch
-      hline(s, pptx, x0, y0, cellW)
-      if (col) vline(s, pptx, x0 - colGap / 2, y0 + 0.15, cellH - 0.15)
-      const chip = c.score ? satChip(c.score.value, c.score.max) : null
-      const chipW = chip ? Math.max(0.7, pillW(chip.word, 11, 0.3)) : 0
-      const isNew = prevIds && !prevIds.has(c.id)
-      const headW = wide ? 4.2 : cellW // name block width
-      const stack = chip && textW(c.name, 13, true) + chipW + 0.14 > headW
-      const nameW = chip && !stack ? headW - chipW - 0.12 : headW
-      let y = y0 + 0.14
-      addText(s, compact([run(clipLine(s, c.name, nameW, 13), { bold: true }), isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: x0, y, w: nameW, h: 0.3, fontSize: 13 })
-      if (chip && !stack) pill(s, pptx, { x: x0 + headW - chipW, y: y + 0.01, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 })
-      y += 0.38
-      if (stack) { pill(s, pptx, { x: x0, y, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 }); y += 0.38 }
-      addText(s, clipLine(s, c.subtitle || '', headW, 11), { x: x0, y, w: headW, h: 0.27, fontSize: 9.5, color: C.tx2 })
-      const metric = (label, value, mx, mw, o = {}) => {
-        addText(s, label, { x: mx, y: o.y, w: mw, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
-        addText(s, compact([run(value, { fontSize: wide ? 22 : 20, bold: true, color: o.color || C.tx }), o.unit ? run(` ${o.unit}`, { fontSize: 9.5, color: C.tx2 }) : null]), { x: mx, y: o.y + 0.24, w: mw, h: 0.56 })
-      }
-      // metrics: to the right of the name block (wide) or in a row below it (grid)
-      const mx0 = wide ? x0 + headW + 0.4 : x0
-      const mW = wide ? cellW - headW - 0.4 : cellW
-      const my = wide ? y0 + 0.18 : y + 0.3
-      const colw = mW / 3
-      metric('Sessions', c.sessionCount, mx0, colw - 0.1, { y: my })
-      metric('ผู้เข้าร่วม', c.attendees ?? '—', mx0 + colw, colw - 0.1, { y: my, unit: c.attendees != null ? 'คน' : null })
-      metric('ความพึงพอใจ', c.score ? c.score.value.toFixed(2) : '—', mx0 + colw * 2, colw, { y: my, color: chip ? satColor(chip.level) : undefined, unit: c.score ? `/ ${c.score.max}` : null })
-      let ry = my + (wide ? 0.9 : 0.76)
-      if (c.respondents != null && c.attendees) {
-        addText(s, `ตอบแบบประเมิน ${c.respondents}/${c.attendees} · ${pctOf(c.respondents, c.attendees)}%`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
-        thinBar(s, pptx, { x: mx0, y: ry + 0.31, w: mW, pct: pctOf(c.respondents, c.attendees) })
-        ry += 0.46
-      }
-      if (c.sessionScores.length > 1) addText(s, `คะแนนรายรอบ ${c.sessionScores.join(' · ')}`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
+    const L = allProgramsLayout(pageCards, { top, bottom: 6.92 })
+    const { wide, cellW, colGap, k: sq } = L
+    L.rows.forEach((row) => {
+      row.cards.forEach((c, ci) => {
+        const x0 = MX + ci * (cellW + colGap)
+        const y0 = row.y
+        if (ci) vline(s, pptx, x0 - colGap / 2, y0 + 0.05, row.h - 0.1) // thin divider in the gutter, never touches text
+        const chip = c.score ? satChip(c.score.value, c.score.max) : null
+        const chipW = chip ? Math.max(0.7, pillW(chip.word, 11, 0.3)) : 0
+        const isNew = prevIds && !prevIds.has(c.id)
+        const headW = L.headW
+        const stack = L.stackOf(c)
+        const nameW = chip && !stack ? headW - chipW - 0.12 : headW
+        let y = y0 + 0.1 * sq
+        addText(s, compact([run(clipLine(s, c.name, nameW, 13), { bold: true }), isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: x0, y, w: nameW, h: 0.3, fontSize: 13 })
+        if (chip && !stack) pill(s, pptx, { x: x0 + headW - chipW, y: y + 0.01, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 })
+        y += 0.38 * sq
+        if (stack) { pill(s, pptx, { x: x0, y, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 }); y += 0.38 * sq }
+        addText(s, clipLine(s, c.subtitle || '', headW, 11), { x: x0, y, w: headW, h: 0.27, fontSize: 9.5, color: C.tx2 })
+        const metric = (label, value, mx, mw, o = {}) => {
+          addText(s, label, { x: mx, y: o.y, w: mw, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
+          addText(s, compact([run(value, { fontSize: wide ? 22 : 20, bold: true, color: o.color || C.tx }), o.unit ? run(` ${o.unit}`, { fontSize: 9.5, color: C.tx2 }) : null]), { x: mx, y: o.y + 0.24 * sq, w: mw, h: 0.5 })
+        }
+        // metrics: to the right of the name block (wide) or in a row below it (grid)
+        const mx0 = wide ? x0 + headW + 0.4 : x0
+        const mW = wide ? cellW - headW - 0.4 : cellW
+        const my = wide ? y0 + 0.1 * sq : y + 0.3 * sq
+        const colw = mW / 3
+        metric('Sessions', c.sessionCount, mx0, colw - 0.1, { y: my })
+        metric('ผู้เข้าร่วม', c.attendees ?? '—', mx0 + colw, colw - 0.1, { y: my, unit: c.attendees != null ? 'คน' : null })
+        metric('ความพึงพอใจ', c.score ? c.score.value.toFixed(2) : '—', mx0 + colw * 2, colw, { y: my, color: chip ? satColor(chip.level) : undefined, unit: c.score ? `/ ${c.score.max}` : null })
+        let ry = my + 0.8 * sq
+        if (c.respondents != null && c.attendees) {
+          addText(s, `ตอบแบบประเมิน ${c.respondents}/${c.attendees} · ${pctOf(c.respondents, c.attendees)}%`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
+          thinBar(s, pptx, { x: mx0, y: ry + 0.3 * sq, w: mW, pct: pctOf(c.respondents, c.attendees) })
+          ry += 0.46 * sq
+        }
+        if (c.sessionScores.length > 1) addText(s, `คะแนนรายรอบ ${c.sessionScores.join(' · ')}`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
+      })
     })
     return s
   })
@@ -130,10 +151,10 @@ export function trainingOverviewSlide(pptx, ctx) {
     { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, sub: range || undefined },
     { label: 'Batch', value: kpis.batches.total, sub: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
     { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `ตอบ ${sat.respondents} จาก ${sat.attendees}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
-  ], { y: 1.9 })
+  ], { y: 1.85 })
 
   // ---- learning journey ----
-  const jy = stats.bottom + 0.4
+  const jy = stats.bottom + 0.36
   sectionHead(s, { x: MX, y: jy, w: CW, title: 'Learning journey' })
   const steps = vm.journey.slice(0, JOURNEY_MAX)
   if (vm.journey.length > steps.length) {

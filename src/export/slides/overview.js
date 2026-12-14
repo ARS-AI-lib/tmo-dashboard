@@ -31,7 +31,7 @@ export function overviewSlide(pptx, ctx) {
     { label: 'SDLC process ที่ครอบคลุม', value: kpis.totalProcesses ? `${kpis.processes} / ${kpis.totalProcesses}` : kpis.processes, delta: diff(kpis.processes, pv?.kpis.processes) },
   ], { y: Y0 })
 
-  const top = stats.bottom + 0.3
+  const top = stats.bottom + 0.26
   const gap = cq(3.4)
   const lw = ((CW - gap) * 1.05) / 2.05
   const rw = CW - gap - lw
@@ -43,7 +43,7 @@ export function overviewSlide(pptx, ctx) {
     x: MX, y: top + 0.4, w: lw, h: 0.17,
     segments: vm.statusBar.map((st, i) => ({ key: st.key, label: st.label, value: st.count, color: STATUS_COLOR[st.key], delta: diff(st.count, pv?.statusBar[i].count) })),
   })
-  y += 0.3
+  y += 0.14
   sectionHead(s, { x: MX, y, w: lw, title: 'SDLC Stage', small: 'Ready · Pilot' })
   y += 0.42
   const stages = orderStages(vm.phases.flatMap((ph) => ph.items))

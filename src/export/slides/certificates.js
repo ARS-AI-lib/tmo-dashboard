@@ -9,7 +9,7 @@ export const CERT_COLS = 3
 export const ROW_H = 0.62
 const LOGO = cq(5.5)
 const HEAD_H = LOGO + cq(1)
-const BOTTOM = 6.85
+const BOTTOM = 6.95
 export const CERT_TOP_FIRST = 2.65 // columns start below the summary cards on the first slide
 export const CERT_TOP_NEXT = Y0 + 0.05
 const rowsFit = (top) => Math.max(1, Math.floor((BOTTOM - top - HEAD_H) / ROW_H))
@@ -68,8 +68,8 @@ export function certificatesSlides(pptx, ctx) {
       else addText(s, abbr(ch.group.type.provider || ch.group.type.name), { x: cx + cq(0.6), y: top + cq(0.6), w: inner, h: inner, shape: pptx.ShapeType.roundRect, rectRadius: cq(0.7), fill: { color: C.sf2 }, fontSize: 14, bold: true, color: C.tx2, align: 'center', valign: 'middle' })
       const hx = cx + LOGO + cq(1.5)
       const hw = cw - LOGO - cq(1.5)
-      if (ch.group.type.provider) addText(s, ch.group.type.provider, { x: hx, y: top - 0.02, w: hw, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
-      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 11, color: C.tx2 }) : null]), { x: hx, y: top + 0.24, w: hw, h: 0.72, fontSize: 15, minPt: 12 })
+      if (ch.group.type.provider) addText(s, ch.group.type.provider, { x: hx, y: top - 0.02, w: hw, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
+      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 9.5, color: C.tx2 }) : null]), { x: hx, y: top + 0.24, w: hw, h: 0.72, fontSize: 15, minPt: 12 })
       // holders: plain rows with hairlines
       const ry0 = top + HEAD_H
       ch.holders.forEach((hd, ri) => {
@@ -83,7 +83,7 @@ export function certificatesSlides(pptx, ctx) {
         const dw = 1.25
         const nx = cx + av + cq(1.2)
         addText(s, compact([run(hd.holder, { fontSize: 13 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: nx, y: ry, w: cw - av - cq(1.2) - dw - 0.05, h: ROW_H, fontSize: 13, valign: 'middle', minPt: 11 })
-        addText(s, thaiShortBE(hd.date), { x: cx + cw - dw, y: ry, w: dw, h: ROW_H, fontSize: 11.5, color: C.tx2, align: 'right', valign: 'middle' })
+        addText(s, thaiShortBE(hd.date), { x: cx + cw - dw, y: ry, w: dw, h: ROW_H, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
       })
     })
     return s

@@ -8,8 +8,8 @@ export function roadmapSlide(pptx, ctx) {
   const s = frame(pptx, ctx, { eyebrow: 'TMO', title: 'TMO Roadmap' })
   const capH = img.caption ? 0.34 : 0
   const top = Y0 - 0.1
-  const bottom = 6.9
+  const bottom = 6.95
   placeImage(s, data, { x: MX, y: top, w: CW, h: bottom - top - capH }, { mode: 'contain' })
-  if (img.caption) addText(s, img.caption, { x: MX, y: bottom - capH, w: CW, h: capH, fontSize: 12, color: C.tx2, align: 'center', valign: 'middle', minPt: 10.5 })
+  if (img.caption) addText(s, img.caption, { x: MX, y: bottom - capH, w: CW, h: capH, fontSize: 9.5, color: C.tx2, align: 'center', valign: 'middle', minPt: 9 })
   return s
 }

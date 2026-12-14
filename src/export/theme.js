@@ -11,7 +11,7 @@ export const cq = (n) => (n * W) / 100
 export const MX = cq(4.4) // side margin of the mockup slide
 export const CW = W - MX * 2 // content width
 export const Y0 = 1.45 // top of the content area (below the header block)
-export const BOTTOM = 6.8 // content must end above the footer
+export const BOTTOM = 6.95 // content must end above the footer
 
 // design tokens (src/styles/tokens.css) as PPTX hex (no #)
 export const C = {
@@ -88,10 +88,11 @@ export function addText(slide, content, o = {}) {
     const ref = Math.max(...sizes)
     // the smallest run may not drop below the floor, so the whole text can shrink only as far as that allows
     const low = Math.min(...sizes)
-    const refMin = low > FLOOR_PT ? Math.max(FLOOR_PT, (ref * FLOOR_PT) / low) : ref
+    const floor = Math.min(FLOOR_PT, minPt) // content text floors at 10.5pt; secondary descriptions pass minPt 9
+    const refMin = low > floor ? Math.max(floor, (ref * floor) / low) : ref
     const r = fitText(full, { widthIn: opts.w, heightIn: opts.h, fontPt: ref, minPt: Math.min(ref, Math.max(minPt, refMin)) })
     const k = r.fontPt / ref
-    const size = (orig) => Math.min(orig, Math.max(FLOOR_PT, Math.floor(orig * k * 2 + 1e-9) / 2))
+    const size = (orig) => Math.min(orig, Math.max(floor, Math.floor(orig * k * 2 + 1e-9) / 2))
     if (k !== 1) runs = runs.map((x) => ({ ...x, options: { ...x.options, fontSize: size(x.options.fontSize || base) } }))
     if (r.truncated) { runs = truncateRuns(runs, r.text.length); addNote(slide, full) }
   }
@@ -125,7 +126,7 @@ export function thinBar(slide, pptx, { x, y, w, h = cq(0.4), pct, fill = C.adopt
 // section heading: bold title left, optional small caption right
 export function sectionHead(slide, { x, y, w, title, small, pt = 14 }) {
   addText(slide, title, { x, y, w: small ? w * 0.5 : w, h: 0.33, fontSize: pt, bold: true, minPt: 12 })
-  if (small) addText(slide, small, { x: x + w * 0.5, y: y + 0.05, w: w * 0.5, h: 0.26, fontSize: 11, color: C.tx2, align: 'right', minPt: 10.5 })
+  if (small) addText(slide, small, { x: x + w * 0.5, y: y + 0.05, w: w * 0.5, h: 0.26, fontSize: 9.5, color: C.tx2, align: 'right', minPt: 9 })
 }
 
 // ---- lucide-like stroke icons drawn from line / ellipse shapes (24 x 24 grid) ----
@@ -181,7 +182,7 @@ export const BRAND_LEFT = W - cq(3.2) - (cq(2.3) * INFINITAS_LOGO.w) / INFINITAS
 
 // Standard content slide: white page, soft brand glow, logos top-right, eyebrow + title + lead, footer line + text.
 // ctx.footer = left footer text; ctx.pages collects slides so the "n / N" numbers are added once the deck is complete.
-export function frame(pptx, ctx, { eyebrow, title, lead, titlePt = 22, maxW }) {
+export function frame(pptx, ctx, { eyebrow, title, lead, titlePt = 22, maxW, footer }) {
   const s = pptx.addSlide()
   s.background = { color: C.sf }
   s.addImage({ data: GLOW.data, x: GLOW.x, y: GLOW.y, w: GLOW.w, h: GLOW.h, altText: '' })
@@ -193,10 +194,10 @@ export function frame(pptx, ctx, { eyebrow, title, lead, titlePt = 22, maxW }) {
     addText(s, latin ? eyebrow.toUpperCase() : eyebrow, { x: MX, y: 0.34, w: tw, h: 0.24, fontSize: 10, bold: true, color: C.accent, minPt: 10 })
   }
   addText(s, title, { x: MX, y: 0.56, w: tw, h: titleH, fontSize: titlePt, bold: true, color: C.tx, valign: 'middle', minPt: 18 })
-  if (lead) addText(s, lead, { x: MX, y: 0.56 + titleH - 0.03, w: tw, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
-  // footer: drawn unfitted (9pt), the only text allowed below the content floor
-  s.addImage({ data: ACCENT_LINE, x: MX, y: 7.0, w: cq(3), h: cq(0.25), altText: '' })
-  s.addText(ctx.footer || '', { x: MX, y: 7.1, w: 8, h: 0.22, fontFace: FONT, fontSize: 9, color: C.tx2, margin: 0, valign: 'middle', fit: 'none' })
+  if (lead) addText(s, lead, { x: MX, y: 0.56 + titleH - 0.03, w: tw, h: 0.26, fontSize: 10, color: C.tx2, minPt: 9 })
+  // footer: drawn unfitted (7pt), the only text allowed below the content floor
+  s.addImage({ data: ACCENT_LINE, x: MX, y: 7.1, w: cq(2.2), h: cq(0.18), altText: '' })
+  s.addText(footer || ctx.footer || '', { x: MX, y: 7.17, w: 9, h: 0.17, wrap: false, fontFace: FONT, fontSize: 7, color: C.tx2, margin: 0, valign: 'middle', fit: 'none' })
   ctx.pages?.push(s)
   return s
 }
@@ -206,7 +207,7 @@ export function numberSlides(pptx, ctx) {
   for (const s of ctx.pages || []) {
     const n = pptx.slides.indexOf(s) + 1
     if (n < 1) continue
-    s.addText(`${n} / ${total}`, { x: W - MX - 1.2, y: 7.1, w: 1.2, h: 0.22, fontFace: FONT, fontSize: 9, color: C.tx2, margin: 0, align: 'right', valign: 'middle', fit: 'none' })
+    s.addText(`${n} / ${total}`, { x: W - MX - 1.2, y: 7.17, w: 1.2, h: 0.17, fontFace: FONT, fontSize: 7, color: C.tx2, margin: 0, align: 'right', valign: 'middle', fit: 'none' })
   }
 }
 
@@ -229,14 +230,14 @@ export function statsRow(slide, pptx, items, { y = Y0, h } = {}) {
     const px = x + cq(1.2)
     const iw = w - cq(2.4)
     statCard(slide, pptx, { x, y, w, h: ch })
-    addText(slide, k.label, { x: px, y: y + 0.07, w: iw, h: 0.25, fontSize: 10.5, color: C.tx2, minPt: 10.5 })
+    addText(slide, k.label, { x: px, y: y + 0.07, w: iw, h: 0.25, fontSize: 9.5, color: C.tx2, minPt: 9 })
     addText(slide, compact([
       run(k.value ?? '—', { fontSize: 24, bold: true, color: k.color || C.tx }),
-      k.unit ? run(` ${k.unit}`, { fontSize: 12, color: C.tx2 }) : null,
-      k.tail ? run(` ${k.tail}`, { fontSize: 12, color: C.tx2 }) : null,
+      k.unit ? run(` ${k.unit}`, { fontSize: 11, color: C.tx2 }) : null,
+      k.tail ? run(` ${k.tail}`, { fontSize: 11, color: C.tx2 }) : null,
       deltaRun(k.delta, { fontSize: 11 }),
     ]), { x: px, y: y + 0.27, w: iw, h: 0.54 })
-    if (k.sub) addText(slide, k.sub, { x: px, y: y + 0.66, w: iw, h: 0.25, fontSize: 10.5, color: C.tx2, minPt: 10.5 })
+    if (k.sub) addText(slide, k.sub, { x: px, y: y + 0.66, w: iw, h: 0.25, fontSize: 9.5, color: C.tx2, minPt: 9 })
     if (k.bar != null) thinBar(slide, pptx, { x: px, y: y + 0.97, w: iw * 0.8, pct: k.bar })
   })
   return { y, h: ch, bottom: y + ch }

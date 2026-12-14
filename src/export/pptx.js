@@ -99,6 +99,15 @@ export function planSlides(view, slides = SLIDE_IDS, programIds, images) {
   return plan
 }
 
+// '2026-12-14T10:31:00Z' -> '14 ธ.ค. 2569 17:31 น.' (Asia/Bangkok fixed UTC+7, Buddhist year; independent of the machine time zone). null when invalid.
+export function thaiDateTimeBE(iso) {
+  const t = typeof iso === 'string' || iso instanceof Date ? new Date(iso).getTime() : typeof iso?.seconds === 'number' ? iso.seconds * 1000 : NaN
+  if (!Number.isFinite(t)) return null
+  const b = new Date(t + 7 * 3600 * 1000)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${thaiShortBE(`${b.getUTCFullYear()}-${pad(b.getUTCMonth() + 1)}-${pad(b.getUTCDate())}`)} ${pad(b.getUTCHours())}:${pad(b.getUTCMinutes())} น.`
+}
+
 const asOfDate = (asOf, now) => (typeof asOf === 'string' && /^\d{4}-\d{2}-\d{2}/.test(asOf) ? asOf.slice(0, 10) : bangkokDate(asOf instanceof Date ? asOf : now))
 
 // Builds the deck. images = {[storagePath]: dataUrl}. asOf = data date (Date or 'yyyy-mm-dd', default today in Bangkok).
@@ -112,7 +121,9 @@ export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_
   const skipped = []
   const asOfText = thaiShortBE(asOfDate(asOf, now))
   const footer = `TMO Performance Report · ข้อมูล ณ ${asOfText}`
-  const ctx = { view, prev, title, cmpLabel, images, footer, asOfText, now, pages: [] }
+  const aiStamp = thaiDateTimeBE(view?.aiSdlc?.asOf)
+  const aiSdlcFooter = aiStamp ? `TMO Performance Report · ข้อมูล AI Library ณ ${aiStamp}` : undefined
+  const ctx = { view, prev, title, cmpLabel, images, footer, aiSdlcFooter, asOfText, now, pages: [] }
   const skip = (id, reason) => skipped.push({ id, reason })
   const programs = selectPrograms(view, programIds)
   const plan = planSlides(view, slides, programIds, images)
@@ -181,6 +192,12 @@ export async function loadImages(paths, { getUrl = defaultGetUrl, fetchFn = (u) 
   return { images, failed }
 }
 
+export async function defaultFetchAiSdlc() {
+  const [{ httpsCallable }, { functions }] = await Promise.all([import('firebase/functions'), import('../lib/firebase.js')])
+  const r = await httpsCallable(functions, 'tmoAiSdlcSummary')()
+  return r.data
+}
+
 const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 // Browser download of the finished file (temporary <a download>, object URL revoked afterwards).
 export async function downloadBytes(bytes, fileName) {
@@ -199,7 +216,21 @@ export async function downloadBytes(bytes, fileName) {
 
 // Full export: load images -> build -> embed Google Sans -> download. onStatus('images'|'build'|'done').
 // embed / writer are injectable for tests. If embedding fails the plain deck is still saved (fontEmbedded:false).
-export async function exportDeck({ view, prev, title, slides = SLIDE_IDS, programIds, cmpLabel, asOf, onStatus, now = new Date(), loader = loadImages, embed, writer = downloadBytes } = {}) {
+export async function exportDeck({ view: inView, prev, title, slides = SLIDE_IDS, programIds, cmpLabel, asOf, onStatus, now = new Date(), loader = loadImages, embed, writer = downloadBytes, live = false, fetchAiSdlc = defaultFetchAiSdlc } = {}) {
+  // live report: the AI-SDLC numbers come straight from AI Library, so fetch them fresh right before building (never mutate the input view)
+  let view = inView
+  let aiSdlcStale = false
+  if (live && inView && slides.includes('overview')) {
+    onStatus?.('aiSdlc')
+    try {
+      const fresh = await fetchAiSdlc()
+      if (!fresh || typeof fresh !== 'object') throw new Error('empty AI-SDLC result')
+      view = { ...inView, aiSdlc: fresh }
+    } catch (e) {
+      console.error('fresh AI-SDLC fetch failed', e)
+      aiSdlcStale = true
+    }
+  }
   onStatus?.('images')
   const { images, failed } = await loader(collectImagePaths(view, slides, programIds))
   onStatus?.('build')
@@ -216,7 +247,7 @@ export async function exportDeck({ view, prev, title, slides = SLIDE_IDS, progra
   }
   await writer(data, fileName)
   onStatus?.('done')
-  return { fileName, failed, skipped, fontEmbedded }
+  return { fileName, failed, skipped, fontEmbedded, aiSdlcStale }
 }
 
 // Number of slides the selection will produce (mirrors buildDeck without rendering). images: see planSlides.

@@ -34,17 +34,17 @@ export function pilotSlide(pptx, ctx) {
   const note = (full) => addNote(s, full)
   const label = (y, text, sub) => {
     addText(s, text, { x: MX, y, w: labW - 0.1, h: 0.27, fontSize: 12.5, minPt: 10.5 })
-    if (sub) addText(s, sub, { x: MX, y: y + 0.22, w: labW - 0.1, h: 0.25, fontSize: 10.5, color: C.tx2, minPt: 10.5 })
+    if (sub) addText(s, sub, { x: MX, y: y + 0.22, w: labW - 0.1, h: 0.25, fontSize: 9.5, color: C.tx2, minPt: 9 })
   }
   const centered = (i, runs, y, h) => addText(s, runs, { x: colX(i), y, w: colW, h, align: 'center', valign: 'middle' })
-  const none = (i, y, h) => addText(s, NODATA, { x: colX(i), y, w: colW, h, fontSize: 11, color: C.tx2, align: 'center', valign: 'middle' })
+  const none = (i, y, h) => addText(s, NODATA, { x: colX(i), y, w: colW, h, fontSize: 9.5, color: C.tx2, align: 'center', valign: 'middle' })
 
   // maturity pills: side by side when they fit the column, stacked otherwise (one choice for the whole row)
   const ppt = 10.5
   const padP = 0.3
   const pw = (t) => Math.max(0.9, pillW(t, ppt, padP))
   const sideBySide = teams.every((t) => pw(short(t.maturityBefore) || '—') + pw(short(t.maturityAfter) || '—') + 0.2 <= colW - 0.04)
-  const matH = sideBySide ? 0.5 : 0.58
+  const matH = sideBySide ? 0.52 : 0.6
 
   // ---- indicator table (plain rows, no boxes) ----
   let y = Y0
@@ -52,7 +52,7 @@ export function pilotSlide(pptx, ctx) {
     const runs = fitCell(compact([run(t.name, { fontSize: hp }), t.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), inner, { droppable: 1, onCut: note })
     centered(i, runs, y, 0.34)
   })
-  y += 0.36
+  y += 0.4
   label(y, 'AI Maturity', 'ก่อน → หลัง')
   teams.forEach((t, i) => {
     const a = short(t.maturityBefore) || '—'
@@ -65,48 +65,48 @@ export function pilotSlide(pptx, ctx) {
       const arrow = 0.2
       const x0 = colX(i) + (colW - (wa + wb + arrow)) / 2
       pill(s, pptx, { x: x0, y: y + 0.03, w: wa, h: ph, text: a, fill: fillOf(t.maturityBefore), color: colOf(t.maturityBefore), pt: ppt })
-      addText(s, '→', { x: x0 + wa, y: y + 0.03, w: arrow, h: ph, fontSize: 11, color: C.tx2, align: 'center', valign: 'middle' })
+      addText(s, '→', { x: x0 + wa, y: y + 0.03, w: arrow, h: ph, fontSize: 9.5, color: C.tx2, align: 'center', valign: 'middle' })
       pill(s, pptx, { x: x0 + wa + arrow, y: y + 0.03, w: wb, h: ph, text: b, fill: fillOf(t.maturityAfter), color: colOf(t.maturityAfter), pt: ppt })
     } else {
       const cw = Math.min(colW - 0.04, Math.max(wa, wb))
       const x0 = colX(i) + (colW - cw) / 2
       pill(s, pptx, { x: x0, y: y, w: cw, h: ph, text: clipLine(s, a, cw - 0.2, ppt), fill: fillOf(t.maturityBefore), color: colOf(t.maturityBefore), pt: ppt })
       pill(s, pptx, { x: x0, y: y + 0.32, w: cw, h: ph, text: clipLine(s, b, cw - 0.2, ppt), fill: fillOf(t.maturityAfter), color: colOf(t.maturityAfter), pt: ppt })
-      addText(s, '↓', { x: x0, y: y + 0.185, w: cw, h: 0.19, fontSize: 10.5, color: C.tx2, align: 'center', valign: 'middle' })
+      addText(s, '↓', { x: x0, y: y + 0.185, w: cw, h: 0.19, fontSize: 9.5, color: C.tx2, align: 'center', valign: 'middle' })
     }
   })
   y += matH + 0.02
   label(y, 'Actual adoption', 'ใช้จริง / ทั้งหมด')
   teams.forEach((t, i) => {
     if (!t.actual) { none(i, y, 0.32); return }
-    centered(i, fitCell(compact([run(`${t.actual.pct}%`, { bold: true, fontSize: bp }), run(` ${t.actual.used}/${t.actual.total}`, { color: C.tx2, fontSize: 11 }), deltaRun(t.actual.delta, { unit: '%', fontSize: 11 })]), inner, { droppable: 2, onCut: note }), y, 0.32)
+    centered(i, fitCell(compact([run(`${t.actual.pct}%`, { bold: true, fontSize: bp }), run(` · ${t.actual.used}/${t.actual.total}`, { color: C.tx2, fontSize: 9.5 }), deltaRun(t.actual.delta, { unit: '%', fontSize: 9.5 })]), inner, { droppable: 2, onCut: note }), y, 0.32)
     thinBar(s, pptx, { x: colX(i) + colW * 0.22, y: y + 0.35, w: colW * 0.56, pct: t.actual.pct })
   })
-  y += 0.52
+  y += 0.55
   label(y, 'Adoption package')
   teams.forEach((t, i) => {
     if (t.packagePct == null) { none(i, y, 0.32); return }
     centered(i, fitCell(compact([run(`${t.packagePct}%`, { bold: true, fontSize: bp }), deltaRun(t.packageDelta, { unit: '%', fontSize: 11 })]), inner, { droppable: 1, onCut: note }), y, 0.32)
     thinBar(s, pptx, { x: colX(i) + colW * 0.22, y: y + 0.35, w: colW * 0.56, pct: t.packagePct })
   })
-  y += 0.46
+  y += 0.5
   label(y, 'AI Satisfaction')
   teams.forEach((t, i) => {
     if (!t.satisfaction) { none(i, y, 0.32); return }
     const sat = t.satisfaction
     const col = SAT_COLOR[sat.level]
-    centered(i, fitCell(compact([run(sat.score, { bold: true, fontSize: bp, color: col }), run(` / ${sat.max}`, { fontSize: 11, color: C.tx2 }), run(` ${SAT_WORD[sat.level]}`, { fontSize: 11, bold: true, color: col }), deltaRun(sat.delta, { fontSize: 11 })]), inner, { droppable: 2, dropOrder: [3, 2], onCut: note }), y, 0.32)
+    centered(i, fitCell(compact([run(sat.score, { bold: true, fontSize: bp, color: col }), run(` / ${sat.max}`, { fontSize: 9.5, color: C.tx2 }), run(` ${SAT_WORD[sat.level]}`, { fontSize: 9.5, bold: true, color: col }), deltaRun(sat.delta, { fontSize: 9.5 })]), inner, { droppable: 2, dropOrder: [3, 2], onCut: note }), y, 0.32)
   })
-  y += 0.4
+  y += 0.45
 
   // ---- SDLC stage heatmap ----
   hline(s, pptx, MX, y, CW)
   y += 0.08
   sectionHead(s, { x: MX, y, w: CW, title: 'ความคืบหน้าตาม SDLC stage', small: 'ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก' })
   y += 0.4
-  const legendY = 6.55
+  const legendY = 6.72
   const rows = vm.heat.length
-  const pitch = Math.min(0.4, (legendY - 0.08 - y) / Math.max(1, rows))
+  const pitch = Math.min(0.4, (legendY - 0.1 - y) / Math.max(1, rows))
   const hh = pitch - 0.04
   const hpt = pitch >= 0.3 ? 13 : pitch >= 0.27 ? 12 : 11
   const lpt = pitch >= 0.3 ? 12.5 : 11.5
@@ -135,6 +135,6 @@ export function pilotSlide(pptx, ctx) {
   s.addShape(pptx.ShapeType.roundRect, { x: lx, y: legendY + 0.06, w: 0.2, h: 0.14, rectRadius: 0.03, fill: { color: HEAT_FILL.na }, line: { color: C.line, width: 0.5 } })
   lx += 0.3
   put('ยังไม่ commit')
-  addText(s, 'Deployment นับรวมใน Development', { x: MX + CW - 4, y: legendY, w: 4, h: 0.26, fontSize: 10, color: C.tx2, align: 'right', valign: 'middle' })
+  addText(s, 'Deployment นับรวมใน Development', { x: MX + CW - 4, y: legendY, w: 4, h: 0.26, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
   return s
 }

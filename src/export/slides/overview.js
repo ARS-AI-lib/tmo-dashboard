@@ -15,17 +15,17 @@ export function overviewSlide(pptx, ctx) {
   const { kpis } = vm
   const ru = vm.statusBar.find((x) => x.key === 'ru')
   const s = frame(pptx, ctx, {
-    eyebrow: 'AI Agent Library', title: 'ภาพรวม AI-SDLC',
+    eyebrow: 'AI Agent Library', title: 'ภาพรวม AI-SDLC', footer: ctx.aiSdlcFooter,
     lead: [run(`ทั้งหมด ${kpis.total} รายการ พร้อมใช้งานแล้ว `), run(`${Math.round(ru.pct)}%`, { bold: true, color: C.tx })],
   })
   const stats = statsRow(s, pptx, [
     { label: 'AI Agents', value: kpis.agents, delta: diff(kpis.agents, pv?.kpis.agents) },
     { label: 'Skills', value: kpis.skills, delta: diff(kpis.skills, pv?.kpis.skills) },
-    { label: 'Ready to Use', value: ru.count, tail: `${Math.round(ru.pct)}%`, color: C.ready, delta: diff(ru.count, pv?.statusBar[0].count) },
+    { label: 'Ready to Use', value: ru.count, tail: `· ${Math.round(ru.pct)}%`, color: C.ready, delta: diff(ru.count, pv?.statusBar[0].count) },
     { label: 'SDLC process ที่ครอบคลุม', value: kpis.totalProcesses ? `${kpis.processes} / ${kpis.totalProcesses}` : kpis.processes, delta: diff(kpis.processes, pv?.kpis.processes) },
   ], { y: Y0 })
 
-  const top = stats.bottom + 0.25
+  const top = stats.bottom + 0.3
   const gap = cq(3.4)
   const lw = ((CW - gap) * 1.05) / 2.05
   const rw = CW - gap - lw
@@ -41,9 +41,9 @@ export function overviewSlide(pptx, ctx) {
   sectionHead(s, { x: MX, y, w: lw, title: 'SDLC Stage', small: 'Ready · Pilot' })
   y += 0.42
   const stages = vm.phases.flatMap((ph) => ph.items)
-  if (!stages.length) addText(s, 'ยังไม่มีข้อมูล stage', { x: MX, y, w: 4, h: 0.3, fontSize: 12, color: C.tx2 })
+  if (!stages.length) addText(s, 'ยังไม่มีข้อมูล stage', { x: MX, y, w: 4, h: 0.3, fontSize: 9.5, color: C.tx2 })
   else {
-    const rowH = Math.min(0.4, (6.7 - y) / stages.length)
+    const rowH = Math.min(0.4, (6.88 - y) / stages.length)
     const labW = 2.3
     const numW = 0.9
     const barX = MX + labW + 0.12
@@ -74,12 +74,12 @@ export function overviewSlide(pptx, ctx) {
   // ---- right: portal downloads by area ----
   sectionHead(s, { x: rx, y: top + 0.1, w: rw * 0.5, title: 'Portal downloads' })
   if (!dl.areas.length) {
-    addText(s, 'ยังไม่มีข้อมูลดาวน์โหลด', { x: rx, y: top + 0.45, w: rw, h: 0.3, fontSize: 12, color: C.tx2 })
+    addText(s, 'ยังไม่มีข้อมูลดาวน์โหลด', { x: rx, y: top + 0.45, w: rw, h: 0.3, fontSize: 9.5, color: C.tx2 })
     return s
   }
-  addText(s, compact([run(fmt(dl.total), { fontSize: 24, bold: true, color: C.accent }), run('  ครั้ง', { fontSize: 12, color: C.tx2 }), pdl ? deltaRun(diff(dl.total, pdl.total), { fontSize: 12 }) : null]), { x: rx + rw * 0.4, y: top, w: rw * 0.6, h: 0.55, valign: 'middle', align: 'right' })
+  addText(s, compact([run(fmt(dl.total), { fontSize: 24, bold: true, color: C.accent }), run('  ครั้ง', { fontSize: 11, color: C.tx2 }), pdl ? deltaRun(diff(dl.total, pdl.total), { fontSize: 9.5 }) : null]), { x: rx + rw * 0.4, y: top, w: rw * 0.6, h: 0.55, valign: 'middle', align: 'right' })
   let ay = top + 0.62
-  const room = 6.5 - ay - (dl.otherAreasCount ? 0.3 : 0)
+  const room = 6.65 - ay - (dl.otherAreasCount ? 0.3 : 0)
   const pitch = Math.min(0.64, room / dl.areas.length)
   const cntW = 1.7
   dl.areas.forEach((a) => {
@@ -89,13 +89,13 @@ export function overviewSlide(pptx, ctx) {
     addText(s, [run(fmt(a.total), { bold: true, color: C.tx }), run(` · ${a.share}%`)], { x: rx + rw - cntW, y: ay + 0.02, w: cntW, h: 0.3, fontSize: 13, color: C.tx2, align: 'right', valign: 'middle' })
     thinBar(s, pptx, { x: rx, y: ay + 0.33, w: rw, pct: a.share })
     const cnt = fmt(a.top.count)
-    const cw = textW(cnt, 11) + 0.15
+    const cw = textW(cnt, 9.5) + 0.15
     const lead = 'อันดับ 1 · '
-    const nmW = rw - cw - textW(lead, 11) - 0.1
-    addText(s, [run(lead), run(clipLine(s, a.top.name, nmW, 11), { color: C.tx })], { x: rx, y: ay + 0.37, w: rw - cw, h: 0.26, fontSize: 11, color: C.tx2, valign: 'middle' })
-    addText(s, cnt, { x: rx + rw - cw, y: ay + 0.37, w: cw, h: 0.26, fontSize: 11, color: C.tx2, align: 'right', valign: 'middle' })
+    const nmW = rw - cw - textW(lead, 9.5) - 0.1
+    addText(s, [run(lead), run(clipLine(s, a.top.name, nmW, 9.5), { color: C.tx })], { x: rx, y: ay + 0.37, w: rw - cw, h: 0.26, fontSize: 9.5, color: C.tx2, valign: 'middle' })
+    addText(s, cnt, { x: rx + rw - cw, y: ay + 0.37, w: cw, h: 0.26, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
     ay += pitch
   })
-  if (dl.otherAreasCount) addText(s, `และอีก ${dl.otherAreasCount} Area`, { x: rx, y: ay + 0.02, w: rw, h: 0.26, fontSize: 11, color: C.tx2 })
+  if (dl.otherAreasCount) addText(s, `และอีก ${dl.otherAreasCount} Area`, { x: rx, y: ay + 0.02, w: rw, h: 0.26, fontSize: 9.5, color: C.tx2 })
   return s
 }

@@ -46,7 +46,7 @@ export function trainingAllSlides(pptx, ctx) {
     const rows = Math.ceil(pageCards.length / cols)
     const colGap = cq(3)
     const cellW = (CW - colGap * (cols - 1)) / cols
-    const avail = 6.8 - top
+    const avail = 6.92 - top
     const cellH = Math.min(wide ? 2.2 : 2.6, avail / rows)
     const rowPitch = rows > 1 ? (avail - cellH) / (rows - 1) : 0
     pageCards.forEach((c, i) => {
@@ -67,10 +67,10 @@ export function trainingAllSlides(pptx, ctx) {
       if (chip && !stack) pill(s, pptx, { x: x0 + headW - chipW, y: y + 0.01, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 })
       y += 0.38
       if (stack) { pill(s, pptx, { x: x0, y, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 }); y += 0.38 }
-      addText(s, clipLine(s, c.subtitle || '', headW, 11), { x: x0, y, w: headW, h: 0.27, fontSize: 11, color: C.tx2 })
+      addText(s, clipLine(s, c.subtitle || '', headW, 11), { x: x0, y, w: headW, h: 0.27, fontSize: 9.5, color: C.tx2 })
       const metric = (label, value, mx, mw, o = {}) => {
-        addText(s, label, { x: mx, y: o.y, w: mw, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
-        addText(s, compact([run(value, { fontSize: wide ? 22 : 20, bold: true, color: o.color || C.tx }), o.unit ? run(` ${o.unit}`, { fontSize: 11, color: C.tx2 }) : null]), { x: mx, y: o.y + 0.24, w: mw, h: 0.56 })
+        addText(s, label, { x: mx, y: o.y, w: mw, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
+        addText(s, compact([run(value, { fontSize: wide ? 22 : 20, bold: true, color: o.color || C.tx }), o.unit ? run(` ${o.unit}`, { fontSize: 9.5, color: C.tx2 }) : null]), { x: mx, y: o.y + 0.24, w: mw, h: 0.56 })
       }
       // metrics: to the right of the name block (wide) or in a row below it (grid)
       const mx0 = wide ? x0 + headW + 0.4 : x0
@@ -82,11 +82,11 @@ export function trainingAllSlides(pptx, ctx) {
       metric('ความพึงพอใจ', c.score ? c.score.value.toFixed(2) : '—', mx0 + colw * 2, colw, { y: my, color: chip ? satColor(chip.level) : undefined, unit: c.score ? `/ ${c.score.max}` : null })
       let ry = my + (wide ? 0.9 : 0.8)
       if (c.respondents != null && c.attendees) {
-        addText(s, `ตอบแบบประเมิน ${c.respondents}/${c.attendees} (${pctOf(c.respondents, c.attendees)}%)`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
+        addText(s, `ตอบแบบประเมิน ${c.respondents}/${c.attendees} · ${pctOf(c.respondents, c.attendees)}%`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
         thinBar(s, pptx, { x: mx0, y: ry + 0.31, w: mW, pct: pctOf(c.respondents, c.attendees) })
         ry += 0.46
       }
-      if (c.sessionScores.length > 1) addText(s, `คะแนนรายรอบ ${c.sessionScores.join(' · ')}`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
+      if (c.sessionScores.length > 1) addText(s, `คะแนนรายรอบ ${c.sessionScores.join(' · ')}`, { x: mx0, y: ry, w: mW, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
     })
     return s
   })
@@ -126,7 +126,7 @@ export function trainingOverviewSlide(pptx, ctx) {
   }
   const att = kpis.progress.attended
   const stats = statsRow(s, pptx, [
-    { label: 'ผู้เรียนเป้าหมาย', value: kpis.learners ?? '—', unit: kpis.learners != null ? 'คน' : undefined, sub: kpis.learners ? `เรียนแล้ว ${att} คน (${kpis.progress.pct ?? 0}%)` : undefined, bar: kpis.learners ? kpis.progress.pct ?? 0 : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
+    { label: 'ผู้เรียนเป้าหมาย', value: kpis.learners ?? '—', unit: kpis.learners != null ? 'คน' : undefined, sub: kpis.learners ? `เรียนแล้ว ${att} คน · ${kpis.progress.pct ?? 0}%` : undefined, bar: kpis.learners ? kpis.progress.pct ?? 0 : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
     { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, sub: range || undefined },
     { label: 'Batch', value: kpis.batches.total, sub: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
     { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `เรียนแล้ว ${sat.attendees} คน · ตอบ ${sat.respondents}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
@@ -137,11 +137,11 @@ export function trainingOverviewSlide(pptx, ctx) {
   sectionHead(s, { x: MX, y: jy, w: CW, title: 'Learning journey' })
   const steps = vm.journey.slice(0, JOURNEY_MAX)
   if (vm.journey.length > steps.length) {
-    addText(s, `และอีก ${vm.journey.length - steps.length} ขั้นตอน`, { x: MX + 3, y: jy + 0.04, w: 4, h: 0.26, fontSize: 11, color: C.tx2 })
+    addText(s, `และอีก ${vm.journey.length - steps.length} ขั้นตอน`, { x: MX + 3, y: jy + 0.04, w: 4, h: 0.26, fontSize: 9.5, color: C.tx2 })
     addNote(s, `ขั้นตอนที่ไม่แสดง: ${vm.journey.slice(steps.length).map((j) => `${j.stepNo}. ${j.title}`).join('; ')}`)
   }
   if (!steps.length && !vm.gate) {
-    addText(s, 'ยังไม่มี learning journey', { x: MX, y: jy + 0.45, w: 5, h: 0.3, fontSize: 12, color: C.tx2 })
+    addText(s, 'ยังไม่มี learning journey', { x: MX, y: jy + 0.45, w: 5, h: 0.3, fontSize: 9.5, color: C.tx2 })
     return s
   }
   const items = [...steps.map((j) => ({ kind: 'step', j })), ...(vm.gate ? [{ kind: 'gate', g: vm.gate }] : [])]
@@ -166,12 +166,12 @@ export function trainingOverviewSlide(pptx, ctx) {
       const meta = [it.j.duration, it.j.format].filter(Boolean).join(' · ')
       if (meta) addText(s, meta, { x, y: y + cd + 0.82, w: iw - 0.1, h: 0.27, fontSize: 11, color: C.accent, minPt: 10.5 })
       const dy = y + cd + (meta ? 1.12 : 0.82)
-      if (it.j.description) addText(s, it.j.description, { x, y: dy, w: iw - 0.1, h: Math.max(0.3, y + rowH - dy - 0.05), fontSize: 11.5, color: C.tx2, minPt: 10.5 })
+      if (it.j.description) addText(s, it.j.description, { x, y: dy, w: iw - 0.1, h: Math.max(0.3, y + rowH - dy - 0.05), fontSize: 9.5, color: C.tx2, minPt: 9 })
     } else {
       s.addShape(pptx.ShapeType.ellipse, { x, y, w: cd, h: cd, fill: { color: C.okBg }, line: { color: C.sf, width: 2 } })
       drawIcon(s, pptx, 'tick', x + cd / 2 - 0.11, y + cd / 2 - 0.11, 0.22, C.ready, 2)
       addText(s, it.g.title || 'ผ่านเกณฑ์', { x, y: y + cd + 0.1, w: iw - 0.1, h: 0.7, fontSize: 14, bold: true, minPt: 12 })
-      if (it.g.description) addText(s, it.g.description, { x, y: y + cd + 0.82, w: iw - 0.1, h: Math.max(0.3, rowH - cd - 0.87), fontSize: 11.5, color: C.tx2, minPt: 10.5 })
+      if (it.g.description) addText(s, it.g.description, { x, y: y + cd + 0.82, w: iw - 0.1, h: Math.max(0.3, rowH - cd - 0.87), fontSize: 9.5, color: C.tx2, minPt: 9 })
     }
   })
   return s
@@ -218,7 +218,7 @@ export function trainingScheduleSlides(pptx, ctx) {
   const lw = legend.map(([, t]) => 0.15 + 0.08 + textW(t, lpt) + 0.06)
   const lgap = cq(1.4)
 
-  const sumY = 6.35
+  const sumY = 6.45
   return pages.map((months, pi) => {
     const s = frame(pptx, ctx, {
       eyebrow: `${program.name} · Delivery timeline${pages.length > 1 ? ` ${pi + 1}/${pages.length}` : ''}`,
@@ -245,8 +245,8 @@ export function trainingScheduleSlides(pptx, ctx) {
       const hp = cur ? 15 : 14
       addText(s, m.labelBE, { x, y: calTop, w: Math.min(calW - 1.2, textW(m.labelBE, hp) + 0.1), h: 0.36, fontSize: hp, bold: true, valign: 'middle' })
       if (cur) addText(s, 'เดือนนี้', { x: x + textW(m.labelBE, hp) + 0.16, y: calTop + 0.04, w: 0.8, h: 0.3, fontSize: 11, bold: true, color: C.purple, valign: 'middle' })
-      addText(s, `${m.count} batch`, { x: x + calW - 1.1, y: calTop + 0.04, w: 1.1, h: 0.3, fontSize: 11, color: C.tx2, align: 'right', valign: 'middle' })
-      HEAD.forEach((h, d) => addText(s, h, { x: x + d * (cellW + cg), y: calTop + 0.42, w: cellW, h: 0.26, fontSize: 11, bold: true, color: C.tx2, align: 'center', valign: 'middle' }))
+      addText(s, `${m.count} batch`, { x: x + calW - 1.1, y: calTop + 0.04, w: 1.1, h: 0.3, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
+      HEAD.forEach((h, d) => addText(s, h, { x: x + d * (cellW + cg), y: calTop + 0.42, w: cellW, h: 0.26, fontSize: 9.5, bold: true, color: C.tx2, align: 'center', valign: 'middle' }))
       m.cells.forEach((c, ci) => {
         if (!c) return
         const cx = x + (ci % 7) * (cellW + cg)

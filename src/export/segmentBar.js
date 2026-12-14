@@ -6,39 +6,65 @@ import { C, addText, compact, deltaRun, dot, run, textW } from './theme.js'
 export const SEG_GAP = 0.02 // gap between segments (inches)
 export const DOT_D = 0.1 // legend dot diameter
 export const DOT_BLOCK = 0.2 // dot + gap = indent of the value line
-export const LEG_PAD = 0.22 // minimum space between two labels on a line
+export const LEG_PAD = 0.18 // minimum space between two labels on a line
 export const LEG_LINE = 0.52 // height of one legend line (label row + value row)
 const LABEL_PT = 10
-const VALUE_PT = 11
-const PCT_PT = 10
+const VALUE_PT = 12
+const PCT_PT = 9.5
 const fmtPct = (p) => Math.round(p * 10) / 10
+
+// Legend-only width estimate (inches): tighter than the conservative textW (Latin 0.52em, digits 0.55em, bold +0.04em,
+// spaces and dots narrow, % wide) so legend items are not wider than needed; boxes are still drawn with the conservative width.
+export function legendTextW(text, pt, bold = false) {
+  let em = 0
+  for (const ch of String(text ?? '')) {
+    if (/[\u0E00-\u0E7F]/.test(ch)) em += 0.55
+    else if (/[0-9]/.test(ch)) em += bold ? 0.58 : 0.55
+    else if (ch === '%') em += 0.85
+    else if (ch === ' ' || ch === '.' || ch === ',') em += 0.28
+    else em += bold ? 0.56 : 0.52
+  }
+  return (em * pt) / 72
+}
 
 // Estimated width of one legend item: max of its label row and its value row.
 export function legendItemWidth(s, { withDelta = false } = {}) {
-  const labelRow = DOT_BLOCK + textW(s.label, LABEL_PT)
-  const valueRow = DOT_BLOCK + textW(s.value, VALUE_PT, true) + 0.04 + textW(`${fmtPct(s.pct ?? 0)}%`, PCT_PT) + (withDelta && s.delta ? textW(` +${Math.abs(s.delta)}`, 11) : 0)
+  const labelRow = DOT_BLOCK + legendTextW(s.label, LABEL_PT)
+  const valueRow = DOT_BLOCK + legendTextW(s.value, VALUE_PT, true) + legendTextW(` · ${fmtPct(s.pct ?? 0)}%`, PCT_PT) + (withDelta && s.delta ? legendTextW(` +${Math.abs(s.delta)}`, 10, true) : 0)
   return Math.max(labelRow, valueRow)
 }
+// Compact form (label, value and percentage on ONE row): "To Do 36 · 9.4%"
+export const compactItemWidth = (s, withDelta) => DOT_BLOCK + legendTextW(s.label, LABEL_PT) + 0.08 + legendTextW(s.value, VALUE_PT, true) + 0.05 + legendTextW(`· ${fmtPct(s.pct ?? 0)}%`, PCT_PT) + (withDelta && s.delta ? legendTextW(` +${Math.abs(s.delta)}`, 10, true) : 0)
+export const MAX_NUDGE = 0.35 // an item's dot may sit up to this far left of its segment start when it would overhang the bar end
 
 // segments: [{key,label,value,color,delta?}]; returns the geometry of the bar and where each legend item goes (inches, relative to x0).
+// Rules, in order: (1) dot at the segment start; (2) an item that would overhang the bar end is NUDGED left just enough
+// (dot up to MAX_NUDGE left of its start, earlier items are pushed left too when they would collide); (3) last resort:
+// flip to the left of the dot and stagger to a second line (placeLegend).
 export function layoutSegmentBar(segments, width, { gap = SEG_GAP } = {}) {
   const { shown, zero } = splitSegments(segments)
   const starts = segmentStarts(shown.map((s) => s.pct), width, gap)
-  const widths = shown.map((s) => legendItemWidth(s, { withDelta: true }))
-  // 1) dots pinned at the segment starts, flip / stagger only when truly needed (placeLegend)
-  const strict = placeLegend(starts, width, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
-  // 2) preferred: keep everything on its line, and right-align an item that would overhang the bar end to the bar end
-  const loose = placeLegend(starts, width + 10, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
-  const shifted = loose.map((p, i) => (starts[i] + widths[i] > width + 1e-9 ? { ...p, shift: true, left: Math.max(0, width - widths[i]) } : { ...p, left: starts[i] }))
-  const clash = shifted.some((a, i) => shifted.some((b, k) => k > i && a.line === b.line && a.left < b.left + widths[k] + LEG_PAD && b.left < a.left + widths[i] + LEG_PAD))
-  const useShift = loose.every((p) => !p.flip) && !clash
-  const items = shown.map((s, i) => {
+  const full = shown.map((s) => legendItemWidth(s, { withDelta: true }))
+  const mk = (s, i, o) => {
     const segW = (shown[i + 1] ? starts[i + 1] - gap : width) - starts[i]
-    const w = widths[i]
-    if (useShift) return { ...s, start: starts[i], segW, line: shifted[i].line, flip: false, shift: !!shifted[i].shift, w, left: shifted[i].left }
-    const p = strict[i]
-    return { ...s, start: starts[i], segW, line: p.line, flip: p.flip, shift: false, w, left: p.flip ? starts[i] + DOT_BLOCK - w : starts[i] }
-  })
+    return { ...s, start: starts[i], segW, line: 0, flip: false, shift: false, compact: false, ...o }
+  }
+  // natural positions (dot at the segment start), then a right-to-left pass that nudges items left only as far as needed to
+  // stay inside the bar end and keep LEG_PAD between neighbours (each by at most MAX_NUDGE)
+  const lefts = starts.slice()
+  let ok = true
+  for (let i = shown.length - 1; i >= 0; i--) {
+    const maxLeft = i === shown.length - 1 ? width - full[i] : lefts[i + 1] - LEG_PAD - full[i]
+    lefts[i] = Math.min(starts[i], maxLeft)
+    if (starts[i] - lefts[i] > MAX_NUDGE + 1e-9 || lefts[i] < (i ? lefts[i - 1] - 1e-9 : -1e-9)) ok = false
+  }
+  for (let i = 1; i < shown.length && ok; i++) if (lefts[i] < lefts[i - 1] + full[i - 1] + LEG_PAD - 1e-9) ok = false
+  let items
+  if (ok) items = shown.map((s, i) => mk(s, i, { w: full[i], left: lefts[i], shift: lefts[i] !== starts[i] }))
+  else {
+    const strict = placeLegend(starts, width, full, { dot: DOT_BLOCK, pad: LEG_PAD })
+    items = shown.map((s, i) => mk(s, i, { w: full[i], line: strict[i].line, flip: strict[i].flip, left: strict[i].flip ? starts[i] + DOT_BLOCK - full[i] : starts[i] }))
+  }
   const lines = items.length ? Math.max(...items.map((i) => i.line)) + 1 : 0
   return { items, zero, lines, total: shown.length }
 }
@@ -62,12 +88,17 @@ export function drawSegmentBar(slide, pptx, { x, y, w, h = 0.16, segments, bigPt
     const ly = top + it.line * LEG_LINE
     const bx = x + it.left
     const pct = `${fmtPct(it.pct ?? 0)}%`
-    const dx = it.flip ? x + it.start + DOT_BLOCK - DOT_D : it.shift ? x + it.left : x + it.start
-    dot(slide, pptx, dx, ly + 0.07, DOT_D, it.color)
+    const dx = it.flip ? x + it.start + DOT_BLOCK - DOT_D : it.shift || it.compact ? x + it.left : x + it.start
+    dot(slide, pptx, dx, ly + (it.compact ? 0.15 : 0.07), DOT_D, it.color)
     const label = run(it.label, { fontSize: LABEL_PT, color: C.tx2 })
-    const val = compact([run(String(it.value), { fontSize: bigPt, bold: true, color: C.tx }), run(` ${pct}`, { fontSize: PCT_PT, color: C.tx2 }), deltaRun(it.delta, { fontSize: 10.5 })])
-    const tw = it.w - DOT_BLOCK + 0.12
-    if (it.flip) {
+    const val = compact([run(String(it.value), { fontSize: bigPt, bold: true, color: C.tx }), run(` · ${pct}`, { fontSize: PCT_PT, color: C.tx2 }), deltaRun(it.delta, { fontSize: 9.5 })])
+    // boxes use the conservative width (never narrower than the real text); the layout above uses the tighter legend estimate
+    const consW = (it.compact ? textW(`${it.label} ${it.value} · ${pct}`, 12, true) : Math.max(textW(it.label, LABEL_PT), textW(String(it.value), bigPt, true) + textW(` · ${pct}`, PCT_PT) + (it.delta ? textW(` +${Math.abs(it.delta)}`, 9.5, true) : 0))) + 0.1
+    const tw = Math.max(it.w - DOT_BLOCK + 0.12, consW)
+    if (it.compact) {
+      const line = compact([run(it.label, { fontSize: LABEL_PT, color: C.tx2 }), run(` ${it.value}`, { fontSize: bigPt, bold: true, color: C.tx }), run(` · ${pct}`, { fontSize: PCT_PT, color: C.tx2 }), deltaRun(it.delta, { fontSize: 9.5 })])
+      addText(slide, line, { x: x + it.left + DOT_BLOCK, y: ly + 0.06, w: tw, h: 0.29, fontSize: bigPt })
+    } else if (it.flip) {
       const rx = x + it.start // right edge of both text rows
       addText(slide, [label], { x: rx - tw, y: ly, w: tw, h: 0.26, align: 'right', fontSize: LABEL_PT })
       addText(slide, val, { x: rx - tw, y: ly + 0.22, w: tw, h: 0.29, align: 'right', fontSize: bigPt })
@@ -79,7 +110,7 @@ export function drawSegmentBar(slide, pptx, { x, y, w, h = 0.16, segments, bigPt
   })
   let bottom = top + lay.lines * LEG_LINE
   if (lay.zero.length) {
-    addText(slide, lay.zero.map((s) => `${s.label} 0`).join(' · '), { x, y: bottom, w, h: 0.26, fontSize: 10, color: C.tx2 })
+    addText(slide, lay.zero.map((s) => `${s.label} 0`).join(' · '), { x, y: bottom, w, h: 0.26, fontSize: 9.5, color: C.tx2 })
     bottom += 0.3
   }
   return bottom

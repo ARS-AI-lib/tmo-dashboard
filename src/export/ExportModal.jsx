@@ -3,11 +3,11 @@ import { useReport } from '../report/ReportContext.jsx'
 import { SLIDE_IDS, SLIDE_LABEL, countSlides, exportDeck, slideAvailability, sortedPrograms } from './pptx.js'
 import '../styles/export.css'
 
-const STATUS_TEXT = { images: 'กำลังโหลดรูป…', build: 'กำลังสร้างไฟล์…', done: 'เสร็จแล้ว' }
+const STATUS_TEXT = { aiSdlc: 'กำลังดึงข้อมูล AI Library ล่าสุด…', images: 'กำลังโหลดรูป…', build: 'กำลังสร้างไฟล์…', done: 'เสร็จแล้ว' }
 const PER_PROGRAM = new Set(['training-overview', 'training-schedule'])
 
 export default function ExportModal({ onClose }) {
-  const { view, prev, title, state, snapshots } = useReport()
+  const { view, prev, title, state, snapshots, isSnapshot } = useReport()
   const ref = useRef(null)
   const avail = useMemo(() => Object.fromEntries(SLIDE_IDS.map((id) => [id, slideAvailability(view, id)])), [view])
   const programs = useMemo(() => sortedPrograms(view), [view])
@@ -25,7 +25,7 @@ export default function ExportModal({ onClose }) {
   const programIds = [...progIds]
   const needsPrograms = slides.some((id) => PER_PROGRAM.has(id))
   const total = countSlides(view, slides, programIds)
-  const busy = status === 'images' || status === 'build'
+  const busy = status === 'aiSdlc' || status === 'images' || status === 'build'
   const canGo = !busy && total > 0 && (!needsPrograms || programIds.length > 0)
 
   const toggle = (set, setSet, key) => setSet((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })
@@ -33,7 +33,7 @@ export default function ExportModal({ onClose }) {
   const go = async () => {
     setError(null); setResult(null)
     try {
-      const r = await exportDeck({ view, prev, title, slides, programIds, cmpLabel, onStatus: setStatus })
+      const r = await exportDeck({ view, prev, title, slides, programIds, cmpLabel, live: !isSnapshot, onStatus: setStatus })
       setResult(r)
     } catch (e) {
       console.error(e)
@@ -80,6 +80,7 @@ export default function ExportModal({ onClose }) {
       </div>
       {error && <p role="alert" className="tmo-exp-err">{error}</p>}
       {result && result.fontEmbedded === false && <p role="alert" className="tmo-exp-warn">ฝัง font ไม่สำเร็จ ไฟล์ยังใช้งานได้แต่ต้องมี Google Sans ในเครื่อง</p>}
+      {result?.aiSdlcStale && <p role="alert" className="tmo-exp-warn">ดึงข้อมูล AI Library ล่าสุดไม่สำเร็จ ใช้ข้อมูลที่โหลดไว้ตอนเปิดหน้า</p>}
       {result?.failed?.length > 0 && (
         <div className="tmo-exp-fail">
           <p>โหลดรูปไม่สำเร็จ {result.failed.length} รูป สไลด์ที่เกี่ยวข้องสร้างโดยไม่มีรูปนั้น</p>

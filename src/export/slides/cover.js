@@ -28,11 +28,11 @@ export function coverSlide(pptx, ctx) {
   const my = 6.2
   const period = String(ctx.title || '').trim() || 'ล่าสุด'
   const pw = Math.min(5.2, Math.max(2.2, period.length * 0.13 + 0.4))
-  addText(s, 'งวดรายงาน', { x: lx, y: my, w: 2.5, h: 0.28, fontSize: 12, color: C.tx2 })
+  addText(s, 'งวดรายงาน', { x: lx, y: my, w: 2.5, h: 0.28, fontSize: 9.5, color: C.tx2 })
   addText(s, period, { x: lx, y: my + 0.28, w: pw, h: 0.36, fontSize: 16, bold: true, minPt: 12 })
   const dx = lx + pw + cq(3)
   s.addShape(pptx.ShapeType.line, { x: dx, y: my, w: 0, h: 0.66, line: { color: C.cardLine, width: 0.75 } })
-  addText(s, 'ข้อมูล ณ', { x: dx + cq(3), y: my, w: 2.5, h: 0.28, fontSize: 12, color: C.tx2 })
+  addText(s, 'ข้อมูล ณ', { x: dx + cq(3), y: my, w: 2.5, h: 0.28, fontSize: 9.5, color: C.tx2 })
   addText(s, ctx.asOfText, { x: dx + cq(3), y: my + 0.28, w: 2.6, h: 0.36, fontSize: 16, bold: true })
   return s
 }

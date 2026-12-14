@@ -107,11 +107,11 @@ export function wolfySlides(pptx, ctx) {
       const x2 = MX + S.verW + S.gap
       const x3 = MX + CW - S.prW
       const y0 = Y0 + 0.13
-      addText(s, 'เวอร์ชันปัจจุบัน', { x: MX, y: y0, w: S.verW, h: 0.26, fontSize: 11, color: C.tx2 })
+      addText(s, 'เวอร์ชันปัจจุบัน', { x: MX, y: y0, w: S.verW, h: 0.26, fontSize: 9.5, color: C.tx2 })
       addText(s, current.version || '—', { x: MX, y: y0 + 0.28, w: S.verW, h: 0.66, fontSize: 24, bold: true, color: C.accent, minPt: 16 })
-      addText(s, 'ไฮไลต์รอบนี้', { x: x2, y: y0, w: S.hlW, h: 0.26, fontSize: 11, color: C.tx2 })
+      addText(s, 'ไฮไลต์รอบนี้', { x: x2, y: y0, w: S.hlW, h: 0.26, fontSize: 9.5, color: C.tx2 })
       addText(s, current.highlight || '—', { x: x2, y: y0 + 0.3, w: S.hlW, h: 0.62, fontSize: 12.5, minPt: 11 })
-      addText(s, compact([run(`ความคืบหน้า ${p.total} features`), deltaRun(diff(p.total, pv?.progress.total), { fontSize: 11 })]), { x: x3, y: y0, w: S.prW, h: 0.26, fontSize: 11, color: C.tx2 })
+      addText(s, compact([run(`ความคืบหน้า ${p.total} features`), deltaRun(diff(p.total, pv?.progress.total), { fontSize: 9.5 })]), { x: x3, y: y0, w: S.prW, h: 0.26, fontSize: 9.5, color: C.tx2 })
       drawSegmentBar(s, pptx, { x: x3, y: y0 + 0.36, w: S.prW, h: 0.17, segments: S.segs })
       hline(s, pptx, MX, Y0, CW)
       hline(s, pptx, MX, Y0 + S.h, CW)
@@ -126,7 +126,7 @@ export function wolfySlides(pptx, ctx) {
       const tx = cx + chip + cq(0.9)
       const tw = CWID - chip - cq(0.9) - 0.7
       addText(s, col.status, { x: tx, y: top - 0.05, w: tw, h: 0.37, fontSize: 15, bold: true })
-      addText(s, st.sub, { x: tx, y: top + 0.24, w: tw, h: 0.25, fontSize: 11, color: C.tx2 })
+      addText(s, st.sub, { x: tx, y: top + 0.24, w: tw, h: 0.25, fontSize: 9.5, color: C.tx2 })
       const cnt = String(col.count)
       const cwid = Math.max(0.42, textW(cnt, 13) + 0.26)
       pill(s, pptx, { x: cx + CWID - cwid, y: top + (chip - 0.3) / 2, w: cwid, h: 0.3, text: cnt, fill: tint(st.c, 0.16), color: C.tx, pt: 13 })
@@ -134,7 +134,7 @@ export function wolfySlides(pptx, ctx) {
       s.addShape(pptx.ShapeType.line, { x: cx, y: hy, w: CWID, h: 0, line: { color: C.line2, width: 1.5 } })
       const chunk = cols[i][pi]
       if (!chunk || !chunk.length) {
-        if (pi === 0) addText(s, 'ยังไม่มีรายการ', { x: cx, y: hy + 0.15, w: CWID, h: 0.3, fontSize: 12, color: C.tx2 })
+        if (pi === 0) addText(s, 'ยังไม่มีรายการ', { x: cx, y: hy + 0.15, w: CWID, h: 0.3, fontSize: 9.5, color: C.tx2 })
         return
       }
       for (const r of chunk) {

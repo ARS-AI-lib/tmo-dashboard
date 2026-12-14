@@ -59,6 +59,28 @@ describe('last item that would overhang the bar end', () => {
   })
 })
 
+describe('legend never wraps when it can fit on one line', () => {
+  const real = (w) => layoutSegmentBar([seg('ru', 177, 'Ready to Use'), seg('pilot', 84, 'Pilot'), seg('ip', 84, 'In Progress'), seg('td', 36, 'To Do')], w)
+  it('real overview numbers (177/84/84/36) place all four items on ONE line at the usual widths', () => {
+    for (const w of [5.7, 5.99, 6.2]) {
+      const lay = real(w)
+      expect(lay.lines).toBe(1)
+      expect(lay.items.every((i) => !i.flip)).toBe(true)
+      expect(lay.items.every((i) => i.left >= 0 && i.left + i.w <= w + 1e-9)).toBe(true)
+      expect(lay.items.map((i) => i.pct.toFixed(1))).toEqual(['46.5', '22.0', '22.0', '9.4'])
+    }
+  })
+  it('an overhanging last item is nudged left by at most 0.35in, never flipped', () => {
+    const lay = real(5.99)
+    for (const it of lay.items) expect(it.start - it.left).toBeLessThanOrEqual(0.35 + 1e-9)
+  })
+  it('when nudging cannot make room, flip/stagger is the last resort and nothing leaves the bar', () => {
+    const lay = layoutSegmentBar([seg('a', 95, 'Released'), seg('b', 3, 'Developing items'), seg('c', 2, 'Upcoming items')], 3)
+    expect(lay.items.some((i) => i.flip || i.line > 0)).toBe(true)
+    expect(lay.items.every((i) => i.left >= -1e-9)).toBe(true)
+  })
+})
+
 describe('drawSegmentBar', () => {
   const fake = () => {
     const calls = []

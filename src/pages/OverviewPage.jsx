@@ -37,6 +37,7 @@ export default function OverviewPage() {
   const dl = downloadsVM(pickDownloads(view))
   const pdl = prev ? downloadsVM(pickDownloads(prev)) : null
   const fmt = (n) => n.toLocaleString('en-US')
+  const asOf = view.aiSdlc?.asOf ? new Intl.DateTimeFormat('th-TH-u-ca-buddhist', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(view.aiSdlc.asOf)) : null
   const upd = pickDownloads(view)?.source === 'ai-library' ? null : view.downloads?.updatedBy
 
   const R = 48
@@ -176,7 +177,7 @@ export default function OverviewPage() {
           )}
         </section>
       </div>
-      <div className="tmo-foot">ที่มา: AI Agent Library (Wolfy) · นับเฉพาะรายการ approved</div>
+      <div className="tmo-foot">ที่มา: AI Agent Library (Wolfy) · นับเฉพาะรายการ approved{asOf ? ` · ข้อมูล ณ ${asOf} น.` : ''}</div>
     </div>
   )
 }

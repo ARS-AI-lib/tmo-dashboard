@@ -37,6 +37,7 @@ export async function computeAiSdlc(aiDb) {
   const stats = new Map(st.docs.map((d) => [d.id, d.data() || {}]))
   return {
     ...summarizeAiSdlc(agents, pr.docs.map((d) => ({ ...d.data(), id: d.data().id ?? d.id }))),
+    asOf: new Date().toISOString(), // when this was read from AI Library (shown as the data stamp on the web and the PPTX)
     downloads: summarizeDownloads(agents, stats), // additive: older snapshots lack it, the web then uses current/downloads
   }
 }

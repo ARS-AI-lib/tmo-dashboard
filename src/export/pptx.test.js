@@ -266,11 +266,45 @@ describe('compact headers and counter cards', () => {
     const ys = [...o.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].filter((m) => m[0].includes('outerShdw')).map((m) => +/<a:off x="-?\d+" y="(\d+)"/.exec(m[0])[1] / 914400)
     expect(Math.min(...ys)).toBeCloseTo(1.45, 2)
   })
+  it('the footer is small: 7pt text, a short thin accent line, below y 7.08', async () => {
+    const [o] = await deck({ view: sampleView(), slides: ['overview'], asOf: '2026-12-14' })
+    const foot = [...o.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((x) => x.includes('ข้อมูล ณ'))
+    expect(foot).toContain('sz="700"')
+    expect(+/<a:off x="\d+" y="(\d+)"/.exec(foot)[1] / 914400).toBeGreaterThanOrEqual(7.1)
+    const line = [...o.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => m[0]).map((x) => /<a:ext cx="(\d+)" cy="(\d+)"/.exec(x).slice(1).map(Number)).find(([cx, cy]) => cy / 914400 < 0.05)
+    expect(line[0] / 914400).toBeLessThan(0.35)
+  })
   it('the deck font is Google Sans and no other typeface appears', async () => {
     const all = (await deck({ view: sampleView() })).join('')
     const faces = new Set([...all.matchAll(/typeface="([^"]+)"/g)].map((m) => m[1]))
     expect([...faces].filter((f) => !f.startsWith('+') && f !== FONT)).toEqual([])
     expect(all).not.toContain('IBM Plex')
+  })
+})
+
+describe('a count and its share are separated by " · " (like NumPair on the web)', () => {
+  const paragraphs = (x) => [...x.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map((p) => [...p[1].matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]).join(''))
+  it('no paragraph has a digit followed by a space and another digit/percent on overview, pilot, training, wolfy and certificates', async () => {
+    const view = sampleView()
+    view.training.programs = progs(2)
+    for (const prev of [null, samplePrev()]) {
+      const xs = await deck({ view, prev, slides: ['overview', 'pilot', 'training-overview', 'training-all', 'wolfy', 'certificates'] })
+      for (const x of xs) for (const t of paragraphs(x)) {
+        const bad = /\d%?\s+[\d]/.exec(t.replace(/Q\d \d{4}/g, '').replace(/\d+ \/ \d+$/, ''))
+        expect({ t, bad: bad?.[0] }).toEqual({ t, bad: undefined })
+      }
+    }
+  })
+  it('legend, KPI card, pilot actual adoption and the response rate show the pair with the separator', async () => {
+    const view = sampleView()
+    view.training.programs = progs(2)
+    const o = paragraphs((await deck({ view, slides: ['overview'] }))[0]).join('\n')
+    expect(o).toMatch(/60 · 41\.7%/) // status legend
+    expect(o).toContain('· 42%')
+    const p = paragraphs((await deck({ view, slides: ['pilot'] }))[0]).join('\n')
+    expect(p).toMatch(/50% · 3\/6/)
+    const t = paragraphs((await deck({ view, slides: ['training-all'] }))[0]).join('\n')
+    expect(t).toMatch(/ตอบแบบประเมิน \d+\/\d+ · \d+%/)
   })
 })
 
@@ -468,7 +502,7 @@ describe('shapes stay inside the slide', () => {
       }
     }
   })
-  it('no content shape reaches into the footer band (y 6.98 to 7.5) except the footer itself', async () => {
+  it('no content shape reaches into the footer band (y 7.0 to 7.5) except the footer itself', async () => {
     const xs = await deck({ view: sampleView(), prev: samplePrev() })
     for (const [i, x] of xs.entries()) {
       if (i === 0) continue
@@ -476,8 +510,8 @@ describe('shapes stay inside the slide', () => {
         const g = /<a:off x="-?\d+" y="(-?\d+)"\/>\s*<a:ext cx="\d+" cy="(\d+)"\/>/.exec(m[0])
         if (!g) continue
         const y = +g[1] / 914400, h = +g[2] / 914400
-        const footer = y >= 6.99 || /descr=""/.test(m[0]) // footer text, accent line, glow
-        if (!footer) expect(y + h).toBeLessThanOrEqual(6.99)
+        const footer = y >= 7.08 || /descr=""/.test(m[0]) // footer text, accent line, glow
+        if (!footer) expect(y + h).toBeLessThanOrEqual(7.0)
       }
     }
   })
@@ -684,12 +718,13 @@ describe('legibility floor', () => {
     for (const t of prev.pilot.teams) for (const st of t.stages) st.using = 100
     return { v, prev }
   }
-  it('every content run is at least 10pt (footer and page number are 9pt; 10pt is only for legends)', async () => {
+  it('every run is at least 9pt except the 7pt footer and page number; titles and big numbers stay large', async () => {
     const { v, prev } = narrow()
     const xs = await deck({ view: v, prev })
     const all = xs.flatMap(sizesOf)
     expect(all.length).toBeGreaterThan(100)
-    expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1000) // 9pt is only the footer and page number; 10pt only legends
+    expect(Math.min(...all.filter((v) => v !== 700))).toBeGreaterThanOrEqual(900) // 7pt is only the footer and page number; descriptions floor at 9pt
+    expect(all.filter((v) => v === 700).length).toBeLessThanOrEqual(4 * xs.length)
   })
   it('addText never scales any run below the 10.5pt floor, truncating instead', () => {
     const calls = []
@@ -707,13 +742,14 @@ describe('legibility floor', () => {
     addText(slide, [{ text: 'ก'.repeat(300), options: { fontSize: 12 } }], { w: 1.2, h: 0.3, fontSize: 12, minPt: 10.5 })
     expect(notes.join('')).toContain('ก'.repeat(300))
   })
-  it('every content run of every slide is >= 10pt in the stress deck, compare mode, long names + new tags', async () => {
+  it('every run of every slide is >= 9pt (footer 7pt) in the stress deck, compare mode, long names + new tags', async () => {
     const view = stressView({ steps: 10, programs: 12 })
     view.certificates.holders.forEach((h, i) => { h.holder = 'ชื่อพนักงานที่ยาวมากเป็นพิเศษ'.repeat(4) + i })
     const xs = await deck({ view, prev: samplePrev(), title: THAI_LONG.slice(0, 40), cmpLabel: 'x' })
     const all = xs.flatMap(sizesOf)
     expect(xs.length).toBeGreaterThan(8)
-    expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1000) // 9pt is only the footer and page number; 10pt only legends
+    expect(Math.min(...all.filter((v) => v !== 700))).toBeGreaterThanOrEqual(900) // 7pt is only the footer and page number; descriptions floor at 9pt
+    expect(all.filter((v) => v === 700).length).toBeLessThanOrEqual(4 * xs.length)
   })
 })
 
@@ -737,5 +773,68 @@ describe('exportDeck with the embedded font', () => {
     const zip = await JSZip.loadAsync(written)
     expect(zip.file('ppt/fonts/font1.fntdata')).toBeNull()
     expect(zip.file('ppt/slides/slide1.xml')).toBeTruthy()
+  })
+})
+
+describe('live AI-SDLC numbers and the AI Library stamp', () => {
+  const base = (o = {}) => exportDeck({ view: sampleView(), title: 'ล่าสุด', slides: ['overview', 'pilot'], now: NOW, loader: async () => ({ images: {}, failed: [] }), embed: async (d) => d, ...o })
+  const fresh = () => ({ ...structuredClone(sampleView().aiSdlc), agents: 999, asOf: '2026-12-14T10:31:00.000Z' })
+  const capture = async (o) => { let bytes; const r = await base({ writer: async (b) => { bytes = b }, ...o }); const zip = await JSZip.loadAsync(bytes); const xs = await Promise.all(Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort().map((n) => zip.file(n).async('string'))); return { r, xs } }
+
+  it('a live report fetches fresh numbers right before building and replaces aiSdlc; the input view is not mutated', async () => {
+    const view = sampleView()
+    const before = JSON.stringify(view)
+    const statuses = []
+    let calls = 0
+    const { r, xs } = await capture({ view, live: true, fetchAiSdlc: async () => { calls++; return fresh() }, onStatus: (s) => statuses.push(s) })
+    expect(calls).toBe(1)
+    expect(statuses.slice(0, 2)).toEqual(['aiSdlc', 'images'])
+    expect(r.aiSdlcStale).toBe(false)
+    expect(texts(xs[0])).toContain('999')
+    expect(JSON.stringify(view)).toBe(before)
+  })
+  it('a saved snapshot is not refetched', async () => {
+    let calls = 0
+    const { r, xs } = await capture({ live: false, fetchAiSdlc: async () => { calls++; return fresh() } })
+    expect(calls).toBe(0)
+    expect(r.aiSdlcStale).toBe(false)
+    expect(texts(xs[0])).not.toContain('999')
+  })
+  it('a failed fetch falls back to the loaded numbers and flags aiSdlcStale', async () => {
+    const { r, xs } = await capture({ live: true, fetchAiSdlc: async () => { throw new Error('offline') } })
+    expect(r.aiSdlcStale).toBe(true)
+    expect(texts(xs[0])).toContain('120')
+  })
+  it('no fetch when the overview slide is not selected', async () => {
+    let calls = 0
+    await capture({ live: true, slides: ['pilot'], fetchAiSdlc: async () => { calls++; return fresh() } })
+    expect(calls).toBe(0)
+  })
+  it('the overview footer carries the AI Library time in Bangkok time; other slides keep the report date', async () => {
+    const view = sampleView()
+    view.aiSdlc.asOf = '2026-12-14T10:31:00.000Z'
+    const xs = await deck({ view, slides: ['overview', 'pilot'], asOf: '2026-12-14' })
+    expect(texts(xs[0])).toContain('TMO Performance Report · ข้อมูล AI Library ณ 14 ธ.ค. 2569 17:31 น.')
+    expect(texts(xs[1])).toContain(FOOT)
+    // crossing midnight in Bangkok
+    view.aiSdlc.asOf = '2026-12-14T17:05:00.000Z'
+    expect(texts((await deck({ view, slides: ['overview'] }))[0])).toContain('TMO Performance Report · ข้อมูล AI Library ณ 15 ธ.ค. 2569 00:05 น.')
+  })
+  it('the footer is one line: the longest footer fits its box at 7pt', async () => {
+    const view = sampleView()
+    view.aiSdlc.asOf = '2026-12-14T10:31:00.000Z'
+    const [x] = await deck({ view, slides: ['overview'] })
+    const foot = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((s) => s.includes('ข้อมูล AI Library'))
+    expect(foot).toContain('wrap="none"')
+    const w = +/<a:ext cx="(\d+)"/.exec(foot)[1] / 914400
+    const text = texts(foot)[0]
+    let em = 0
+    for (const ch of text) em += /[฀-๿]/.test(ch) ? 0.55 : 0.58
+    expect((em * 7) / 72).toBeLessThan(w)
+  })
+  it('without asOf (old snapshot) the footer falls back to the report date', async () => {
+    const view = sampleView()
+    delete view.aiSdlc.asOf
+    expect(texts((await deck({ view, slides: ['overview'], asOf: '2026-12-14' }))[0])).toContain(FOOT)
   })
 })

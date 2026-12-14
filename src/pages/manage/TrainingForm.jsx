@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { COACHES, coachLabel, coachOf } from '../../lib/coach.js'
 import { nanoid } from 'nanoid'
 import { useSectionForm } from '../../hooks/useSectionForm.js'
 import { moveItem } from '../../lib/imageOps.js'
@@ -12,7 +13,7 @@ import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
 import FormFrame from './FormFrame.jsx'
 
 const newProgram = (order) => ({
-  id: nanoid(), name: '', subtitle: '', dateText: '', order, scoreMax: 4, headline: '', targetLearners: null, cover: null,
+  id: nanoid(), name: '', subtitle: '', dateText: '', order, scoreMax: 4, headline: '', targetLearners: null, coach: 'agile', cover: null,
   sessions: [], journey: [], schedule: { rule: null, holidays: [], overrides: {} },
 })
 
@@ -83,6 +84,7 @@ export default function TrainingForm() {
           <div className="tmo-mpanel" key={prog.id}>
             <div className="tmo-msec">
               <div className="tmo-mform">
+                <Field label="สาย (Coach)" hint="Tech coach: มีตารางเรียนและภาพรวมรายหลักสูตร · Agile coach: แสดงในแท็บสรุป">{({ id }) => <Select id={id} value={coachLabel(coachOf(prog))} options={COACHES.map((c) => c.label)} onChange={(x) => setProg((p) => { p.coach = x === 'Tech coach' ? 'tech' : 'agile' })} />}</Field>
                 <Field label="ชื่อ program" error={err.name}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={prog.name} onChange={(x) => setProg((p) => { p.name = x })} />}</Field>
                 <Field label="Subtitle">{({ id }) => <TextInput id={id} value={prog.subtitle} onChange={(x) => setProg((p) => { p.subtitle = x })} />}</Field>
                 <Field label="ช่วงเวลา (ข้อความ)">{({ id }) => <TextInput id={id} placeholder="Nov 2026 - Mar 2027" value={prog.dateText} onChange={(x) => setProg((p) => { p.dateText = x })} />}</Field>

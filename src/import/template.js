@@ -1,5 +1,6 @@
 // Excel template writer (exceljs, loaded lazily) built from current data or a sample.
 import { SHEETS, DEFAULT_STAGES, WEEKDAY_NAMES, PROVIDERS, LEGACY_SHEETS, PILOT_METRIC_ROWS, TEMPLATE_PAGES, SECTION_LABEL } from './sheets.js'
+import { coachLabel, coachOf } from '../lib/coach.js'
 import { stampRows, templateFileName } from './stamp.js'
 import { learnersCount } from '../lib/viewModels8b.js'
 
@@ -32,7 +33,7 @@ export const SAMPLE = {
   training: {
     programs: [{
       id: 's-ai4b', name: 'AI for Business', subtitle: 'Hands-on AI workshop', dateText: 'Nov 2026 - Mar 2027', order: 0, scoreMax: 5,
-      headline: 'ใช้ AI ในงานธุรกิจจริง', targetLearners: 490, cover: null,
+      headline: 'ใช้ AI ในงานธุรกิจจริง', targetLearners: 490, coach: 'tech', cover: null,
       sessions: [{ id: 's-1', date: '2026-11-12', attendees: 21, respondents: 12, score: 4.83 }],
       journey: [{ id: 's-j1', stepNo: 1, phase: 'Learn', title: 'AI Foundations', description: 'พื้นฐานและ use case', duration: '1 วัน', format: 'Workshop', image: null }],
       schedule: {
@@ -97,7 +98,7 @@ export function toRows(current) {
     }),
   ]
   const progs = training.programs || []
-  rows.TrainingPrograms = progs.map((p) => ({ Program: p.name, Subtitle: nz(p.subtitle), DateText: nz(p.dateText), ScoreMax: nz(p.scoreMax), Headline: nz(p.headline), TargetLearners: nz(learnersCount(p.targetLearners)) }))
+  rows.TrainingPrograms = progs.map((p) => ({ Program: p.name, Subtitle: nz(p.subtitle), DateText: nz(p.dateText), ScoreMax: nz(p.scoreMax), Headline: nz(p.headline), TargetLearners: nz(learnersCount(p.targetLearners)), Coach: coachLabel(coachOf(p)) }))
   rows.TrainingSessions = progs.flatMap((p) => (p.sessions || []).map((s) => ({ Program: p.name, Date: s.date, Attendees: nz(s.attendees), Respondents: nz(s.respondents), Score: nz(s.score) })))
   rows.JourneySteps = progs.flatMap((p) => (p.journey || []).map((j) => ({ Program: p.name, StepNo: j.stepNo, Phase: nz(j.phase), Title: nz(j.title), Description: nz(j.description), Duration: nz(j.duration), Format: nz(j.format) })))
   rows.ScheduleRules = progs.filter((p) => p.schedule?.rule).map((p) => {

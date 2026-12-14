@@ -3,6 +3,7 @@ import { satChip, ratioPct, satTone } from '../lib/satLabel.js'
 import { diff } from './gate.jsx'
 import KpiRow from '../components/KpiRow.jsx'
 import NumPair from '../components/NumPair.jsx'
+import { COACHES, coachOf } from '../lib/coach.js'
 
 function ProgramCard({ c, isNew }) {
   const idle = c.sessionCount === 0
@@ -35,7 +36,8 @@ function ProgramCard({ c, isNew }) {
   )
 }
 
-export default function TrainingAll({ training, prevTraining }) {
+// grouped = ภาพรวม (both coaches, programs listed under a Tech coach / Agile coach heading); otherwise one coach's programs only
+export default function TrainingAll({ training, prevTraining, title = 'ภาพรวม', eyebrow = 'Training & Community', grouped = false }) {
   const vm = trainingSummaryVM(training)
   const pv = prevTraining ? trainingSummaryVM(prevTraining) : null
   const prevIds = pv ? new Set(pv.cards.map((c) => c.id)) : null
@@ -43,8 +45,8 @@ export default function TrainingAll({ training, prevTraining }) {
   return (
     <div className="tmo-pg">
       <header className="tmo-pghead">
-        <div className="tmo-eyebrow tmo-eyebrow-en">Training & Community</div>
-        <h1 className="tmo-h1">ทุก program</h1>
+        <div className="tmo-eyebrow tmo-eyebrow-en">{eyebrow}</div>
+        <h1 className="tmo-h1">{title}</h1>
         <div className="tmo-rule" />
       </header>
       <KpiRow items={[
@@ -60,9 +62,20 @@ export default function TrainingAll({ training, prevTraining }) {
         },
         { label: 'ความพึงพอใจเฉลี่ย', sat: true, value: k.avgScore4 ?? '—', unit: k.avgScore4 != null ? '/ 4' : undefined, chip: satChip(k.avgScore4, 4), delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
       ]} />
-      <div className="tmo-pcards">
-        {vm.cards.map((c) => <ProgramCard key={c.id} c={c} isNew={!!prevIds && !prevIds.has(c.id)} />)}
-      </div>
+      {grouped ? COACHES.map((co) => {
+        const cards = vm.cards.filter((c) => coachOf((training.programs || []).find((p) => p.id === c.id)) === co.key)
+        if (!cards.length) return null
+        return (
+          <section key={co.key} aria-label={co.label}>
+            <div className="tmo-sh"><h3>{co.label}</h3><span className="tmo-meta2">{cards.length} หลักสูตร</span></div>
+            <div className="tmo-pcards">{cards.map((c) => <ProgramCard key={c.id} c={c} isNew={!!prevIds && !prevIds.has(c.id)} />)}</div>
+          </section>
+        )
+      }) : (
+        <div className="tmo-pcards">
+          {vm.cards.map((c) => <ProgramCard key={c.id} c={c} isNew={!!prevIds && !prevIds.has(c.id)} />)}
+        </div>
+      )}
     </div>
   )
 }

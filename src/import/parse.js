@@ -8,6 +8,7 @@ import {
   PILOT_METRIC_ROWS, VALUE_ALIASES, TEMPLATE_PAGES, pageImportSheets,
 } from './sheets.js'
 import { readStampRows } from './stamp.js'
+import { coachFromLabel, coachOf } from '../lib/coach.js'
 
 const norm = (s) => String(s ?? '').trim().toLowerCase()
 const show = (v) => (v == null || v === '' ? '-' : String(v))
@@ -435,11 +436,14 @@ function buildTraining(ctx, cur) {
       if (typeof tl === 'number' && !Number.isInteger(tl)) cell.err(r, `TargetLearners ต้องเป็นจำนวนเต็ม (พบ ${tl})`)
       if (sm != null && ![4, 5].includes(sm)) cell.err(r, `ScoreMax ต้องเป็น 4 หรือ 5 (พบ ${sm})`)
       const prev = oldPrograms.find((p) => norm(p.name) === norm(name))
+      const coachRaw = cell.str(r, 'Coach')
+      let coach = prev?.coach ?? 'agile'
+      if (coachRaw) { const k = coachFromLabel(coachRaw); if (k) coach = k; else cell.err(r, `Coach ต้องเป็น Tech coach หรือ Agile coach (พบ "${coachRaw}")`) }
       programs.push({
         ...cloneP(prev || { id: nanoid(), cover: null }),
         name, order: programs.length,
         subtitle: cell.str(r, 'Subtitle'), dateText: cell.str(r, 'DateText'), scoreMax: sm ?? 4,
-        headline: cell.str(r, 'Headline'), targetLearners: Number.isInteger(tl) ? tl : null,
+        headline: cell.str(r, 'Headline'), targetLearners: Number.isInteger(tl) ? tl : null, coach,
         cover: prev?.cover ?? null,
       })
     })
@@ -552,7 +556,7 @@ function buildTraining(ctx, cur) {
   diffCollection({
     sheet: 'TrainingPrograms', oldArr: oldPrograms, newArr: programs, key: (p) => norm(p.name), label: (p) => p.name, warnings,
     fields: [['Subtitle', (p) => p.subtitle], ['DateText', (p) => p.dateText], ['ScoreMax', (p) => p.scoreMax],
-      ['Headline', (p) => p.headline], ['TargetLearners', (p) => p.targetLearners]],
+      ['Headline', (p) => p.headline], ['TargetLearners', (p) => p.targetLearners], ['Coach', (p) => coachOf(p)]],
   }, out)
   for (const p of programs) {
     const o = oldP.get(norm(p.name))

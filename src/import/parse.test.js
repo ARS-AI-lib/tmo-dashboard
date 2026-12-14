@@ -452,3 +452,23 @@ describe('template v2 layout', () => {
     expect(sp[1].slice(2, 4)).toEqual(['Committed', 'Using'])
   })
 })
+
+describe('program Coach column', () => {
+  const hdr = ['Program', 'Subtitle', 'DateText', 'ScoreMax', 'Headline', 'TargetLearners', 'Coach']
+  const run = (coachCell, current = cur()) => parseWorkbook(book({ TrainingPrograms: ['RAW', hdr, ['AI for Business', 's', 'd', 5, 'h', 490, coachCell]] }), current)
+  it('reads Tech coach / Agile coach (any case); a new program with a blank cell is agile', () => {
+    expect(run('Tech coach').sections.training.next.programs[0].coach).toBe('tech')
+    expect(run('agile coach').sections.training.next.programs[0].coach).toBe('agile')
+    const fresh = cur(); fresh.training.programs = []
+    expect(run('', fresh).sections.training.next.programs[0].coach).toBe('agile')
+  })
+  it('a blank cell keeps the coach the program already has; an unknown value is an error', () => {
+    const c = cur(); c.training.programs[0].coach = 'tech'
+    expect(run('', c).sections.training.next.programs[0].coach).toBe('tech')
+    expect(run('Guru').errors.some((e) => e.sheet === 'TrainingPrograms' && /Coach/.test(e.message))).toBe(true)
+  })
+  it('changing the coach is reported as a change', () => {
+    const c = cur(); c.training.programs[0].coach = 'tech'
+    expect(run('Agile coach', c).sections.training.changed.some((t) => /Coach/.test(t))).toBe(true)
+  })
+})

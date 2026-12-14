@@ -42,6 +42,7 @@ export const SHEETS = [
       c('ScoreMax', 'คะแนนเต็มของ feedback: 4 หรือ 5', 12, ['4', '5']),
       c('Headline', 'หัวข้อใหญ่ของหลักสูตร', 36),
       c('TargetLearners', 'จำนวนผู้เรียนเป้าหมาย (จำนวนเต็ม)', 28),
+      opt(c('Coach', 'สายของหลักสูตร: Tech coach หรือ Agile coach (เว้นว่างได้ = คงค่าเดิม, หลักสูตรใหม่ = Agile coach)', 16, ['Tech coach', 'Agile coach'])),
     ],
   },
   {

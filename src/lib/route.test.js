@@ -18,8 +18,11 @@ describe('parseRoute', () => {
   })
   it('parses training view sub route', () => {
     expect(parseRoute('#/training')).toEqual({ page: 'training', sub: '' })
-    expect(parseRoute('#/training/schedule')).toEqual({ page: 'training', sub: 'schedule' })
-    expect(parseRoute('#/training/all')).toEqual({ page: 'training', sub: 'all' })
+    expect(parseRoute('#/training/tech')).toEqual({ page: 'training', sub: 'tech' })
+    expect(parseRoute('#/training/tech/schedule')).toEqual({ page: 'training', sub: 'tech/schedule' })
+    expect(parseRoute('#/training/agile')).toEqual({ page: 'training', sub: 'agile' })
+    expect(parseRoute('#/training/schedule')).toEqual({ page: 'training', sub: 'tech/schedule' }) // old link
+    expect(parseRoute('#/training/all')).toEqual({ page: 'training', sub: '' }) // old link
     expect(parseRoute('#/training/bogus')).toEqual({ page: 'training', sub: '' })
     expect(parseRoute('#/pilot/schedule')).toEqual({ page: 'pilot', sub: '' })
   })

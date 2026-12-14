@@ -27,12 +27,12 @@ export function pilotSlide(pptx, ctx) {
   const colW = (CW - labW - gx * n) / n
   const colX = (i) => MX + labW + gx * (i + 1) + colW * i
   const dense = n > 7
-  const hp = dense ? 12 : 14 // team name size
-  const bp = dense ? 12 : 14 // body number size
+  const hp = dense ? 12 : 13 // team name size
+  const bp = dense ? 12 : 13 // body number size
   const inner = colW - 0.08
   const note = (full) => addNote(s, full)
   const label = (y, text, sub) => {
-    addText(s, text, { x: MX, y, w: labW - 0.1, h: 0.27, fontSize: 12, bold: true, minPt: 10.5 })
+    addText(s, text, { x: MX, y, w: labW - 0.1, h: 0.27, fontSize: 12.5, minPt: 10.5 })
     if (sub) addText(s, sub, { x: MX, y: y + 0.22, w: labW - 0.1, h: 0.25, fontSize: 10.5, color: C.tx2, minPt: 10.5 })
   }
   const centered = (i, runs, y, h) => addText(s, runs, { x: colX(i), y, w: colW, h, align: 'center', valign: 'middle' })
@@ -40,14 +40,15 @@ export function pilotSlide(pptx, ctx) {
 
   // maturity pills: side by side when they fit the column, stacked otherwise (one choice for the whole row)
   const ppt = 10.5
-  const padP = 0.06
-  const sideBySide = teams.every((t) => pillW(short(t.maturityBefore) || '—', ppt, padP) + pillW(short(t.maturityAfter) || '—', ppt, padP) + 0.2 <= colW - 0.04)
-  const matH = sideBySide ? 0.5 : 0.72
+  const padP = 0.3
+  const pw = (t) => Math.max(0.9, pillW(t, ppt, padP))
+  const sideBySide = teams.every((t) => pw(short(t.maturityBefore) || '—') + pw(short(t.maturityAfter) || '—') + 0.2 <= colW - 0.04)
+  const matH = sideBySide ? 0.5 : 0.64
 
   // ---- indicator table (plain rows, no boxes) ----
   let y = Y0
   teams.forEach((t, i) => {
-    const runs = fitCell(compact([run(t.name, { bold: true, fontSize: hp }), t.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), inner, { droppable: 1, onCut: note })
+    const runs = fitCell(compact([run(t.name, { fontSize: hp }), t.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), inner, { droppable: 1, onCut: note })
     centered(i, runs, y, 0.34)
   })
   y += 0.36
@@ -55,10 +56,10 @@ export function pilotSlide(pptx, ctx) {
   teams.forEach((t, i) => {
     const a = short(t.maturityBefore) || '—'
     const b = short(t.maturityAfter) || '—'
-    const wa = pillW(a, ppt, padP), wb = pillW(b, ppt, padP)
+    const wa = pw(a), wb = pw(b)
     const fillOf = (v) => (isTeam(v) ? C.accent : C.h1)
     const colOf = (v) => (isTeam(v) ? 'FFFFFF' : C.hf1)
-    const ph = 0.27
+    const ph = 0.26
     if (sideBySide) {
       const arrow = 0.2
       const x0 = colX(i) + (colW - (wa + wb + arrow)) / 2
@@ -68,9 +69,9 @@ export function pilotSlide(pptx, ctx) {
     } else {
       const cw = Math.min(colW - 0.04, Math.max(wa, wb))
       const x0 = colX(i) + (colW - cw) / 2
-      pill(s, pptx, { x: x0, y: y + 0.02, w: cw, h: ph, text: clipLine(s, a, cw - 0.1, ppt), fill: fillOf(t.maturityBefore), color: colOf(t.maturityBefore), pt: ppt })
-      pill(s, pptx, { x: x0, y: y + 0.42, w: cw, h: ph, text: clipLine(s, b, cw - 0.1, ppt), fill: fillOf(t.maturityAfter), color: colOf(t.maturityAfter), pt: ppt })
-      addText(s, '↓', { x: x0, y: y + 0.25, w: cw, h: 0.22, fontSize: 10.5, color: C.tx2, align: 'center', valign: 'middle' })
+      pill(s, pptx, { x: x0, y: y, w: cw, h: ph, text: clipLine(s, a, cw - 0.2, ppt), fill: fillOf(t.maturityBefore), color: colOf(t.maturityBefore), pt: ppt })
+      pill(s, pptx, { x: x0, y: y + 0.38, w: cw, h: ph, text: clipLine(s, b, cw - 0.2, ppt), fill: fillOf(t.maturityAfter), color: colOf(t.maturityAfter), pt: ppt })
+      addText(s, '↓', { x: x0, y: y + 0.2, w: cw, h: 0.22, fontSize: 10.5, color: C.tx2, align: 'center', valign: 'middle' })
     }
   })
   y += matH + 0.02
@@ -102,22 +103,22 @@ export function pilotSlide(pptx, ctx) {
   y += 0.08
   sectionHead(s, { x: MX, y, w: CW, title: 'ความคืบหน้าตาม SDLC stage', small: 'ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก' })
   y += 0.4
-  const legendY = 6.66
+  const legendY = 6.5
   const rows = vm.heat.length
   const pitch = Math.min(0.34, (legendY - 0.04 - y) / Math.max(1, rows))
   const hh = pitch - 0.03
-  const hpt = pitch >= 0.3 ? 13 : 11.5
-  const lpt = pitch >= 0.3 ? 12 : 11
+  const hpt = pitch >= 0.3 ? 13 : pitch >= 0.27 ? 12 : 11
+  const lpt = pitch >= 0.3 ? 12.5 : 11.5
   vm.heat.forEach((r, ri) => {
     const ry = y + ri * pitch
-    addText(s, clipLine(s, r.stage, labW - 0.1, lpt), { x: MX, y: ry, w: labW - 0.05, h: hh, fontSize: lpt, bold: true, valign: 'middle' })
+    addText(s, clipLine(s, r.stage, labW - 0.1, lpt), { x: MX, y: ry, w: labW - 0.05, h: hh, fontSize: lpt, valign: 'middle' })
     r.cells.forEach((c, ci) => {
       const x = colX(ci)
       const base = { x, y: ry, w: colW, h: hh, shape: pptx.ShapeType.roundRect, rectRadius: cq(0.6), align: 'center', valign: 'middle' }
-      if (c.pct == null) { addText(s, [run('—', { fontSize: hpt, bold: true, color: C.tx2 })], { ...base, fill: { color: HEAT_FILL.na }, line: { color: C.line2, width: 0.5 } }); return }
+      if (c.pct == null) { addText(s, [run('—', { fontSize: hpt, color: C.tx2 })], { ...base, fill: { color: HEAT_FILL.na }, line: { color: C.line2, width: 0.5 } }); return }
       const col = HEAT_TEXT[c.bin]
       const light = col === 'FFFFFF'
-      const runs = fitCell(compact([run(`${Math.round(c.pct)}%`, { bold: true, color: col, fontSize: hpt }), deltaRun(c.delta, { light, fontSize: 10.5 })]), colW - 0.06, { droppable: 1, onCut: (full) => note(`${teams[ci]?.name ?? ''} · ${r.stage}: ${full}`) })
+      const runs = fitCell(compact([run(`${Math.round(c.pct)}%`, { bold: light, color: col, fontSize: hpt }), deltaRun(c.delta, { light, fontSize: 10.5 })]), colW - 0.06, { droppable: 1, onCut: (full) => note(`${teams[ci]?.name ?? ''} · ${r.stage}: ${full}`) })
       addText(s, runs, { ...base, fill: { color: HEAT_FILL[c.bin] } })
     })
   })

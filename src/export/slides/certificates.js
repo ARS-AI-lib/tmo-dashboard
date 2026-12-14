@@ -69,7 +69,7 @@ export function certificatesSlides(pptx, ctx) {
       const hx = cx + LOGO + cq(1.5)
       const hw = cw - LOGO - cq(1.5)
       if (ch.group.type.provider) addText(s, ch.group.type.provider, { x: hx, y: top - 0.02, w: hw, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
-      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 11, color: C.tx2 }) : null]), { x: hx, y: top + 0.24, w: hw, h: 0.72, fontSize: 16, minPt: 12 })
+      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 11, color: C.tx2 }) : null]), { x: hx, y: top + 0.24, w: hw, h: 0.72, fontSize: 15, minPt: 12 })
       // holders: plain rows with hairlines
       const ry0 = top + HEAD_H
       ch.holders.forEach((hd, ri) => {
@@ -82,8 +82,8 @@ export function certificatesSlides(pptx, ctx) {
         else addText(s, initials(hd.holder), { ...box, shape: pptx.ShapeType.ellipse, fill: { color: C.accentSoft }, fontSize: 12, bold: true, color: C.navy, align: 'center', valign: 'middle' })
         const dw = 1.25
         const nx = cx + av + cq(1.2)
-        addText(s, compact([run(hd.holder, { bold: true, fontSize: 14 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: nx, y: ry, w: cw - av - cq(1.2) - dw - 0.05, h: ROW_H, fontSize: 14, valign: 'middle', minPt: 11 })
-        addText(s, thaiShortBE(hd.date), { x: cx + cw - dw, y: ry, w: dw, h: ROW_H, fontSize: 12, color: C.tx2, align: 'right', valign: 'middle' })
+        addText(s, compact([run(hd.holder, { fontSize: 13 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: nx, y: ry, w: cw - av - cq(1.2) - dw - 0.05, h: ROW_H, fontSize: 13, valign: 'middle', minPt: 11 })
+        addText(s, thaiShortBE(hd.date), { x: cx + cw - dw, y: ry, w: dw, h: ROW_H, fontSize: 11.5, color: C.tx2, align: 'right', valign: 'middle' })
       })
     })
     return s

@@ -10,9 +10,9 @@ const COL = {
 }
 const STATUSES = ['Released', 'Developing', 'Upcoming']
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
-const NP = 13 // feature name
+const NP = 12.5 // feature name
 const DP = 11 // feature description
-const VP = 14 // release label
+const VP = 13 // release label
 const LH = 1.5 // stacking line height (box heights use the 1.6 estimator of fit.js)
 const lineH = (pt) => (pt * LH) / 72
 const boxH = (pt, lines) => (lines * pt * 1.6) / 72
@@ -24,11 +24,11 @@ const HEAD_H = cq(2.6) + cq(0.9) + 0.1 // column header block
 
 // strip geometry (everything above the columns on the first slide)
 function strip(vm) {
-  const gap = cq(3)
-  const verW = Math.max(textW(vm.current.version || '—', 26) + 0.15, textW('เวอร์ชันปัจจุบัน', 11) + 0.15, 1.5)
+  const gap = cq(2.5)
+  const verW = Math.max(textW(vm.current.version || '—', 24, true) + 0.15, textW('เวอร์ชันปัจจุบัน', 11) + 0.15, 1.5)
   const rest = CW - gap * 2 - verW
-  const hlW = rest / 2.4
-  const prW = (rest / 2.4) * 1.4
+  const prW = Math.max((rest / 2.4) * 1.4, Math.min(5.2, rest - 2.5))
+  const hlW = rest - prW
   const segs = STATUSES.map((k) => ({ key: k, label: k, value: vm.progress[k], color: COL[k].c }))
   const lay = layoutSegmentBar(segs, prW)
   const segBottom = 0.36 + 0.2 + 0.1 + lay.lines * LEG_LINE + (lay.zero.length ? 0.3 : 0)
@@ -40,9 +40,9 @@ function strip(vm) {
 function metrics(f) {
   const tw = CWID - FX
   const q = f.quarter
-  const tagW = q ? pillW(q, 10.5, 0.2) : 0
+  const tagW = q ? pillW(q, 10.5, 0.24) : 0
   const nameFull = f.name + (f.isNew ? '  ใหม่' : '')
-  const inline = q && textW(nameFull, NP) + 0.1 + tagW <= tw
+  const inline = q && textW(nameFull, NP) + 0.14 + tagW <= tw
   const nameW = q && !inline ? tw - tagW - 0.08 : tw
   const cut = (text, w, pt) => {
     const r = fitText(text, { widthIn: w, heightIn: boxH(pt, MAX_LINES), fontPt: pt, minPt: pt })
@@ -52,7 +52,7 @@ function metrics(f) {
   const ds = f.description ? cut(f.description, tw, DP) : null
   const nLines = inline ? 1 : estimateLines(nm.text + (f.isNew ? '  ใหม่' : ''), nameW, NP)
   const dLines = ds ? estimateLines(ds.text, tw, DP) : 0
-  const h = cq(0.55) * 2 + nLines * lineH(NP) + (dLines ? cq(0.1) + dLines * lineH(DP) : 0)
+  const h = cq(0.45) * 2 + nLines * lineH(NP) + (dLines ? cq(0.1) + dLines * lineH(DP) : 0)
   return { f, name: nm.text, desc: ds?.text || '', cutName: nm.truncated, cutDesc: !!ds?.truncated, inline, tagW, nameW, nLines, dLines, h, nameFull }
 }
 
@@ -64,13 +64,13 @@ function chunkColumn(releases, avail1, availN) {
   for (const r of releases) {
     let started = false
     const header = (cont) => {
-      y += cq(1)
+      y += cq(0.6)
       chunks[chunks.length - 1].push({ kind: 'ver', y, text: r.release, cont, h: boxH(VP, 1) })
       y += lineH(VP) + cq(0.3)
     }
     for (const f of r.features) {
       const m = metrics(f)
-      const need = (started ? 0 : cq(1) + lineH(VP) + cq(0.3)) + m.h
+      const need = (started ? 0 : cq(0.6) + lineH(VP) + cq(0.3)) + m.h
       if (y + need > room() && chunks[chunks.length - 1].length) { chunks.push([]); y = 0; started = false }
       if (!started) { header(chunks.length > 1 && r.features[0] !== f); started = true }
       chunks[chunks.length - 1].push({ kind: 'feat', y, ...m })
@@ -105,12 +105,12 @@ export function wolfySlides(pptx, ctx) {
     let top = Y0
     if (pi === 0) {
       const x2 = MX + S.verW + S.gap
-      const x3 = x2 + S.hlW + S.gap
+      const x3 = MX + CW - S.prW
       const y0 = Y0 + 0.13
       addText(s, 'เวอร์ชันปัจจุบัน', { x: MX, y: y0, w: S.verW, h: 0.26, fontSize: 11, color: C.tx2 })
-      addText(s, current.version || '—', { x: MX, y: y0 + 0.28, w: S.verW, h: 0.66, fontSize: 26, bold: true, color: C.accent, minPt: 16 })
+      addText(s, current.version || '—', { x: MX, y: y0 + 0.28, w: S.verW, h: 0.66, fontSize: 24, bold: true, color: C.accent, minPt: 16 })
       addText(s, 'ไฮไลต์รอบนี้', { x: x2, y: y0, w: S.hlW, h: 0.26, fontSize: 11, color: C.tx2 })
-      addText(s, current.highlight || '—', { x: x2, y: y0 + 0.3, w: S.hlW, h: 0.62, fontSize: 13, bold: true, minPt: 11 })
+      addText(s, current.highlight || '—', { x: x2, y: y0 + 0.3, w: S.hlW, h: 0.62, fontSize: 12.5, minPt: 11 })
       addText(s, compact([run(`ความคืบหน้า ${p.total} features`), deltaRun(diff(p.total, pv?.progress.total), { fontSize: 11 })]), { x: x3, y: y0, w: S.prW, h: 0.26, fontSize: 11, color: C.tx2 })
       drawSegmentBar(s, pptx, { x: x3, y: y0 + 0.36, w: S.prW, h: 0.17, segments: S.segs })
       hline(s, pptx, MX, Y0, CW)
@@ -125,7 +125,7 @@ export function wolfySlides(pptx, ctx) {
       drawIcon(s, pptx, st.icon, cx + (chip - cq(1.4)) / 2, top + (chip - cq(1.4)) / 2, cq(1.4), st.c, 1.5)
       const tx = cx + chip + cq(0.9)
       const tw = CWID - chip - cq(0.9) - 0.7
-      addText(s, col.status, { x: tx, y: top - 0.05, w: tw, h: 0.37, fontSize: 16, bold: true })
+      addText(s, col.status, { x: tx, y: top - 0.05, w: tw, h: 0.37, fontSize: 15, bold: true })
       addText(s, st.sub, { x: tx, y: top + 0.24, w: tw, h: 0.25, fontSize: 11, color: C.tx2 })
       const cnt = String(col.count)
       const cwid = Math.max(0.42, textW(cnt, 13) + 0.26)
@@ -147,12 +147,12 @@ export function wolfySlides(pptx, ctx) {
         const x = cx + cq(0.15) + 0.027 + cq(0.9)
         const w = CWID - (x - cx)
         s.addShape(pptx.ShapeType.rect, { x: cx + cq(0.15), y: ry, w: 0.021, h: r.h, fill: { color: tint(st.c, 0.55) }, line: { type: 'none' } })
-        const ty = ry + cq(0.55)
-        const nameRuns = compact([run(r.name, { bold: true, fontSize: NP }), r.f.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null])
-        addText(s, nameRuns, { x, y: ty, w: r.inline ? Math.min(w, textW(r.nameFull, NP) + 0.14) : r.nameW, h: boxH(NP, r.nLines), fontSize: NP })
+        const ty = ry + cq(0.45)
+        const nameRuns = compact([run(r.name, { fontSize: NP }), r.f.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null])
+        addText(s, nameRuns, { x, y: ty, w: r.inline ? Math.min(w, textW(r.nameFull, NP) + 0.2) : r.nameW, h: boxH(NP, r.nLines), fontSize: NP })
         if (r.f.quarter) {
-          const qx = r.inline ? x + textW(r.nameFull, NP) + 0.1 : x + w - r.tagW
-          pill(s, pptx, { x: qx, y: ty + 0.01, w: r.tagW, h: 0.24, text: r.f.quarter, fill: C.h0, color: C.tx2, pt: 10.5, bold: true })
+          const qx = r.inline ? x + textW(r.nameFull, NP) + 0.16 : x + w - r.tagW
+          pill(s, pptx, { x: qx, y: ty + 0.01, w: r.tagW, h: 0.24, text: r.f.quarter, fill: C.h0, color: C.tx2, pt: 10.5 })
         }
         if (r.dLines) addText(s, r.desc, { x, y: ty + r.nLines * lineH(NP) + cq(0.1), w, h: boxH(DP, r.dLines), fontSize: DP, color: C.tx2 })
         if (r.cutName) addNote(s, r.f.name)

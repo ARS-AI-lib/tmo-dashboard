@@ -553,8 +553,26 @@ function overflows(xml) {
     if (!ext || !body || !/<a:t>/.test(body[1])) continue
     const ins = (k) => +(new RegExp(`${k}="(\\d+)"`).exec(body[1])?.[1] ?? 0) / EMU
     const w = +ext[1] / EMU - ins('lIns') - ins('rIns'), h = +ext[2] / EMU - ins('tIns') - ins('bIns')
+    const nowrap = /wrap="none"/.test(body[1])
+    const label = (/<a:t>([^<]*)/.exec(body[1])?.[1] || '').slice(0, 30)
+    if (nowrap) {
+      // a one-line label never wraps: its conservative width (Thai .55em, Latin .58em, bold .62em) must fit the box, and one line (1.4 x size) its height
+      for (const p of body[1].matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)) {
+        let wd = 0, mx = 0
+        for (const r of p[1].matchAll(/<a:r>([\s\S]*?)<\/a:r>/g)) {
+          const sz = +(/sz="(\d+)"/.exec(r[1])?.[1] || 1800) / 100
+          const bold = /\sb="1"/.test(r[1])
+          const t = (/<a:t>([\s\S]*?)<\/a:t>/.exec(r[1])?.[1] || '').replace(/&[a-z]+;/g, 'x')
+          for (const ch of t) wd += ((/[\u0E00-\u0E7F]/.test(ch) ? 0.55 : bold ? 0.62 : 0.58) * sz) / 72
+          mx = Math.max(mx, sz)
+        }
+        if (wd > w + 0.02) bad.push(`label width ${wd.toFixed(2)} > ${w.toFixed(2)}: ${label}`)
+        if ((mx * 1.4) / 72 > h + 0.02) bad.push(`label height ${((mx * 1.4) / 72).toFixed(2)} > ${h.toFixed(2)}: ${label}`)
+      }
+      continue
+    }
     const need = paraHeights(body[1], w)
-    if (need > h + 0.02) bad.push(`box need ${need.toFixed(2)} > ${h.toFixed(2)}: ${(/<a:t>([^<]*)/.exec(body[1])?.[1] || '').slice(0, 30)}`)
+    if (need > h + 0.02) bad.push(`box need ${need.toFixed(2)} > ${h.toFixed(2)}: ${label}`)
   }
   return bad
 }

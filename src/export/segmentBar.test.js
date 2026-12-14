@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DOT_BLOCK, DOT_D, LEG_PAD, SEG_GAP, drawSegmentBar, layoutSegmentBar, legendItemWidth } from './segmentBar.js'
+import { LEG_SLACK, DOT_BLOCK, DOT_D, LEG_PAD, SEG_GAP, drawSegmentBar, layoutSegmentBar, legendItemWidth } from './segmentBar.js'
 import { segmentStarts } from '../lib/legendLayout.js'
 
 const seg = (key, value, label = key) => ({ key, label, value, color: '112233' })
@@ -15,13 +15,13 @@ describe('layoutSegmentBar (legend dot sits at the start of its own segment)', (
     expect(lay.lines).toBe(1)
   })
   it('flips to the left of the dot when the label would pass the bar end, never leaving the bar', () => {
-    const lay = layoutSegmentBar([seg('a', 90, 'Released'), seg('b', 6, 'Developing'), seg('c', 4, 'Upcoming')], 4)
+    const lay = layoutSegmentBar([seg('a', 90, 'Released'), seg('b', 6, 'Developing'), seg('c', 4, 'Upcoming')], 3)
     const last = lay.items[2]
     expect(last.flip).toBe(true)
     expect(last.left).toBeCloseTo(last.start + DOT_BLOCK - last.w, 6)
     for (const it of lay.items) {
       expect(it.left).toBeGreaterThanOrEqual(-1e-9)
-      if (!it.flip) expect(it.left + it.w).toBeLessThanOrEqual(4 + 1e-9)
+      if (!it.flip) expect(it.left + it.w).toBeLessThanOrEqual(3 + LEG_SLACK + 1e-9)
     }
   })
   it('staggers to a second line when two labels would collide', () => {

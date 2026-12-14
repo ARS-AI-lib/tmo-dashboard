@@ -43,17 +43,17 @@ export function overviewSlide(pptx, ctx) {
   const stages = vm.phases.flatMap((ph) => ph.items)
   if (!stages.length) addText(s, 'ยังไม่มีข้อมูล stage', { x: MX, y, w: 4, h: 0.3, fontSize: 12, color: C.tx2 })
   else {
-    const rowH = Math.min(0.36, (BOTTOM + 0.04 - y) / stages.length)
+    const rowH = Math.min(0.36, (6.7 - y) / stages.length)
     const labW = 2.3
     const numW = 0.9
     const barX = MX + labW + 0.12
     const barW = lw - labW - 0.12 * 2 - numW
     const bh = 0.13
-    const fs = rowH < 0.3 ? 11 : 12
+    const fs = rowH < 0.3 ? 11 : 12.5
     stages.forEach((st, i) => {
       const ry = y + i * rowH
       if (i > 0) hline(s, pptx, MX, ry, lw)
-      addText(s, clipLine(s, st.stage, labW, fs), { x: MX, y: ry, w: labW, h: rowH, fontSize: fs, bold: true, valign: 'middle' })
+      addText(s, clipLine(s, st.stage, labW, fs), { x: MX, y: ry, w: labW, h: rowH, fontSize: fs, valign: 'middle' })
       const by = ry + (rowH - bh) / 2
       const sum = st.ru + st.pilot
       if (!sum) s.addShape(pptx.ShapeType.roundRect, { x: barX, y: by, w: barW, h: bh, rectRadius: bh / 2, fill: { color: C.track }, line: { type: 'none' } })
@@ -79,8 +79,8 @@ export function overviewSlide(pptx, ctx) {
   }
   addText(s, compact([run(fmt(dl.total), { fontSize: 24, bold: true, color: C.accent }), run('  ครั้ง', { fontSize: 12, color: C.tx2 }), pdl ? deltaRun(diff(dl.total, pdl.total), { fontSize: 12 }) : null]), { x: rx + rw * 0.4, y: top, w: rw * 0.6, h: 0.55, valign: 'middle', align: 'right' })
   let ay = top + 0.62
-  const room = BOTTOM - ay - (dl.otherAreasCount ? 0.3 : 0)
-  const pitch = Math.min(0.66, room / dl.areas.length)
+  const room = 6.75 - ay - (dl.otherAreasCount ? 0.3 : 0)
+  const pitch = Math.min(0.64, room / dl.areas.length)
   const cntW = 1.7
   dl.areas.forEach((a) => {
     hline(s, pptx, rx, ay, rw)
@@ -92,7 +92,7 @@ export function overviewSlide(pptx, ctx) {
     const cw = textW(cnt, 11) + 0.15
     const lead = 'อันดับ 1 · '
     const nmW = rw - cw - textW(lead, 11) - 0.1
-    addText(s, [run(lead), run(clipLine(s, a.top.name, nmW, 11), { bold: true, color: C.tx })], { x: rx, y: ay + 0.37, w: rw - cw, h: 0.26, fontSize: 11, color: C.tx2, valign: 'middle' })
+    addText(s, [run(lead), run(clipLine(s, a.top.name, nmW, 11), { color: C.tx })], { x: rx, y: ay + 0.37, w: rw - cw, h: 0.26, fontSize: 11, color: C.tx2, valign: 'middle' })
     addText(s, cnt, { x: rx + rw - cw, y: ay + 0.37, w: cw, h: 0.26, fontSize: 11, color: C.tx2, align: 'right', valign: 'middle' })
     ay += pitch
   })

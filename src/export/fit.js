@@ -1,5 +1,12 @@
 // Conservative text-fit estimator for fixed-size boxes. Thai has no spaces, so wrap is assumed per character.
-export const charW = (fontPt) => (0.55 * fontPt) / 72 // inches per character
+export const charW = (fontPt) => (0.6 * fontPt) / 72 // inches per character (conservative: real Thai ~0.55em, Latin ~0.5-0.58em)
+const THAI_RE = /[\u0E00-\u0E7F]/
+// Conservative width of one line of text in inches: Thai 0.55em, Latin/digits 0.58em regular, 0.62em bold. Never narrower than the real text.
+export function textWidth(text, pt, bold = false) {
+  let em = 0
+  for (const ch of String(text ?? '')) em += THAI_RE.test(ch) ? 0.55 : bold ? 0.62 : 0.58
+  return (em * pt) / 72
+}
 export const LINE = 1.6 // line height as a multiple of the font size
 
 export function estimateLines(text, widthIn, fontPt) {

@@ -1,7 +1,7 @@
 // Shared constants and drawing helpers for the PPTX export (design language v2, see docs/mockups/pptx-v2-mockup.html).
 // Pure: only calls PptxGenJS slide methods. Slide = 13.33 x 7.5in; the mockup's units are cqw (1cqw = 13.33/100 in).
 import { imageSize } from './imageSize.js'
-import { FLOOR_PT, LINE, charW, fitText, truncateRuns } from './fit.js'
+import { FLOOR_PT, LINE, fitText, textWidth, truncateRuns } from './fit.js'
 import { ACCENT_LINE, ARISE_LOGO, GLOW, INFINITAS_LOGO } from './brandAssets.js'
 
 export const FONT = 'IBM Plex Sans Thai'
@@ -11,7 +11,7 @@ export const cq = (n) => (n * W) / 100
 export const MX = cq(4.4) // side margin of the mockup slide
 export const CW = W - MX * 2 // content width
 export const Y0 = 1.75 // top of the content area (below the header block)
-export const BOTTOM = 6.9 // content must end above the footer
+export const BOTTOM = 6.8 // content must end above the footer
 
 // design tokens (src/styles/tokens.css) as PPTX hex (no #)
 export const C = {
@@ -59,7 +59,7 @@ export function deltaRun(d, o = {}) {
 export const compact = (arr) => arr.filter(Boolean)
 
 // rough width of a single-line text, in inches (same per-character model as fit.js)
-export const textW = (text, pt) => String(text ?? '').length * charW(pt)
+export const textW = (text, pt, bold = false) => textWidth(text, pt, bold)
 
 const THAI = /[฀-๿]/
 
@@ -95,7 +95,10 @@ export function addText(slide, content, o = {}) {
     if (k !== 1) runs = runs.map((x) => ({ ...x, options: { ...x.options, fontSize: size(x.options.fontSize || base) } }))
     if (r.truncated) { runs = truncateRuns(runs, r.text.length); addNote(slide, full) }
   }
-  slide.addText(runs, { fontFace: FONT, fontSize: 11, color: C.tx, margin: 0, valign: 'top', fit: 'none', ...opts })
+  // a box that is one line high never wraps (a wrapped label would break the layout): text is fitted/truncated, not wrapped
+  const top = Math.max(...runs.map((r) => r.options.fontSize || opts.fontSize || 11))
+  const oneLine = opts.h != null && opts.h < ((top * 1.6) / 72) * 1.45
+  slide.addText(runs, { fontFace: FONT, fontSize: 11, color: C.tx, margin: 0, valign: 'top', fit: 'none', ...(oneLine ? { wrap: false } : {}), ...opts })
 }
 
 // ---- small shapes ----
@@ -109,10 +112,10 @@ export function dot(slide, pptx, x, y, d, color) {
   slide.addShape(pptx.ShapeType.ellipse, { x, y, w: d, h: d, fill: { color }, line: { type: 'none' } })
 }
 // pill / chip with centred text (a rounded shape that carries its own text)
-export function pill(slide, pptx, { x, y, w, h, text, fill, color = C.tx, pt = 10.5, bold = true, line }) {
+export function pill(slide, pptx, { x, y, w, h, text, fill, color = C.tx, pt = 10.5, bold = false, line }) {
   addText(slide, [run(text, { fontSize: pt, bold, color })], { x, y, w, h, shape: pptx.ShapeType.roundRect, rectRadius: h / 2, fill: { color: fill }, ...(line ? { line } : {}), align: 'center', valign: 'middle' })
 }
-export const pillW = (text, pt, pad = 0.17) => textW(text, pt) + pad
+export const pillW = (text, pt, pad = 0.3, bold = false) => textW(text, pt, bold) + pad
 // thin progress bar (rounded track + fill)
 export function thinBar(slide, pptx, { x, y, w, h = cq(0.4), pct, fill = C.adopt, track = C.h0 }) {
   slide.addShape(pptx.ShapeType.roundRect, { x, y, w, h, rectRadius: h / 2, fill: { color: track }, line: { type: 'none' } })

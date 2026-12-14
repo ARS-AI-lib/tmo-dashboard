@@ -31,7 +31,7 @@ export function contentsSlide(pptx, ctx, ids) {
     s.addShape(pptx.ShapeType.roundRect, { x, y: ty, w: tile, h: tile, rectRadius: cq(1.1), fill: { color: C.accentSoft }, line: { type: 'none' } })
     drawIcon(s, pptx, icon, x + (tile - cq(1.8)) / 2, ty + (tile - cq(1.8)) / 2, cq(1.8), C.accent, 1.3)
     const tx = x + tile + cq(1.5)
-    addText(s, title, { x: tx, y: ty - 0.04, w: colW - tile - cq(1.5), h: 0.36, fontSize: 16, bold: true, valign: 'middle', minPt: 12 })
+    addText(s, title, { x: tx, y: ty - 0.04, w: colW - tile - cq(1.5), h: 0.36, fontSize: 15, bold: true, valign: 'middle', minPt: 12 })
     addText(s, desc, { x: tx, y: ty + 0.32, w: colW - tile - cq(1.5), h: 0.26, fontSize: 11.5, color: C.tx2, minPt: 10.5 })
   })
   return s

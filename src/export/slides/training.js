@@ -44,23 +44,31 @@ export function trainingAllSlides(pptx, ctx) {
     const cols = ALL_PER_SLIDE
     const colW = CW / cols
     const pad = cq(1.6)
-    vm.cards.slice(pi * cols, pi * cols + cols).forEach((c, i) => {
+    const pageCards = vm.cards.slice(pi * cols, pi * cols + cols)
+    pageCards.forEach((c, i) => {
       const x0 = MX + i * colW
       const cx = i ? x0 + pad : x0
       const cw = colW - pad - (i ? pad : 0)
       if (i) vline(s, pptx, x0, top + 0.18, BOTTOM - top - 0.2)
       let y = top + 0.18
       const chip = c.score ? satChip(c.score.value, c.score.max) : null
-      const chipW = chip ? pillW(chip.word, 11, 0.24) : 0
+      const chipW = chip ? Math.max(0.7, pillW(chip.word, 11, 0.3)) : 0
       const isNew = prevIds && !prevIds.has(c.id)
-      addText(s, compact([run(c.name, { bold: true }), isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: cx, y, w: cw - chipW - (chip ? 0.08 : 0), h: 0.66, fontSize: 14, minPt: 12 })
-      if (chip) pill(s, pptx, { x: cx + cw - chipW, y: y + 0.02, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 })
-      addText(s, clipLine(s, c.subtitle || '', cw, 11), { x: cx, y: y + 0.68, w: cw, h: 0.27, fontSize: 11, color: C.tx2 })
-      y += 1.05
+      const stackChip = pageCards.some((x) => x.score && textW(x.name, 13, true) + Math.max(0.7, pillW(satChip(x.score.value, x.score.max).word, 11, 0.3)) + 0.12 > colW - pad * 2)
+      const nameW = chip && !stackChip ? cw - chipW - 0.12 : cw
+      addText(s, compact([run(clipLine(s, c.name, nameW, 13), { bold: true }), isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: cx, y, w: nameW, h: 0.3, fontSize: 13 })
+      if (chip && !stackChip) pill(s, pptx, { x: cx + cw - chipW, y: y + 0.01, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 })
+      y += 0.36
+      if (stackChip) {
+        if (chip) pill(s, pptx, { x: cx, y, w: chipW, h: 0.28, text: chip.word, fill: C.accentSoft, color: satColor(chip.level), pt: 11 })
+        y += 0.36
+      }
+      addText(s, clipLine(s, c.subtitle || '', cw, 11), { x: cx, y, w: cw, h: 0.27, fontSize: 11, color: C.tx2 })
+      y += 0.42
       const block = (label, value, o = {}) => {
         const bw = o.w ?? cw
         addText(s, label, { x: o.x ?? cx, y, w: bw, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
-        addText(s, compact([run(value, { fontSize: 24, bold: true, color: o.color || C.tx }), o.unit ? run(` ${o.unit}`, { fontSize: 12, color: C.tx2 }) : null]), { x: o.x ?? cx, y: y + 0.24, w: bw, h: 0.56 })
+        addText(s, compact([run(value, { fontSize: 22, bold: true, color: o.color || C.tx }), o.unit ? run(` ${o.unit}`, { fontSize: 11, color: C.tx2 }) : null]), { x: o.x ?? cx, y: y + 0.24, w: bw, h: 0.56 })
       }
       block('Sessions', c.sessionCount, { w: cw / 2 - 0.05 })
       block('ผู้เข้าร่วม', c.attendees ?? '—', { x: cx + cw / 2, w: cw / 2, unit: c.attendees != null ? 'คน' : null })
@@ -106,8 +114,8 @@ export function trainingOverviewSlide(pptx, ctx) {
   let cxp = MX
   const chipY = 1.7
   for (const [text, fill, color] of chips) {
-    const w = Math.min(4.5, pillW(text, 11, 0.36))
-    pill(s, pptx, { x: cxp, y: chipY, w, h: 0.3, text: clipLine(s, text, w - 0.25, 11), fill, color, pt: 11 })
+    const w = Math.min(4.5, pillW(text, 11, 0.36) + 0.2)
+    pill(s, pptx, { x: cxp, y: chipY, w, h: 0.3, text: clipLine(s, text, w - 0.1, 11), fill, color, pt: 11 })
     cxp += w + cq(0.7)
   }
   const att = kpis.progress.attended
@@ -148,16 +156,16 @@ export function trainingOverviewSlide(pptx, ctx) {
     }
     if (it.kind === 'step') {
       s.addText([run(String(it.j.stepNo ?? i + 1), { fontSize: 12, bold: true, color: 'FFFFFF' })], { x, y, w: cd, h: cd, shape: pptx.ShapeType.ellipse, fill: { color: C.accent }, line: { color: C.sf, width: 2 }, align: 'center', valign: 'middle', margin: 0, fontFace: 'IBM Plex Sans Thai' })
-      addText(s, it.j.title || '', { x, y: y + cd + 0.1, w: iw - 0.1, h: 0.7, fontSize: 15, bold: true, minPt: 12 })
+      addText(s, it.j.title || '', { x, y: y + cd + 0.1, w: iw - 0.1, h: 0.7, fontSize: 14, bold: true, minPt: 12 })
       const meta = [it.j.duration, it.j.format].filter(Boolean).join(' · ')
-      if (meta) addText(s, meta, { x, y: y + cd + 0.82, w: iw - 0.1, h: 0.27, fontSize: 11.5, bold: true, color: C.accent, minPt: 10.5 })
+      if (meta) addText(s, meta, { x, y: y + cd + 0.82, w: iw - 0.1, h: 0.27, fontSize: 11, color: C.accent, minPt: 10.5 })
       const dy = y + cd + (meta ? 1.12 : 0.82)
-      if (it.j.description) addText(s, it.j.description, { x, y: dy, w: iw - 0.1, h: Math.max(0.3, y + rowH - dy - 0.05), fontSize: 12, color: C.tx2, minPt: 10.5 })
+      if (it.j.description) addText(s, it.j.description, { x, y: dy, w: iw - 0.1, h: Math.max(0.3, y + rowH - dy - 0.05), fontSize: 11.5, color: C.tx2, minPt: 10.5 })
     } else {
       s.addShape(pptx.ShapeType.ellipse, { x, y, w: cd, h: cd, fill: { color: C.okBg }, line: { color: C.sf, width: 2 } })
       drawIcon(s, pptx, 'tick', x + cd / 2 - 0.11, y + cd / 2 - 0.11, 0.22, C.ready, 2)
-      addText(s, it.g.title || 'ผ่านเกณฑ์', { x, y: y + cd + 0.1, w: iw - 0.1, h: 0.7, fontSize: 15, bold: true, minPt: 12 })
-      if (it.g.description) addText(s, it.g.description, { x, y: y + cd + 0.82, w: iw - 0.1, h: Math.max(0.3, rowH - cd - 0.87), fontSize: 12, color: C.tx2, minPt: 10.5 })
+      addText(s, it.g.title || 'ผ่านเกณฑ์', { x, y: y + cd + 0.1, w: iw - 0.1, h: 0.7, fontSize: 14, bold: true, minPt: 12 })
+      if (it.g.description) addText(s, it.g.description, { x, y: y + cd + 0.82, w: iw - 0.1, h: Math.max(0.3, rowH - cd - 0.87), fontSize: 11.5, color: C.tx2, minPt: 10.5 })
     }
   })
   return s
@@ -228,7 +236,7 @@ export function trainingScheduleSlides(pptx, ctx) {
       const x = MX + padX + i * (calW + gx)
       const cur = m.key === lay.currentKey
       if (cur) s.addShape(pptx.ShapeType.roundRect, { x: x - padX, y: calTop - 0.14, w: calW + padX * 2, h: 0.86 + 6 * (cellH + cg) + 0.1, rectRadius: cq(1.4), fill: { color: 'F3F6FF' }, line: { color: C.line2, width: 0.5 } })
-      const hp = cur ? 16 : 15
+      const hp = cur ? 15 : 14
       addText(s, m.labelBE, { x, y: calTop, w: Math.min(calW - 1.2, textW(m.labelBE, hp) + 0.1), h: 0.36, fontSize: hp, bold: true, valign: 'middle' })
       if (cur) addText(s, 'เดือนนี้', { x: x + textW(m.labelBE, hp) + 0.16, y: calTop + 0.04, w: 0.8, h: 0.3, fontSize: 11, bold: true, color: C.purple, valign: 'middle' })
       addText(s, `${m.count} batch`, { x: x + calW - 1.1, y: calTop + 0.04, w: 1.1, h: 0.3, fontSize: 11, color: C.tx2, align: 'right', valign: 'middle' })
@@ -238,8 +246,8 @@ export function trainingScheduleSlides(pptx, ctx) {
         const cx = x + (ci % 7) * (cellW + cg)
         const cy = gridTop + Math.floor(ci / 7) * (cellH + cg)
         const st = dayStyle(c)
-        const lines = [run(c.day, { fontSize: 11.5, color: st?.color || C.tx2, bold: !!st, ...(c.batches.length ? { breakLine: true } : {}) })]
-        if (c.batches.length) lines.push(run(`${c.batches[0].code}${c.batches.length > 1 ? `+${c.batches.length - 1}` : ''}`, { fontSize: 10.5, bold: true, color: st?.color }))
+        const lines = [run(c.day, { fontSize: 11.5, color: st?.color || C.tx2, ...(c.batches.length ? { breakLine: true } : {}) })]
+        if (c.batches.length) lines.push(run(`${c.batches[0].code}${c.batches.length > 1 ? `+${c.batches.length - 1}` : ''}`, { fontSize: 10.5, color: st?.color }))
         addText(s, lines, { x: cx, y: cy, w: cellW, h: cellH, shape: pptx.ShapeType.roundRect, rectRadius: cq(0.6), ...(st ? { fill: { color: st.fill } } : {}), align: 'center', valign: 'middle' })
         if (cur && c.day === lay.todayDay) s.addShape(pptx.ShapeType.roundRect, { x: cx - 0.01, y: cy - 0.01, w: cellW + 0.02, h: cellH + 0.02, rectRadius: cq(0.6), fill: { type: 'none' }, line: { color: C.purple, width: 2.25 } })
       })

@@ -6,17 +6,18 @@ import { C, addText, compact, deltaRun, dot, run, textW } from './theme.js'
 export const SEG_GAP = 0.02 // gap between segments (inches)
 export const DOT_D = 0.1 // legend dot diameter
 export const DOT_BLOCK = 0.2 // dot + gap = indent of the value line
+export const LEG_SLACK = 0.3 // a legend item may overhang the bar end by this much (into the margin) before it flips
 export const LEG_PAD = 0.22 // minimum space between two labels on a line
-export const LEG_LINE = 0.56 // height of one legend line (label row + value row)
+export const LEG_LINE = 0.52 // height of one legend line (label row + value row)
 const LABEL_PT = 11
-const VALUE_PT = 14
+const VALUE_PT = 12
 const PCT_PT = 10.5
 const fmtPct = (p) => Math.round(p * 10) / 10
 
 // Estimated width of one legend item: max of its label row and its value row.
 export function legendItemWidth(s, { withDelta = false } = {}) {
   const labelRow = DOT_BLOCK + textW(s.label, LABEL_PT)
-  const valueRow = DOT_BLOCK + textW(s.value, VALUE_PT) + 0.04 + textW(`${fmtPct(s.pct ?? 0)}%`, PCT_PT) + (withDelta && s.delta ? textW(` +${Math.abs(s.delta)}`, 11) : 0)
+  const valueRow = DOT_BLOCK + textW(s.value, VALUE_PT, true) + 0.04 + textW(`${fmtPct(s.pct ?? 0)}%`, PCT_PT) + (withDelta && s.delta ? textW(` +${Math.abs(s.delta)}`, 11) : 0)
   return Math.max(labelRow, valueRow)
 }
 
@@ -25,7 +26,7 @@ export function layoutSegmentBar(segments, width, { gap = SEG_GAP } = {}) {
   const { shown, zero } = splitSegments(segments)
   const starts = segmentStarts(shown.map((s) => s.pct), width, gap)
   const widths = shown.map((s) => legendItemWidth(s, { withDelta: true }))
-  const place = placeLegend(starts, width, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
+  const place = placeLegend(starts, width + LEG_SLACK, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
   const items = shown.map((s, i) => {
     const p = place[i]
     const w = widths[i]
@@ -63,11 +64,11 @@ export function drawSegmentBar(slide, pptx, { x, y, w, h = 0.16, segments, bigPt
     if (it.flip) {
       const rx = x + it.start // right edge of both text rows
       addText(slide, [label], { x: rx - tw, y: ly, w: tw, h: 0.26, align: 'right', fontSize: LABEL_PT })
-      addText(slide, val, { x: rx - tw, y: ly + 0.22, w: tw, h: 0.32, align: 'right', fontSize: bigPt })
+      addText(slide, val, { x: rx - tw, y: ly + 0.22, w: tw, h: 0.29, align: 'right', fontSize: bigPt })
     } else {
       const tx = x + it.start + DOT_BLOCK
       addText(slide, [label], { x: tx, y: ly, w: tw, h: 0.26, fontSize: LABEL_PT })
-      addText(slide, val, { x: tx, y: ly + 0.22, w: tw, h: 0.32, fontSize: bigPt })
+      addText(slide, val, { x: tx, y: ly + 0.22, w: tw, h: 0.29, fontSize: bigPt })
     }
   })
   let bottom = top + lay.lines * LEG_LINE

@@ -21,7 +21,7 @@ describe('section -> sheets mapping (one place)', () => {
     expect(sheetsForPage('schedule')).toEqual(['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'])
     expect(sheetsForPage('wolfy')).toEqual(['WolfyInfo', 'WolfyFeatures'])
     expect(sheetsForPage('certificates')).toEqual(['Certificates'])
-    expect(sheetsForPage('downloads')).toEqual(['Downloads'])
+    expect(sheetsForPage('downloads')).toEqual([]) // Portal downloads are read from AI Library, no manual page or sheet
     expect(TEMPLATE_PAGES.schedule.section).toBe('training')
     expect(Object.values(TEMPLATE_PAGES).every((p) => /^[A-Za-z]+$/.test(p.slug))).toBe(true)
   })
@@ -63,7 +63,7 @@ describe('per-section template', () => {
     const names = async (page) => XLSX.read(await buildTemplateBuffer(sample(), { page }), { type: 'array' }).SheetNames
     expect(await names('pilot')).toContain('Lists')
     expect(await names('certificates')).toContain('Lists')
-    expect(await names('downloads')).not.toContain('Lists')
+    expect(await names('wolfy')).not.toContain('Lists')
   })
 })
 
@@ -71,10 +71,10 @@ describe('scoped import', () => {
   it('ignores sheets of other pages and lists them', async () => {
     const s = sample()
     const full = await buildTemplateBuffer(s)
-    const r = parseWorkbook(full, s, { page: 'downloads' })
-    expect(Object.keys(r.sections)).toEqual(['downloads'])
+    const r = parseWorkbook(full, s, { page: 'wolfy' })
+    expect(Object.keys(r.sections)).toEqual(['wolfy'])
     expect(r.ignored).toEqual(expect.arrayContaining(['Pilot_Teams', 'TrainingPrograms', 'ScheduleRules', 'Certificates']))
-    expect(r.ignored).not.toContain('Downloads')
+    expect(r.ignored).not.toContain('WolfyFeatures')
     expect(r.ignored).not.toContain('README')
   })
   it('schedule scope keeps programs / sessions from the live data', async () => {
@@ -88,9 +88,9 @@ describe('scoped import', () => {
   })
   it('warns when the file has none of the page sheets', async () => {
     const buf = await buildTemplateBuffer(sample(), { page: 'wolfy' })
-    const r = parseWorkbook(buf, sample(), { page: 'downloads' })
+    const r = parseWorkbook(buf, sample(), { page: 'certificates' })
     expect(r.sections).toEqual({})
-    expect(r.notices.some((n) => n.level === 'warn' && n.message.includes('Downloads'))).toBe(true)
+    expect(r.notices.some((n) => n.level === 'warn' && n.message.includes('Certificates'))).toBe(true)
   })
   it('reports which sections a full file touches', async () => {
     const buf = await buildTemplateBuffer(sample(), { page: 'pilot' })
@@ -114,10 +114,9 @@ describe('export stamp', () => {
   })
   it('stamps every section in the full template; blank when the section did not exist', async () => {
     const m = meta()
-    m.downloads = { updatedAt: null, updatedBy: null }
     const r = parseWorkbook(await buildTemplateBuffer(sample(), { meta: m, now: AT }), sample())
-    expect(Object.keys(r.stamp.sections).sort()).toEqual(['certificates', 'downloads', 'pilot', 'training', 'wolfy'])
-    expect(r.stamp.sections.downloads).toBeNull()
+    expect(Object.keys(r.stamp.sections).sort()).toEqual(['certificates', 'pilot', 'training', 'wolfy'])
+    expect(r.stamp.sections.downloads).toBeUndefined() // no manual Portal downloads in the template any more
   })
   it('files without a stamp give stamp = null', async () => {
     const r = parseWorkbook(await buildTemplateBuffer(sample()), sample())

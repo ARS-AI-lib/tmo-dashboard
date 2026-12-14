@@ -37,14 +37,9 @@ describe('parseWorkbook', () => {
     expect(r.blocked).toContain('pilot')
   })
   it('header is case-sensitive', () => {
-    const h = [...H.Downloads]; h[0] = 'name'
-    const r = parseWorkbook(book({ Downloads: ['RAW', h, ['x', 1]] }), cur())
-    expect(r.errors[0].sheet).toBe('Downloads')
-  })
-  it('skips blank rows', () => {
-    const r = parseWorkbook(book({ Downloads: [['A', 1], [null, null], ['', ''], ['B', 2]] }), cur())
-    expect(r.errors).toEqual([])
-    expect(r.sections.downloads.next.items.map((i) => i.name)).toEqual(['A', 'B'])
+    const h = [...H.WolfyFeatures]; h[1] = h[1].toLowerCase()
+    const r = parseWorkbook(book({ WolfyFeatures: ['RAW', h, ['R1', 'F', '', 'Released', 'Q1']] }), cur())
+    expect(r.errors[0].sheet).toBe('WolfyFeatures')
   })
   it("parses '3.8/4.0' and '58%'", () => {
     const r = parseWorkbook(book({ PilotTeams: [['VA', 'Team uses', 'Team uses', 3, 6, '58%', '3.8/4.0', null]] }), cur())
@@ -78,8 +73,8 @@ describe('parseWorkbook', () => {
     expect(r.errors.some((e) => e.sheet === 'TeamStages' && e.row === 2)).toBe(true)
   })
   it('missing sheet leaves section untouched', () => {
-    const r = parseWorkbook(book({ Downloads: [['A', 1]] }), cur())
-    expect(Object.keys(r.sections)).toEqual(['downloads'])
+    const r = parseWorkbook(book({ WolfyFeatures: [['R1', 'F', '', 'Released', 'Q1']] }), cur())
+    expect(Object.keys(r.sections)).toEqual(['wolfy'])
   })
   it("weekdays 'Mon,Tue,Wed' -> [1,2,3] and unknown token errors", () => {
     const ok = parseWorkbook(book({ ScheduleRules: [['AI for Business', '2026-11-30', '2027-03-08', 'Mon,Tue,Wed', 1, 38, 12]] }), cur())
@@ -108,7 +103,7 @@ describe('parseWorkbook', () => {
     const buf = await buildTemplateBuffer(sample)
     const r = parseWorkbook(buf, sample)
     expect(r.errors).toEqual([])
-    expect(Object.keys(r.sections).sort()).toEqual(['certificates', 'downloads', 'pilot', 'training', 'wolfy'])
+    expect(Object.keys(r.sections).sort()).toEqual(['certificates', 'pilot', 'training', 'wolfy'])
     for (const s of Object.values(r.sections)) {
       expect(s.added).toEqual([]); expect(s.changed).toEqual([]); expect(s.removed).toEqual([])
     }
@@ -163,32 +158,6 @@ describe('parseWorkbook', () => {
     const r = parseWorkbook(book({ TrainingSessions: [['AI for Business', '2026-02-31', 10, 5, 4.5]] }), cur())
     expect(r.errors).toHaveLength(1)
   })
-  it('Downloads Area column is optional (old files without it still import)', () => {
-    const r = parseWorkbook(book({ Downloads: ['RAW', ['Name', 'Count'], ['A', 1]] }), cur())
-    expect(r.errors).toEqual([])
-    expect(r.sections.downloads.next.items).toEqual([{ name: 'A', count: 1 }])
-  })
-  it('Downloads Area is read and trimmed; blank area omitted; >60 chars is an error', () => {
-    const r = parseWorkbook(book({ Downloads: [['A', 1, '  QA  '], ['B', 2, '']] }), cur())
-    expect(r.sections.downloads.next.items).toEqual([{ name: 'A', count: 1, area: 'QA' }, { name: 'B', count: 2 }])
-    const bad = parseWorkbook(book({ Downloads: [['A', 1, 'x'.repeat(61)]] }), cur())
-    expect(bad.errors).toHaveLength(1)
-  })
-  it('Downloads Area change is reported as a change', () => {
-    const c = cur(); c.downloads = { items: [{ name: 'A', count: 1, area: 'QA' }] }
-    const r = parseWorkbook(book({ Downloads: [['A', 1, 'SIT']] }), c)
-    expect(r.sections.downloads.changed).toHaveLength(1)
-  })
-  it('extra columns are ignored', () => {
-    const r = parseWorkbook(book({ Downloads: ['RAW', ['Name', 'Count', 'Extra'], ['A', 1, 'zzz']] }), cur())
-    expect(r.errors).toEqual([])
-    expect(r.sections.downloads.next.items).toEqual([{ name: 'A', count: 1 }])
-  })
-  it('blocked lists the section with an error while other sections still import', () => {
-    const r = parseWorkbook(book({ Downloads: [['A', 'many']], WolfyFeatures: [['R1', 'F', '', 'Released', 'Q1']] }), cur())
-    expect(r.blocked).toEqual(['downloads'])
-    expect(r.sections.wolfy.added).toEqual(['F'])
-  })
   it('validates enums', () => {
     const r = parseWorkbook(book({ WolfyFeatures: [['R', 'F', '', 'Done', 'Q']], PilotTeams: [['VA', 'Solo', '', null, null, null, null, null]] }), cur())
     expect(r.errors.map((e) => e.sheet).sort()).toEqual(['PilotTeams', 'WolfyFeatures'])
@@ -224,7 +193,7 @@ describe('parseWorkbook', () => {
       expect(r.sections.pilot.removed).toHaveLength(1)
       const r2 = parseWorkbook(book({ TrainingPrograms: [] }), cur())
       expect(r2.warnings.some((w) => w.sheet === 'TrainingPrograms')).toBe(true)
-      const r3 = parseWorkbook(book({ Downloads: [] }), cur())
+      const r3 = parseWorkbook(book({ WolfyFeatures: [] }), cur())
       expect(r3.warnings).toEqual([])
     })
     it('blank stage counts stay null without error', () => {
@@ -289,7 +258,7 @@ describe('legacy workbook guidance', () => {
     expect(hint.message).not.toMatch(/SDLC2/)
   })
   it('a workbook with a template sheet has no unrecognised notice', () => {
-    const r = parseWorkbook(book({ Downloads: [['A', 1]] }), cur())
+    const r = parseWorkbook(book({ WolfyFeatures: [['R1', 'F', '', 'Released', 'Q1']] }), cur())
     expect(r.notices).toEqual([])
   })
   it('unrelated sheet names without legacy ones: warn only, no mapping hint', () => {
@@ -323,16 +292,16 @@ describe('row numbers with an offset range', () => {
   it('reports the real Excel row when the sheet starts below row 1', () => {
     const wb = XLSX.utils.book_new()
     // header on Excel row 3, data on rows 4-5; row 5 has an empty required Name
-    XLSX.utils.book_append_sheet(wb, offsetSheet([H.Downloads, ['A', 1], ['', 2]], 3), 'Downloads')
+    XLSX.utils.book_append_sheet(wb, offsetSheet([H.WolfyFeatures, ['R1', 'F', '', 'Released', 'Q1'], ['R1', '', '', 'Released', 'Q1']], 3), 'WolfyFeatures')
     const r = parseWorkbook(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), cur())
     expect(r.errors.length).toBeGreaterThan(0)
-    expect(r.errors[0]).toMatchObject({ sheet: 'Downloads', row: 5 })
+    expect(r.errors[0]).toMatchObject({ sheet: 'WolfyFeatures', row: 5 })
   })
   it('reports the real row for a bad header too', () => {
     const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, offsetSheet([['x', 'y']], 3), 'Downloads')
+    XLSX.utils.book_append_sheet(wb, offsetSheet([['x', 'y']], 3), 'WolfyFeatures')
     const r = parseWorkbook(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), cur())
-    expect(r.errors[0]).toMatchObject({ sheet: 'Downloads', row: 3 })
+    expect(r.errors[0]).toMatchObject({ sheet: 'WolfyFeatures', row: 3 })
   })
 })
 

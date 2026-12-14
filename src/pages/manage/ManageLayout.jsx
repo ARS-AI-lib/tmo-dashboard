@@ -9,7 +9,6 @@ import { downloadTemplate } from '../../import/template.js'
 import ImportPage from '../../import/ImportPage.jsx'
 import PilotForm from './PilotForm.jsx'
 import WolfyForm from './WolfyForm.jsx'
-import DownloadsForm from './DownloadsForm.jsx'
 import RoadmapForm from './RoadmapForm.jsx'
 import CertForm from './CertForm.jsx'
 import TrainingForm from './TrainingForm.jsx'
@@ -19,7 +18,7 @@ import SnapshotsAdmin from './SnapshotsAdmin.jsx'
 import Soon from './Soon.jsx'
 import '../../styles/manage.css'
 
-// key = route segment (#/manage/<key>). Existing dashboard links use: pilot, wolfy, downloads,
+// key = route segment (#/manage/<key>). Existing dashboard links use: pilot, wolfy,
 // certificates, training, tmoRoadmap; 'roadmap' is accepted as an alias of tmoRoadmap.
 export const MANAGE_GROUPS = [
   { label: 'ข้อมูล', items: [
@@ -29,7 +28,6 @@ export const MANAGE_GROUPS = [
     { key: 'wolfy', label: 'Wolfy Roadmap' },
     { key: 'tmoRoadmap', label: 'TMO Roadmap' },
     { key: 'certificates', label: 'AI Certificate' },
-    { key: 'downloads', label: 'Portal Downloads' },
   ] },
   { label: 'นำเข้า', items: [
     { key: 'import', label: 'Import Excel' },
@@ -52,7 +50,6 @@ function Body({ k, role }) {
     case 'wolfy': return <WolfyForm />
     case 'tmoRoadmap': return <RoadmapForm />
     case 'certificates': return <CertForm />
-    case 'downloads': return <DownloadsForm />
     case 'import': return <ImportPage />
     case 'users': return role === 'admin' ? <UsersAdmin /> : <NoPerm />
     case 'snapshots': return role === 'admin' ? <SnapshotsAdmin /> : <NoPerm />

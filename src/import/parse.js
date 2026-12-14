@@ -689,36 +689,8 @@ function buildCertificates(ctx, cur) {
   return { next: { ...withoutMeta(old), types: typeList, holders }, ...out }
 }
 
-function buildDownloads(ctx, cur) {
-  const { wb, errors } = ctx
-  const old = cur.downloads || { items: [] }
-  const sh = readSheet(wb, SHEETS_BY.Downloads, errors)
-  if (sh.state !== 'ok') return null
-  const startErrors = errors.length
-  const cell = makeCell('Downloads', errors)
-  const seen = new Set()
-  const items = []
-  sh.rows.forEach((r) => {
-    const name = cell.req(r, 'Name')
-    const count = cell.num(r, 'Count')
-    const area = cell.str(r, 'Area')
-    if (count == null) cell.err(r, 'ต้องระบุ Count')
-    if (area.length > 60) cell.err(r, 'Area ยาวเกิน 60 ตัวอักษร')
-    if (!name || count == null || area.length > 60) return
-    if (cell.dup(r, seen, norm(name), `"${name}"`)) return
-    items.push(area ? { name, count, area } : { name, count })
-  })
-  if (errors.length > startErrors) return null
-  const out = newOut()
-  diffCollection({
-    sheet: 'Downloads', oldArr: old.items || [], newArr: items, key: (i) => norm(i.name), label: (i) => i.name, warnings: ctx.warnings,
-    fields: [['Count', (i) => i.count], ['Area', (i) => i.area || '']],
-  }, out)
-  return { next: { ...withoutMeta(old), items }, ...out }
-}
-
 const SHEETS_BY = Object.fromEntries(ALL_SHEETS.map((s) => [s.name, s]))
-const BUILDERS = { pilot: buildPilot, training: buildTraining, wolfy: buildWolfy, certificates: buildCertificates, downloads: buildDownloads }
+const BUILDERS = { pilot: buildPilot, training: buildTraining, wolfy: buildWolfy, certificates: buildCertificates }
 
 // opts.page (a TEMPLATE_PAGES key): scoped import, sheets of other pages are dropped and listed in `ignored`.
 // Result also carries `stamp` (export stamp from README or null) and `touched` (sections the file updates).
@@ -752,7 +724,6 @@ export function parseWorkbook(buf, current = {}, opts = {}) {
     ScheduleOverrides: (c) => (c.training?.programs || []).reduce((a, p) => a + Object.keys(p.schedule?.overrides || {}).length, 0),
     WolfyFeatures: (c) => c.wolfy?.features?.length,
     Certificates: (c) => c.certificates?.types?.length,
-    Downloads: (c) => c.downloads?.items?.length,
   }
   // guidance when the file has none of the template's sheets (e.g. the team's original workbook)
   const present = new Set(wb.SheetNames.map(norm))

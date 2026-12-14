@@ -67,10 +67,6 @@ export const SAMPLE = {
       { id: 's-h2', typeId: 's-c2', holder: 'Pisit Piamwattanamongkol', date: '2026-09-20', credentialUrl: '', photo: null, proof: null },
     ],
   },
-  downloads: {
-    items: [['Daily Scrum', 312, 'Delivery Management'], ['Daily Scrum Detail', 268, 'Delivery Management'], ['Drawio Solution Design', 215, 'Architecture'],
-      ['ConfigRadar', 187, 'Platform, DevOps & Operations'], ['Test Case Generator', 142, 'SIT']].map(([name, count, area]) => ({ name, count, area })),
-  },
 }
 
 const nz = (v) => (v == null ? '' : v)
@@ -81,7 +77,7 @@ export function toRows(current) {
   const cur = {}
   for (const k of Object.keys(SAMPLE)) cur[k] = current?.[k] || SAMPLE[k]
   const rows = {}
-  const { pilot, training, wolfy, certificates, downloads } = cur
+  const { pilot, training, wolfy, certificates } = cur
   const teams = [...(pilot.teams || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   const metric = {
     MaturityBefore: (t) => t.maturityBefore, MaturityAfter: (t) => t.maturityAfter,
@@ -123,7 +119,6 @@ export function toRows(current) {
     if (!hs.length) return [{ Certificate: t.name, Provider: nz(t.provider), Holder: '', Date: '', CredentialUrl: '' }]
     return hs.map((h) => ({ Certificate: t.name, Provider: nz(t.provider), Holder: h.holder, Date: nz(h.date), CredentialUrl: nz(h.credentialUrl) }))
   })
-  rows.Downloads = (downloads.items || []).map((i) => ({ Name: i.name, Count: i.count, Area: nz(i.area) }))
   return rows
 }
 
@@ -146,7 +141,7 @@ const README_SHEET_DESC = {
   JourneySteps: 'ขั้นตอน Learning journey', ScheduleRules: 'กติกาสร้างตารางเรียนอัตโนมัติ',
   ScheduleHolidays: 'วันหยุด / งดเรียน (Program = * คือทุกหลักสูตร)', ScheduleOverrides: 'แก้ไขรายรุ่น (ย้ายวัน ที่นั่ง สถานะ)',
   WolfyInfo: 'เวอร์ชันปัจจุบันและไฮไลต์', WolfyFeatures: 'รายการ feature ใน roadmap',
-  Certificates: 'ประเภท certificate และผู้ได้รับ', Downloads: 'จำนวนดาวน์โหลดรายชื่อ (Top 5 คำนวณอัตโนมัติ)',
+  Certificates: 'ประเภท certificate และผู้ได้รับ',
 }
 
 const HEAD = { font: { name: FONT, bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A2138' } } }

@@ -117,13 +117,6 @@ export const SHEETS = [
       c('CredentialUrl', 'ลิงก์ตรวจสอบ credential (ไม่บังคับ)', 40),
     ],
   },
-  {
-    name: 'Downloads', section: 'downloads', columns: [
-      c('Name', 'ชื่อ skill / agent (ใช้จับคู่) ห้ามซ้ำ', 32),
-      c('Count', 'จำนวนดาวน์โหลด', 12),
-      opt(c('Area', 'Area ของ skill / agent (ไม่บังคับ) เว้นว่างได้', 24)),
-    ],
-  },
 ]
 
 // Previous long-format pilot sheets: no longer in the template, still accepted on import.
@@ -161,7 +154,6 @@ export const SECTION_LABEL = {
   training: 'Training & Community',
   wolfy: 'Wolfy Roadmap',
   certificates: 'AI Certificate',
-  downloads: 'Downloads',
 }
 
 // Manage page -> its template sheets. ONE place that drives both the per-page "Download Template"
@@ -173,7 +165,6 @@ export const TEMPLATE_PAGES = {
   schedule: { section: 'training', label: 'ตารางเรียน', slug: 'Schedule', sheets: ['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'] },
   wolfy: { section: 'wolfy', label: 'Wolfy Roadmap', slug: 'Wolfy', sheets: ['WolfyInfo', 'WolfyFeatures'] },
   certificates: { section: 'certificates', label: 'AI Certificate', slug: 'Certificate', sheets: ['Certificates'] },
-  downloads: { section: 'downloads', label: 'Portal Downloads', slug: 'Downloads', sheets: ['Downloads'] },
 }
 export const sheetsForPage = (page) => [...(TEMPLATE_PAGES[page]?.sheets || [])]
 // sheet names a scoped import reads: the page sheets + their aliases + legacy sheets of a page

@@ -1,24 +1,25 @@
-// Segment bar with a legend whose colour dot sits at the START x of its own segment (the web SegmentBar behaviour,
-// src/components/SegmentBar.jsx). PPTX has no layout engine, so label widths are estimated with fit.js.
-import { placeLegend, segmentStarts, splitSegments } from '../lib/legendLayout.js'
+// Segment bar with a legend whose colour dot sits EXACTLY at the start of its own segment (legend standard, shared with the web:
+// placeLegendRows in src/lib/legendLayout.js). Order: below the bar, below flipped (text left of the dot), above the bar,
+// extra rows only when those are taken. PPTX has no layout engine, so label widths are estimated (fit.js / legendTextW).
+import { placeLegendRows, segmentStarts, splitSegments } from '../lib/legendLayout.js'
 import { C, addText, compact, deltaRun, dot, run, textW } from './theme.js'
 
 export const SEG_GAP = 0.02 // gap between segments (inches)
-export const DOT_D = 0.1 // legend dot diameter
-export const DOT_BLOCK = 0.2 // dot + gap = indent of the value line
-export const LEG_PAD = 0.18 // minimum space between two labels on a line
-export const LEG_LINE = 0.52 // height of one legend line (label row + value row)
-const LABEL_PT = 10
-const VALUE_PT = 12
-const PCT_PT = 9.5
+export const DOT_D = 0.08 // legend dot diameter
+export const DOT_BLOCK = 0.16 // dot + gap = indent of the text
+export const LEG_PAD = 0.16 // minimum space between two items on a row
+export const LEG_LINE = 0.42 // height of one legend row (label line + value line)
+const LABEL_PT = 8
+const VALUE_PT = 10.5
+const PCT_PT = 8
 const fmtPct = (p) => Math.round(p * 10) / 10
 
 // Legend-only width estimate (inches): tighter than the conservative textW (Latin 0.52em, digits 0.55em, bold +0.04em,
-// spaces and dots narrow, % wide) so legend items are not wider than needed; boxes are still drawn with the conservative width.
+// spaces and dots narrow, % wide); boxes are still drawn with the conservative width.
 export function legendTextW(text, pt, bold = false) {
   let em = 0
   for (const ch of String(text ?? '')) {
-    if (/[\u0E00-\u0E7F]/.test(ch)) em += 0.55
+    if (/[฀-๿]/.test(ch)) em += 0.55
     else if (/[0-9]/.test(ch)) em += bold ? 0.58 : 0.55
     else if (ch === '%') em += 0.85
     else if (ch === ' ' || ch === '.' || ch === ',') em += 0.28
@@ -30,88 +31,74 @@ export function legendTextW(text, pt, bold = false) {
 // Estimated width of one legend item: max of its label row and its value row.
 export function legendItemWidth(s, { withDelta = false } = {}) {
   const labelRow = DOT_BLOCK + legendTextW(s.label, LABEL_PT)
-  const valueRow = DOT_BLOCK + legendTextW(s.value, VALUE_PT, true) + legendTextW(` · ${fmtPct(s.pct ?? 0)}%`, PCT_PT) + (withDelta && s.delta ? legendTextW(` +${Math.abs(s.delta)}`, 10, true) : 0)
+  const valueRow = DOT_BLOCK + legendTextW(s.value, VALUE_PT, true) + legendTextW(` · ${fmtPct(s.pct ?? 0)}%`, PCT_PT) + (withDelta && s.delta ? legendTextW(` +${Math.abs(s.delta)}`, 8, true) : 0)
   return Math.max(labelRow, valueRow)
 }
-// Compact form (label, value and percentage on ONE row): "To Do 36 · 9.4%"
-export const compactItemWidth = (s, withDelta) => DOT_BLOCK + legendTextW(s.label, LABEL_PT) + 0.08 + legendTextW(s.value, VALUE_PT, true) + 0.05 + legendTextW(`· ${fmtPct(s.pct ?? 0)}%`, PCT_PT) + (withDelta && s.delta ? legendTextW(` +${Math.abs(s.delta)}`, 10, true) : 0)
-export const MAX_NUDGE = 0.35 // an item's dot may sit up to this far left of its segment start when it would overhang the bar end
 
-// segments: [{key,label,value,color,delta?}]; returns the geometry of the bar and where each legend item goes (inches, relative to x0).
-// Rules, in order: (1) dot at the segment start; (2) an item that would overhang the bar end is NUDGED left just enough
-// (dot up to MAX_NUDGE left of its start, earlier items are pushed left too when they would collide); (3) last resort:
-// flip to the left of the dot and stagger to a second line (placeLegend).
+// segments: [{key,label,value,color,delta?}] -> {items:[{...,start,segW,w,left,row,flip}], aboveLines, belowLines, zero}
 export function layoutSegmentBar(segments, width, { gap = SEG_GAP } = {}) {
   const { shown, zero } = splitSegments(segments)
   const starts = segmentStarts(shown.map((s) => s.pct), width, gap)
-  const full = shown.map((s) => legendItemWidth(s, { withDelta: true }))
-  const mk = (s, i, o) => {
+  const widths = shown.map((s) => legendItemWidth(s, { withDelta: true }))
+  const place = placeLegendRows(starts, width, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
+  const items = shown.map((s, i) => {
     const segW = (shown[i + 1] ? starts[i + 1] - gap : width) - starts[i]
-    return { ...s, start: starts[i], segW, line: 0, flip: false, shift: false, compact: false, ...o }
-  }
-  // natural positions (dot at the segment start), then a right-to-left pass that nudges items left only as far as needed to
-  // stay inside the bar end and keep LEG_PAD between neighbours (each by at most MAX_NUDGE)
-  const lefts = starts.slice()
-  let ok = true
-  for (let i = shown.length - 1; i >= 0; i--) {
-    const maxLeft = i === shown.length - 1 ? width - full[i] : lefts[i + 1] - LEG_PAD - full[i]
-    lefts[i] = Math.min(starts[i], maxLeft)
-    if (starts[i] - lefts[i] > MAX_NUDGE + 1e-9 || lefts[i] < (i ? lefts[i - 1] - 1e-9 : -1e-9)) ok = false
-  }
-  for (let i = 1; i < shown.length && ok; i++) if (lefts[i] < lefts[i - 1] + full[i - 1] + LEG_PAD - 1e-9) ok = false
-  let items
-  if (ok) items = shown.map((s, i) => mk(s, i, { w: full[i], left: lefts[i], shift: lefts[i] !== starts[i] }))
-  else {
-    const strict = placeLegend(starts, width, full, { dot: DOT_BLOCK, pad: LEG_PAD })
-    items = shown.map((s, i) => mk(s, i, { w: full[i], line: strict[i].line, flip: strict[i].flip, left: strict[i].flip ? starts[i] + DOT_BLOCK - full[i] : starts[i] }))
-  }
-  const lines = items.length ? Math.max(...items.map((i) => i.line)) + 1 : 0
-  return { items, zero, lines, total: shown.length }
+    const p = place[i]
+    return { ...s, start: starts[i], segW, w: widths[i], row: p.row, flip: p.flip, left: p.flip ? starts[i] + DOT_BLOCK - widths[i] : starts[i] }
+  })
+  const n = (...rows) => (items.some((i) => rows.includes(i.row)) ? (items.some((i) => i.row === rows[1]) ? 2 : 1) : 0)
+  return { items, zero, aboveLines: n('above', 'above2'), belowLines: n('below', 'below2'), total: shown.length }
 }
 
-// Draws the bar at (x, y, w, h) and the aligned legend underneath. Returns the y just below everything drawn.
-export function drawSegmentBar(slide, pptx, { x, y, w, h = 0.16, segments, bigPt = VALUE_PT }) {
+const ABOVE_GAP = 0.06
+const BELOW_GAP = 0.08
+// total height of the block (above rows + bar + below rows + zero note), given the layout and the bar height
+export function segmentBlockHeight(lay, h) {
+  return (lay.aboveLines ? lay.aboveLines * LEG_LINE + ABOVE_GAP : 0) + h + (lay.belowLines ? BELOW_GAP + lay.belowLines * LEG_LINE : 0) + (lay.zero.length ? 0.28 : 0)
+}
+
+// Draws the block whose TOP is y (above row(s), bar, below row(s)) and returns its bottom y.
+export function drawSegmentBar(slide, pptx, { x, y, w, h = 0.16, segments }) {
   const lay = layoutSegmentBar(segments, w)
+  const barY = y + (lay.aboveLines ? lay.aboveLines * LEG_LINE + ABOVE_GAP : 0)
   const r = h / 2
   lay.items.forEach((it, i) => {
     const sx = x + it.start
     const first = i === 0
     const last = i === lay.items.length - 1
     // pill ends on the outer segments only: round both ends, then square the inner side with a plain rect
-    if (first || last) slide.addShape(pptx.ShapeType.roundRect, { x: sx, y, w: it.segW, h, rectRadius: r, fill: { color: it.color }, line: { type: 'none' } })
-    else slide.addShape(pptx.ShapeType.rect, { x: sx, y, w: it.segW, h, fill: { color: it.color }, line: { type: 'none' } })
-    if (first && !last && it.segW > r) slide.addShape(pptx.ShapeType.rect, { x: sx + it.segW - r, y, w: r, h, fill: { color: it.color }, line: { type: 'none' } })
-    if (last && !first && it.segW > r) slide.addShape(pptx.ShapeType.rect, { x: sx, y, w: r, h, fill: { color: it.color }, line: { type: 'none' } })
+    if (first || last) slide.addShape(pptx.ShapeType.roundRect, { x: sx, y: barY, w: it.segW, h, rectRadius: r, fill: { color: it.color }, line: { type: 'none' } })
+    else slide.addShape(pptx.ShapeType.rect, { x: sx, y: barY, w: it.segW, h, fill: { color: it.color }, line: { type: 'none' } })
+    if (first && !last && it.segW > r) slide.addShape(pptx.ShapeType.rect, { x: sx + it.segW - r, y: barY, w: r, h, fill: { color: it.color }, line: { type: 'none' } })
+    if (last && !first && it.segW > r) slide.addShape(pptx.ShapeType.rect, { x: sx, y: barY, w: r, h, fill: { color: it.color }, line: { type: 'none' } })
   })
-  const top = y + h + 0.1
+  const rowY = (row) => ({
+    above: barY - ABOVE_GAP - LEG_LINE, above2: barY - ABOVE_GAP - 2 * LEG_LINE,
+    below: barY + h + BELOW_GAP, below2: barY + h + BELOW_GAP + LEG_LINE,
+  })[row]
   lay.items.forEach((it) => {
-    const ly = top + it.line * LEG_LINE
-    const bx = x + it.left
+    const ly = rowY(it.row)
     const pct = `${fmtPct(it.pct ?? 0)}%`
-    const dx = it.flip ? x + it.start + DOT_BLOCK - DOT_D : it.shift || it.compact ? x + it.left : x + it.start
-    dot(slide, pptx, dx, ly + (it.compact ? 0.15 : 0.07), DOT_D, it.color)
+    dot(slide, pptx, x + it.start, ly + 0.045, DOT_D, it.color) // exactly at the segment start, flipped or not
     const label = run(it.label, { fontSize: LABEL_PT, color: C.tx2 })
-    const val = compact([run(String(it.value), { fontSize: bigPt, bold: true, color: C.tx }), run(` · ${pct}`, { fontSize: PCT_PT, color: C.tx2 }), deltaRun(it.delta, { fontSize: 9.5 })])
-    // boxes use the conservative width (never narrower than the real text); the layout above uses the tighter legend estimate
-    const consW = (it.compact ? textW(`${it.label} ${it.value} · ${pct}`, 12, true) : Math.max(textW(it.label, LABEL_PT), textW(String(it.value), bigPt, true) + textW(` · ${pct}`, PCT_PT) + (it.delta ? textW(` +${Math.abs(it.delta)}`, 9.5, true) : 0))) + 0.1
+    const val = compact([run(String(it.value), { fontSize: VALUE_PT, bold: true, color: C.tx }), run(` · ${pct}`, { fontSize: PCT_PT, color: C.tx2 }), deltaRun(it.delta, { fontSize: 8 })])
+    // boxes use the conservative width (never narrower than the real text); the layout uses the tighter legend estimate
+    const consW = Math.max(textW(it.label, LABEL_PT), textW(String(it.value), VALUE_PT, true) + textW(` · ${pct}`, PCT_PT) + (it.delta ? textW(` +${Math.abs(it.delta)}`, 8, true) : 0)) + 0.1
     const tw = Math.max(it.w - DOT_BLOCK + 0.12, consW)
-    if (it.compact) {
-      const line = compact([run(it.label, { fontSize: LABEL_PT, color: C.tx2 }), run(` ${it.value}`, { fontSize: bigPt, bold: true, color: C.tx }), run(` · ${pct}`, { fontSize: PCT_PT, color: C.tx2 }), deltaRun(it.delta, { fontSize: 9.5 })])
-      addText(slide, line, { x: x + it.left + DOT_BLOCK, y: ly + 0.06, w: tw, h: 0.29, fontSize: bigPt })
-    } else if (it.flip) {
-      const rx = x + it.start // right edge of both text rows
-      addText(slide, [label], { x: rx - tw, y: ly, w: tw, h: 0.26, align: 'right', fontSize: LABEL_PT })
-      addText(slide, val, { x: rx - tw, y: ly + 0.22, w: tw, h: 0.29, align: 'right', fontSize: bigPt })
+    if (it.flip) {
+      const rx = x + it.start - 0.04 // right edge of both text rows (text sits left of the dot)
+      addText(slide, [label], { x: rx - tw, y: ly, w: tw, h: 0.2, align: 'right', fontSize: LABEL_PT })
+      addText(slide, val, { x: rx - tw, y: ly + 0.16, w: tw, h: 0.25, align: 'right', fontSize: VALUE_PT })
     } else {
-      const tx = x + (it.shift ? it.left : it.start) + DOT_BLOCK
-      addText(slide, [label], { x: tx, y: ly, w: tw, h: 0.26, fontSize: LABEL_PT })
-      addText(slide, val, { x: tx, y: ly + 0.22, w: tw, h: 0.29, fontSize: bigPt })
+      const tx = x + it.start + DOT_BLOCK
+      addText(slide, [label], { x: tx, y: ly, w: tw, h: 0.2, fontSize: LABEL_PT })
+      addText(slide, val, { x: tx, y: ly + 0.16, w: tw, h: 0.25, fontSize: VALUE_PT })
     }
   })
-  let bottom = top + lay.lines * LEG_LINE
+  let bottom = barY + h + (lay.belowLines ? BELOW_GAP + lay.belowLines * LEG_LINE : 0)
   if (lay.zero.length) {
-    addText(slide, lay.zero.map((s) => `${s.label} 0`).join(' · '), { x, y: bottom, w, h: 0.26, fontSize: 9.5, color: C.tx2 })
-    bottom += 0.3
+    addText(slide, lay.zero.map((s) => `${s.label} 0`).join(' · '), { x, y: bottom, w, h: 0.2, fontSize: 8, color: C.tx2 })
+    bottom += 0.28
   }
   return bottom
 }

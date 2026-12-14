@@ -308,6 +308,21 @@ describe('a count and its share are separated by " · " (like NumPair on the web
   })
 })
 
+describe('overview stage order and bar', () => {
+  it('stage rows run Initiation, Discovery, Design, Build, Test, Deployment, Post Development; unknown stages come last', async () => {
+    const view = sampleView()
+    view.aiSdlc.stages = ['Post Development', 'Test', 'Zeta', 'Build', 'Deployment', 'Initiation', 'Design', 'Discovery'].map((stage) => ({ phase: 'DEVELOPMENT', stage, sampleProcess: '', ru: 1, pilot: 1 }))
+    const [x] = await deck({ view, slides: ['overview'] })
+    const names = texts(x).filter((t) => ['Initiation', 'Discovery', 'Design', 'Build', 'Test', 'Deployment', 'Post Development', 'Zeta'].includes(t))
+    expect(names).toEqual(['Initiation', 'Discovery', 'Design', 'Build', 'Test', 'Deployment', 'Post Development', 'Zeta'])
+  })
+  it('the status bar is 15% lower than before (0.17in instead of 0.2in)', async () => {
+    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
+    const hs = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((s) => s.includes('prst="roundRect"') && s.includes('<a:srgbClr val="15803D"/>')).map((s) => +/<a:ext cx="\d+" cy="(\d+)"/.exec(s)[1] / 914400)
+    expect(hs.some((h) => Math.abs(h - 0.17) < 0.005)).toBe(true)
+  })
+})
+
 describe('overview', () => {
   it('shows Portal downloads by area with the top item of each area, plus the status legend and SDLC stage rows', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['overview'] })
@@ -711,6 +726,13 @@ describe('eyebrows', () => {
 })
 
 describe('legibility floor', () => {
+  it('slides without a segment bar have no text under 9pt except the 7pt footer', async () => {
+    const view = sampleView()
+    view.training.programs = progs(3)
+    for (const id of ['pilot', 'training-overview', 'training-schedule', 'training-all', 'certificates']) {
+      for (const x of await deck({ view, slides: [id] })) expect(Math.min(...sizesOf(x).filter((v) => v !== 700))).toBeGreaterThanOrEqual(900)
+    }
+  })
   const narrow = () => {
     const v = stressView()
     for (const t of v.pilot.teams) for (const st of t.stages) { st.totalSkills = 12345; st.committed = 12345; st.using = 12345 }
@@ -718,12 +740,12 @@ describe('legibility floor', () => {
     for (const t of prev.pilot.teams) for (const st of t.stages) st.using = 100
     return { v, prev }
   }
-  it('every run is at least 9pt except the 7pt footer and page number; titles and big numbers stay large', async () => {
+  it('every run is at least 8pt (legends) except the 7pt footer and page number; slides without a legend have nothing under 9pt', async () => {
     const { v, prev } = narrow()
     const xs = await deck({ view: v, prev })
     const all = xs.flatMap(sizesOf)
     expect(all.length).toBeGreaterThan(100)
-    expect(Math.min(...all.filter((v) => v !== 700))).toBeGreaterThanOrEqual(900) // 7pt is only the footer and page number; descriptions floor at 9pt
+    expect(Math.min(...all.filter((v) => v !== 700))).toBeGreaterThanOrEqual(800) // 7pt is only the footer and page number; 8pt only the segment-bar legends; descriptions floor at 9pt
     expect(all.filter((v) => v === 700).length).toBeLessThanOrEqual(4 * xs.length)
   })
   it('addText never scales any run below the 10.5pt floor, truncating instead', () => {
@@ -742,13 +764,13 @@ describe('legibility floor', () => {
     addText(slide, [{ text: 'ก'.repeat(300), options: { fontSize: 12 } }], { w: 1.2, h: 0.3, fontSize: 12, minPt: 10.5 })
     expect(notes.join('')).toContain('ก'.repeat(300))
   })
-  it('every run of every slide is >= 9pt (footer 7pt) in the stress deck, compare mode, long names + new tags', async () => {
+  it('every run of every slide is >= 8pt (legends 8pt, footer 7pt) in the stress deck, compare mode, long names + new tags', async () => {
     const view = stressView({ steps: 10, programs: 12 })
     view.certificates.holders.forEach((h, i) => { h.holder = 'ชื่อพนักงานที่ยาวมากเป็นพิเศษ'.repeat(4) + i })
     const xs = await deck({ view, prev: samplePrev(), title: THAI_LONG.slice(0, 40), cmpLabel: 'x' })
     const all = xs.flatMap(sizesOf)
     expect(xs.length).toBeGreaterThan(8)
-    expect(Math.min(...all.filter((v) => v !== 700))).toBeGreaterThanOrEqual(900) // 7pt is only the footer and page number; descriptions floor at 9pt
+    expect(Math.min(...all.filter((v) => v !== 700))).toBeGreaterThanOrEqual(800) // 7pt is only the footer and page number; 8pt only the segment-bar legends; descriptions floor at 9pt
     expect(all.filter((v) => v === 700).length).toBeLessThanOrEqual(4 * xs.length)
   })
 })

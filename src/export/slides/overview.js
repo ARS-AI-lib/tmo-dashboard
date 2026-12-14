@@ -1,7 +1,13 @@
-import { overviewVM } from '../../lib/viewModels.js'
+import { STAGE_ORDER, overviewVM } from '../../lib/viewModels.js'
 import { downloadsVM, pickDownloads } from '../../lib/downloadsVM.js'
 import { C, MX, CW, Y0, BOTTOM, STATUS_COLOR, addText, clipLine, compact, cq, deltaRun, frame, hline, run, sectionHead, statsRow, textW, thinBar } from '../theme.js'
 import { drawSegmentBar } from '../segmentBar.js'
+
+// Initiation, Discovery, Design, Build, Test, Deployment, Post Development; unknown stages keep their order after the known ones
+export function orderStages(items) {
+  const rank = (st) => { const k = String(st.stage || '').trim().toLowerCase(); const i = STAGE_ORDER.map((n) => n.toLowerCase()).findIndex((n) => k === n || k.startsWith(`${n} `) || k.startsWith(`${n} (`)); return i < 0 ? STAGE_ORDER.length : i }
+  return items.map((it, i) => [it, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0])
+}
 
 const diff = (a, b) => (a == null || b == null ? null : a - b)
 const fmt = (n) => n.toLocaleString('en-US')
@@ -34,13 +40,13 @@ export function overviewSlide(pptx, ctx) {
   // ---- left: status bar + SDLC stage rows ----
   sectionHead(s, { x: MX, y: top, w: lw, title: 'สถานะรวม', small: `${kpis.total} รายการ` })
   let y = drawSegmentBar(s, pptx, {
-    x: MX, y: top + 0.4, w: lw, h: 0.2,
+    x: MX, y: top + 0.4, w: lw, h: 0.17,
     segments: vm.statusBar.map((st, i) => ({ key: st.key, label: st.label, value: st.count, color: STATUS_COLOR[st.key], delta: diff(st.count, pv?.statusBar[i].count) })),
   })
   y += 0.3
   sectionHead(s, { x: MX, y, w: lw, title: 'SDLC Stage', small: 'Ready · Pilot' })
   y += 0.42
-  const stages = vm.phases.flatMap((ph) => ph.items)
+  const stages = orderStages(vm.phases.flatMap((ph) => ph.items))
   if (!stages.length) addText(s, 'ยังไม่มีข้อมูล stage', { x: MX, y, w: 4, h: 0.3, fontSize: 9.5, color: C.tx2 })
   else {
     const rowH = Math.min(0.4, (6.88 - y) / stages.length)

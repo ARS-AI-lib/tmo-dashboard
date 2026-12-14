@@ -1,7 +1,7 @@
 import { wolfyVM } from '../../lib/viewModels8b.js'
 import { C, MX, CW, Y0, BOTTOM, addNote, addText, compact, cq, deltaRun, drawIcon, frame, hline, pill, pillW, run, textW, tint } from '../theme.js'
 import { estimateLines, fitText } from '../fit.js'
-import { LEG_LINE, drawSegmentBar, layoutSegmentBar } from '../segmentBar.js'
+import { drawSegmentBar, layoutSegmentBar, segmentBlockHeight } from '../segmentBar.js'
 
 const COL = {
   Released: { c: C.ready, icon: 'check', sub: 'เปิดใช้แล้ว' },
@@ -31,7 +31,7 @@ function strip(vm) {
   const hlW = rest - prW
   const segs = STATUSES.map((k) => ({ key: k, label: k, value: vm.progress[k], color: COL[k].c }))
   const lay = layoutSegmentBar(segs, prW)
-  const segBottom = 0.36 + 0.2 + 0.1 + lay.lines * LEG_LINE + (lay.zero.length ? 0.3 : 0)
+  const segBottom = 0.36 + segmentBlockHeight(lay, 0.17)
   const h = 0.13 + Math.max(segBottom, 1.0) + 0.13
   return { gap, verW, hlW, prW, h, segs }
 }

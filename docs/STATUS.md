@@ -37,6 +37,13 @@
 - **แยก Template ต่อหน้า:** ทุกหน้าจัดการข้อมูล (Pilot Teams, Training, ตารางเรียน, Wolfy, Certificate, Downloads) มีปุ่ม **Download Template** (เฉพาะ sheet ของหน้านั้น) + **Import Excel** (scoped เฉพาะหน้านั้น sheet อื่นถูกข้าม) หน้า Import รวมเดิมยังอยู่ (`#/manage/import`) ใช้ไฟล์แบบไหนก็ได้ และบอกชัดว่า "จะอัปเดต/ไม่แตะ" ส่วนไหน
 - **กันข้อมูลใหม่ถูกทับ:** template ที่ดาวน์โหลดมีตราเวลา+ผู้แก้ล่าสุดของแต่ละ section ฝังไว้ (ใน sheet README) ถ้า import แล้วพบว่าเว็บถูกแก้หลังดาวน์โหลด จะเตือนและ**ไม่ติ๊กให้อัตโนมัติ** ไฟล์ที่ไม่ได้มาจากระบบ (ไม่มีตราเวลา) ทำงานแบบเดิม
 
+## 5.1 Compact feedback (2026-12-14, ยังไม่ deploy)
+- ทั้งเว็บกระชับขึ้น (density compact ที่ผู้ใช้อนุมัติ บันทึกใน `system-spec.json` → `overrides`): การ์ด padding 18, ปุ่ม/ช่องกรอก 38px, ระยะระหว่าง section 16, ตัวอักษรเล็กลงหนึ่งขั้น
+- AI-SDLC: แถวสถิติแบบเตี้ย, AI Agents/Skills มีบรรทัด Ready to Use, ช่อง 3 = SDLC coverage (x / ทั้งหมด · %), ช่อง 4 = กำลังพัฒนา + To Do (ต้อง redeploy `functions:tmo` เพื่อให้ได้ `readyAgents/readySkills/totalProcesses`; snapshot เก่าไม่มีฟิลด์นี้จะไม่แสดง)
+- Pilot: หัวหน้า "ผลการ Pilot by AI Package" + บรรทัด Agents/Skills ที่ใช้ Pilot (ค่าร่วม `pilotAgents/pilotSkills`, sheet `Pilot_Common`) · ตัวชี้วัด "Adoption package" · ฟอร์มมีการ์ด "ตั้งค่าร่วมทุกทีม"
+- Training: KPI "ผู้เรียนเป้าหมาย" + ความคืบหน้าเรียนแล้ว · ตารางเรียนเน้นเดือนปัจจุบัน (Asia/Bangkok)
+- Certificate: ข้อความรูปแบบ/ขนาดไฟล์ใต้ปุ่มอัปโหลดทุกจุด, error ของการอัปโหลด/โหลดรูปแสดงใต้รูปพร้อมรหัส Firebase, โลโก้ประเภทแสดงในสรุปด้วย
+
 ## 6. ยังไม่ได้ verify / ข้อจำกัดที่รู้
 - ปุ่ม Download Template / Import Excel บนฟอร์มแต่ละหน้า, หน้าต่าง import แบบ scoped และคำเตือนข้อมูลเก่า **ยังไม่ได้เปิดดูบน browser จริง** (รอบล่าสุดไม่มี dev server รัน) ตรวจจากเทสอย่างเดียว — ทดลองก่อนใช้งานจริง
 - ตราเวลาเก็บเป็นแถวใน sheet README เท่านั้น ถ้ามีคนลบแถวนั้นในไฟล์ จะ import แบบไม่มีคำเตือนข้อมูลเก่า (เหมือนไฟล์เก่า)

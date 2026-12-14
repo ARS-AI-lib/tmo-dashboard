@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEG_SLACK, DOT_BLOCK, DOT_D, LEG_PAD, SEG_GAP, drawSegmentBar, layoutSegmentBar, legendItemWidth } from './segmentBar.js'
+import { DOT_BLOCK, DOT_D, LEG_PAD, SEG_GAP, drawSegmentBar, layoutSegmentBar, legendItemWidth } from './segmentBar.js'
 import { segmentStarts } from '../lib/legendLayout.js'
 
 const seg = (key, value, label = key) => ({ key, label, value, color: '112233' })
@@ -14,14 +14,14 @@ describe('layoutSegmentBar (legend dot sits at the start of its own segment)', (
     expect(lay.items.every((it) => !it.flip)).toBe(true)
     expect(lay.lines).toBe(1)
   })
-  it('flips to the left of the dot when the label would pass the bar end, never leaving the bar', () => {
+  it('flips to the left of the dot (or is right-aligned to the bar end) when the label would pass the bar end, never leaving the bar', () => {
     const lay = layoutSegmentBar([seg('a', 90, 'Released'), seg('b', 6, 'Developing'), seg('c', 4, 'Upcoming')], 3)
     const last = lay.items[2]
-    expect(last.flip).toBe(true)
-    expect(last.left).toBeCloseTo(last.start + DOT_BLOCK - last.w, 6)
+    expect(last.flip || last.shift).toBe(true)
+    if (last.flip) expect(last.left).toBeCloseTo(last.start + DOT_BLOCK - last.w, 6)
     for (const it of lay.items) {
       expect(it.left).toBeGreaterThanOrEqual(-1e-9)
-      if (!it.flip) expect(it.left + it.w).toBeLessThanOrEqual(3 + LEG_SLACK + 1e-9)
+      if (!it.flip) expect(it.left + it.w).toBeLessThanOrEqual(3 + 1e-9)
     }
   })
   it('staggers to a second line when two labels would collide', () => {
@@ -45,6 +45,17 @@ describe('layoutSegmentBar (legend dot sits at the start of its own segment)', (
     const base = { label: 'X', value: 1, pct: 10 }
     expect(legendItemWidth({ ...base, label: 'Ready to Use today' })).toBeGreaterThan(legendItemWidth(base))
     expect(legendItemWidth({ ...base, value: 123456 })).toBeGreaterThan(legendItemWidth(base))
+  })
+})
+
+describe('last item that would overhang the bar end', () => {
+  it('is right-aligned to the bar end on the same line when that does not collide (no flip, no second line)', () => {
+    const lay = layoutSegmentBar([seg('a', 60, 'Ready to Use'), seg('b', 25, 'Pilot'), seg('c', 15, 'To Do')], 6)
+    const last = lay.items[2]
+    expect(last.line).toBe(0)
+    expect(last.flip).toBe(false)
+    if (last.start + last.w > 6) { expect(last.shift).toBe(true); expect(last.left + last.w).toBeCloseTo(6, 6) }
+    expect(lay.items.every((i) => i.left >= 0 && i.left + i.w <= 6 + 1e-9)).toBe(true)
   })
 })
 

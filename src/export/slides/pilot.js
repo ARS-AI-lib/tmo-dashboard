@@ -44,7 +44,7 @@ export function pilotSlide(pptx, ctx) {
   const padP = 0.3
   const pw = (t) => Math.max(0.9, pillW(t, ppt, padP))
   const sideBySide = teams.every((t) => pw(short(t.maturityBefore) || '—') + pw(short(t.maturityAfter) || '—') + 0.2 <= colW - 0.04)
-  const matH = sideBySide ? 0.5 : 0.64
+  const matH = sideBySide ? 0.5 : 0.58
 
   // ---- indicator table (plain rows, no boxes) ----
   let y = Y0
@@ -60,7 +60,7 @@ export function pilotSlide(pptx, ctx) {
     const wa = pw(a), wb = pw(b)
     const fillOf = (v) => (isTeam(v) ? C.accent : C.h1)
     const colOf = (v) => (isTeam(v) ? 'FFFFFF' : C.hf1)
-    const ph = 0.26
+    const ph = 0.24
     if (sideBySide) {
       const arrow = 0.2
       const x0 = colX(i) + (colW - (wa + wb + arrow)) / 2
@@ -71,8 +71,8 @@ export function pilotSlide(pptx, ctx) {
       const cw = Math.min(colW - 0.04, Math.max(wa, wb))
       const x0 = colX(i) + (colW - cw) / 2
       pill(s, pptx, { x: x0, y: y, w: cw, h: ph, text: clipLine(s, a, cw - 0.2, ppt), fill: fillOf(t.maturityBefore), color: colOf(t.maturityBefore), pt: ppt })
-      pill(s, pptx, { x: x0, y: y + 0.38, w: cw, h: ph, text: clipLine(s, b, cw - 0.2, ppt), fill: fillOf(t.maturityAfter), color: colOf(t.maturityAfter), pt: ppt })
-      addText(s, '↓', { x: x0, y: y + 0.2, w: cw, h: 0.22, fontSize: 10.5, color: C.tx2, align: 'center', valign: 'middle' })
+      pill(s, pptx, { x: x0, y: y + 0.32, w: cw, h: ph, text: clipLine(s, b, cw - 0.2, ppt), fill: fillOf(t.maturityAfter), color: colOf(t.maturityAfter), pt: ppt })
+      addText(s, '↓', { x: x0, y: y + 0.185, w: cw, h: 0.19, fontSize: 10.5, color: C.tx2, align: 'center', valign: 'middle' })
     }
   })
   y += matH + 0.02
@@ -104,10 +104,10 @@ export function pilotSlide(pptx, ctx) {
   y += 0.08
   sectionHead(s, { x: MX, y, w: CW, title: 'ความคืบหน้าตาม SDLC stage', small: 'ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก' })
   y += 0.4
-  const legendY = 6.5
+  const legendY = 6.55
   const rows = vm.heat.length
-  const pitch = Math.min(0.34, (legendY - 0.04 - y) / Math.max(1, rows))
-  const hh = pitch - 0.03
+  const pitch = Math.min(0.4, (legendY - 0.08 - y) / Math.max(1, rows))
+  const hh = pitch - 0.04
   const hpt = pitch >= 0.3 ? 13 : pitch >= 0.27 ? 12 : 11
   const lpt = pitch >= 0.3 ? 12.5 : 11.5
   vm.heat.forEach((r, ri) => {

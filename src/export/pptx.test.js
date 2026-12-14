@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
-import { SLIDE_IDS, buildDeck, collectImagePaths, countSlides, exportFileName, loadImages, planSlides, slideAvailability, slugLabel } from './pptx.js'
+import { SLIDE_IDS, exportDeck, buildDeck, collectImagePaths, countSlides, exportFileName, loadImages, planSlides, slideAvailability, slugLabel } from './pptx.js'
 import { imageSize } from './imageSize.js'
 import { PNG_1PX, sampleView, samplePrev, stressView } from './fixture.js'
-import { addText } from './theme.js'
+import { FONT as DECK_FONT, addText } from './theme.js'
+import { EMBEDDED_FONT, embedFonts } from './embedFonts.js'
 
-const FONT = 'Arial'
+const FONT = 'Google Sans'
 const NOW = new Date('2026-12-14T05:00:00Z')
 const FOOT = 'TMO Performance Report · ข้อมูล ณ 14 ธ.ค. 2569'
 const opts = (o = {}) => ({ now: NOW, ...o })
@@ -201,7 +202,7 @@ describe('slide content', () => {
   it('uses the deck font everywhere and keeps text as native text', async () => {
     const all = (await deck({ view: sampleView(), prev: samplePrev() })).join('')
     expect(all).toContain(`typeface="${FONT}"`)
-    expect(all).not.toMatch(/typeface="(?!Arial")/) // no other font leaks in (e.g. a stale hard-coded face)
+    expect(all).not.toMatch(/typeface="(?!Google Sans")/) // no other font leaks in (e.g. a stale hard-coded face)
   })
   it('uses design tokens only: no colour of the pre-v2 palette', async () => {
     const all = (await deck({ view: sampleView(), prev: samplePrev() })).join('')
@@ -234,6 +235,42 @@ describe('slide content', () => {
     const [x] = await deck({ view: sampleView(), slides: ['overview'] })
     expect(x).toContain('<a:outerShdw')
     expect(x).toMatch(/<a:srgbClr val="D6DEEA"><a:alpha val="70000"\/>/)
+  })
+})
+
+describe('compact headers and counter cards', () => {
+  const sizeOf = (x, text) => +(([...x.matchAll(/<a:r>([\s\S]*?)<\/a:r>/g)].find((r) => r[1].includes(`<a:t>${text}</a:t>`))?.[1].match(/ sz="(\d+)"/) || [])[1])
+  it('title 22pt, eyebrow 10pt, lead 11pt on content slides; the cover title stays big', async () => {
+    const [o] = await deck({ view: sampleView(), slides: ['overview'] })
+    expect(sizeOf(o, 'ภาพรวม AI-SDLC')).toBe(2200)
+    expect(sizeOf(o, 'AI AGENT LIBRARY')).toBe(1000)
+    expect(texts(o).some((t) => t.startsWith('ทั้งหมด'))).toBe(true)
+    const [c] = await deck({ view: sampleView(), slides: ['cover'] })
+    expect(sizeOf(c, 'รายงานผลการดำเนินงาน')).toBe(4200)
+    const [t] = await deck({ view: sampleView(), slides: ['training-overview'] })
+    expect(sizeOf(t, 'ใช้ AI ในงานธุรกิจจริง')).toBe(2200)
+  })
+  it('stat cards are small: about 0.85in without a sub line, never above 1.2in; numbers 24pt', async () => {
+    for (const id of ['overview', 'training-overview', 'training-all', 'certificates']) {
+      const [x] = await deck({ view: sampleView(), slides: [id] })
+      const cards = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400)
+      expect(cards.length).toBeGreaterThan(1)
+      for (const h of cards) expect(h).toBeLessThanOrEqual(1.2)
+      if (id === 'overview') for (const h of cards) expect(h).toBeCloseTo(0.85, 2)
+    }
+    const [o] = await deck({ view: sampleView(), slides: ['overview'] })
+    expect(sizeOf(o, '120')).toBe(2400)
+  })
+  it('content starts at about 1.45in (nothing but the header above it)', async () => {
+    const [o] = await deck({ view: sampleView(), slides: ['overview'] })
+    const ys = [...o.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].filter((m) => m[0].includes('outerShdw')).map((m) => +/<a:off x="-?\d+" y="(\d+)"/.exec(m[0])[1] / 914400)
+    expect(Math.min(...ys)).toBeCloseTo(1.45, 2)
+  })
+  it('the deck font is Google Sans and no other typeface appears', async () => {
+    const all = (await deck({ view: sampleView() })).join('')
+    const faces = new Set([...all.matchAll(/typeface="([^"]+)"/g)].map((m) => m[1]))
+    expect([...faces].filter((f) => !f.startsWith('+') && f !== FONT)).toEqual([])
+    expect(all).not.toContain('IBM Plex')
   })
 })
 
@@ -677,5 +714,28 @@ describe('legibility floor', () => {
     const all = xs.flatMap(sizesOf)
     expect(xs.length).toBeGreaterThan(8)
     expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1000) // 9pt is only the footer and page number; 10pt only legends
+  })
+})
+
+describe('exportDeck with the embedded font', () => {
+  const run = (o = {}) => exportDeck({ view: sampleView(), title: 'ล่าสุด', slides: ['overview'], now: NOW, loader: async () => ({ images: {}, failed: [] }), ...o })
+  it('the deck font is exactly the embedded font name', () => { expect(DECK_FONT).toBe(EMBEDDED_FONT) })
+  it('embeds Google Sans Regular and Bold (ppt/fonts/font1.fntdata, font2.fntdata) in the file that is written', async () => {
+    let written = null
+    const r = await run({ embed: embedFonts, writer: async (bytes, name) => { written = { bytes, name } } })
+    expect(r.fontEmbedded).toBe(true)
+    expect(written.name).toMatch(/\.pptx$/)
+    const zip = await JSZip.loadAsync(written.bytes)
+    expect(zip.file('ppt/fonts/font1.fntdata')).toBeTruthy()
+    expect(zip.file('ppt/fonts/font2.fntdata')).toBeTruthy()
+    expect(await zip.file('ppt/presentation.xml').async('string')).toContain('typeface="Google Sans"')
+  })
+  it('falls back to the plain deck when embedding fails', async () => {
+    let written = null
+    const r = await run({ embed: async () => { throw new Error('boom') }, writer: async (bytes) => { written = bytes } })
+    expect(r.fontEmbedded).toBe(false)
+    const zip = await JSZip.loadAsync(written)
+    expect(zip.file('ppt/fonts/font1.fntdata')).toBeNull()
+    expect(zip.file('ppt/slides/slide1.xml')).toBeTruthy()
   })
 })

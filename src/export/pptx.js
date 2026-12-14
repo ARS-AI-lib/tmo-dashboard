@@ -181,16 +181,42 @@ export async function loadImages(paths, { getUrl = defaultGetUrl, fetchFn = (u) 
   return { images, failed }
 }
 
-// Full export: load images -> build -> download. onStatus('images'|'build'|'done').
-export async function exportDeck({ view, prev, title, slides = SLIDE_IDS, programIds, cmpLabel, asOf, onStatus, now = new Date(), loader = loadImages } = {}) {
+const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+// Browser download of the finished file (temporary <a download>, object URL revoked afterwards).
+export async function downloadBytes(bytes, fileName) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: PPTX_MIME }))
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fileName
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  }
+}
+
+// Full export: load images -> build -> embed Google Sans -> download. onStatus('images'|'build'|'done').
+// embed / writer are injectable for tests. If embedding fails the plain deck is still saved (fontEmbedded:false).
+export async function exportDeck({ view, prev, title, slides = SLIDE_IDS, programIds, cmpLabel, asOf, onStatus, now = new Date(), loader = loadImages, embed, writer = downloadBytes } = {}) {
   onStatus?.('images')
   const { images, failed } = await loader(collectImagePaths(view, slides, programIds))
   onStatus?.('build')
   const { pptx, skipped } = await buildDeck({ view, prev, title, slides, images, programIds, cmpLabel, asOf, now })
   const fileName = exportFileName(title, now)
-  await pptx.writeFile({ fileName })
+  let data = await pptx.write({ outputType: 'uint8array' })
+  let fontEmbedded = false
+  try {
+    const doEmbed = embed || (await import('./embedFonts.js')).embedFonts
+    data = await doEmbed(data)
+    fontEmbedded = true
+  } catch (e) {
+    console.error('font embedding failed', e)
+  }
+  await writer(data, fileName)
   onStatus?.('done')
-  return { fileName, failed, skipped }
+  return { fileName, failed, skipped, fontEmbedded }
 }
 
 // Number of slides the selection will produce (mirrors buildDeck without rendering). images: see planSlides.

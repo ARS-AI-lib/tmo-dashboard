@@ -6,7 +6,6 @@ import { C, addText, compact, deltaRun, dot, run, textW } from './theme.js'
 export const SEG_GAP = 0.02 // gap between segments (inches)
 export const DOT_D = 0.1 // legend dot diameter
 export const DOT_BLOCK = 0.2 // dot + gap = indent of the value line
-export const LEG_SLACK = 0.3 // a legend item may overhang the bar end by this much (into the margin) before it flips
 export const LEG_PAD = 0.22 // minimum space between two labels on a line
 export const LEG_LINE = 0.52 // height of one legend line (label row + value row)
 const LABEL_PT = 10
@@ -26,12 +25,19 @@ export function layoutSegmentBar(segments, width, { gap = SEG_GAP } = {}) {
   const { shown, zero } = splitSegments(segments)
   const starts = segmentStarts(shown.map((s) => s.pct), width, gap)
   const widths = shown.map((s) => legendItemWidth(s, { withDelta: true }))
-  const place = placeLegend(starts, width + LEG_SLACK, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
+  // 1) dots pinned at the segment starts, flip / stagger only when truly needed (placeLegend)
+  const strict = placeLegend(starts, width, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
+  // 2) preferred: keep everything on its line, and right-align an item that would overhang the bar end to the bar end
+  const loose = placeLegend(starts, width + 10, widths, { dot: DOT_BLOCK, pad: LEG_PAD })
+  const shifted = loose.map((p, i) => (starts[i] + widths[i] > width + 1e-9 ? { ...p, shift: true, left: Math.max(0, width - widths[i]) } : { ...p, left: starts[i] }))
+  const clash = shifted.some((a, i) => shifted.some((b, k) => k > i && a.line === b.line && a.left < b.left + widths[k] + LEG_PAD && b.left < a.left + widths[i] + LEG_PAD))
+  const useShift = loose.every((p) => !p.flip) && !clash
   const items = shown.map((s, i) => {
-    const p = place[i]
-    const w = widths[i]
     const segW = (shown[i + 1] ? starts[i + 1] - gap : width) - starts[i]
-    return { ...s, start: starts[i], segW, line: p.line, flip: p.flip, w, left: p.flip ? starts[i] + DOT_BLOCK - w : starts[i] }
+    const w = widths[i]
+    if (useShift) return { ...s, start: starts[i], segW, line: shifted[i].line, flip: false, shift: !!shifted[i].shift, w, left: shifted[i].left }
+    const p = strict[i]
+    return { ...s, start: starts[i], segW, line: p.line, flip: p.flip, shift: false, w, left: p.flip ? starts[i] + DOT_BLOCK - w : starts[i] }
   })
   const lines = items.length ? Math.max(...items.map((i) => i.line)) + 1 : 0
   return { items, zero, lines, total: shown.length }
@@ -56,7 +62,7 @@ export function drawSegmentBar(slide, pptx, { x, y, w, h = 0.16, segments, bigPt
     const ly = top + it.line * LEG_LINE
     const bx = x + it.left
     const pct = `${fmtPct(it.pct ?? 0)}%`
-    const dx = it.flip ? x + it.start + DOT_BLOCK - DOT_D : x + it.start
+    const dx = it.flip ? x + it.start + DOT_BLOCK - DOT_D : it.shift ? x + it.left : x + it.start
     dot(slide, pptx, dx, ly + 0.07, DOT_D, it.color)
     const label = run(it.label, { fontSize: LABEL_PT, color: C.tx2 })
     const val = compact([run(String(it.value), { fontSize: bigPt, bold: true, color: C.tx }), run(` ${pct}`, { fontSize: PCT_PT, color: C.tx2 }), deltaRun(it.delta, { fontSize: 10.5 })])
@@ -66,7 +72,7 @@ export function drawSegmentBar(slide, pptx, { x, y, w, h = 0.16, segments, bigPt
       addText(slide, [label], { x: rx - tw, y: ly, w: tw, h: 0.26, align: 'right', fontSize: LABEL_PT })
       addText(slide, val, { x: rx - tw, y: ly + 0.22, w: tw, h: 0.29, align: 'right', fontSize: bigPt })
     } else {
-      const tx = x + it.start + DOT_BLOCK
+      const tx = x + (it.shift ? it.left : it.start) + DOT_BLOCK
       addText(slide, [label], { x: tx, y: ly, w: tw, h: 0.26, fontSize: LABEL_PT })
       addText(slide, val, { x: tx, y: ly + 0.22, w: tw, h: 0.29, fontSize: bigPt })
     }

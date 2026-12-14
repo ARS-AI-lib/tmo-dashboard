@@ -25,7 +25,7 @@ export function overviewSlide(pptx, ctx) {
     { label: 'SDLC process ที่ครอบคลุม', value: kpis.totalProcesses ? `${kpis.processes} / ${kpis.totalProcesses}` : kpis.processes, delta: diff(kpis.processes, pv?.kpis.processes) },
   ], { y: Y0 })
 
-  const top = stats.bottom + 0.2
+  const top = stats.bottom + 0.25
   const gap = cq(3.4)
   const lw = ((CW - gap) * 1.05) / 2.05
   const rw = CW - gap - lw
@@ -37,13 +37,13 @@ export function overviewSlide(pptx, ctx) {
     x: MX, y: top + 0.4, w: lw, h: 0.2,
     segments: vm.statusBar.map((st, i) => ({ key: st.key, label: st.label, value: st.count, color: STATUS_COLOR[st.key], delta: diff(st.count, pv?.statusBar[i].count) })),
   })
-  y += 0.04
+  y += 0.3
   sectionHead(s, { x: MX, y, w: lw, title: 'SDLC Stage', small: 'Ready · Pilot' })
-  y += 0.4
+  y += 0.42
   const stages = vm.phases.flatMap((ph) => ph.items)
   if (!stages.length) addText(s, 'ยังไม่มีข้อมูล stage', { x: MX, y, w: 4, h: 0.3, fontSize: 12, color: C.tx2 })
   else {
-    const rowH = Math.min(0.36, (6.7 - y) / stages.length)
+    const rowH = Math.min(0.4, (6.7 - y) / stages.length)
     const labW = 2.3
     const numW = 0.9
     const barX = MX + labW + 0.12
@@ -79,7 +79,7 @@ export function overviewSlide(pptx, ctx) {
   }
   addText(s, compact([run(fmt(dl.total), { fontSize: 24, bold: true, color: C.accent }), run('  ครั้ง', { fontSize: 12, color: C.tx2 }), pdl ? deltaRun(diff(dl.total, pdl.total), { fontSize: 12 }) : null]), { x: rx + rw * 0.4, y: top, w: rw * 0.6, h: 0.55, valign: 'middle', align: 'right' })
   let ay = top + 0.62
-  const room = 6.75 - ay - (dl.otherAreasCount ? 0.3 : 0)
+  const room = 6.5 - ay - (dl.otherAreasCount ? 0.3 : 0)
   const pitch = Math.min(0.64, room / dl.areas.length)
   const cntW = 1.7
   dl.areas.forEach((a) => {

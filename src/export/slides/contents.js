@@ -18,8 +18,8 @@ export function contentsSlide(pptx, ctx, ids) {
   const rows = 4
   const gap = cq(5)
   const colW = (CW - gap) / 2
-  const itemH = 1.1
-  const top = 1.75
+  const itemH = 1.2
+  const top = 1.45
   items.forEach((id, i) => {
     const [title, desc, icon] = CONTENT_INFO[id]
     const col = Math.floor(i / rows)

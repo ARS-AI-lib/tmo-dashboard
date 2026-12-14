@@ -72,13 +72,14 @@ export default function ExportModal({ onClose }) {
       )}
 
       <p className="tmo-exp-sum"><b>{total}</b> สไลด์</p>
-      <p className="tmo-exp-note">ไฟล์ใช้ font Arial ตัวอักษรไทยจะใช้ font สำรองของ PowerPoint</p>
+      <p className="tmo-exp-note">ไฟล์ฝัง font Google Sans ไว้แล้ว (ใช้ได้ใน PowerPoint บน Windows และ Mac รุ่นใหม่ ส่วน Keynote, Google Slides, LibreOffice จะไม่ใช้ font ที่ฝัง)</p>
 
       <div role="status" aria-live="polite" className="tmo-exp-st">
         {busy && STATUS_TEXT[status]}
         {status === 'done' && result && `${STATUS_TEXT.done} · ${result.fileName}`}
       </div>
       {error && <p role="alert" className="tmo-exp-err">{error}</p>}
+      {result && result.fontEmbedded === false && <p role="alert" className="tmo-exp-warn">ฝัง font ไม่สำเร็จ ไฟล์ยังใช้งานได้แต่ต้องมี Google Sans ในเครื่อง</p>}
       {result?.failed?.length > 0 && (
         <div className="tmo-exp-fail">
           <p>โหลดรูปไม่สำเร็จ {result.failed.length} รูป สไลด์ที่เกี่ยวข้องสร้างโดยไม่มีรูปนั้น</p>

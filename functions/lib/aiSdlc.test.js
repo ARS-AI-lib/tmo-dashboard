@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { summarizeAiSdlc } from './aiSdlc.js'
+import { summarizeAiSdlc, summarizeDownloads } from './aiSdlc.js'
 
 const processes = [
   { id: '1.1', name: 'Kickoff', stage: 'Initiation' },
@@ -54,5 +54,24 @@ describe('summarizeAiSdlc', () => {
     const copy = JSON.stringify(agents)
     summarizeAiSdlc(agents, processes)
     expect(JSON.stringify(agents)).toBe(copy)
+  })
+})
+
+describe('summarizeDownloads', () => {
+  const stats = new Map([['a1', { endpointClicks: 12 }], ['a2', { endpointClicks: 0 }], ['a3', { endpointClicks: 5 }], ['a5', { endpointClicks: 9 }], ['a6', { endpointClicks: 7 }], ['a4', { endpointClicks: 2.5 }]])
+  const list = [
+    A({ id: 'a1', agentName: ' Story Maker ', approveArea: ['Product', 'Data'] }),
+    A({ id: 'a2', agentName: 'Unused', approveArea: ['Data'] }),
+    A({ id: 'a3', agentName: 'No Area' }),
+    A({ id: 'a4', agentName: 'Fraction', approveArea: ['QA'] }),
+    A({ id: 'a5', agentName: 'Pending', approvalStatus: 'pending', approveArea: ['QA'] }),
+    A({ id: 'a6', agentName: 'Archived', archived: true, approveArea: ['QA'] }),
+  ]
+  it('counts approved, non-archived items with whole-number usage > 0, first approveArea as area', () => {
+    expect(summarizeDownloads(list, stats)).toEqual({ source: 'ai-library', items: [{ name: 'Story Maker', count: 12, area: 'Product' }, { name: 'No Area', count: 5, area: '' }] })
+  })
+  it('handles missing input', () => {
+    expect(summarizeDownloads(null, null).items).toEqual([])
+    expect(summarizeDownloads(list, undefined).items).toEqual([])
   })
 })

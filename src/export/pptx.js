@@ -8,7 +8,7 @@ import { contentsSlide } from './slides/contents.js'
 import { overviewSlide } from './slides/overview.js'
 import { pilotSlide } from './slides/pilot.js'
 import { allPages, schedulePages, trainingAllSlides, trainingOverviewSlide, trainingScheduleSlides } from './slides/training.js'
-import { wolfySlide } from './slides/wolfy.js'
+import { wolfyPageCount, wolfySlides } from './slides/wolfy.js'
 import { roadmapSlide } from './slides/roadmap.js'
 import { certificatesSlides, packCertificates } from './slides/certificates.js'
 import { numberSlides } from './theme.js'
@@ -86,6 +86,7 @@ export function planSlides(view, slides = SLIDE_IDS, programIds, images) {
     if (id === 'training-overview') count = programs.length
     else if (id === 'training-schedule') count = programs.reduce((a, p) => a + schedulePages(trainingVM(p, view.training.globalHolidays)).length * (p.schedule?.rule ? 1 : 0), 0)
     else if (id === 'training-all') count = allPages(trainingSummaryVM(view.training))
+    else if (id === 'wolfy') count = wolfyPageCount(view.wolfy)
     else if (id === 'certificates') count = packCertificates(certVM(view.certificates).groups).length
     else if (id === 'roadmap' && images && !images[view.tmoRoadmap.image.storagePath]) { plan.push({ id, count: 0, reason: 'โหลดรูป roadmap ไม่สำเร็จ' }); continue }
     if (id === 'contents') { plan.push({ id, count: 1 }); continue }
@@ -131,7 +132,7 @@ export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_
         if (id === 'training-overview') trainingOverviewSlide(pptx, pctx)
         else if (!trainingScheduleSlides(pptx, pctx).length) skip(id, `${program.name}: ยังไม่มีตารางเรียน`)
       }
-    } else if (id === 'wolfy') wolfySlide(pptx, ctx)
+    } else if (id === 'wolfy') wolfySlides(pptx, ctx)
     else if (id === 'roadmap') roadmapSlide(pptx, ctx)
     else if (id === 'certificates') certificatesSlides(pptx, ctx)
   }

@@ -8,7 +8,7 @@ export function estimateLines(text, widthIn, fontPt) {
 }
 export const estimateHeight = (text, widthIn, fontPt) => (estimateLines(text, widthIn, fontPt) * fontPt * LINE) / 72
 
-export const FLOOR_PT = 7 // nothing in the deck is drawn smaller than this
+export const FLOOR_PT = 10.5 // content text is never fitted below this (footer / page number are drawn unfitted at 9pt)
 
 const THAI_LEADING = /[เแโใไ\u200b\s]+$/ // leading vowels can't end a cut (they belong to the NEXT consonant)
 const THAI_MARK = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/

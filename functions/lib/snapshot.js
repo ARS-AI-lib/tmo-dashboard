@@ -1,5 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore'
-import { summarizeAiSdlc } from './aiSdlc.js'
+import { summarizeAiSdlc, summarizeDownloads } from './aiSdlc.js'
 
 const SECTIONS = ['pilot', 'training', 'wolfy', 'tmoRoadmap', 'certificates', 'downloads']
 
@@ -28,14 +28,17 @@ export function buildSnapshot(currentDocs, aiSdlc, meta) {
 
 // Reads agent-library (read-only) and computes the AI-SDLC summary.
 export async function computeAiSdlc(aiDb) {
-  const [ag, pr] = await Promise.all([
+  const [ag, pr, st] = await Promise.all([
     aiDb.collection('agents').where('approvalStatus', '==', 'approved').get(),
     aiDb.collection('sdlcProcesses').get(),
+    aiDb.collection('agentStats').get(),
   ])
-  return summarizeAiSdlc(
-    ag.docs.map((d) => ({ id: d.id, ...d.data() })),
-    pr.docs.map((d) => ({ ...d.data(), id: d.data().id ?? d.id })),
-  )
+  const agents = ag.docs.map((d) => ({ id: d.id, ...d.data() }))
+  const stats = new Map(st.docs.map((d) => [d.id, d.data() || {}]))
+  return {
+    ...summarizeAiSdlc(agents, pr.docs.map((d) => ({ ...d.data(), id: d.data().id ?? d.id }))),
+    downloads: summarizeDownloads(agents, stats), // additive: older snapshots lack it, the web then uses current/downloads
+  }
 }
 
 // Shared by tmoTakeSnapshot and tmoWeeklySnapshot. `now` injectable for tests.

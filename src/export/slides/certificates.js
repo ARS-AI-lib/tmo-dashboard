@@ -6,11 +6,11 @@ const abbr = (s) => String(s || '').split(/\s+/).filter(Boolean).map((x) => x[0]
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
 
 export const CERT_COLS = 3
-export const ROW_H = 0.5
+export const ROW_H = 0.66
 const LOGO = cq(6)
 const HEAD_H = LOGO + cq(1)
 const BOTTOM = 6.85
-export const CERT_TOP_FIRST = 2.95 // columns start below the summary cards on the first slide
+export const CERT_TOP_FIRST = 3.2 // columns start below the summary cards on the first slide
 export const CERT_TOP_NEXT = Y0 + 0.05
 const rowsFit = (top) => Math.max(1, Math.floor((BOTTOM - top - HEAD_H) / ROW_H))
 export const CAP_FIRST = rowsFit(CERT_TOP_FIRST)
@@ -50,7 +50,7 @@ export function certificatesSlides(pptx, ctx) {
         { label: 'หลักสูตร', value: vm.groups.length },
         ...vm.byProvider.slice(0, 4).map((p) => ({ label: p.provider || 'ไม่ระบุผู้ให้บริการ', value: p.count, unit: 'คน', delta: provDelta(p.provider) })),
       ], { y: Y0 })
-      top = Math.max(CERT_TOP_FIRST, st.bottom + 0.4)
+      top = Math.max(CERT_TOP_FIRST, st.bottom + 0.3)
     }
     const n = page.cols.length
     const colW = CW / n
@@ -65,25 +65,25 @@ export function certificatesSlides(pptx, ctx) {
       const logo = images?.[ch.group.type.logo?.storagePath]
       const inner = LOGO - cq(1.2)
       if (logo) placeImage(s, logo, { x: cx + cq(0.6), y: top + cq(0.6), w: inner, h: inner }, { mode: 'contain' })
-      else addText(s, abbr(ch.group.type.provider || ch.group.type.name), { x: cx + cq(0.6), y: top + cq(0.6), w: inner, h: inner, shape: pptx.ShapeType.roundRect, rectRadius: cq(0.7), fill: { color: C.sf2 }, fontSize: 11, bold: true, color: C.tx2, align: 'center', valign: 'middle' })
+      else addText(s, abbr(ch.group.type.provider || ch.group.type.name), { x: cx + cq(0.6), y: top + cq(0.6), w: inner, h: inner, shape: pptx.ShapeType.roundRect, rectRadius: cq(0.7), fill: { color: C.sf2 }, fontSize: 14, bold: true, color: C.tx2, align: 'center', valign: 'middle' })
       const hx = cx + LOGO + cq(1.5)
       const hw = cw - LOGO - cq(1.5)
-      if (ch.group.type.provider) addText(s, ch.group.type.provider, { x: hx, y: top + 0.02, w: hw, h: 0.19, fontSize: 8.5, color: C.tx2, minPt: 7 })
-      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 9, color: C.tx2 }) : null]), { x: hx, y: top + 0.22, w: hw, h: 0.62, fontSize: 14, minPt: 8 })
+      if (ch.group.type.provider) addText(s, ch.group.type.provider, { x: hx, y: top - 0.02, w: hw, h: 0.26, fontSize: 11, color: C.tx2, minPt: 10.5 })
+      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 11, color: C.tx2 }) : null]), { x: hx, y: top + 0.24, w: hw, h: 0.72, fontSize: 16, minPt: 12 })
       // holders: plain rows with hairlines
       const ry0 = top + HEAD_H
       ch.holders.forEach((hd, ri) => {
         const ry = ry0 + ri * ROW_H
         hline(s, pptx, cx, ry, cw)
-        const av = 0.36
+        const av = 0.46
         const box = { x: cx, y: ry + (ROW_H - av) / 2, w: av, h: av }
         const photo = images?.[hd.photo?.storagePath]
         if (photo) placeImage(s, photo, box, { mode: 'cover', rounding: true })
-        else addText(s, initials(hd.holder), { ...box, shape: pptx.ShapeType.ellipse, fill: { color: C.accentSoft }, fontSize: 8.5, bold: true, color: C.navy, align: 'center', valign: 'middle' })
-        const dw = 1.0
+        else addText(s, initials(hd.holder), { ...box, shape: pptx.ShapeType.ellipse, fill: { color: C.accentSoft }, fontSize: 12, bold: true, color: C.navy, align: 'center', valign: 'middle' })
+        const dw = 1.25
         const nx = cx + av + cq(1.2)
-        addText(s, compact([run(hd.holder, { bold: true, fontSize: 11 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 8 }) : null]), { x: nx, y: ry, w: cw - av - cq(1.2) - dw - 0.05, h: ROW_H, fontSize: 11, valign: 'middle', minPt: 7 })
-        addText(s, thaiShortBE(hd.date), { x: cx + cw - dw, y: ry, w: dw, h: ROW_H, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
+        addText(s, compact([run(hd.holder, { bold: true, fontSize: 14 }), hd.isNew ? run('  ใหม่', { bold: true, color: C.accent, fontSize: 11 }) : null]), { x: nx, y: ry, w: cw - av - cq(1.2) - dw - 0.05, h: ROW_H, fontSize: 14, valign: 'middle', minPt: 11 })
+        addText(s, thaiShortBE(hd.date), { x: cx + cw - dw, y: ry, w: dw, h: ROW_H, fontSize: 12, color: C.tx2, align: 'right', valign: 'middle' })
       })
     })
     return s

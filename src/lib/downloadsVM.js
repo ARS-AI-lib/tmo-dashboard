@@ -25,3 +25,10 @@ export function downloadsVM(downloads) {
   }).sort((a, b) => b.total - a.total || a.area.localeCompare(b.area, 'th'))
   return { total, top3, areas: all.slice(0, 5), otherAreasCount: Math.max(0, all.length - 5) }
 }
+
+// Which downloads to show: the figures derived from AI Library usage (stored in aiSdlc.downloads by the function)
+// win; otherwise fall back to the hand-entered current/downloads section (older snapshots, empty library).
+export function pickDownloads(view) {
+  const auto = view?.aiSdlc?.downloads
+  return auto?.items?.length ? auto : view?.downloads
+}

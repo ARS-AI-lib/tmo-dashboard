@@ -7,8 +7,8 @@ const STATUS = [seg('ru', 60, 'Ready to Use'), seg('pilot', 30, 'Pilot'), seg('i
 
 describe('layoutSegmentBar (legend dot sits at the start of its own segment)', () => {
   it('every dot is pinned at the segment start x', () => {
-    const lay = layoutSegmentBar(STATUS, 6)
-    const starts = segmentStarts(lay.items.map((i) => i.pct), 6, SEG_GAP)
+    const lay = layoutSegmentBar(STATUS, 9)
+    const starts = segmentStarts(lay.items.map((i) => i.pct), 9, SEG_GAP)
     lay.items.forEach((it, i) => expect(it.start).toBeCloseTo(starts[i], 6))
     expect(lay.items[0].start).toBe(0)
     expect(lay.items.every((it) => !it.flip)).toBe(true)
@@ -57,8 +57,8 @@ describe('drawSegmentBar', () => {
   }
   it('puts each colour dot at x0 + segment start (unflipped) and keeps the bar inside its width', () => {
     const { calls, slide, pptx } = fake()
-    const bottom = drawSegmentBar(slide, pptx, { x: 1, y: 2, w: 6, h: 0.16, segments: STATUS })
-    const lay = layoutSegmentBar(STATUS, 6)
+    const bottom = drawSegmentBar(slide, pptx, { x: 1, y: 2, w: 9, h: 0.16, segments: STATUS })
+    const lay = layoutSegmentBar(STATUS, 9)
     const dots = calls.filter((c) => c.t === 'ellipse')
     expect(dots.length).toBe(4)
     dots.forEach((d, i) => {
@@ -66,7 +66,7 @@ describe('drawSegmentBar', () => {
       expect(d.o.w).toBe(DOT_D)
     })
     const bars = calls.filter((c) => (c.t === 'rect' || c.t === 'roundRect') && c.o.h === 0.16)
-    for (const b of bars) { expect(b.o.x).toBeGreaterThanOrEqual(1 - 1e-9); expect(b.o.x + b.o.w).toBeLessThanOrEqual(7 + 1e-9) }
+    for (const b of bars) { expect(b.o.x).toBeGreaterThanOrEqual(1 - 1e-9); expect(b.o.x + b.o.w).toBeLessThanOrEqual(10 + 1e-9) }
     expect(bottom).toBeGreaterThan(2.16)
   })
 })

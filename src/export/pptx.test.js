@@ -296,7 +296,8 @@ describe('pilot', () => {
   it('maturity is drawn as pills (Team = accent, Individual = soft blue)', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['pilot'] })
     expect(x).toContain('val="D9E8FF"')
-    expect(texts(x)).toEqual(expect.arrayContaining(['Team', 'Individual', '→']))
+    expect(texts(x)).toEqual(expect.arrayContaining(['Team', 'Individual']))
+    expect(texts(x).some((t) => t === '→' || t === '↓')).toBe(true)
   })
 })
 
@@ -365,11 +366,15 @@ describe('wolfy', () => {
     expect(t).toContain('สร้าง Epic และ User Story จากเอกสารความต้องการ')
     expect(t.some((s) => s.startsWith('ความคืบหน้า 4 features'))).toBe(true)
   })
-  it('too many features: shows "และอีก N รายการ" and keeps the rest in the notes', async () => {
-    const { pptx } = await buildDeck(opts({ view: stressView(), slides: ['wolfy'] }))
-    const [x] = await xmls(pptx)
-    expect(texts(x).some((s) => /^และอีก \d+ รายการ$/.test(s))).toBe(true)
-    expect((await notesOf(pptx)).join('')).toContain('Released:')
+  it('too many features: the columns continue on following slides instead of being cut', async () => {
+    const view = stressView()
+    const { pptx } = await buildDeck(opts({ view, slides: ['wolfy'] }))
+    expect(pptx.slides.length).toBeGreaterThan(1)
+    expect(countSlides(view, ['wolfy'])).toBe(pptx.slides.length)
+    const xs = await xmls(pptx)
+    expect(texts(xs[1])).toContain('Wolfy · AI SmartFlow'.toUpperCase().replace('·', '·') + ' 2/' + xs.length)
+    expect(texts(xs[1]).some((t) => t.includes('(ต่อ)'))).toBe(true)
+    expect(texts(xs[1])).not.toContain('เวอร์ชันปัจจุบัน') // the version strip is on the first slide only
   })
 })
 
@@ -624,35 +629,35 @@ describe('legibility floor', () => {
     for (const t of prev.pilot.teams) for (const st of t.stages) st.using = 100
     return { v, prev }
   }
-  it('every run is at least 7pt', async () => {
+  it('every content run is at least 10.5pt (footer and page number are 9pt)', async () => {
     const { v, prev } = narrow()
     const xs = await deck({ view: v, prev })
     const all = xs.flatMap(sizesOf)
     expect(all.length).toBeGreaterThan(100)
-    expect(Math.min(...all)).toBeGreaterThanOrEqual(700)
+    expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1050) // 9pt is only the footer and page number
   })
-  it('addText never scales any run below 7pt, truncating instead', () => {
+  it('addText never scales any run below the 10.5pt floor, truncating instead', () => {
     const calls = []
     const slide = { addText: (runs, o) => calls.push({ runs, o }), addNotes: () => {} }
     const mk = (t, fontSize) => ({ text: t, options: { fontFace: 'F', fontSize } })
-    addText(slide, [mk('ก'.repeat(16), 11), mk(' ใหม่', 8)], { w: 1.4, h: 0.25, fontSize: 11, minPt: 7 })
-    for (const r of calls[0].runs) expect(r.options.fontSize).toBeGreaterThanOrEqual(7)
-    addText(slide, [mk('ก'.repeat(300), 9), mk(' x', 7)], { w: 1.2, h: 0.2, fontSize: 11, minPt: 7 })
-    for (const r of calls[1].runs) expect(r.options.fontSize).toBeGreaterThanOrEqual(7)
+    addText(slide, [mk('ก'.repeat(16), 14), mk(' ใหม่', 11)], { w: 1.6, h: 0.3, fontSize: 14, minPt: 10.5 })
+    for (const r of calls[0].runs) expect(r.options.fontSize).toBeGreaterThanOrEqual(10.5)
+    addText(slide, [mk('ก'.repeat(300), 12), mk(' x', 10.5)], { w: 1.2, h: 0.3, fontSize: 14, minPt: 10.5 })
+    for (const r of calls[1].runs) expect(r.options.fontSize).toBeGreaterThanOrEqual(10.5)
     expect(calls[1].runs.map((r) => r.text).join('').endsWith('…')).toBe(true)
   })
   it('records the full text in notes when truncating at the floor', () => {
     const notes = []
     const slide = { addText: () => {}, addNotes: (t) => notes.push(t) }
-    addText(slide, [{ text: 'ก'.repeat(300), options: { fontSize: 9 } }], { w: 1.2, h: 0.2, fontSize: 9, minPt: 7 })
+    addText(slide, [{ text: 'ก'.repeat(300), options: { fontSize: 12 } }], { w: 1.2, h: 0.3, fontSize: 12, minPt: 10.5 })
     expect(notes.join('')).toContain('ก'.repeat(300))
   })
-  it('every run of every slide is >= 7pt in the stress deck, compare mode, long names + new tags', async () => {
+  it('every content run of every slide is >= 10.5pt in the stress deck, compare mode, long names + new tags', async () => {
     const view = stressView({ steps: 10, programs: 12 })
     view.certificates.holders.forEach((h, i) => { h.holder = 'ชื่อพนักงานที่ยาวมากเป็นพิเศษ'.repeat(4) + i })
     const xs = await deck({ view, prev: samplePrev(), title: THAI_LONG.slice(0, 40), cmpLabel: 'x' })
     const all = xs.flatMap(sizesOf)
     expect(xs.length).toBeGreaterThan(8)
-    expect(Math.min(...all)).toBeGreaterThanOrEqual(700)
+    expect(Math.min(...all.filter((v) => v !== 900))).toBeGreaterThanOrEqual(1050) // 9pt is only the footer and page number
   })
 })

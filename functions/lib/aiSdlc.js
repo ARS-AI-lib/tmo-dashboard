@@ -76,3 +76,18 @@ export function summarizeAiSdlc(allAgents, processes) {
     totalProcesses: procs.length,
   }
 }
+
+// Portal downloads auto-derived from AI Library usage: agentStats.endpointClicks ("Used" in the library UI,
+// includes Portfolio task adoption) per approved, non-archived item. Area = first approveArea of the item.
+// Returns {items:[{name,count,area}], source}; items with no usage are left out.
+export function summarizeDownloads(allAgents, statsById) {
+  const items = []
+  for (const a of allAgents || []) {
+    if (a?.approvalStatus !== 'approved' || a.archived === true) continue
+    const n = statsById?.get ? statsById.get(a.id)?.endpointClicks : statsById?.[a.id]?.endpointClicks
+    if (!Number.isInteger(n) || n <= 0) continue
+    const area = (Array.isArray(a.approveArea) ? a.approveArea : []).map((x) => String(x).trim()).find(Boolean) || ''
+    items.push({ name: String(a.agentName || a.name || a.id).trim(), count: n, area })
+  }
+  return { items, source: 'ai-library' }
+}

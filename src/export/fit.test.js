@@ -88,17 +88,17 @@ describe('fitText cuts on safe boundaries', () => {
 })
 
 describe('fitCell floor', () => {
-  const runs = [{ text: '100%', options: { fontSize: 9, bold: true } }, { text: '  12345/12345', options: { fontSize: 8 } }, { text: ' +100', options: { fontSize: 8 } }]
+  const runs = [{ text: '100%', options: { fontSize: 13, bold: true } }, { text: '  12345/12345', options: { fontSize: 11 } }, { text: ' +100', options: { fontSize: 11 } }]
   const sizes = (rs) => rs.map((r) => r.options.fontSize)
   it('never goes below the floor; drops content (count first, then delta) instead', () => {
-    expect(FLOOR_PT).toBe(7)
+    expect(FLOOR_PT).toBe(10.5)
     const cuts = []
     for (const w of [1.0, 0.8, 0.6, 0.4, 0.25]) {
       const out = fitCell(runs, w, { droppable: 2, dropOrder: [1, 2], onCut: (t) => cuts.push(t) })
-      for (const sz of sizes(out)) expect(sz).toBeGreaterThanOrEqual(7)
+      for (const sz of sizes(out)) expect(sz).toBeGreaterThanOrEqual(10.5)
       expect(out.reduce((a, r) => a + r.text.length * charW(r.options.fontSize), 0)).toBeLessThanOrEqual(w + 1e-9)
     }
-    const mid = fitCell(runs, 0.6, { droppable: 2, dropOrder: [1, 2] })
+    const mid = fitCell(runs, 0.8, { droppable: 2, dropOrder: [1, 2] })
     expect(mid.map((r) => r.text)).toEqual(['100%', ' +100']) // count dropped first
     expect(cuts.length).toBeGreaterThan(0)
     expect(cuts[0]).toContain('12345/12345') // full text reported

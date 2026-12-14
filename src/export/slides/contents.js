@@ -18,8 +18,8 @@ export function contentsSlide(pptx, ctx, ids) {
   const rows = 4
   const gap = cq(5)
   const colW = (CW - gap) / 2
-  const itemH = cq(1.2) * 2 + cq(3.4)
-  const top = 1.5
+  const itemH = 1.1
+  const top = 1.75
   items.forEach((id, i) => {
     const [title, desc, icon] = CONTENT_INFO[id]
     const col = Math.floor(i / rows)
@@ -27,12 +27,12 @@ export function contentsSlide(pptx, ctx, ids) {
     const y = top + (i % rows) * itemH
     hline(s, pptx, x, y, colW)
     const tile = cq(3.4)
-    const ty = y + cq(1.2)
+    const ty = y + (itemH - cq(3.4)) / 2
     s.addShape(pptx.ShapeType.roundRect, { x, y: ty, w: tile, h: tile, rectRadius: cq(1.1), fill: { color: C.accentSoft }, line: { type: 'none' } })
     drawIcon(s, pptx, icon, x + (tile - cq(1.8)) / 2, ty + (tile - cq(1.8)) / 2, cq(1.8), C.accent, 1.3)
     const tx = x + tile + cq(1.5)
-    addText(s, title, { x: tx, y: ty - 0.02, w: colW - tile - cq(1.5), h: 0.3, fontSize: 13.5, bold: true, valign: 'middle', minPt: 9 })
-    addText(s, desc, { x: tx, y: ty + 0.27, w: colW - tile - cq(1.5), h: 0.2, fontSize: 9, color: C.tx2, minPt: 7 })
+    addText(s, title, { x: tx, y: ty - 0.04, w: colW - tile - cq(1.5), h: 0.36, fontSize: 16, bold: true, valign: 'middle', minPt: 12 })
+    addText(s, desc, { x: tx, y: ty + 0.32, w: colW - tile - cq(1.5), h: 0.26, fontSize: 11.5, color: C.tx2, minPt: 10.5 })
   })
   return s
 }

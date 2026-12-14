@@ -1,7 +1,7 @@
 import { useReport } from '../report/ReportContext.jsx'
 import { overviewVM } from '../lib/viewModels.js'
 import { sdlcBars } from '../lib/sdlcBars.js'
-import { downloadsVM } from '../lib/downloadsVM.js'
+import { downloadsVM, pickDownloads } from '../lib/downloadsVM.js'
 import Delta from '../components/Delta.jsx'
 import KpiRow from '../components/KpiRow.jsx'
 import SegmentBar from '../components/SegmentBar.jsx'
@@ -30,14 +30,14 @@ export default function OverviewPage() {
       ? <EmptyState title="โหลดข้อมูล AI Library ไม่สำเร็จ">กรุณาลองใหม่อีกครั้ง หรือติดต่อทีม TMO</EmptyState>
       : <EmptyState title="ยังไม่มีข้อมูลจาก AI Library">เมื่อมีรายการที่ approved แล้ว ตัวเลขจะแสดงที่นี่</EmptyState>
   }
-  const vm = overviewVM(view.aiSdlc, view.downloads)
-  const pv = prev?.aiSdlc ? overviewVM(prev.aiSdlc, prev.downloads) : null
+  const vm = overviewVM(view.aiSdlc, pickDownloads(view))
+  const pv = prev?.aiSdlc ? overviewVM(prev.aiSdlc, pickDownloads(prev)) : null
   const { kpis } = vm
   const sdlc = sdlcBars(vm.phases)
-  const dl = downloadsVM(view.downloads)
-  const pdl = prev ? downloadsVM(prev.downloads) : null
+  const dl = downloadsVM(pickDownloads(view))
+  const pdl = prev ? downloadsVM(pickDownloads(prev)) : null
   const fmt = (n) => n.toLocaleString('en-US')
-  const upd = view.downloads?.updatedBy
+  const upd = pickDownloads(view)?.source === 'ai-library' ? null : view.downloads?.updatedBy
 
   const R = 48
   const C = 2 * Math.PI * R

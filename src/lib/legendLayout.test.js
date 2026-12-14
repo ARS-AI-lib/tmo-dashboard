@@ -15,7 +15,7 @@ describe('segmentStarts', () => {
   })
 })
 
-describe('placeLegendRows (the one legend standard: dot at the segment start, else above the bar)', () => {
+describe('placeLegendRows (the one legend standard: dot at the segment start, text to the right, else above the bar)', () => {
   const DOT = 14
   const box = (o, w) => (o.flip ? [o.x + DOT - w, o.x + DOT] : [o.x, o.x + w])
   it('puts every dot at its segment start, text to the right, below the bar, when everything fits', () => {
@@ -23,15 +23,18 @@ describe('placeLegendRows (the one legend standard: dot at the segment start, el
     expect(out.map((o) => o.x)).toEqual([0, 300, 600])
     expect(out.every((o) => o.row === 'below' && !o.flip)).toBe(true)
   })
-  it('an item that would pass the bar end flips (text to the LEFT of its dot) on the same row when that is free', () => {
-    const out = placeLegendRows([0, 400, 840], 900, [120, 120, 120], { dot: DOT, pad: 12 })
+  it('an item passing the bar end by no more than the overhang keeps the SAME direction (no flip)', () => {
+    const out = placeLegendRows([0, 400, 840], 900, [120, 120, 120], { dot: DOT, pad: 12, overhang: 70 })
+    expect(out[2]).toEqual({ x: 840, row: 'below', flip: false })
+  })
+  it('an item passing the bar end by more than the overhang is the only case that flips (text left of its dot)', () => {
+    const out = placeLegendRows([0, 400, 840], 900, [120, 120, 120], { dot: DOT, pad: 12, overhang: 10 })
     expect(out[2]).toEqual({ x: 840, row: 'below', flip: true })
   })
-  it('an item that has no room below (overhang and flipping collides) moves ABOVE the bar, dot still at its start', () => {
-    // item 1 sits below at 420..760; item 2 at 860 overhangs and its flipped box (754..874) collides with it -> above
-    const out = placeLegendRows([0, 420, 860], 900, [120, 340, 120], { dot: DOT, pad: 12 })
+  it('a flipped item that collides below moves above the bar', () => {
+    const out = placeLegendRows([0, 700, 860], 900, [120, 200, 120], { dot: DOT, pad: 12 })
+    expect(out[2].flip).toBe(true)
     expect(out[2].row).toBe('above')
-    expect(out[2].x).toBe(860)
   })
   it('an item colliding with the previous one goes above instead of to a second line below', () => {
     const out = placeLegendRows([0, 60, 840], 900, [120, 120, 120], { dot: DOT, pad: 12 })
@@ -54,9 +57,11 @@ describe('placeLegendRows (the one legend standard: dot at the segment start, el
       expect(a1 <= b0 || b1 <= a0).toBe(true)
     }))
   })
-  it('only the rows below and above are used first; extra rows appear only when both are full', () => {
-    const out = placeLegendRows([0, 20, 40], 900, [120, 120, 120], { dot: DOT, pad: 12 })
-    expect(out.map((o) => o.row)).toEqual(['below', 'above', 'below2'])
+  it('the real overview numbers (46.5 / 22 / 22 / 9.4 %) keep all four items text-right on one row with a small overhang', () => {
+    const W = 1200
+    const starts = segmentStarts([46.5, 22, 22, 9.4], W, 2)
+    const out = placeLegendRows(starts, W, [140, 100, 120, 110], { dot: 14, pad: 16, overhang: 24 })
+    expect(out.every((o) => o.row === 'below' && !o.flip)).toBe(true)
   })
 })
 

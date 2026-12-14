@@ -170,7 +170,6 @@ export default function OverviewPage() {
                   </li>
                 ))}
               </ul>
-              {dl.otherAreasCount > 0 && <div className="tmo-meta2 tmo-dl-more">และอีก {dl.otherAreasCount} Area</div>}
               {upd && <div className="tmo-foot">กรอกโดย {String(upd).split('@')[0]}</div>}
             </>
           )}

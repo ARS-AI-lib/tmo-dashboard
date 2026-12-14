@@ -5,6 +5,7 @@ import { segmentStarts, placeLegendRows, splitSegments } from '../lib/legendLayo
 
 const GAP = 2 // ช่องว่างระหว่าง segment (px)
 const DOT = 8 // ความกว้างจุดสี legend (px) ต้องตรงกับ .tmo-sgb-dot
+const OVERHANG = 16 // px a legend text may pass the bar end (the card padding), so every item keeps the same direction
 const NARROW = 640 // หน้าจอแคบกว่านี้ใช้ legend แบบ wrap ปกติ
 const MIN_W = 240 // แถบสั้นกว่านี้ใช้ legend แบบ wrap ปกติ
 const fmtPct = (p) => Math.round(p * 10) / 10
@@ -45,7 +46,7 @@ export default function SegmentBar({ segments, showLegend = true, unit = 'รา
 
   const aligned = showLegend && vw >= NARROW && w >= MIN_W
   const starts = segmentStarts(shown.map((s) => s.pct), w, GAP)
-  const place = aligned ? placeLegendRows(starts, w, shown.map((s) => dims[s.key]?.w || 120), { dot: DOT, pad: 16 }) : []
+  const place = aligned ? placeLegendRows(starts, w, shown.map((s) => dims[s.key]?.w || 120), { dot: DOT, pad: 16, overhang: OVERHANG }) : []
   const lineH = Math.max(0, ...shown.map((s) => dims[s.key]?.h || 0)) + 8
   // legend standard (web + PPTX): dot at the segment start; below the bar, else flipped, else ABOVE the bar
   const idxOf = (row) => (row.endsWith('2') ? 1 : 0)

@@ -18,7 +18,8 @@ export const PILOT_METRIC_ROWS = [
   { key: 'MaturityAfter', label: 'AI Maturity (หลัง)', note: 'Individual uses หรือ Team uses', list: MATURITY, match: (l) => /maturity/.test(l) && /(after|หลัง)/.test(l) },
   { key: 'AdoptionUsed', label: 'Actual adoption ใช้แล้ว', note: 'จำนวน skill ที่ใช้งานจริง (ตัวเลข) เว้นว่างถ้ายังไม่มีข้อมูล', match: (l) => /adoption/.test(l) && /(ใช้แล้ว|used)/.test(l) },
   { key: 'AdoptionTotal', label: 'Actual adoption ทั้งหมด', note: 'จำนวน skill ทั้งหมด ต้องไม่น้อยกว่า ใช้แล้ว และกรอกคู่กัน', match: (l) => /adoption/.test(l) && /(ทั้งหมด|total)/.test(l) },
-  { key: 'PackageAdoptionPct', label: 'AI Package adoption %', note: 'เปอร์เซ็นต์ รับ 58 หรือ 58%', match: (l) => /package/.test(l) },
+  // renamed 2026-12-14 (was 'AI Package adoption %'); the old label still matches via /package/
+  { key: 'PackageAdoptionPct', label: 'Adoption package %', note: 'Adoption package เป็นเปอร์เซ็นต์ รับ 58 หรือ 58%', match: (l) => /package/.test(l) },
   { key: 'Satisfaction', label: 'Satisfaction', note: 'คะแนน เช่น 3.8 หรือ 3.8/4', match: (l) => /satisfaction/.test(l) && !/(เต็ม|max)/.test(l) },
   { key: 'SatisfactionMax', label: 'Satisfaction เต็ม', note: 'คะแนนเต็ม 4 หรือ 5 (เว้นว่าง = 4 หรือใช้ค่าหลัง / ในช่อง Satisfaction)', list: ['4', '5'], match: (l) => /satisfaction/.test(l) && /(เต็ม|max)/.test(l) },
 ]
@@ -33,6 +34,13 @@ export const SHEETS = [
   // matrix sheets: same shape as the web Pilot page (parsed by readPilotTeamsMatrix / readStageMatrix)
   { name: 'Pilot_Teams', section: 'pilot', matrix: 'teams' },
   { name: 'SDLC_Pilot', section: 'pilot', matrix: 'stages', aliases: ['Template_SDLC_Pilot'] },
+  // ค่าร่วมทุกทีม (แถวหัวด้านบน + ข้อมูล 1 แถว) แสดงใต้หัวหน้า Pilot: "Agents X · Skills Y ที่ถูกนำไปใช้ Pilot"
+  {
+    name: 'Pilot_Common', section: 'pilot', columns: [
+      c('PilotAgents', 'ค่าร่วมทุกทีม: จำนวน Agent ที่ถูกนำไปใช้ Pilot (จำนวนเต็ม ไม่ติดลบ เว้นว่างได้) กรอกแถวเดียว', 16),
+      c('PilotSkills', 'ค่าร่วมทุกทีม: จำนวน Skill ที่ถูกนำไปใช้ Pilot (จำนวนเต็ม ไม่ติดลบ เว้นว่างได้)', 16),
+    ],
+  },
   {
     name: 'TrainingPrograms', section: 'training', columns: [
       c('Program', 'ชื่อหลักสูตร (ใช้จับคู่กับข้อมูลเดิมและคงรูป cover ไว้)', 26),
@@ -134,7 +142,7 @@ export const LEGACY_FORMAT_SHEETS = [
       c('MaturityAfter', 'AI Maturity หลัง Pilot: Individual uses หรือ Team uses', 18, MATURITY),
       c('AdoptionUsed', 'จำนวนที่ใช้งานจริง (ตัวเลข) เว้นว่างถ้ายังไม่มีข้อมูล', 14),
       c('AdoptionTotal', 'จำนวนทั้งหมดที่ต้องใช้ (ตัวเลข) ต้องไม่น้อยกว่า AdoptionUsed', 14),
-      c('PackageAdoptionPct', 'AI Package adoption เป็นเปอร์เซ็นต์ รับ 58 หรือ 58%', 18),
+      c('PackageAdoptionPct', 'Adoption package เป็นเปอร์เซ็นต์ รับ 58 หรือ 58%', 18),
       c('Satisfaction', 'คะแนนความพึงพอใจ เช่น 3.8 หรือ 3.8/4', 14),
       c('SatisfactionMax', 'คะแนนเต็ม 4 หรือ 5', 14, ['4', '5']),
     ],
@@ -167,7 +175,7 @@ export const SECTION_LABEL = {
 // and the scoped "Import Excel". `section` = the current/<section> doc the sheets write to
 // (ตารางเรียน shares the training doc). `slug` is ASCII, used in the file name.
 export const TEMPLATE_PAGES = {
-  pilot: { section: 'pilot', label: 'Pilot Teams', slug: 'Pilot', sheets: ['Pilot_Teams', 'SDLC_Pilot'] },
+  pilot: { section: 'pilot', label: 'Pilot Teams', slug: 'Pilot', sheets: ['Pilot_Teams', 'SDLC_Pilot', 'Pilot_Common'] },
   training: { section: 'training', label: 'Training & Community', slug: 'Training', sheets: ['TrainingPrograms', 'TrainingSessions', 'JourneySteps'] },
   schedule: { section: 'training', label: 'ตารางเรียน', slug: 'Schedule', sheets: ['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'] },
   wolfy: { section: 'wolfy', label: 'Wolfy Roadmap', slug: 'Wolfy', sheets: ['WolfyInfo', 'WolfyFeatures'] },

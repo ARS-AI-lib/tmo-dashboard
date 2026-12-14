@@ -293,8 +293,23 @@ function buildPilot(ctx, cur) {
   const tName = useNewT ? 'Pilot_Teams' : 'PilotTeams', sName = useNewS ? 'SDLC_Pilot' : 'TeamStages'
   const tSheet = useNewT ? readPilotTeamsMatrix(wb, SHEETS_BY.Pilot_Teams, errors, warnings) : readSheet(wb, SHEETS_BY.PilotTeams, errors)
   const sSheet = useNewS ? readStageMatrix(wb, SHEETS_BY.SDLC_Pilot, errors) : readSheet(wb, SHEETS_BY.TeamStages, errors)
-  if (tSheet.state === 'bad' || sSheet.state === 'bad') return null
+  const cSheet = readSheet(wb, SHEETS_BY.Pilot_Common, errors)
+  if (tSheet.state === 'bad' || sSheet.state === 'bad' || cSheet.state === 'bad') return null
   const startErrors = errors.length
+  // common settings (shared by every team): absent sheet = keep the current values
+  const COMMON = [['PilotAgents', 'pilotAgents', 'Agents ที่ใช้ Pilot'], ['PilotSkills', 'pilotSkills', 'Skills ที่ใช้ Pilot']]
+  const common = Object.fromEntries(COMMON.map(([, f]) => [f, old[f] ?? null]))
+  if (cSheet.state === 'ok') {
+    const cell = makeCell('Pilot_Common', errors)
+    if (cSheet.rows.length > 1) warnings.push({ sheet: 'Pilot_Common', message: `มี ${cSheet.rows.length} แถว ระบบใช้แถวแรกเท่านั้น` })
+    const r = cSheet.rows[0]
+    for (const [k, f] of COMMON) {
+      const v = r ? cell.num(r, k) : null
+      if (v === undefined) continue
+      if (v != null && !(Number.isInteger(v) && v >= 0)) { cell.err(r, `${k} ต้องเป็นจำนวนเต็มไม่ติดลบ (พบ ${v})`, k); continue }
+      common[f] = v ?? null
+    }
+  }
   const usingWarn = (where, using, committed) => `${where}: Using ${using} มากกว่า Committed ${committed} (นำเข้าได้ adoption แสดงสูงสุด 100%)`
 
   let teams = oldTeams.map((t) => ({ ...t, stages: [...(t.stages || [])] }))
@@ -395,7 +410,7 @@ function buildPilot(ctx, cur) {
     fields: [
       ['Maturity ก่อน', (t) => t.maturityBefore], ['Maturity หลัง', (t) => t.maturityAfter],
       ['Adoption', (t) => (t.actualAdoption ? `${t.actualAdoption.used}/${t.actualAdoption.total}` : null)],
-      ['Package adoption', (t) => (t.packageAdoptionPct == null ? null : `${t.packageAdoptionPct}%`)],
+      ['Adoption package', (t) => (t.packageAdoptionPct == null ? null : `${t.packageAdoptionPct}%`)],
       ['Satisfaction', (t) => (t.satisfaction ? `${t.satisfaction.score}/${t.satisfaction.max}` : null)],
     ],
   }, out)
@@ -408,7 +423,9 @@ function buildPilot(ctx, cur) {
         ['Evidence', (s) => s.evidence], ['Notes', (s) => s.notes], ['Owner', (s) => s.owner]],
     }, out)
   }
-  return { next: { ...withoutMeta(old), stages, teams }, ...out }
+  const cd = fieldDiffs(old, common, COMMON.map(([, f, label]) => [label, (x) => x?.[f] ?? null]))
+  if (cd.length) out.changed.push(`ค่าร่วมทุกทีม: ${cd.join(' · ')}`)
+  return { next: { ...withoutMeta(old), stages, teams, ...common }, ...out }
 }
 
 function buildTraining(ctx, cur) {

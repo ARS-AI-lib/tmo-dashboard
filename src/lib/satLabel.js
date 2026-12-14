@@ -11,6 +11,9 @@ export function satChip(score, max) {
   return { level, word: SAT_WORD[level] }
 }
 
+// สีของตัวเลขคะแนนความพึงพอใจ (ใช้ที่เดียวกันทุกหน้า): ดีมาก = เขียว --st-ready, ดี = น้ำเงิน --accent, ควรปรับ = --watch-fg, ไม่มีข้อมูล = --tx2 (muted)
+export const satTone = (level) => `tmo-sat-num ${['good', 'ok', 'warn'].includes(level) ? level : 'tmo-sat-none'}`
+
 // อัตราส่วนเป็น % (ปัดหนึ่งตำแหน่ง) หรือ null
 export function ratioPct(part, whole) {
   if (part == null || !(whole > 0)) return null

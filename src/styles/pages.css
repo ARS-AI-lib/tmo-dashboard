@@ -205,7 +205,12 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-sat.good { background: var(--ok-bg); color: var(--tx); }
 .tmo-sat.ok { background: var(--chip-new-bg); color: var(--chip-new-fg); }
 .tmo-sat.warn { background: var(--watch-bg); color: var(--watch-fg); }
-.tmo-sat-score { font-size: var(--fs-xl); font-weight: var(--fw-bold); color: var(--tx); }
+.tmo-sat-num { font-weight: var(--fw-bold); }
+.tmo-sat-num.good { color: var(--st-ready); }
+.tmo-sat-num.ok { color: var(--accent); }
+.tmo-sat-num.warn { color: var(--watch-fg); }
+.tmo-sat-num.tmo-sat-none { color: var(--tx2); font-weight: var(--fw-reg); }
+.tmo-val-line > .tmo-sat-num { font-size: var(--fs-xl); }
 
 .tmo-scrollx { overflow-x: auto; }
 .tmo-heat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 10px var(--pad-card) 6px; }

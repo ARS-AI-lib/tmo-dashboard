@@ -53,7 +53,7 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays 
           { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, caption: range },
           { label: 'Batch', value: kpis.batches.total, caption: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
           {
-            label: 'ความพึงพอใจ',
+            label: 'ความพึงพอใจ', sat: true,
             value: sat ? sat.score : '—', unit: sat ? `/ ${sat.max}` : undefined,
             chip: sat ? satChip(sat.score, sat.max) : null,
             caption: sat ? `จาก ${sat.attendees} คนที่เรียนแล้ว · ตอบ ${sat.respondents}` : 'ยังไม่มีคะแนน',

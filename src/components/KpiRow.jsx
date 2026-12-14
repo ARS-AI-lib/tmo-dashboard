@@ -1,4 +1,5 @@
 import Delta from './Delta.jsx'
+import { satTone } from '../lib/satLabel.js'
 
 // items: [{label, value, unit?, caption?, sub?, icon?, delta?, chip?}]
 // meter = 0..100 แถบความคืบหน้าบางๆ ใต้ caption; sub = บรรทัดรองสั้นๆ ใต้ตัวเลข (เช่น 'Ready to Use 12'); compact = แถวสถิติแบบเตี้ย (ไอคอนซ้าย ตัวเลขขวา)
@@ -20,7 +21,7 @@ export default function KpiRow({ items, compact = false }) {
             <span className="tmo-kpi-label">{k.label}</span>
           </div>
           <div className="tmo-kpi-val">
-            {k.value}{k.unit && <small>{k.unit}</small>}
+            {k.sat ? <span className={satTone(k.chip?.level)}>{k.value}</span> : k.value}{k.unit && <small>{k.unit}</small>}
             {k.chip && <span className={`tmo-sat ${k.chip.level}`}>{k.chip.word}</span>}
             <Delta value={k.delta} />
           </div>

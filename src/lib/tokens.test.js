@@ -164,6 +164,8 @@ describe('design tokens + css hygiene', () => {
     // semantic บนพื้นขาว (ข้อความดีขึ้น = --st-ready, ข้อความ error = --bad)
     ['st-ready', 'sf'], ['st-ready', 'sf2'], ['st-ready', 'bg'], ['bad', 'sf'],
     ['accent', 'sf'], ['accent', 'accent-soft'], ['accent', 'bg'], ['watch-fg', 'watch-bg'], ['watch-fg', 'sf'], ['watch-fg', 'gate-bg'],
+    // ตัวเลขความพึงพอใจ (.tmo-sat-num): ดีมาก --st-ready / ดี --accent / ควรปรับ --watch-fg / ไม่มีข้อมูล --tx2 บนพื้นที่ใช้จริง (การ์ด sf, การ์ด idle sf2, พื้นหน้า bg)
+    ['accent', 'sf2'], ['watch-fg', 'sf2'], ['watch-fg', 'bg'], ['st-ready', 'sf'],
     ['chip-new-fg', 'chip-new-bg'], ['chip-new-fg', 'accent-soft'],
     ['purple-deep', 'purple-bg'], ['purple-tx', 'purple-bg'], ['purple', 'sf'], ['purple-deep', 'sf'],
     ['sf', 'accent'], ['sf', 'navy'], ['navy', 'accent-soft'], ['navy', 'sf'], ['sf', 'st-ready'], ['sf', 'st-pilot'],

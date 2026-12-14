@@ -1,5 +1,5 @@
 import { trainingSummaryVM } from '../lib/viewModels8b.js'
-import { satChip, ratioPct } from '../lib/satLabel.js'
+import { satChip, ratioPct, satTone } from '../lib/satLabel.js'
 import { diff } from './gate.jsx'
 import KpiRow from '../components/KpiRow.jsx'
 import NumPair from '../components/NumPair.jsx'
@@ -19,7 +19,7 @@ function ProgramCard({ c, isNew }) {
       <dl>
         <div><dt>Sessions</dt><dd>{c.sessionCount}</dd></div>
         <div><dt>ผู้เข้าร่วม</dt><dd>{c.attendees ?? '—'}{c.attendees != null && <small> คน</small>}</dd></div>
-        <div><dt>ความพึงพอใจ</dt><dd>{c.score ? <>{c.score.value}<small> / {c.score.max}</small></> : '—'}</dd></div>
+        <div><dt>ความพึงพอใจ</dt><dd>{c.score ? <><span className={satTone(chip?.level)}>{c.score.value}</span><small> / {c.score.max}</small></> : '—'}</dd></div>
       </dl>
       {resp != null && (
         <div className="tmo-pcard-resp">
@@ -51,7 +51,7 @@ export default function TrainingAll({ training, prevTraining }) {
         { label: 'Programs', value: k.programs, delta: diff(k.programs, pv?.kpis.programs) },
         { label: 'Sessions', value: k.sessions, delta: diff(k.sessions, pv?.kpis.sessions) },
         { label: 'ผู้เข้าร่วม', value: k.attendees, unit: 'คน', delta: diff(k.attendees, pv?.kpis.attendees) },
-        { label: 'ความพึงพอใจเฉลี่ย', value: k.avgScore4 ?? '—', unit: k.avgScore4 != null ? '/ 4' : undefined, chip: satChip(k.avgScore4, 4), delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
+        { label: 'ความพึงพอใจเฉลี่ย', sat: true, value: k.avgScore4 ?? '—', unit: k.avgScore4 != null ? '/ 4' : undefined, chip: satChip(k.avgScore4, 4), delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
       ]} />
       <div className="tmo-pcards">
         {vm.cards.map((c) => <ProgramCard key={c.id} c={c} isNew={!!prevIds && !prevIds.has(c.id)} />)}

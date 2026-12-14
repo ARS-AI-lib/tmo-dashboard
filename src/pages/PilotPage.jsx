@@ -4,7 +4,7 @@ import Delta from '../components/Delta.jsx'
 import Heatmap, { HeatLegend } from '../components/Heatmap.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import NumPair from '../components/NumPair.jsx'
-import { SAT_WORD } from '../lib/satLabel.js'
+import { SAT_WORD, satTone } from '../lib/satLabel.js'
 import '../styles/pages.css'
 
 const short = (v) => (v ? v.replace(/ uses$/, '') : '—')
@@ -141,7 +141,7 @@ export default function PilotPage() {
                 <div className="tmo-tg-cell" role="cell" key={t.id}>
                   {t.satisfaction ? (
                     <div className="tmo-val-line">
-                      <span className="tmo-sat-score">{t.satisfaction.score}</span>
+                      <span className={satTone(t.satisfaction.level)}>{t.satisfaction.score}</span>
                       <span className="tmo-adopt-sub">/ {t.satisfaction.max}</span>
                       <span className={`tmo-sat ${t.satisfaction.level}`}>{SAT_WORD[t.satisfaction.level]}</span>
                       {t.satisfaction.delta != null && <span className="tmo-dchip"><Delta value={t.satisfaction.delta} /></span>}

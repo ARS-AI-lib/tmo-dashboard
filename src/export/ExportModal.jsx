@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useReport } from '../report/ReportContext.jsx'
-import { SLIDE_IDS, SLIDE_LABEL, countSlides, exportDeck, slideAvailability, sortedPrograms } from './pptx.js'
+import { SLIDE_IDS, SLIDE_LABEL, countSlides, exportDeck, slideAvailability, techPrograms } from './pptx.js'
 import '../styles/export.css'
 
 const STATUS_TEXT = { aiSdlc: 'กำลังดึงข้อมูล AI Library ล่าสุด…', images: 'กำลังโหลดรูป…', build: 'กำลังสร้างไฟล์…', done: 'เสร็จแล้ว' }
@@ -10,7 +10,7 @@ export default function ExportModal({ onClose }) {
   const { view, prev, title, state, snapshots, isSnapshot } = useReport()
   const ref = useRef(null)
   const avail = useMemo(() => Object.fromEntries(SLIDE_IDS.map((id) => [id, slideAvailability(view, id)])), [view])
-  const programs = useMemo(() => sortedPrograms(view), [view])
+  const programs = useMemo(() => techPrograms(view), [view])
   const [picked, setPicked] = useState(() => new Set(SLIDE_IDS.filter((id) => avail[id].ok)))
   const [progIds, setProgIds] = useState(() => new Set(programs.slice(0, 1).map((p) => p.id)))
   const [status, setStatus] = useState('idle')
@@ -60,7 +60,7 @@ export default function ExportModal({ onClose }) {
 
       {programs.length > 0 && needsPrograms && (
         <fieldset className="tmo-exp-set" disabled={busy}>
-          <legend>Program สำหรับสไลด์ Training</legend>
+          <legend>Program ของ Tech coach สำหรับสไลด์ภาพรวมหลักสูตรและตารางเรียน</legend>
           {programs.map((p) => (
             <label key={p.id}>
               <input type="checkbox" checked={progIds.has(p.id)} onChange={() => toggle(progIds, setProgIds, p.id)} />

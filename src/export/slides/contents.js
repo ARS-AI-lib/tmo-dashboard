@@ -4,9 +4,10 @@ import { C, MX, CW, addText, cq, drawIcon, frame, hline } from '../theme.js'
 export const CONTENT_INFO = {
   overview: ['AI-SDLC Overview', 'Agents, Skills, SDLC coverage, Portal downloads', 'chart'],
   pilot: ['Pilot by AI Package', 'Team indicators and SDLC stage heatmap', 'rocket'],
-  'training-overview': ['Training · Program overview', 'Journey, KPIs, satisfaction', 'book'],
-  'training-schedule': ['Training · Schedule', 'Class calendar by month', 'cal'],
-  'training-all': ['Training · All programs', 'Summary across programs', 'users'],
+  'training-all': ['Training · Overview', 'All programs by coach, KPIs, satisfaction', 'users'],
+  'training-agile': ['Training · Agile coach', 'Agile coach programs and KPIs', 'users'],
+  'training-overview': ['Tech coach · Program overview', 'Journey, KPIs, satisfaction', 'book'],
+  'training-schedule': ['Tech coach · Schedule', 'Class calendar by month', 'cal'],
   wolfy: ['Wolfy Roadmap', 'Released, Developing, Upcoming', 'map'],
   roadmap: ['TMO Roadmap', 'Overall plan', 'flag'],
   certificates: ['AI Certificate', 'Certificate holders by course', 'award'],

@@ -1,4 +1,5 @@
 import { trainingSummaryVM, trainingVM, targetLearnersText } from '../../lib/viewModels8b.js'
+import { coachLabel, coachOf, trainingOfCoach } from '../../lib/coach.js'
 import { calendarLayout } from '../../lib/calLayout.js'
 import { satChip } from '../../lib/satLabel.js'
 import { thaiShortBE, thaiShortBE2, weekdayText } from '../../lib/thaiDate.js'
@@ -28,18 +29,50 @@ export function allProgramsLayout(cards, { top, bottom }) {
     if (c.sessionScores.length > 1) end += 0.3
     return Math.max(wide ? head : 0, end) + 0.1
   }
-  const rowsOf = []
-  for (let i = 0; i < cards.length; i += cols) rowsOf.push(cards.slice(i, i + cols))
-  const hs = rowsOf.map((r) => Math.max(...r.map(heightOf)))
-  const gap = 0.18
-  const total = hs.reduce((a, b) => a + b, 0) + gap * (hs.length - 1)
-  const k = total > bottom - top ? Math.max(0.8, (bottom - top - gap * (hs.length - 1)) / hs.reduce((a, b) => a + b, 0)) : 1
+  // groups (coach lines): a heading row, then the cards of that group in rows of `cols`; every group starts a new row
+  const groups = []
+  for (const c of cards) { let g = groups.find((x) => x.key === c.group); if (!g) groups.push((g = { key: c.group, cards: [] })); g.cards.push(c) }
+  const grouped = cards.some((c) => c.group)
+  const items = []
+  for (const g of groups) {
+    if (grouped) items.push({ heading: g.key })
+    for (let i = 0; i < g.cards.length; i += cols) items.push({ cards: g.cards.slice(i, i + cols) })
+  }
+  const HEAD_H = 0.28
+  const hs = items.map((it) => (it.heading ? HEAD_H : Math.max(...it.cards.map(heightOf))))
+  const gap = 0.14
+  const fixed = items.reduce((a2, it) => a2 + (it.heading ? HEAD_H : 0), 0)
+  const flex = hs.reduce((a2, h2) => a2 + h2, 0) - fixed
+  const total = fixed + flex + gap * (items.length - 1)
+  const k = total > bottom - top ? Math.max(0.75, (bottom - top - fixed - gap * (items.length - 1)) / flex) : 1
   let y = top
-  const rows = rowsOf.map((r, i) => { const h = hs[i] * k; const o = { y, h, cards: r }; y += h + gap; return o })
-  return { wide, cols, cellW, colGap, headW, k, rows, stackOf }
+  const rows = items.map((it, i) => { const h = it.heading ? hs[i] : hs[i] * k; const o = { y, h, ...it }; y += h + (it.heading ? 0.02 : gap); return o })
+  return { wide, cols, cellW, colGap, headW, k, rows, stackOf, naturalH: total, fits: fixed + flex * 0.75 + gap * (items.length - 1) <= bottom - top + 0.02 }
 }
 
-export const allPages = (vm) => Math.max(1, Math.ceil(vm.cards.length / ALL_PER_SLIDE))
+// Cards of a grid slide kind ('all': Tech coach first, then Agile coach, each carrying its group; 'agile': Agile coach only)
+export function gridCards(training, kind) {
+  const t = kind === 'agile' ? trainingOfCoach(training, 'agile') : training
+  const vm = trainingSummaryVM(t)
+  if (kind === 'all') {
+    const coachById = new Map((t.programs || []).map((p) => [p.id, coachOf(p)]))
+    vm.cards = vm.cards.map((c) => ({ ...c, group: coachById.get(c.id) || 'agile' })).sort((a2, b2) => (a2.group === b2.group ? 0 : a2.group === 'tech' ? -1 : 1))
+  }
+  return { vm, cards: vm.cards }
+}
+// Greedy pagination: at most ALL_PER_SLIDE programs and never taller than the slide (group heading rows count). A new group starts a new row.
+export const GRID_TOP = Y0 + 0.72 + 0.26
+export function gridPages(cards, { top = GRID_TOP, bottom = 6.92 } = {}) {
+  const pages = []
+  let cur = []
+  for (const c of cards) {
+    const test = [...cur, c]
+    if (cur.length && (test.length > ALL_PER_SLIDE || !allProgramsLayout(test, { top, bottom }).fits)) { pages.push(cur); cur = [c] } else cur = test
+  }
+  if (cur.length || !pages.length) pages.push(cur)
+  return pages
+}
+export const allPages = (cards) => gridPages(cards).length
 
 const yearsOf = (training) => {
   const ys = new Set()
@@ -47,18 +80,22 @@ const yearsOf = (training) => {
   return [...ys].sort()
 }
 
-export function trainingAllSlides(pptx, ctx) {
+// kind 'all': every program, grouped Tech coach then Agile coach (headings); kind 'agile': only the Agile coach programs, own KPIs
+function gridSlides(pptx, ctx, kind) {
   const { view, prev } = ctx
-  const vm = trainingSummaryVM(view.training)
-  const pv = prev?.training ? trainingSummaryVM(prev.training) : null
+  const training = kind === 'agile' ? trainingOfCoach(view.training, 'agile') : view.training
+  const prevTraining = prev?.training ? (kind === 'agile' ? trainingOfCoach(prev.training, 'agile') : prev.training) : null
+  const { vm, cards: allCards } = gridCards(view.training, kind)
+  const pv = prevTraining ? trainingSummaryVM(prevTraining) : null
   const prevIds = pv ? new Set(pv.cards.map((c) => c.id)) : null
   const k = vm.kpis
-  const years = yearsOf(view.training)
-  const pages = allPages(vm)
+  const years = yearsOf(training)
+  const pagesOf = gridPages(allCards)
+  const pages = pagesOf.length
   const sat = k.avgScore4 != null ? satChip(k.avgScore4, 4) : null
   return Array.from({ length: pages }, (_, pi) => {
     const s = frame(pptx, ctx, {
-      eyebrow: `Training & Community${pages > 1 ? ` ${pi + 1}/${pages}` : ''}`, title: 'ทุก program',
+      eyebrow: `Training & Community${kind === 'agile' ? ' · Agile coach' : ''}${pages > 1 ? ` ${pi + 1}/${pages}` : ''}`, title: kind === 'agile' ? 'Agile coach' : 'ภาพรวม',
       lead: years.length ? `ปี ${years.length > 1 ? `${years[0]} ถึง ${years[years.length - 1]}` : years[0]}` : undefined,
     })
     const stats = statsRow(s, pptx, [
@@ -71,10 +108,11 @@ export function trainingAllSlides(pptx, ctx) {
       { label: 'ความพึงพอใจเฉลี่ย', value: k.avgScore4 != null ? k.avgScore4.toFixed(2) : '—', color: sat ? satColor(sat.level) : undefined, tail: k.avgScore4 != null ? `/ 4 · ${sat.word}` : undefined, delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
     ], { y: Y0 })
     const top = stats.bottom + 0.26
-    const pageCards = vm.cards.slice(pi * ALL_PER_SLIDE, pi * ALL_PER_SLIDE + ALL_PER_SLIDE)
+    const pageCards = pagesOf[pi]
     const L = allProgramsLayout(pageCards, { top, bottom: 6.92 })
     const { wide, cellW, colGap, k: sq } = L
     L.rows.forEach((row) => {
+      if (row.heading) { addText(s, coachLabel(row.heading), { x: MX, y: row.y, w: 4, h: 0.3, fontSize: 11, bold: true, color: C.accent, valign: 'middle' }); return }
       row.cards.forEach((c, ci) => {
         const x0 = MX + ci * (cellW + colGap)
         const y0 = row.y
@@ -115,6 +153,9 @@ export function trainingAllSlides(pptx, ctx) {
     return s
   })
 }
+
+export const trainingAllSlides = (pptx, ctx) => gridSlides(pptx, ctx, 'all')
+export const trainingAgileSlides = (pptx, ctx) => gridSlides(pptx, ctx, 'agile')
 
 // ---- one program: overview ----
 export function trainingOverviewSlide(pptx, ctx) {

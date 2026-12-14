@@ -7,26 +7,29 @@ import { coverSlide } from './slides/cover.js'
 import { contentsSlide } from './slides/contents.js'
 import { overviewSlide } from './slides/overview.js'
 import { pilotSlide } from './slides/pilot.js'
-import { allPages, schedulePages, trainingAllSlides, trainingOverviewSlide, trainingScheduleSlides } from './slides/training.js'
+import { allPages, gridCards, schedulePages, trainingAgileSlides, trainingAllSlides, trainingOverviewSlide, trainingScheduleSlides } from './slides/training.js'
 import { wolfyPageCount, wolfySlides } from './slides/wolfy.js'
 import { roadmapSlide } from './slides/roadmap.js'
 import { certificatesSlides, packCertificates } from './slides/certificates.js'
+import { coachOf, programsOfCoach, trainingOfCoach } from '../lib/coach.js'
 import { numberSlides } from './theme.js'
 
-export const SLIDE_IDS = ['cover', 'contents', 'overview', 'pilot', 'training-overview', 'training-schedule', 'training-all', 'wolfy', 'roadmap', 'certificates']
+export const SLIDE_IDS = ['cover', 'contents', 'overview', 'pilot', 'training-overview', 'training-schedule', 'training-all', 'training-agile', 'wolfy', 'roadmap', 'certificates']
 export const SLIDE_LABEL = {
   cover: 'หน้าปก', contents: 'สารบัญ',
-  overview: 'AI - SDLC ภาพรวม', pilot: 'Pilot ตามทีม', 'training-overview': 'Training ภาพรวม program',
-  'training-schedule': 'Training ตารางเรียน', 'training-all': 'Training ทุก program',
+  overview: 'AI - SDLC ภาพรวม', pilot: 'Pilot ตามทีม', 'training-overview': 'Tech coach · ภาพรวมหลักสูตร',
+  'training-schedule': 'Tech coach · ตารางเรียน', 'training-all': 'Training ภาพรวม', 'training-agile': 'Agile coach',
   wolfy: 'Wolfy Roadmap', roadmap: 'TMO Roadmap', certificates: 'AI Certificate',
 }
 const TRAINING_PER_PROGRAM = new Set(['training-overview', 'training-schedule'])
 
 export const sortedPrograms = (view) => [...(view?.training?.programs || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 
-// Programs to export: the ids given (in program order) or the first program by default.
+// Tech coach programs (the per-program slides belong to Tech coach), in program order
+export const techPrograms = (view) => sortedPrograms(view).filter((p) => coachOf(p) === 'tech')
+// Programs for the per-program slides: the ids given (Tech coach only, in program order) or the first Tech coach program.
 export function selectPrograms(view, programIds) {
-  const all = sortedPrograms(view)
+  const all = techPrograms(view)
   if (programIds?.length) return all.filter((p) => programIds.includes(p.id))
   return all.slice(0, 1)
 }
@@ -39,9 +42,10 @@ export function slideAvailability(view, id) {
     case 'contents': return { ok: true }
     case 'overview': return view.aiSdlc ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล AI-SDLC' }
     case 'pilot': return view.pilot?.teams?.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Pilot' }
-    case 'training-all':
+    case 'training-all': return view.training?.programs?.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Training' }
+    case 'training-agile': return programsOfCoach(view.training?.programs, 'agile').length ? { ok: true } : { ok: false, reason: 'ไม่มี program ของ Agile coach' }
     case 'training-overview':
-    case 'training-schedule': return view.training?.programs?.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Training' }
+    case 'training-schedule': return programsOfCoach(view.training?.programs, 'tech').length ? { ok: true } : { ok: false, reason: 'ไม่มี program ของ Tech coach' }
     case 'wolfy': return view.wolfy?.features?.length || view.wolfy?.currentVersion ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Wolfy Roadmap' }
     case 'roadmap': return view.tmoRoadmap?.image?.storagePath ? { ok: true } : { ok: false, reason: 'ยังไม่มีรูป roadmap' }
     case 'certificates': return view.certificates?.holders?.length && certVM(view.certificates).groups.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Certificate' }
@@ -85,7 +89,8 @@ export function planSlides(view, slides = SLIDE_IDS, programIds, images) {
     let count = 1
     if (id === 'training-overview') count = programs.length
     else if (id === 'training-schedule') count = programs.reduce((a, p) => a + schedulePages(trainingVM(p, view.training.globalHolidays)).length * (p.schedule?.rule ? 1 : 0), 0)
-    else if (id === 'training-all') count = allPages(trainingSummaryVM(view.training))
+    else if (id === 'training-all') count = allPages(gridCards(view.training, 'all').cards)
+    else if (id === 'training-agile') count = allPages(gridCards(view.training, 'agile').cards)
     else if (id === 'wolfy') count = wolfyPageCount(view.wolfy)
     else if (id === 'certificates') count = packCertificates(certVM(view.certificates).groups).length
     else if (id === 'roadmap' && images && !images[view.tmoRoadmap.image.storagePath]) { plan.push({ id, count: 0, reason: 'โหลดรูป roadmap ไม่สำเร็จ' }); continue }
@@ -136,6 +141,7 @@ export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_
     else if (id === 'overview') overviewSlide(pptx, ctx)
     else if (id === 'pilot') pilotSlide(pptx, ctx)
     else if (id === 'training-all') trainingAllSlides(pptx, ctx)
+    else if (id === 'training-agile') trainingAgileSlides(pptx, ctx)
     else if (TRAINING_PER_PROGRAM.has(id)) {
       for (const program of programs) {
         const prevProgram = (prev?.training?.programs || []).find((p) => p.id === program.id) || null

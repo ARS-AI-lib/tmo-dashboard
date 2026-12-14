@@ -16,6 +16,7 @@ export const sampleView = () => {
   delete v.pilot.pilotSkills
   v.wolfy.features = v.wolfy.features.map((f) => ({ ...f, description: f.description || FEATURE_DESC[f.id] || '' }))
   // a second course with more holders so the certificate columns have different heights
+  v.training.programs[0].coach = 'tech' // the first program is Tech coach; others (stress / tests) are Agile coach
   v.certificates.holders.push({ id: 's-h3', typeId: 's-c1', holder: 'Saranya Kaewsaard', date: '2026-09-24', credentialUrl: '', photo: null, proof: null })
   // the shared template sample no longer carries downloads (they come from AI Library usage): define them here
   v.downloads = { items: [['Daily Scrum', 312, 'Delivery Management'], ['Daily Scrum Detail', 268, 'Delivery Management'], ['Drawio Solution Design', 215, 'Architecture'], ['ConfigRadar', 187, 'Platform, DevOps & Operations'], ['Test Case Generator', 142, 'SIT']].map(([name, count, area]) => ({ name, count, area })) }
@@ -53,6 +54,6 @@ export function stressView({ steps = 4, programs = 1 } = {}) {
     v.certificates.holders = Array.from({ length: 5 }, (_, i) => ({ id: `h${i}`, typeId: 's-c1', holder: L(70), date: '2026-10-15', credentialUrl: '', photo: null, proof: null }))
     v.aiSdlc.stages = stages.map((st, i) => ({ phase: i < 2 ? 'DISCOVERY' : i < 5 ? 'DEVELOPMENT' : 'POST DEV', stage: `${st} ${L(40)}`, sampleProcess: L(120), ru: 1, pilot: 1 }))
     v.downloads.items = [{ name: L(100), count: 5 }, ...v.downloads.items]
-  for (let i = 1; i < programs; i++) v.training.programs.push({ ...structuredClone(v.training.programs[0]), id: `px${i}`, name: `Program ${i + 1} ${L(30)}`, order: i })
+  for (let i = 1; i < programs; i++) v.training.programs.push({ ...structuredClone(v.training.programs[0]), id: `px${i}`, name: `Program ${i + 1} ${L(30)}`, order: i, coach: 'agile' })
   return v
 }

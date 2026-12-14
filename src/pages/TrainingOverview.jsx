@@ -46,9 +46,12 @@ export default function TrainingOverview({ program, prevProgram, globalHolidays 
 
       <KpiRow items={[
           {
-            label: 'ผู้เรียนเป้าหมาย', value: kpis.learners ?? '—', unit: kpis.learners != null ? 'คน' : undefined, delta: diff(kpis.learners, pv?.kpis.learners),
-            caption: kpis.progress.pct != null ? `เรียนแล้ว ${kpis.progress.attended} จาก ${kpis.progress.target} คน (${kpis.progress.pct}%)` : `เรียนแล้ว ${kpis.progress.attended} คน`,
-            meter: kpis.progress.pct,
+            // attended / target, with the share alone underneath (no progress bar)
+            label: 'ผู้เรียนเป้าหมาย',
+            value: kpis.progress.target != null ? `${kpis.progress.attended}/${kpis.progress.target}` : (kpis.learners ?? '—'),
+            unit: kpis.learners != null || kpis.progress.target != null ? 'คน' : undefined,
+            delta: diff(kpis.learners, pv?.kpis.learners),
+            caption: kpis.progress.pct != null ? `${kpis.progress.pct}%` : null,
           },
           { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, caption: range },
           { label: 'Batch', value: kpis.batches.total, caption: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },

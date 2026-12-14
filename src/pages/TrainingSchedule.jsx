@@ -1,7 +1,7 @@
 import { trainingVM } from '../lib/viewModels8b.js'
 import { thaiShortBE, weekdayText } from '../lib/thaiDate.js'
 import EmptyState from '../components/EmptyState.jsx'
-import { calendarLayout } from '../lib/calLayout.js'
+import { calendarLayout, CAL_MIN_PX, CAL_GAP_PX, CAL_MAX_COLS } from '../lib/calLayout.js'
 
 const HEAD = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
 
@@ -82,7 +82,7 @@ export default function TrainingSchedule({ program, globalHolidays, now }) {
           </div>
           {(() => {
             const lay = calendarLayout(months.map((m) => m.key), now)
-            return <div className={`cals tmo-cals-${lay.mode}`}>{months.map((m) => <Cal key={m.key} m={m} todayDay={m.key === lay.currentKey ? lay.todayDay : null} />)}</div>
+            return <div className="cals" style={{ '--tmo-cal-min': `${CAL_MIN_PX}px`, '--tmo-cal-gap': `${CAL_GAP_PX}px`, '--tmo-cal-cols': CAL_MAX_COLS }}>{months.map((m) => <Cal key={m.key} m={m} todayDay={m.key === lay.currentKey ? lay.todayDay : null} />)}</div>
           })()}
           {pi === vm.pages.length - 1 && (
             <div className="sfoot">

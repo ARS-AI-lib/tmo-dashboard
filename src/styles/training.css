@@ -48,17 +48,12 @@
 .tmo-slidebox { background: var(--sf); border: 1px solid var(--line2); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--pad-card); display: flex; flex-direction: column; }
 .tmo-slidebox .top { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
 .tmo-slidebox .ttl { font-size: var(--fs-xl); font-weight: var(--fw-bold); margin-top: 4px; }
-/* ตารางเรียน: เดือนปัจจุบัน (Asia/Bangkok) อยู่ในช่วง = focus (เดือนนี้ใหญ่ 2x2 + เน้น) ไม่อยู่ = uniform (ขนาดเท่ากัน ไม่ยืดเต็มแถว) ดู lib/calLayout.js */
-.tmo-slidebox .cals { margin-top: 12px; gap: 12px 20px; }
-.tmo-slidebox .cals.tmo-cals-uniform { display: flex; flex-wrap: wrap; align-items: flex-start; }
-.tmo-slidebox .cals.tmo-cals-uniform > .cal { flex: 0 1 15rem; min-width: 0; }
-.tmo-slidebox .cals.tmo-cals-focus { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); grid-auto-flow: dense; align-items: start; }
-.tmo-slidebox .cals.tmo-cals-focus > .cal { min-width: 0; }
-.tmo-slidebox .cal.tmo-cal-cur { grid-column: span 2; grid-row: span 2; border: 1px solid var(--accent); border-radius: var(--r-tile); background: var(--sf); padding: 10px 12px 12px; }
-.tmo-slidebox .cal.tmo-cal-cur h5 { font-size: var(--fs-md); align-items: center; gap: 8px; }
+/* ตารางเรียน: ทุกเดือนกว้างเท่ากัน สูงสุด 3 คอลัมน์ต่อแถว (ตามความกว้างกล่อง: >= 3 ช่อง = 3, >= 2 ช่อง = 2, ไม่งั้น 1) เดือนน้อยกว่าคอลัมน์ก็ไม่ยืด ชิดซ้าย ดู lib/calLayout.js */
+.tmo-slidebox .cals { margin-top: 10px; display: grid; gap: 14px var(--tmo-cal-gap, 20px); align-items: start; grid-template-columns: repeat(auto-fill, minmax(max(var(--tmo-cal-min, 272px), calc((100% - (var(--tmo-cal-cols, 3) - 1) * var(--tmo-cal-gap, 20px)) / var(--tmo-cal-cols, 3))), 1fr)); }
+.tmo-slidebox .cals > .cal { min-width: 0; }
+.tmo-slidebox .cal.tmo-cal-cur { border: 1px solid var(--accent); border-radius: var(--r-tile); background: var(--sf); padding: 8px 10px 10px; }
+.tmo-slidebox .cal.tmo-cal-cur h5 { align-items: center; gap: 8px; }
 .tmo-slidebox .cal.tmo-cal-cur h5 span { margin-left: auto; }
-.tmo-slidebox .cal.tmo-cal-cur .day { height: 44px; font-size: var(--fs-sm); }
-.tmo-slidebox .cal.tmo-cal-cur .day b { font-size: var(--fs-xs); }
 .tmo-cal-now { font-style: normal; font-size: var(--fs-2xs); font-weight: var(--fw-semi); color: var(--sf); background: var(--accent); border-radius: var(--r-pill); padding: 1px 8px; }
 .tmo-slidebox .day.tmo-day-today { outline: 2px solid var(--navy); outline-offset: -2px; font-weight: var(--fw-bold); color: var(--tx); }
 .tmo-slidebox .cal h5 { margin: 0 0 6px; font-size: var(--fs-sm); display: flex; justify-content: space-between; }
@@ -193,9 +188,6 @@
   .tmo-warm-pic { max-width: 420px; }
   .tmo-warm { padding: 16px; }
   .tmo-slidebox { padding: 16px; }
-  .tmo-slidebox .cal.tmo-cal-cur { grid-column: auto; grid-row: auto; }
-  .tmo-slidebox .cals { gap: 14px 16px; }
-  .tmo-slidebox .cals > .cal { flex-basis: calc((100% - 16px) / 2); }
 }
 @media (max-width: 860px) {
   .tmo-csum { grid-template-columns: 1fr; }
@@ -205,7 +197,4 @@
   .tmo-cgrp .holders { padding: 12px; }
   .tmo-cgrp .cgh { padding: 16px; }
   .tmo-jstep, .tmo-gate { flex-basis: 100%; }
-}
-@media (max-width: 560px) {
-  .tmo-slidebox .cals > .cal { flex-basis: 100%; }
 }

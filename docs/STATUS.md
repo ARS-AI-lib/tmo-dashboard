@@ -1,6 +1,6 @@
 # TMO Performance Dashboard · สถานะล่าสุด
 
-อัปเดต: 2026-12-14 · Repo: https://github.com/ARS-AI-lib/tmo-dashboard · Production: https://wolfy-tmo.web.app
+อัปเดต: 2026-12-14 (ค่ำ) · Repo: https://github.com/ARS-AI-lib/tmo-dashboard · Production: https://wolfy-tmo.web.app
 
 ## 1. สรุป
 - ระบบ **deploy ขึ้น production แล้ว** (Hosting, Firestore rules, Functions, Storage rules) แอดมินคนแรกคือ `tinnapat.p@arise.tech`
@@ -45,6 +45,16 @@
 - **Certificate page:** ข้อความรูปแบบ/ขนาดไฟล์ใต้ปุ่มอัปโหลด, error แสดงใต้รูป, โลโก้ประเภทแสดงในสรุป
 - **Satisfaction numbers:** ใช้ `satTone()` helper ทั่ว dashboard (ดีมาก `--st-ready` / ดี `--accent` / ควรปรับ `--watch-fg` / ไม่มี `--tx2`)
 
+## 5.2 งานรอบบ่าย-ค่ำ 2026-12-14 (deploy แล้วทั้งหมด)
+- **PPTX เขียนใหม่ตามดีไซน์ v2** (`src/export`): ปก + Contents + 8 ส่วนเนื้อหา (AI-SDLC, Pilot รวมตัวชี้วัด+heatmap หน้าเดียว, Training ภาพรวม/ตารางเรียน/ทุก program 3 คอลัมน์, Wolfy, TMO Roadmap, Certificate) · โลโก้ Arise + Infinitas มุมขวาบน (ปกใหญ่กว่า) · ไม่มีโลโก้แอป · footer 7pt · การ์ดตัวเลข 2 คอลัมน์ในกล่องเดียว
+- **Font Google Sans ฝังในไฟล์** (`embedFonts.js`, subset Latin+ไทย ~120KB ต่อตัว, SIL OFL, EOT ใน `ppt/fonts/*.fntdata`; ถ้าฝังไม่สำเร็จจะส่งไฟล์ปกติพร้อมคำเตือน) · เคยทำ PowerPoint ขอ Repair เพราะ attribute `saveSubsetFonts` ซ้ำที่ราก presentation.xml — แก้แล้วและมีเทสต์ตรวจ well-formed · ยังไม่เคยเปิดไฟล์ใน PowerPoint จริงโดยเครื่องนี้ ต้องให้ผู้ใช้ยืนยัน
+- **Portal downloads มาจาก AI Library อัตโนมัติ** (`agentStats.endpointClicks` ของรายการ approved ไม่ archived, Area = approveArea ตัวแรก) ผ่าน `tmoAiSdlcSummary`/snapshot (`aiSdlc.downloads`); เว็บและ PPTX ใช้ `pickDownloads()` (fallback `current/downloads` สำหรับ snapshot เก่า) · เอา **Portal Downloads ออกจากส่วนจัดการ** (เมนู ฟอร์ม sheet Excel) แล้ว
+- **ข้อมูล AI-SDLC สด + ตราเวลา:** ฟังก์ชันคืน `asOf`; เว็บรีเฟรชทุก 5 นาที/เมื่อกลับมาที่แท็บ และแสดง "ข้อมูล ณ"; PPTX ดึงข้อมูลใหม่ตอน Export (โหมดล่าสุด) และใส่เวลาใน footer สไลด์ AI-SDLC
+- **Pilot:** บรรทัด "Agents และ Skills ที่ถูกนำไปใช้ Pilot" = ผลรวม `actualAdoption.total` ของแต่ละทีม · เอาช่อง Agents/Skills ร่วม และ sheet `Pilot_Common` ออก
+- **มาตรฐาน legend เดียว** (`placeLegendRows`, `src/lib/legendLayout.js`): จุดสีตรงจุดเริ่ม segment เสมอ ข้อความทางขวาทุก item (ล้นปลาย bar ได้ตาม overhang) ชนกันให้ขึ้นเหนือ bar กลับด้านเป็นทางเลือกสุดท้าย · ใช้ทั้งเว็บ (`SegmentBar.jsx`) และ PPTX (`segmentBar.js`)
+- **เว็บ:** badge Top 3 ทอง/เงิน/ทองแดง (token `--medal-*` เพิ่มใน system-spec overrides), เรียง stage Initiation→…→Post Development (`STAGE_ORDER`), เอาการ์ด "กำลังพัฒนา" ออก, Certificate by + โลโก้ผู้ให้บริการ + รายชื่อแถวละ 2 กล่อง เรียงวันที่เก่าก่อน, ป้ายความพึงพอใจอยู่มุมบนขวาของการ์ด, การ์ดผู้เรียนเป้าหมาย = เรียนแล้ว/เป้าหมาย + %, เนื้อหาเต็มความกว้างจอ (เอาเพดาน 1240/1160px ออก), " · " คั่นตัวเลขกับสัดส่วนทั่วไป
+- เอกสาร: spec/plan ที่ `docs/superpowers/specs|plans/2026-12-14-legend-medals-cert*`, mockup ที่ `docs/mockups/pptx-v2-mockup.html` (+ `.src.html` ตัดรูปฝัง)
+
 ## 6. Infrastructure & data fixes (2026-12-14)
 - **Storage bucket linked to Firebase:** เปิด `firebasestorage.googleapis.com` API + รัน `addFirebase` ให้กับ bucket `wolfy-tmo-assets` (แก้ 412 Precondition Failed → ให้ upload PPTX export ทำได้)
 - **Sample data cleanup:** ลบ 4 รายการตัวอย่างที่ไม่มีใครแก้ (item-level cleanup): `training/sample-prog-ai4b` (AI for Business), `wolfy/sample-f{1,3,4}` (Epic & User Story, AI Chat Assistant, Confluence & JIRA Integration) · เก็บไว้ 41 รายการ (pilot ทั้ง 5 ทีม + training 5 program ที่มีคนแก้ + wolfy 7 feature ที่มีคนแก้ + certificates 2 type + 4 holder) · ลบ flag `sample` จากทั้ง 4 section เพื่อป้องกันการลบอีก batch ครั้งหน้า
@@ -52,7 +62,7 @@
 ## 7. ยังไม่ได้ verify / ข้อจำกัดที่รู้
 - ปุ่ม Download Template / Import Excel บนฟอร์มแต่ละหน้า, หน้าต่าง import แบบ scoped และคำเตือนข้อมูลเก่า **ยังไม่ได้เปิดดูบน browser จริง** (รอบล่าสุดไม่มี dev server รัน) ตรวจจากเทสอย่างเดียว — ทดลองก่อนใช้งานจริง
 - ตราเวลาเก็บเป็นแถวใน sheet README เท่านั้น ถ้ามีคนลบแถวนั้นในไฟล์ จะ import แบบไม่มีคำเตือนข้อมูลเก่า (เหมือนไฟล์เก่า)
-- **PPTX export ยังเป็นดีไซน์เดิม** (ก่อน v2) — ตามที่ผู้ใช้สั่งเลื่อนไว้ ไม่มีคอลัมน์ Area ใน Downloads, ไม่มีสีสถานะแบบ v2
+- PPTX เป็นดีไซน์ v2 แล้ว (ดู 5.2) แต่ยังไม่ได้ตรวจใน PowerPoint จริงจากเครื่องที่เขียนโค้ด: ตำแหน่ง legend ที่ขึ้นเหนือ bar, ความกว้างข้อความ Google Sans และการใช้ font ที่ฝัง ต้องยืนยันจากเครื่องผู้ใช้ · การ์ด 'ผู้เรียนเป้าหมาย' ใน PPTX ยังเป็นแบบเดิม (เว็บเปลี่ยนเป็น N/N แล้ว)
 - ยังไม่ได้ทดสอบ `npm run test:rules` ผ่าน npm script บนเครื่องที่ว่าง (เคยผ่านเฉพาะ emulator พอร์ตส่วนตัว)
 - Package adoption ของ Pilot ยังมีแค่ % (ไม่มีเลขสัดส่วนใช้แล้ว/ทั้งหมด เพราะข้อมูลยังไม่มีฟิลด์นี้)
 - Repo เป็น Public, token GitHub `ai-lib` (fine-grained) **หมดอายุ 5 ม.ค. 2027** ต้อง regenerate + อัปเดต Keychain ก่อนวันนั้น

@@ -147,7 +147,8 @@ export function trainingOverviewSlide(pptx, ctx) {
   }
   const att = kpis.progress.attended
   const stats = statsRow(s, pptx, [
-    { label: 'ผู้เรียนเป้าหมาย', value: kpis.learners ?? '—', unit: kpis.learners != null ? 'คน' : undefined, sub: kpis.learners ? `เรียนแล้ว ${att} คน · ${kpis.progress.pct ?? 0}%` : undefined, bar: kpis.learners ? kpis.progress.pct ?? 0 : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
+    // attended/target and the share alone (same as the web card), no progress bar
+    { label: 'ผู้เรียนเป้าหมาย', value: kpis.learners != null ? `${att}/${kpis.learners}` : '—', unit: kpis.learners != null ? 'คน' : undefined, sub: kpis.learners && kpis.progress.pct != null ? `${kpis.progress.pct}%` : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
     { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, sub: range || undefined },
     { label: 'Batch', value: kpis.batches.total, sub: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
     { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `ตอบ ${sat.respondents}/${sat.attendees}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },

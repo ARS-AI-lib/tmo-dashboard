@@ -23,30 +23,6 @@ export function splitSegments(segments) {
   return { shown, zero, total }
 }
 
-// placeLegend: every legend dot is pinned at its segment start x (never moved).
-// Each label tries, line by line: text to the right of the dot, then (if it would pass the bar end)
-// text extending LEFT of the dot. If neither fits on a line without overlapping, it goes to the next line.
-// widths: label width per item (number or array); dot: width of dot + gap; pad: min space between labels.
-export function placeLegend(starts, width, widths, { dot = 14, pad = 12 } = {}) {
-  const lines = []
-  const free = (line, a, b) => !(lines[line] || []).some(([c, d]) => a < d + pad && b > c - pad)
-  return starts.map((s, i) => {
-    const L = Array.isArray(widths) ? widths[i] : widths
-    const cands = []
-    if (s + L <= width) cands.push([s, s + L, false])
-    if (s + dot - L >= 0) cands.push([s + dot - L, s + dot, true])
-    if (!cands.length) cands.push([s, s + L, false])
-    for (let line = 0; line < starts.length + 1; line++) {
-      const c = cands.find(([a, b]) => free(line, a, b))
-      if (c) {
-        ;(lines[line] = lines[line] || []).push([c[0], c[1]])
-        return { x: s, line, flip: c[2] }
-      }
-    }
-    return { x: s, line: starts.length, flip: false }
-  })
-}
-
 // placeLegendRows: THE legend standard (web and PPTX). Every dot sits at its segment start x, never moved.
 // Candidate order per item: below the bar (text right of the dot), below flipped (text left of the dot, when it would pass
 // the bar end), above the bar (same two), then the extra rows 'below2' / 'above2' only when those are all taken.

@@ -135,11 +135,16 @@ export function trainingSummaryVM(training) {
     }
   })
   const items = programs.flatMap((p) => (p.sessions || []).filter((s) => num(s?.score) != null).map((s) => ({ score: s.score, max: num(p.scoreMax) || 4 })))
+  // target learners across ALL programs: only programs with a target count on both sides (like for like)
+  const withGoal = programs.map((p, i) => ({ goal: num(p.targetLearners), att: cards[i].attendees || 0 })).filter((x) => x.goal != null && x.goal > 0)
+  const goal = sum(withGoal.map((x) => x.goal))
+  const goalAtt = sum(withGoal.map((x) => x.att))
   return {
     kpis: {
       programs: programs.length,
       sessions: sum(cards.map((c) => c.sessionCount)),
       attendees: sum(cards.map((c) => c.attendees || 0)),
+      target: { goal, attended: goalAtt, pct: goal > 0 ? Math.min(100, Math.round((goalAtt / goal) * 100)) : null, programsWithGoal: withGoal.length, programs: programs.length },
       avgScore4: avgNormalized(items),
     },
     cards,

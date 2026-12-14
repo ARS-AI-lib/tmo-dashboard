@@ -64,7 +64,10 @@ export function trainingAllSlides(pptx, ctx) {
     const stats = statsRow(s, pptx, [
       { label: 'Programs', value: k.programs, delta: diff(k.programs, pv?.kpis.programs) },
       { label: 'Sessions', value: k.sessions, delta: diff(k.sessions, pv?.kpis.sessions) },
-      { label: 'ผู้เข้าร่วม', value: k.attendees, unit: 'คน', delta: diff(k.attendees, pv?.kpis.attendees) },
+      // target learners over ALL programs: actual (accent) over target (grey), only programs with a target count
+      k.target.goal > 0
+        ? { label: 'ผู้เรียนเป้าหมาย', value: k.target.attended, color: C.accent, tail: `/ ${k.target.goal} คน`, sub: `${k.target.pct}% · ตั้งเป้า ${k.target.programsWithGoal} จาก ${k.target.programs}`, delta: diff(k.target.attended, pv?.kpis.target?.attended) }
+        : { label: 'ผู้เรียนเป้าหมาย', value: '—' },
       { label: 'ความพึงพอใจเฉลี่ย', value: k.avgScore4 != null ? k.avgScore4.toFixed(2) : '—', color: sat ? satColor(sat.level) : undefined, tail: k.avgScore4 != null ? `/ 4 · ${sat.word}` : undefined, delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
     ], { y: Y0 })
     const top = stats.bottom + 0.26
@@ -148,7 +151,7 @@ export function trainingOverviewSlide(pptx, ctx) {
   const att = kpis.progress.attended
   const stats = statsRow(s, pptx, [
     // attended/target and the share alone (same as the web card), no progress bar
-    { label: 'ผู้เรียนเป้าหมาย', value: kpis.learners != null ? `${att}/${kpis.learners}` : '—', unit: kpis.learners != null ? 'คน' : undefined, sub: kpis.learners && kpis.progress.pct != null ? `${kpis.progress.pct}%` : undefined, delta: diff(kpis.learners, pv?.kpis.learners) },
+    { label: 'ผู้เข้าร่วม', value: att, unit: 'คน', delta: diff(att, pv?.kpis.progress?.attended) },
     { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, sub: range || undefined },
     { label: 'Batch', value: kpis.batches.total, sub: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
     { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `ตอบ ${sat.respondents}/${sat.attendees}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },

@@ -54,6 +54,8 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-kpi-val { font-size: var(--fs-num); font-weight: var(--fw-bold); color: var(--tx); line-height: var(--lh-num); display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 2px; }
 .tmo-kpi-val small { font-size: var(--fs-base); color: var(--tx2); font-weight: var(--fw-med); margin-left: 3px; }
 .tmo-kpi-chip { margin-left: auto; flex: none; }
+.tmo-v-act { color: var(--accent); }
+.tmo-v-tgt { color: var(--tx2); font-weight: var(--fw-med); }
 .tmo-kpi-cap { font-size: var(--fs-xs); color: var(--tx2); margin-top: 4px; }
 .tmo-kpi-sub { font-size: var(--fs-xs); color: var(--tx2); margin-top: 2px; }
 .tmo-kpi-meter { margin-top: 8px; max-width: none; }

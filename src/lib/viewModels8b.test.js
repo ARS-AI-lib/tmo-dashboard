@@ -238,3 +238,18 @@ describe('certVM holder order', () => {
     expect(certVM(certs).groups[0].holders.map((h) => h.id)).toEqual(['c', 'd', 'a', 'b'])
   })
 })
+
+describe('trainingSummaryVM target learners over all programs', () => {
+  it('sums target and attended only over programs that have a target', () => {
+    const training = { programs: [
+      { id: 'a', name: 'A', targetLearners: 100, sessions: [{ attendees: 40 }, { attendees: 39 }] },
+      { id: 'b', name: 'B', targetLearners: null, sessions: [{ attendees: 45 }] },
+      { id: 'c', name: 'C', targetLearners: 199, sessions: [{ attendees: 199 }] },
+    ] }
+    const t = trainingSummaryVM(training).kpis.target
+    expect(t).toEqual({ goal: 299, attended: 278, pct: 93, programsWithGoal: 2, programs: 3 })
+  })
+  it('no targets at all gives goal 0 and no percentage', () => {
+    expect(trainingSummaryVM({ programs: [{ id: 'a', name: 'A', sessions: [{ attendees: 5 }] }] }).kpis.target).toMatchObject({ goal: 0, pct: null, programsWithGoal: 0 })
+  })
+})

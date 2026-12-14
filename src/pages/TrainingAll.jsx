@@ -50,7 +50,14 @@ export default function TrainingAll({ training, prevTraining }) {
       <KpiRow items={[
         { label: 'Programs', value: k.programs, delta: diff(k.programs, pv?.kpis.programs) },
         { label: 'Sessions', value: k.sessions, delta: diff(k.sessions, pv?.kpis.sessions) },
-        { label: 'ผู้เข้าร่วม', value: k.attendees, unit: 'คน', delta: diff(k.attendees, pv?.kpis.attendees) },
+        // target learners of ALL programs: actual (accent) over target (grey); only programs with a target are counted
+        {
+          label: 'ผู้เรียนเป้าหมาย',
+          value: k.target.goal > 0 ? <><span className="tmo-v-act">{k.target.attended}</span><span className="tmo-v-tgt">/{k.target.goal}</span></> : '—',
+          unit: k.target.goal > 0 ? 'คน' : undefined,
+          delta: diff(k.target.attended, pv?.kpis.target?.attended),
+          caption: k.target.goal > 0 ? `${k.target.pct}% · ตั้งเป้าไว้ ${k.target.programsWithGoal} จาก ${k.target.programs} โปรแกรม` : null,
+        },
         { label: 'ความพึงพอใจเฉลี่ย', sat: true, value: k.avgScore4 ?? '—', unit: k.avgScore4 != null ? '/ 4' : undefined, chip: satChip(k.avgScore4, 4), delta: diff(k.avgScore4, pv?.kpis.avgScore4) },
       ]} />
       <div className="tmo-pcards">

@@ -481,7 +481,7 @@ describe('training', () => {
   it('overview: KPI cards with the satisfaction word, learning journey steps and chips', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
     const t = texts(x)
-    expect(t).toEqual(expect.arrayContaining(['ผู้เรียนเป้าหมาย', 'ระยะเวลา', 'Batch', 'ความพึงพอใจ', 'Learning journey', 'AI Foundations', 'ระยะเวลา 15 สัปดาห์']))
+    expect(t).toEqual(expect.arrayContaining(['ผู้เข้าร่วม', 'ระยะเวลา', 'Batch', 'ความพึงพอใจ', 'Learning journey', 'AI Foundations', 'ระยะเวลา 15 สัปดาห์']))
     expect(t.join(' ')).toContain('ดีมาก')
   })
   it('all programs: three columns per row, six per slide, with sessions, attendees and satisfaction', async () => {
@@ -505,11 +505,11 @@ describe('training', () => {
     const cards = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => ({ y: +/<a:off x="\d+" y="(\d+)"/.exec(m[0])[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400 }))
     expect(cards.length).toBe(4)
     for (const c of cards) expect(c.h).toBeCloseTo(0.72, 2) // single-line cards; the target-learners card no longer has a bar
-    // the target-learners card reads attended/target and the share alone (same as the web)
-    expect(texts(x).some((t) => /^\d+\/\d+$/.test(t))).toBe(true)
-    expect(texts(x).some((t) => t.startsWith('เรียนแล้ว') && t.includes('%'))).toBe(false)
+    // the program overview shows the attendees card; target learners live on the all-programs slide
+    expect(texts(x)).toContain('ผู้เข้าร่วม')
+    expect(texts(x)).not.toContain('ผู้เรียนเป้าหมาย')
     // block is centred: padding above the label equals the padding below the value row
-    const label = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((sp) => sp.includes('<a:t>ผู้เรียนเป้าหมาย</a:t>'))
+    const label = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((sp) => sp.includes('<a:t>ผู้เข้าร่วม</a:t>'))
     const ly = +/<a:off x="\d+" y="(\d+)"/.exec(label)[1] / 914400
     expect(ly - cards[0].y).toBeGreaterThan(0.04)
     expect(ly - cards[0].y).toBeLessThan(0.3)
@@ -884,7 +884,7 @@ describe('training', () => {
   it('overview: KPI cards with the satisfaction word, learning journey steps and chips', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
     const t = texts(x)
-    expect(t).toEqual(expect.arrayContaining(['ผู้เรียนเป้าหมาย', 'ระยะเวลา', 'Batch', 'ความพึงพอใจ', 'Learning journey', 'AI Foundations', 'ระยะเวลา 15 สัปดาห์']))
+    expect(t).toEqual(expect.arrayContaining(['ผู้เข้าร่วม', 'ระยะเวลา', 'Batch', 'ความพึงพอใจ', 'Learning journey', 'AI Foundations', 'ระยะเวลา 15 สัปดาห์']))
     expect(t.join(' ')).toContain('ดีมาก')
   })
   it('all programs: three columns per row, six per slide, with sessions, attendees and satisfaction', async () => {

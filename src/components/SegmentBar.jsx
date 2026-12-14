@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Delta from './Delta.jsx'
 import NumPair from './NumPair.jsx'
-import { segmentStarts, placeLegend, splitSegments } from '../lib/legendLayout.js'
+import { segmentStarts, placeLegendRows, splitSegments } from '../lib/legendLayout.js'
 
 const GAP = 2 // ช่องว่างระหว่าง segment (px)
 const DOT = 8 // ความกว้างจุดสี legend (px) ต้องตรงกับ .tmo-sgb-dot
@@ -45,9 +45,13 @@ export default function SegmentBar({ segments, showLegend = true, unit = 'รา
 
   const aligned = showLegend && vw >= NARROW && w >= MIN_W
   const starts = segmentStarts(shown.map((s) => s.pct), w, GAP)
-  const place = aligned ? placeLegend(starts, w, shown.map((s) => dims[s.key]?.w || 120), { dot: DOT, pad: 16 }) : []
+  const place = aligned ? placeLegendRows(starts, w, shown.map((s) => dims[s.key]?.w || 120), { dot: DOT, pad: 16 }) : []
   const lineH = Math.max(0, ...shown.map((s) => dims[s.key]?.h || 0)) + 8
-  const lines = place.length ? Math.max(...place.map((p) => p.line)) + 1 : 0
+  // legend standard (web + PPTX): dot at the segment start; below the bar, else flipped, else ABOVE the bar
+  const idxOf = (row) => (row.endsWith('2') ? 1 : 0)
+  const rowsOf = (side) => { const rs = place.filter((p) => p.row.startsWith(side)); return rs.length ? Math.max(...rs.map((p) => idxOf(p.row))) + 1 : 0 }
+  const nBelow = rowsOf('below')
+  const nAbove = rowsOf('above')
 
   const aria = (s) => `${s.label} ${s.value} ${unit}, ${fmtPct(s.pct ?? 0)} เปอร์เซ็นต์`
   const show = (s) => (e) => {
@@ -68,8 +72,18 @@ export default function SegmentBar({ segments, showLegend = true, unit = 'รา
     </div>
   )
 
+  const placed = (side, n) => shown.map((s, i) => {
+    const p = place[i]
+    if (!p || !p.row.startsWith(side)) return null
+    const iw = dims[s.key]?.w || 0
+    const left = p.flip ? p.x + DOT - iw : p.x
+    const k = idxOf(p.row)
+    return item(s, { flip: p.flip, style: { left, top: (side === 'above' ? n - 1 - k : k) * lineH } })
+  })
+
   return (
     <div ref={ref} className="tmo-sgb">
+      {aligned && showLegend && nAbove > 0 && <div className="tmo-sgb-lg tmo-sgb-lg-al tmo-sgb-lg-top" style={{ height: nAbove * lineH }}>{placed('above', nAbove)}</div>}
       <div className="tmo-sgb-bar" role="list" aria-label={ariaLabel} style={{ height }}>
         {shown.map((s) => (
           <i
@@ -81,14 +95,7 @@ export default function SegmentBar({ segments, showLegend = true, unit = 'รา
       </div>
       {showLegend && (aligned ? (
         <>
-          <div className="tmo-sgb-lg tmo-sgb-lg-al" style={{ height: lines * lineH }}>
-            {shown.map((s, i) => {
-              const p = place[i]
-              const iw = dims[s.key]?.w || 0
-              const left = p.flip ? p.x + DOT - iw : p.x
-              return item(s, { flip: p.flip, style: { left, top: p.line * lineH } })
-            })}
-          </div>
+          <div className="tmo-sgb-lg tmo-sgb-lg-al" style={{ height: nBelow * lineH }}>{placed('below', nBelow)}</div>
           {zero.length > 0 && <div className="tmo-meta2 tmo-sgb-zero">{zero.map((s) => `${s.label} 0`).join(' · ')}</div>}
         </>
       ) : (

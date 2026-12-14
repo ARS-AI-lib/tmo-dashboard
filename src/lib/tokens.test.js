@@ -161,6 +161,8 @@ describe('design tokens + css hygiene', () => {
     ['tx2', 'sf'], ['tx2', 'bg'], ['tx2', 'sf2'], ['tx2', 'h0'], ['tx2', 'accent-soft'],
     // heat bins ที่ผ่าน 4.5 ตาม System
     ['hf1', 'h1'], ['hf2', 'h2'], ['hf4', 'h4'],
+    // Top 3 medal badges (user-approved additions, 2026-12-14)
+    ['medal-gold-fg', 'medal-gold-bg'], ['medal-silver-fg', 'medal-silver-bg'], ['medal-bronze-fg', 'medal-bronze-bg'],
     // semantic บนพื้นขาว (ข้อความดีขึ้น = --st-ready, ข้อความ error = --bad)
     ['st-ready', 'sf'], ['st-ready', 'sf2'], ['st-ready', 'bg'], ['bad', 'sf'],
     ['accent', 'sf'], ['accent', 'accent-soft'], ['accent', 'bg'], ['watch-fg', 'watch-bg'], ['watch-fg', 'sf'], ['watch-fg', 'gate-bg'],

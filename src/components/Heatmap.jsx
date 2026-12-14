@@ -30,7 +30,7 @@ function Cell({ c, team, stage, tot, onTip }) {
       ) : (
         <>
           {fmtPct(c.pct)}
-          <small>{c.using}/{c.committed}</small>
+          <small>· {c.using}/{c.committed}</small>
           {c.delta > 0 && <span className="dl">+{d}</span>}
         </>
       )}

@@ -228,3 +228,13 @@ describe('certVM', () => {
     expect(certVM(null)).toMatchObject({ total: 0, groups: [], withProof: { have: 0, total: 0 } })
   })
 })
+
+describe('certVM holder order', () => {
+  it('lists holders by date, oldest first; no date last; equal dates keep input order', () => {
+    const certs = { types: [{ id: 't', name: 'T' }], holders: [
+      { id: 'a', typeId: 't', holder: 'A', date: '2026-11-24' }, { id: 'b', typeId: 't', holder: 'B', date: '' },
+      { id: 'c', typeId: 't', holder: 'C', date: '2026-09-16' }, { id: 'd', typeId: 't', holder: 'D', date: '2026-09-16' },
+    ] }
+    expect(certVM(certs).groups[0].holders.map((h) => h.id)).toEqual(['c', 'd', 'a', 'b'])
+  })
+})

@@ -138,3 +138,11 @@ describe('pilotCommon (summary line under the Pilot title)', () => {
     expect(pilotCommon(null)).toEqual({ total: null, teams: 0, asOf: null })
   })
 })
+
+describe('stage order', () => {
+  it('sorts stages as Initiation, Discovery, Design, Build, Test, Deployment, Post Development; unknown stages keep data order after them', async () => {
+    const { sortByStage, STAGE_ORDER } = await import('./viewModels.js')
+    const data = ['Test', 'Post Development', 'Build', 'Zeta', 'Design', 'Deployment', 'Alpha', 'Initiation', 'Discovery'].map((stage) => ({ stage }))
+    expect(sortByStage(data, (x) => x.stage).map((x) => x.stage)).toEqual([...STAGE_ORDER, 'Zeta', 'Alpha'])
+  })
+})

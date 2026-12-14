@@ -9,6 +9,14 @@ const PHASES = ['DISCOVERY', 'DEVELOPMENT', 'POST DEV']
 const STATUS = [['ru', 'Ready to Use'], ['pilot', 'Pilot'], ['ip', 'In Progress'], ['td', 'To Do']]
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
+// Display order of SDLC stages (user-approved 2026-12-14). Unknown stage names keep their data order after the known ones.
+export const STAGE_ORDER = ['Initiation', 'Discovery', 'Design', 'Build', 'Test', 'Deployment', 'Post Development']
+export const stageRank = (stage) => {
+  const i = STAGE_ORDER.findIndex((s) => s.toLowerCase() === String(stage || '').trim().toLowerCase())
+  return i < 0 ? STAGE_ORDER.length : i
+}
+export const sortByStage = (items, get = (x) => x) => items.map((x, i) => [x, i]).sort((a, b) => stageRank(get(a[0])) - stageRank(get(b[0])) || a[1] - b[1]).map(([x]) => x)
+
 const optNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
 export function overviewVM(aiSdlc, downloads) {
@@ -19,7 +27,7 @@ export function overviewVM(aiSdlc, downloads) {
   const pct = (n) => (total ? round1((n / total) * 100) : 0)
   const phases = PHASES.map((phase) => ({
     phase,
-    items: (a.stages || []).filter((s) => s.phase === phase).map(({ stage, sampleProcess, ru, pilot }) => ({ stage, sampleProcess, ru: ru || 0, pilot: pilot || 0 })),
+    items: sortByStage((a.stages || []).filter((s) => s.phase === phase), (s) => s.stage).map(({ stage, sampleProcess, ru, pilot }) => ({ stage, sampleProcess, ru: ru || 0, pilot: pilot || 0 })),
   })).filter((p) => p.items.length)
   const items = (downloads?.items || []).filter((i) => i && num(i.count) != null)
   const sorted = [...items].sort((x, y) => y.count - x.count)

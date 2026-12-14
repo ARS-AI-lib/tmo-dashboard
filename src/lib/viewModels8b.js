@@ -176,7 +176,7 @@ export function certVM(certs, prevCerts) {
   const prevKeys = prevCerts ? new Set((prevCerts.holders || []).map((h) => `${h.typeId}|${norm(h.holder)}`)) : null
   const groups = types.map((type) => ({
     type: { id: type.id, name: type.name, provider: type.provider || '', logo: type.logo || null },
-    holders: holders.filter((h) => h.typeId === type.id).map((h) => ({
+    holders: holders.filter((h) => h.typeId === type.id).map((h, i) => [h, i]).sort((a, b) => (a[0].date || '9999').localeCompare(b[0].date || '9999') || a[1] - b[1]).map(([h]) => h).map((h) => ({
       id: h.id, holder: h.holder, date: h.date || '', photo: h.photo || null, proof: h.proof || null, credentialUrl: h.credentialUrl || '',
       isNew: prevKeys ? !prevKeys.has(`${h.typeId}|${norm(h.holder)}`) : false,
     })),

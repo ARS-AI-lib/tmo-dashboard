@@ -75,7 +75,6 @@ export default function OverviewPage() {
         kpis.totalProcesses
           ? { label: 'SDLC coverage', value: `${kpis.processes} / ${kpis.totalProcesses}`, icon: ICON.processes, sub: `${kpis.coveragePct}% ของ process มี agent แล้ว`, delta: diff(kpis.processes, pv?.kpis.processes) }
           : { label: 'SDLC coverage', value: kpis.processes, unit: 'process', icon: ICON.processes, sub: 'มี agent อย่างน้อย 1 ตัว', delta: diff(kpis.processes, pv?.kpis.processes) },
-        { label: 'กำลังพัฒนา', value: kpis.inProgress, icon: ICON.dev, sub: `To Do ${kpis.todo}`, delta: diff(kpis.inProgress, pv?.kpis.inProgress) },
       ]} />
 
       <section className="tmo-status-card">
@@ -149,7 +148,7 @@ export default function OverviewPage() {
               <ol className="tmo-dl-top">
                 {dl.top3.map((d, i) => (
                   <li key={d.name}>
-                    <span className={`tmo-dl-rk${i === 0 ? ' tmo-dl-rk1' : ''}`} aria-label={`อันดับ ${i + 1}`}>{i + 1}</span>
+                    <span className={`tmo-dl-rk tmo-dl-rk${i + 1}`} aria-label={`อันดับ ${i + 1}`}>{i + 1}</span>
                     <span className="tmo-dl-nm">
                       <span className="tmo-dl-name" title={d.name}>{d.name}</span>
                       {d.area && <span className="tmo-dl-area">{d.area}</span>}

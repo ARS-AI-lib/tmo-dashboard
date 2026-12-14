@@ -413,7 +413,7 @@
     }
   },
   "overrides": {
-    "$comment": "User-approved deviations from System.dc.html (compact density). designConformance.test.js compares tokens.css against tokens[] with these values applied: an override must name the System value it replaces (system = null for a token System does not have), so any other drift still fails. Colours, radii and shadows are NOT overridden.",
+    "$comment": "User-approved deviations from System.dc.html (compact density). designConformance.test.js compares tokens.css against tokens[] with these values applied: an override must name the System value it replaces (system = null for a token System does not have), so any other drift still fails. Colours, radii and shadows are NOT overridden, except the user-approved additions listed with system = null (medal badge colours, 2026-12-14).",
     "approvedBy": "user (TMO dashboard owner) via controller, 2026-12-14",
     "tokens": {
       "--h-ctl": {
@@ -517,6 +517,42 @@
         "system": null,
         "reason": "user feedback 2026-12-14: reduce vertical space",
         "note": "was clamp(28px, 2.6vw, 32px)"
+      },
+      "--medal-gold-bg": {
+        "value": "#FBE9A8",
+        "system": null,
+        "reason": "user request 2026-12-14: Top 3 rank badges in gold / silver / bronze",
+        "note": "rank badge fill (gold)"
+      },
+      "--medal-gold-fg": {
+        "value": "#6B4E00",
+        "system": null,
+        "reason": "user request 2026-12-14: Top 3 rank badges in gold / silver / bronze",
+        "note": "rank badge text on --medal-gold-bg, AA contrast"
+      },
+      "--medal-silver-bg": {
+        "value": "#E4E9F0",
+        "system": null,
+        "reason": "user request 2026-12-14: Top 3 rank badges in gold / silver / bronze",
+        "note": "rank badge fill (silver)"
+      },
+      "--medal-silver-fg": {
+        "value": "#364255",
+        "system": null,
+        "reason": "user request 2026-12-14: Top 3 rank badges in gold / silver / bronze",
+        "note": "rank badge text on --medal-silver-bg, AA contrast"
+      },
+      "--medal-bronze-bg": {
+        "value": "#F4D9C2",
+        "system": null,
+        "reason": "user request 2026-12-14: Top 3 rank badges in gold / silver / bronze",
+        "note": "rank badge fill (bronze)"
+      },
+      "--medal-bronze-fg": {
+        "value": "#76400F",
+        "system": null,
+        "reason": "user request 2026-12-14: Top 3 rank badges in gold / silver / bronze",
+        "note": "rank badge text on --medal-bronze-bg, AA contrast"
       }
     },
     "components": {

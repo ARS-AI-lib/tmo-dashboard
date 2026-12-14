@@ -87,24 +87,19 @@ export default function CertificatesPage() {
         <div className="tmo-csum-cell">
           <div className="tmo-kpi-label">ผู้ได้รับทั้งหมด</div>
           <div className="tmo-kpi-val">{vm.total}<small>คน</small><Delta value={pv ? vm.total - pv.total : null} /></div>
-          <div className="tmo-kpi-cap">{vm.groups.length} ประเภท certificate</div>
-          {vm.groups.length > 0 && (
-            <ul className="tmo-csum-logos" aria-label="ประเภท certificate">
-              {vm.groups.map((grp) => (
-                <li key={grp.type.id} className="tmo-csum-logo" title={`${grp.type.name} · ${grp.holders.length} คน`}>
-                  <StoredImage image={grp.type.logo} alt={`โลโก้ ${grp.type.name}`} fallback={<span aria-hidden="true">{abbr(grp.type.provider || grp.type.name)}</span>} />
-                  <span className="tmo-sr">{grp.type.name} {grp.holders.length} คน</span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
         <div className="tmo-csum-cell tmo-csum-prov">
-          <div className="tmo-kpi-label">แยกตามผู้ให้บริการ</div>
+          <div className="tmo-kpi-label">Certificate by</div>
           <ul>
             {vm.byProvider.map((p) => (
               <li key={p.provider || 'none'}>
-                <span className="tmo-csum-badge" aria-hidden="true">{abbr(p.provider) || '?'}</span>
+                <span className="tmo-csum-logos">
+                  {vm.groups.filter((g) => g.type.provider === p.provider).map((g) => (
+                    <span key={g.type.id} className="tmo-csum-logo" title={g.type.name}>
+                      <StoredImage image={g.type.logo} alt={`โลโก้ ${g.type.name}`} fallback={<span aria-hidden="true">{abbr(g.type.provider || g.type.name)}</span>} />
+                    </span>
+                  ))}
+                </span>
                 <span className="tmo-csum-pn">{p.provider || 'ไม่ระบุผู้ให้บริการ'}</span>
                 <b>{p.count}</b><span className="tmo-meta2">คน</span>
                 <Delta value={provDelta(p.provider)} />

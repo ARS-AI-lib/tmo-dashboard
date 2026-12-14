@@ -64,7 +64,7 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-kpi-row.tmo-kpi-compact .tmo-kpi-label, .tmo-kpi-row.tmo-kpi-compact .tmo-kpi-val, .tmo-kpi-row.tmo-kpi-compact .tmo-kpi-sub, .tmo-kpi-row.tmo-kpi-compact .tmo-kpi-cap { grid-column: 2; }
 .tmo-kpi-row.tmo-kpi-compact .tmo-kpi-val { font-size: var(--fs-2xl); }
 
-.tmo-status-card { background: var(--sf); border: 1px solid var(--line2); border-radius: var(--r-card); padding: var(--pad-card); box-shadow: var(--shadow-card); }
+.tmo-status-card { background: var(--sf); border: 1px solid var(--line2); border-radius: var(--r-card); padding: 12px var(--pad-card) 10px; box-shadow: var(--shadow-card); }
 /* stacked bar: ช่องว่าง 2px สีพื้น, ปลายมน 4px; legend วางตรงจุดเริ่มของแต่ละ segment (คำนวณใน legendLayout.js) */
 /* SegmentBar: แถบแบ่งส่วน + legend ที่จุดสีเริ่มตรงกับจุดเริ่มของ segment */
 .tmo-sgb { position: relative; }
@@ -77,11 +77,14 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-sgb-lg { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; }
 .tmo-sgb-lg > .tmo-sgb-item { flex: 1 1 140px; }
 .tmo-sgb-lg-al { display: block; position: relative; }
+.tmo-sgb-lg-top { margin-top: 0; margin-bottom: 8px; }
 .tmo-sgb-lg-al .tmo-sgb-item { position: absolute; width: max-content; }
 .tmo-sgb-item { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tmo-sgb-flip { align-items: flex-end; text-align: right; }
-.tmo-sgb-label { font-size: var(--fs-sm); color: var(--tx2); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tmo-sgb-label { font-size: var(--fs-2xs); color: var(--tx2); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .tmo-sgb-flip .tmo-sgb-label { flex-direction: row-reverse; }
+.tmo-sgb .tmo-np-sm .tmo-np-main { font-size: var(--fs-xs); }
+.tmo-sgb .tmo-np-sm .tmo-np-sub { font-size: var(--fs-2xs); }
 .tmo-sgb-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .tmo-sgb-v { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
 .tmo-sgb-flip .tmo-sgb-v { justify-content: flex-end; }
@@ -145,7 +148,9 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-dl-areas li { padding: 10px 0; border-bottom: 1px solid var(--line2); }
 .tmo-dl-top li:last-child, .tmo-dl-areas li:last-child { border-bottom: 0; }
 .tmo-dl-rk { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-xs); font-weight: var(--fw-bold); background: var(--accent-soft); color: var(--navy); font-variant-numeric: tabular-nums; }
-.tmo-dl-rk1 { background: var(--accent); color: var(--sf); }
+.tmo-dl-rk1 { background: var(--medal-gold-bg); color: var(--medal-gold-fg); }
+.tmo-dl-rk2 { background: var(--medal-silver-bg); color: var(--medal-silver-fg); }
+.tmo-dl-rk3 { background: var(--medal-bronze-bg); color: var(--medal-bronze-fg); }
 .tmo-dl-nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .tmo-dl-name { font-weight: var(--fw-semi); color: var(--tx); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-base); }
 .tmo-dl-area { flex: none; font-size: var(--fs-2xs); color: var(--tx2); background: var(--h0); border-radius: var(--r-pill); padding: 2px 10px; white-space: nowrap; }

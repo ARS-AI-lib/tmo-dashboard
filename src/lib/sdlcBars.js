@@ -5,6 +5,7 @@
 //  - N รายการ of a phase = sum of ready + pilot of its stages
 //  - every row's bar is its OWN 100%: ready/(ready+pilot) then pilot/(ready+pilot) (no shared scale);
 //    readyRound + pilotRound = 100 (largest remainder) for labels; rows with ready+pilot = 0 are `empty`
+import { sortByStage } from './viewModels.js'
 const isDeployment = (s) => String(s || '').trim().toLowerCase() === 'deployment'
 const DEV = 'DEVELOPMENT'
 
@@ -33,6 +34,7 @@ export function sdlcBars(phases) {
     }
     deploymentNote = dev.items.some((i) => isDeployment(i.stage))
   }
+  for (const p of list) p.items = sortByStage(p.items, (i) => i.stage)
   const kept = list.filter((p) => p.items.length)
   const groups = kept.map((p, gi) => {
     const rows = p.items.map((i) => {

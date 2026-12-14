@@ -23,6 +23,7 @@
   --chip-new-bg: #DCE9FF; --chip-new-fg: #1847B8;
   /* heatmap 5 bins เดียวสีน้ำเงิน (bg/fg) */
   --h0: #EEF2F8; --h1: #D9E8FF; --h2: #A9C8FF; --h3: #4F8DF7; --h4: #1A4FD1;
+  --medal-gold-bg: #FBE9A8; --medal-gold-fg: #6B4E00; --medal-silver-bg: #E4E9F0; --medal-silver-fg: #364255; --medal-bronze-bg: #F4D9C2; --medal-bronze-fg: #76400F;
   --hf0: #7B8AA0; --hf1: #0F2A6B; --hf2: #0F2A6B; --hf3: #FFFFFF; --hf4: #FFFFFF;
   /* ค่าจาก canvas หน้าอื่น (Main/Pilot/Certificate) */
   --adopt-fill: #3374F5; --hna-line: #D3DCE8; --snap-dot: #F5A524;

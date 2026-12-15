@@ -82,8 +82,7 @@
 .tmo-slidebox .sfoot b { color: var(--tx); font-weight: var(--fw-semi); }
 
 /* all programs */
-.tmo-pcards { display: flex; flex-wrap: wrap; gap: var(--gap-sec); }
-.tmo-pcards > .tmo-pcard { flex: 1 1 280px; }
+.tmo-pcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-sec); }
 .tmo-pcard { background: var(--sf); border: 1px solid var(--line2); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: var(--pad-card); display: flex; flex-direction: column; min-width: 0; }
 .tmo-pcard-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .tmo-pcard h3 { margin: 0; font-size: var(--fs-lg); min-width: 0; }
@@ -181,6 +180,7 @@
 .tmo-lbx-x { position: absolute; top: 10px; right: 10px; min-height: 32px; font: inherit; font-size: var(--fs-sm); background: var(--sf); border: 1px solid var(--line2); border-radius: var(--r-ctl); padding: 4px 12px; cursor: pointer; }
 
 @media (max-width: 860px) {
+  .tmo-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tmo-tview a { height: 38px; }
   .tmo-lbx-x { min-height: 40px; }
   .tmo-warm, .tmo-rm { grid-template-columns: 1fr; }
@@ -193,6 +193,7 @@
   .tmo-csum-cell + .tmo-csum-cell { border-left: 0; border-top: 1px solid var(--line2); }
 }
 @media (max-width: 560px) {
+  .tmo-pcards { grid-template-columns: 1fr; }
   .tmo-cgrp .holders { padding: 12px; }
   .tmo-cgrp .cgh { padding: 16px; }
   .tmo-jstep, .tmo-gate { flex-basis: 100%; }

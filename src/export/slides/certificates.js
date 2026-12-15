@@ -6,15 +6,15 @@ const abbr = (s) => String(s || '').split(/\s+/).filter(Boolean).map((x) => x[0]
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
 
 export const CERT_COLS = 3
-export const ROW_H = 0.62
-const LOGO = cq(5.95) // +8% (was 5.5)
-const HEAD_H = LOGO + cq(1)
+const LOGO = cq(4.46) // 75% of the previous tile (cq 5.95)
+const HEAD_H = 1.0 // logo tile and the provider + course name block beside it
+export const MAX_ROWS = 5 // holder rows per column; up to 5 rows fill the column height
 const BOTTOM = 6.95
-export const CERT_TOP_FIRST = 2.4 // columns start below the summary cards on the first slide
+export const CERT_TOP_FIRST = 2.15 // columns start below the summary cards on the first slide
 export const CERT_TOP_NEXT = Y0 + 0.05
-const rowsFit = (top) => Math.max(1, Math.floor((BOTTOM - top - HEAD_H) / ROW_H))
-export const CAP_FIRST = rowsFit(CERT_TOP_FIRST)
-export const CAP_NEXT = rowsFit(CERT_TOP_NEXT)
+export const rowH = (top) => (BOTTOM - top - HEAD_H) / MAX_ROWS
+export const CAP_FIRST = MAX_ROWS
+export const CAP_NEXT = MAX_ROWS
 
 // Pack course groups into slides: up to 3 course columns per slide; a long course continues in the next column.
 export function packCertificates(groups) {
@@ -51,7 +51,7 @@ export function certificatesSlides(pptx, ctx) {
   const provDelta = (name) => (pv ? diff(vm.byProvider.find((p) => p.provider === name)?.count, pv.byProvider.find((p) => p.provider === name)?.count ?? 0) : null)
   const pages = packCertificates(vm.groups.map((g) => ({ ...g, holders: sortHolders(g.holders) })))
   return pages.map((page, pi) => {
-    const s = frame(pptx, ctx, { eyebrow: `AI Certificate${pages.length > 1 ? ` ${pi + 1}/${pages.length}` : ''}`, title: 'AI Certificate' })
+    const s = frame(pptx, ctx, { title: `AI Certificate${pages.length > 1 ? ` ${pi + 1}/${pages.length}` : ''}` })
     let top = CERT_TOP_NEXT
     if (pi === 0) {
       const st = statsRow(s, pptx, [
@@ -82,9 +82,10 @@ export function certificatesSlides(pptx, ctx) {
       // holders: plain rows with hairlines
       const ry0 = top + HEAD_H
       ch.holders.forEach((hd, ri) => {
+        const ROW_H = rowH(top)
         const ry = ry0 + ri * ROW_H
         hline(s, pptx, cx, ry, cw)
-        const av = 0.55 // +10% (was 0.5)
+        const av = 0.62 // +12% (was 0.55)
         const box = { x: cx, y: ry + (ROW_H - av) / 2, w: av, h: av }
         const photo = images?.[hd.photo?.storagePath]
         if (photo) placeImage(s, photo, box, { mode: 'cover', rounding: true })

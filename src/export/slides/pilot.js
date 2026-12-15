@@ -1,6 +1,7 @@
 import { pilotVM, pilotCommon } from '../../lib/viewModels.js'
 import { C, MX, CW, Y0, HEAT_FILL, HEAT_TEXT, SAT_COLOR, addNote, addText, clipLine, compact, cq, deltaRun, frame, hline, pill, pillW, run, sectionHead, textW, thinBar } from '../theme.js'
 import { fitCell } from '../fit.js'
+import { isContributionStage } from '../../lib/contribution.js'
 
 const SAT_WORD = { good: 'ดีมาก', ok: 'ดี', warn: 'ควรปรับ' }
 const short = (v) => (v ? v.replace(/ uses$/, '') : '')
@@ -14,7 +15,7 @@ export function pilotSlide(pptx, ctx) {
   const { teams } = vm
   const n = Math.max(1, teams.length)
   const s = frame(pptx, ctx, {
-    eyebrow: 'Pilot teams', title: 'ผลการ Pilot by AI Package',
+    title: 'AI Package',
     lead: compact([
       run('Agents และ Skills ที่ถูกนำไปใช้ Pilot'),
       common.total != null ? run(` ${common.total.toLocaleString('en-US')} รายการ`, { bold: true, color: C.tx }) : null,
@@ -76,20 +77,20 @@ export function pilotSlide(pptx, ctx) {
     }
   })
   y += matH + 0.02
-  label(y, 'Actual adoption', 'ใช้จริง / ทั้งหมด')
+  label(y, 'Package adoption', 'Committed / AI Package')
+  teams.forEach((t, i) => {
+    if (t.packagePct == null) { none(i, y, 0.32); return }
+    centered(i, fitCell(compact([run(`${t.packagePct}%`, { bold: true, fontSize: bp }), deltaRun(t.packageDelta, { unit: '%', fontSize: 11 })]), inner, { droppable: 1, onCut: note }), y, 0.32)
+    thinBar(s, pptx, { x: colX(i) + colW * 0.22, y: y + 0.35, w: colW * 0.56, pct: t.packagePct })
+  })
+  y += 0.55
+  label(y, 'Actual adoption', 'Skill Used / Skill Committed')
   teams.forEach((t, i) => {
     if (!t.actual) { none(i, y, 0.32); return }
     centered(i, fitCell(compact([run(`${t.actual.pct}%`, { bold: true, fontSize: bp }), run(` · ${t.actual.used}/${t.actual.total}`, { color: C.tx2, fontSize: 9.5 }), deltaRun(t.actual.delta, { unit: '%', fontSize: 9.5 })]), inner, { droppable: 2, onCut: note }), y, 0.32)
     thinBar(s, pptx, { x: colX(i) + colW * 0.22, y: y + 0.35, w: colW * 0.56, pct: t.actual.pct })
   })
   y += 0.55
-  label(y, 'Adoption package')
-  teams.forEach((t, i) => {
-    if (t.packagePct == null) { none(i, y, 0.32); return }
-    centered(i, fitCell(compact([run(`${t.packagePct}%`, { bold: true, fontSize: bp }), deltaRun(t.packageDelta, { unit: '%', fontSize: 11 })]), inner, { droppable: 1, onCut: note }), y, 0.32)
-    thinBar(s, pptx, { x: colX(i) + colW * 0.22, y: y + 0.35, w: colW * 0.56, pct: t.packagePct })
-  })
-  y += 0.5
   label(y, 'AI Satisfaction')
   teams.forEach((t, i) => {
     if (!t.satisfaction) { none(i, y, 0.32); return }
@@ -102,15 +103,16 @@ export function pilotSlide(pptx, ctx) {
   // ---- SDLC stage heatmap ----
   hline(s, pptx, MX, y, CW)
   y += 0.08
-  sectionHead(s, { x: MX, y, w: CW, title: 'ความคืบหน้าตาม SDLC stage', small: 'ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก' })
+  sectionHead(s, { x: MX, y, w: CW, title: 'ความคืบหน้า Agile-AI Package', small: 'ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก' })
   y += 0.4
   const legendY = 6.72
-  const rows = vm.heat.length
+  const heat = vm.heat.filter((r) => !isContributionStage(r.stage)) // Contribution has its own slide now
+  const rows = heat.length
   const pitch = Math.min(0.4, (legendY - 0.1 - y) / Math.max(1, rows))
   const hh = pitch - 0.04
   const hpt = pitch >= 0.3 ? 13 : pitch >= 0.27 ? 12 : 11
   const lpt = pitch >= 0.3 ? 12.5 : 11.5
-  vm.heat.forEach((r, ri) => {
+  heat.forEach((r, ri) => {
     const ry = y + ri * pitch
     addText(s, clipLine(s, r.stage, labW - 0.1, lpt), { x: MX, y: ry, w: labW - 0.05, h: hh, fontSize: lpt, valign: 'middle' })
     r.cells.forEach((c, ci) => {

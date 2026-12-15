@@ -101,7 +101,7 @@ export function wolfySlides(pptx, ctx) {
   const { progress: p, current } = vm
   const { st: S, n, cols } = wolfyPages(vm)
   return Array.from({ length: n }, (_, pi) => {
-    const s = frame(pptx, ctx, { eyebrow: `Wolfy · AI SmartFlow${n > 1 ? ` ${pi + 1}/${n}` : ''}`, title: 'Wolfy Roadmap' })
+    const s = frame(pptx, ctx, { title: `Wolfy Roadmap${n > 1 ? ` ${pi + 1}/${n}` : ''}` })
     let top = Y0
     if (pi === 0) {
       const x2 = MX + S.verW + S.gap

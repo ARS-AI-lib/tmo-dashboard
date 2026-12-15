@@ -10,7 +10,7 @@ export const H = 7.5
 export const cq = (n) => (n * W) / 100
 export const MX = cq(4.4) // side margin of the mockup slide
 export const CW = W - MX * 2 // content width
-export const Y0 = 1.45 // top of the content area (below the header block)
+export const Y0 = 1.2 // top of the content area (below the header block: title only, no eyebrow)
 export const BOTTOM = 6.95 // content must end above the footer
 
 // design tokens (src/styles/tokens.css) as PPTX hex (no #)
@@ -61,7 +61,6 @@ export const compact = (arr) => arr.filter(Boolean)
 // rough width of a single-line text, in inches (same per-character model as fit.js)
 export const textW = (text, pt, bold = false) => textWidth(text, pt, bold)
 
-const THAI = /[฀-๿]/
 
 // Keep the full text of anything cut short in the slide notes so nothing is silently lost.
 export function addNote(slide, text) {
@@ -180,7 +179,8 @@ const brandLogos = (slide, pptx, { top, h, gap, right }) => {
 }
 export const BRAND_LEFT = W - cq(3.2) - (cq(2.3) * INFINITAS_LOGO.w) / INFINITAS_LOGO.h - cq(1.2) * 2 - (cq(2.3) * ARISE_LOGO.w) / ARISE_LOGO.h
 
-// Standard content slide: white page, soft brand glow, logos top-right, eyebrow + title + lead, footer line + text.
+// Standard content slide: white page, soft brand glow, logos top-right, accent title (+ optional lead), footer line + text.
+// The small eyebrow line above the title was removed 2026-12-15; `eyebrow` is accepted and ignored.
 // ctx.footer = left footer text; ctx.pages collects slides so the "n / N" numbers are added once the deck is complete.
 export function frame(pptx, ctx, { eyebrow, title, lead, titlePt = 22, maxW, footer }) {
   const s = pptx.addSlide()
@@ -189,12 +189,9 @@ export function frame(pptx, ctx, { eyebrow, title, lead, titlePt = 22, maxW, foo
   brandLogos(s, pptx, { top: cq(2.4), h: cq(2.3), gap: cq(1.2), right: cq(3.2) })
   const tw = maxW ?? BRAND_LEFT - MX - 0.2
   const titleH = (titlePt * 1.6) / 72
-  if (eyebrow) {
-    const latin = !THAI.test(eyebrow)
-    addText(s, latin ? eyebrow.toUpperCase() : eyebrow, { x: MX, y: 0.34, w: tw, h: 0.24, fontSize: 10, bold: true, color: C.accent, minPt: 10 })
-  }
-  addText(s, title, { x: MX, y: 0.56, w: tw, h: titleH, fontSize: titlePt, bold: true, color: C.tx, valign: 'middle', minPt: 18 })
-  if (lead) addText(s, lead, { x: MX, y: 0.56 + titleH - 0.03, w: tw, h: 0.26, fontSize: 10, color: C.tx2, minPt: 9 })
+  void eyebrow
+  addText(s, title, { x: MX, y: 0.32, w: tw, h: titleH, fontSize: titlePt, bold: true, color: C.accent, valign: 'middle', minPt: 18 })
+  if (lead) addText(s, lead, { x: MX, y: 0.32 + titleH - 0.03, w: tw, h: 0.26, fontSize: 10, color: C.tx2, minPt: 9 })
   // footer: drawn unfitted (7pt), the only text allowed below the content floor
   s.addImage({ data: ACCENT_LINE, x: MX, y: 7.1, w: cq(2.2), h: cq(0.18), altText: '' })
   s.addText(footer || ctx.footer || '', { x: MX, y: 7.17, w: 9, h: 0.17, wrap: false, fontFace: FONT, fontSize: 7, color: C.tx2, margin: 0, valign: 'middle', fit: 'none' })

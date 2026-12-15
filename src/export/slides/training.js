@@ -89,7 +89,7 @@ function gridSlides(pptx, ctx, coach) {
   const label = coachLabel(coach)
   return Array.from({ length: pages }, (_, pi) => {
     const s = frame(pptx, ctx, {
-      eyebrow: `Training & Community · ${label}${pages > 1 ? ` ${pi + 1}/${pages}` : ''}`, title: label,
+      title: `${label}${pages > 1 ? ` ${pi + 1}/${pages}` : ''}`,
       lead: years.length ? `ปี ${years.length > 1 ? `${years[0]} ถึง ${years[years.length - 1]}` : years[0]}` : undefined,
     })
     const stats = statsRow(s, pptx, [
@@ -192,10 +192,12 @@ export function trainingOverviewSlide(pptx, ctx) {
   const learnersTxt = targetLearnersText(program.targetLearners)
 
   const s = frame(pptx, ctx, {
-    eyebrow: `${program.name}${program.subtitle ? ` · ${program.subtitle}` : ''}`, title: program.headline || program.name, titlePt: 22,
-    lead: learnersTxt ? `กลุ่มเป้าหมาย ${learnersTxt}` : undefined, maxW: coverData ? 8.6 : undefined,
+    title: program.headline || program.name, titlePt: 22,
+    // the program name / subtitle (formerly the eyebrow) now lead the subtitle line
+    lead: [program.headline && program.headline !== program.name ? program.name : null, program.subtitle, learnersTxt ? `กลุ่มเป้าหมาย ${learnersTxt}` : null].filter(Boolean).join(' · ') || undefined,
+    maxW: coverData ? 8.6 : undefined,
   })
-  if (coverData) placeImage(s, coverData, { x: 9.6, y: 0.85, w: 3.14, h: 1.2 }, { mode: 'cover' })
+  if (coverData) placeImage(s, coverData, { x: 9.6, y: 0.62, w: 3.14, h: 0.9 }, { mode: 'cover' })
   // chips under the lead
   const formats = [...new Set(vm.journey.map((j) => String(j.format || '').trim()).filter(Boolean))].slice(0, 3)
   const chips = compact([
@@ -204,7 +206,7 @@ export function trainingOverviewSlide(pptx, ctx) {
     kpis.batches.total ? [`${kpis.batches.total} batch`, C.h0, C.tx2] : null,
   ])
   let cxp = MX
-  const chipY = 1.4
+  const chipY = Y0 - 0.05
   for (const [text, fill, color] of chips) {
     const w = Math.min(4.5, pillW(text, 11, 0.36) + 0.2)
     pill(s, pptx, { x: cxp, y: chipY, w, h: 0.3, text: clipLine(s, text, w - 0.1, 11), fill, color, pt: 11 })
@@ -217,7 +219,7 @@ export function trainingOverviewSlide(pptx, ctx) {
     { label: 'ระยะเวลา', value: kpis.durationWeeks ?? '—', unit: kpis.durationWeeks != null ? 'สัปดาห์' : undefined, sub: range || undefined },
     { label: 'Batch', value: kpis.batches.total, sub: `เรียนแล้ว ${kpis.batches.done} · คงเหลือ ${kpis.batches.remaining}`, delta: diff(kpis.batches.done, pv?.kpis.batches.done) },
     { label: 'ความพึงพอใจ', value: sat ? sat.score.toFixed(2) : '—', color: satLevel ? satColor(satLevel.level) : undefined, tail: sat ? `/ ${sat.max} · ${satLevel.word}` : undefined, sub: sat ? `ตอบ ${sat.respondents}/${sat.attendees}` : 'ยังไม่มีคะแนน', delta: diff(sat?.score, pv?.kpis.satisfaction?.score) },
-  ], { y: 1.85 })
+  ], { y: Y0 + 0.4 })
 
   // ---- learning journey ----
   const jy = stats.bottom + 0.36

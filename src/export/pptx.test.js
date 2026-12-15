@@ -20,14 +20,15 @@ const texts = (x) => [...x.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1].rep
 const count = async (o) => (await buildDeck(opts(o))).pptx.slides.length
 const deck = async (o) => xmls((await buildDeck(opts(o))).pptx)
 
-// a fake Tech coach capture (tmoCaptureTechCoach result): 1x1 PNGs, 1 overview chunk and 2 schedule chunks, captured 14 Dec 2026 17:31 Bangkok
+// a fake Tech coach capture (tmoCaptureTechCoach result) with 1x1 PNGs, captured 14 Dec 2026 17:31 Bangkok
 const b64 = PNG_1PX.replace(/^data:image\/png;base64,/, '')
-const capture = (o = 1, sch = 2) => ({ capturedAt: '2026-12-14T10:31:00.000Z', url: 'https://example.test/', width: 1280, sections: { overview: Array(o).fill(b64), schedule: Array(sch).fill(b64) } })
+// new contract: sections overview / calendar / validation / holidays, each 0 or 1 PNG; capture() has all four (one collage slide)
+const capture = (keys = ['overview', 'calendar', 'validation', 'holidays']) => ({ capturedAt: '2026-12-14T10:31:00.000Z', url: 'https://example.test/', width: 1280, sections: Object.fromEntries(['overview', 'calendar', 'validation', 'holidays'].map((k) => [k, keys.includes(k) ? [b64] : []])) })
 const withRoadmap = (view) => { view.tmoRoadmap = { image: { storagePath: 'roadmap/a.png', caption: 'แผนงาน' } }; return view }
 
 describe('slide list', () => {
   it('has the cover and contents first; the Training ids are a coach pair, Agile before Tech', () => {
-    expect(SLIDE_IDS).toEqual(['cover', 'contents', 'overview', 'pilot', 'training-agile', 'training-tech', 'wolfy', 'roadmap', 'certificates'])
+    expect(SLIDE_IDS).toEqual(['cover', 'contents', 'overview', 'pilot', 'contribution', 'training-agile', 'training-tech', 'wolfy', 'roadmap', 'certificates'])
   })
   it('cover and contents are available whenever there is a view', () => {
     expect(slideAvailability(sampleView(), 'cover').ok).toBe(true)
@@ -39,14 +40,14 @@ describe('slide list', () => {
 describe('buildDeck slide counts', () => {
   it('full fixture without a capture: cover, contents, overview, pilot, Agile coach (grid + overview), wolfy, certificates; Tech coach and roadmap skipped', async () => {
     const { pptx, skipped } = await buildDeck(opts({ view: sampleView(), title: 'ล่าสุด' }))
-    expect(pptx.slides.length).toBe(8)
+    expect(pptx.slides.length).toBe(9) // + contribution
     expect(skipped).toEqual([{ id: 'training-tech', reason: 'ไม่มีภาพแผนอบรม Tech coach' }, { id: 'roadmap', reason: 'ยังไม่มีรูป roadmap' }])
   })
-  it('with a Tech coach capture: its slides come right after the Agile coach slides (1 overview + 2 schedule = 3)', async () => {
-    expect(await count({ view: sampleView(), techCapture: capture() })).toBe(11)
+  it('with a full Tech coach capture: one collage slide right after the Agile coach slides', async () => {
+    expect(await count({ view: sampleView(), techCapture: capture() })).toBe(10)
   })
   it('adds the roadmap slide when the image is loaded', async () => {
-    expect(await count({ view: withRoadmap(sampleView()), images: { 'roadmap/a.png': PNG_1PX } })).toBe(9)
+    expect(await count({ view: withRoadmap(sampleView()), images: { 'roadmap/a.png': PNG_1PX } })).toBe(10)
   })
   it('a roadmap image path with failed download is skipped with a reason', async () => {
     const { skipped } = await buildDeck(opts({ view: withRoadmap(sampleView()), slides: ['roadmap'], images: {} }))
@@ -65,10 +66,10 @@ describe('buildDeck slide counts', () => {
   })
   it('null sections are skipped with reasons (cover and contents still render only when they can)', async () => {
     const view = sampleView()
-    view.pilot = null; view.wolfy = null; view.certificates = null; view.training = null; view.aiSdlc = null
+    view.pilot = null; view.contribution = null; view.wolfy = null; view.certificates = null; view.training = null; view.aiSdlc = null
     const { pptx, skipped } = await buildDeck(opts({ view }))
     expect(pptx.slides.length).toBe(1) // the cover; contents has nothing to list
-    expect(skipped.length).toBe(8)
+    expect(skipped.length).toBe(9)
     expect(skipped.every((s) => s.reason)).toBe(true)
     expect(skipped.find((s) => s.id === 'contents').reason).toBeTruthy()
   })
@@ -82,7 +83,7 @@ describe('buildDeck slide counts', () => {
 describe('countSlides', () => {
   it('matches what buildDeck produces', async () => {
     const view = withRoadmap(sampleView())
-    for (const tc of [null, capture(), capture(2, 3)]) {
+    for (const tc of [null, capture(), capture(['overview']), capture(['calendar', 'holidays'])]) {
       for (const slides of [undefined, ['pilot'], ['training-tech', 'certificates'], ['cover', 'contents'], ['contents', 'wolfy']]) {
         const { pptx } = await buildDeck(opts({ view, slides, images: { 'roadmap/a.png': PNG_1PX }, techCapture: tc }))
         expect(countSlides(view, slides, { 'roadmap/a.png': PNG_1PX }, tc)).toBe(pptx.slides.length)
@@ -134,7 +135,7 @@ describe('contents', () => {
     const t = texts(x[0])
     expect(t).toContain('Contents')
     expect(t).toEqual(expect.arrayContaining(['AI-SDLC Overview', 'Wolfy Roadmap', 'Released, Developing, Upcoming']))
-    expect(t).not.toContain('Pilot by AI Package')
+    expect(t).not.toContain('AI Package')
     expect(t).not.toContain('AI Certificate')
     for (const s of t.filter((v) => !/^\d+ \/ \d+$/.test(v))) expect(s).not.toMatch(/^\d+[.)]?\s/)
     expect(x[0]).toContain('prst="roundRect"') // icon tiles
@@ -144,7 +145,7 @@ describe('contents', () => {
     const view = withRoadmap(sampleView())
     const x = await deck({ view, images: { 'roadmap/a.png': PNG_1PX }, techCapture: capture() })
     const t = texts(x[1])
-    const order = ['AI-SDLC Overview', 'Pilot by AI Package', 'Training · Agile coach', 'Training · Tech coach', 'Wolfy Roadmap', 'TMO Roadmap', 'AI Certificate']
+    const order = ['AI-SDLC Overview', 'AI Package', 'Contribution', 'Training · Agile coach', 'Training · Tech coach', 'Wolfy Roadmap', 'TMO Roadmap', 'AI Certificate']
     const items = t.filter((s) => order.includes(s))
     expect(items.sort((a, b) => order.indexOf(a) - order.indexOf(b))).toEqual(order)
     expect(t.filter((s) => s === 'Wolfy Roadmap').length).toBe(1)
@@ -165,12 +166,12 @@ describe('contents', () => {
 describe('frame: logos, glow, footer', () => {
   it('every slide except the cover has the brand logos, the footer text and "n / N"', async () => {
     const xs = await deck({ view: sampleView(), asOf: '2026-12-14' })
-    expect(xs.length).toBe(8)
+    expect(xs.length).toBe(9)
     xs.forEach((x, i) => {
       const t = texts(x)
       if (i === 0) { expect(t).not.toContain(FOOT); return }
       expect(t).toContain(FOOT)
-      expect(t).toContain(`${i + 1} / 8`)
+      expect(t).toContain(`${i + 1} / 9`)
       expect(x).toContain('descr="Arise"')
       expect(x).toContain('descr="Infinitas"')
       expect(x.match(/<p:pic>/g).length).toBeGreaterThanOrEqual(4) // glow, two logos, footer accent line
@@ -228,10 +229,12 @@ describe('slide content', () => {
 
 describe('compact headers and counter cards', () => {
   const sizeOf = (x, text) => +(([...x.matchAll(/<a:r>([\s\S]*?)<\/a:r>/g)].find((r) => r[1].includes(`<a:t>${text}</a:t>`))?.[1].match(/ sz="(\d+)"/) || [])[1])
-  it('title 22pt, eyebrow 10pt, lead 11pt on content slides; the cover title stays big', async () => {
+  it('the header is only the title: 22pt, accent blue, no eyebrow line above it; the cover title stays big', async () => {
     const [o] = await deck({ view: sampleView(), slides: ['overview'] })
     expect(sizeOf(o, 'ภาพรวม AI-SDLC')).toBe(2200)
-    expect(sizeOf(o, 'AI AGENT LIBRARY')).toBe(1000)
+    const titleRun = [...o.matchAll(/<a:r>([\s\S]*?)<\/a:r>/g)].find((r) => r[1].includes('<a:t>ภาพรวม AI-SDLC</a:t>'))[1]
+    expect(titleRun).toContain('val="1F5BE0"')
+    expect(texts(o)).not.toContain('AI AGENT LIBRARY')
     expect(texts(o).some((t) => t.startsWith('ทั้งหมด'))).toBe(true)
     const [c] = await deck({ view: sampleView(), slides: ['cover'] })
     expect(sizeOf(c, 'รายงานผลการดำเนินงาน')).toBe(4200)
@@ -249,10 +252,10 @@ describe('compact headers and counter cards', () => {
     const [o] = await deck({ view: sampleView(), slides: ['overview'] })
     expect(sizeOf(o, '120')).toBe(2200)
   })
-  it('content starts at about 1.45in (nothing but the header above it)', async () => {
+  it('content starts at about 1.2in (the title sits where the eyebrow was)', async () => {
     const [o] = await deck({ view: sampleView(), slides: ['overview'] })
     const ys = [...o.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].filter((m) => m[0].includes('outerShdw')).map((m) => +/<a:off x="-?\d+" y="(\d+)"/.exec(m[0])[1] / 914400)
-    expect(Math.min(...ys)).toBeCloseTo(1.45, 2)
+    expect(Math.min(...ys)).toBeCloseTo(1.2, 2)
   })
   it('the footer is small: 7pt text, a short thin accent line, below y 7.08', async () => {
     const [o] = await deck({ view: sampleView(), slides: ['overview'], asOf: '2026-12-14' })
@@ -324,7 +327,7 @@ describe('overview card order, column widths and counter-card secondary text', (
     const xs = labels.map((l) => geo(sp(x).find((b) => b.includes(`<a:t>${l}</a:t>`))).x)
     expect([...xs].sort((a, b) => a - b)).toEqual(xs)
   })
-  it('the Portal downloads column is 20% then 5% narrower than the old 48.8% share and the left column took the width', async () => {
+  it('the Portal downloads column is 20% then 5% twice narrower than the old 48.8% share and the left column took the width', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['overview'] })
     const head = geo(sp(x).find((b) => b.includes('<a:t>Portal downloads</a:t>')))
     const left = geo(sp(x).find((b) => b.includes('<a:t>สถานะรวม</a:t>')))
@@ -332,7 +335,7 @@ describe('overview card order, column widths and counter-card secondary text', (
     const gapIn = 13.33 * 0.034
     const oldRw = (CWD - gapIn) / 2.05
     const rightW = left.x + (CWD) - head.x // right column spans from its x to the right margin
-    expect(rightW).toBeCloseTo(oldRw * 0.8 * 0.95, 1)
+    expect(rightW).toBeCloseTo(oldRw * 0.8 * 0.95 * 0.95, 1)
   })
   it('secondary text in a counter card is right-aligned to the card padding and bottom-aligned with the value row; "/ 4" style continuations stay attached', async () => {
     const xs = await deck({ view: sampleView(), slides: ['training-agile'] })
@@ -393,9 +396,20 @@ describe('pilot', () => {
     const { pptx } = await buildDeck(opts({ view, slides: ['pilot'] }))
     expect(pptx.slides.length).toBe(1)
     const t = texts((await xmls(pptx))[0])
-    expect(t).toEqual(expect.arrayContaining(['OpenAPI', 'AI Maturity', 'Actual adoption', 'Adoption package', 'AI Satisfaction', 'ความคืบหน้าตาม SDLC stage', 'Discovery', 'ยังไม่ commit']))
+    expect(t).toEqual(expect.arrayContaining(['AI Package', 'OpenAPI', 'AI Maturity', 'Package adoption', 'Committed / AI Package', 'Actual adoption', 'Skill Used / Skill Committed', 'AI Satisfaction', 'ความคืบหน้า Agile-AI Package', 'Discovery', 'ยังไม่ commit']))
+    expect(t).not.toContain('Adoption package')
+    expect(t).not.toContain('ใช้จริง / ทั้งหมด')
     expect(t.some((s) => s.includes('Agents และ Skills ที่ถูกนำไปใช้ Pilot'))).toBe(true)
     expect(t.join('')).toMatch(/\d+%/)
+  })
+  it('metric rows run AI Maturity, Package adoption, Actual adoption, AI Satisfaction; no Contribution row and no totals row in the heatmap', async () => {
+    const view = sampleView()
+    view.pilot.stages = [...view.pilot.stages.filter((x) => x !== 'Contribution'), 'Contribution']
+    const [x] = await deck({ view, slides: ['pilot'] })
+    const ys = ['AI Maturity', 'Package adoption', 'Actual adoption', 'AI Satisfaction'].map((l) => +/<a:off x="\d+" y="(\d+)"/.exec([...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((sp) => sp.includes(`<a:t>${l}</a:t>`)))[1])
+    expect([...ys].sort((a, b) => a - b)).toEqual(ys)
+    expect(texts(x)).not.toContain('Contribution')
+    expect(texts(x)).not.toContain('รวมทุก stage')
   })
   it('the common line shows the combined count when the view model provides it', async () => {
     const view = sampleView()
@@ -439,40 +453,55 @@ describe('segment legends on the slides', () => {
 })
 
 describe('Tech coach: screenshots of the external learning-plan page', () => {
-  const sp = (x) => [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0])
-  const pics = (x) => [...x.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => ({ descr: /descr="([^"]*)"/.exec(m[0])?.[1], x: +/<a:off x="(\d+)" y="(\d+)"/.exec(m[0])[1] / 914400, y: +/<a:off x="\d+" y="(\d+)"/.exec(m[0])[1] / 914400, w: +/<a:ext cx="(\d+)" cy="\d+"/.exec(m[0])[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400 }))
-  it('slide order: overview chunk(s) first, then schedule chunk(s); the Tech grid slide is dropped', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: capture(2, 3) })
-    expect(xs.length).toBe(5)
-    xs.forEach((x, i) => {
-      const t = texts(x)
-      expect(t).toContain(i < 2 ? 'Tech coach · AI for Business' : 'Tech coach · ตารางเรียน')
-      expect(t).toContain('TRAINING & COMMUNITY · TECH COACH')
-      expect(t).not.toContain('Programs') // no KPI grid
-    })
+  const picsOf = (x) => [...x.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => ({ x: +/<a:off x="(\d+)" y="(\d+)"/.exec(m[0])[1] / 914400, y: +/<a:off x="\d+" y="(\d+)"/.exec(m[0])[1] / 914400, w: +/<a:ext cx="(\d+)" cy="\d+"/.exec(m[0])[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400 }))
+  const content = (x) => picsOf(x).filter((p) => p.y >= 1.1 && p.y < 7.0 && p.w > 0.5) // skip glow / logos / footer line
+  it('a full capture gives ONE "Tech coach" collage slide: overview on the left, calendar top-right, validation + holidays side by side below it', async () => {
+    const xs = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: capture() })
+    expect(xs.length).toBe(1)
+    expect(texts(xs[0])).toContain('Tech coach')
+    expect(texts(xs[0])).not.toContain('Tech coach · AI for Business')
+    const imgs = content(xs[0])
+    expect(imgs.length).toBe(4)
+    const [ov, cal, val, hol] = imgs
+    expect(ov.x).toBeLessThan(cal.x) // overview in the left column
+    expect(cal.y).toBeLessThan(val.y) // calendar above validation / holidays
+    expect(val.x).toBeLessThan(hol.x) // validation and holidays side by side
+    expect(Math.abs(val.y - hol.y)).toBeLessThan(0.3)
+  })
+  it('falls back to two slides when the overview or the calendar is missing; nothing when empty', async () => {
+    const a = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: capture(['overview', 'validation', 'holidays']) })
+    expect(a.map((x) => texts(x).includes('Tech coach · ตารางเรียน'))).toEqual([false, true])
+    const b = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: capture(['calendar', 'holidays']) })
+    expect(b.length).toBe(1)
+    expect(texts(b[0])).toContain('Tech coach · ตารางเรียน')
+    const { skipped } = await buildDeck(opts({ view: sampleView(), slides: ['training-tech'], techCapture: capture([]) }))
+    expect(skipped).toEqual([{ id: 'training-tech', reason: 'ไม่มีภาพแผนอบรม Tech coach' }])
   })
   it('the footer reads "ภาพจากแผนอบรม AI for Business ณ <date time> น." in Bangkok time (instead of the normal footer)', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: capture() })
+    const xs = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: capture(['overview', 'calendar']) })
     for (const x of xs) {
       expect(texts(x)).toContain('ภาพจากแผนอบรม AI for Business ณ 14 ธ.ค. 2569 17:31 น.')
       expect(texts(x)).not.toContain(FOOT)
     }
   })
-  it('each image is contained inside the content area, centred, never wider than the content width and not upscaled past it', async () => {
-    const wide = { capturedAt: '2026-12-14T10:31:00.000Z', sections: { overview: [b64], schedule: [] } }
-    const [x] = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: wide })
-    const img = pics(x).find((p) => p.w > 1 && p.y >= 1.4 && p.y < 7) || pics(x).filter((p) => p.y >= 1.4 && p.y < 7).sort((a, b) => b.w * b.h - a.w * a.h)[0]
-    expect(img.y).toBeGreaterThanOrEqual(1.44)
-    expect(img.y + img.h).toBeLessThanOrEqual(6.96)
-    expect(img.w).toBeLessThanOrEqual(12.2)
-    expect(img.x).toBeGreaterThanOrEqual(0.58)
-    expect(img.x + img.w).toBeLessThanOrEqual(12.75)
+  it('every image is contain-fitted inside the content area (between the title and the footer, within the side margins)', async () => {
+    for (const tc of [capture(), capture(['overview']), capture(['calendar', 'validation', 'holidays'])]) {
+      for (const x of await deck({ view: sampleView(), slides: ['training-tech'], techCapture: tc })) {
+        for (const img of content(x)) {
+          expect(img.y).toBeGreaterThanOrEqual(1.19)
+          expect(img.y + img.h).toBeLessThanOrEqual(6.96)
+          expect(img.x).toBeGreaterThanOrEqual(0.58)
+          expect(img.x + img.w).toBeLessThanOrEqual(12.75)
+        }
+      }
+    }
   })
   it('without a capture the Tech coach section is skipped with a reason and counts 0', async () => {
     const { skipped } = await buildDeck(opts({ view: sampleView(), slides: ['training-tech'] }))
     expect(skipped).toEqual([{ id: 'training-tech', reason: 'ไม่มีภาพแผนอบรม Tech coach' }])
     expect(countSlides(sampleView(), ['training-tech'])).toBe(0)
-    expect(countSlides(sampleView(), ['training-tech'], undefined, capture(1, 2))).toBe(3)
+    expect(countSlides(sampleView(), ['training-tech'], undefined, capture())).toBe(1)
+    expect(countSlides(sampleView(), ['training-tech'], undefined, capture(['overview', 'holidays']))).toBe(2)
   })
   it('the Tech coach section is always available (the external page is the source), even without a Tech program', () => {
     const v = sampleView()
@@ -482,10 +511,49 @@ describe('Tech coach: screenshots of the external learning-plan page', () => {
   it('no schedule slide built from our own data exists anywhere, for either coach', async () => {
     const view = sampleView()
     view.training.programs.push({ ...structuredClone(view.training.programs[0]), id: 't2', coach: 'tech', order: 1 })
-    for (const x of await deck({ view, techCapture: capture(1, 0) })) {
+    for (const x of await deck({ view, techCapture: capture(['overview']) })) {
       expect(texts(x).some((t) => t.startsWith('ตารางเรียน'))).toBe(false)
       expect(texts(x)).not.toContain('เดือนนี้')
     }
+  })
+})
+
+describe('roadmap', () => {
+  it('the image uses the full content width and runs from just under the title to the footer line', async () => {
+    const view = withRoadmap(sampleView())
+    view.tmoRoadmap.image.caption = ''
+    const wide = 'data:image/png;base64,' + b64
+    const [x] = await deck({ view, slides: ['roadmap'], images: { 'roadmap/a.png': wide } })
+    const img = [...x.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => ({ y: +/<a:off x="\d+" y="(\d+)"/.exec(m[0])[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400 })).find((p) => p.h > 3 && p.y > 0.9)
+    expect(img.y).toBeLessThan(1.0)
+    expect(img.y + img.h).toBeGreaterThan(6.8)
+    expect(img.y + img.h).toBeLessThanOrEqual(7.0)
+  })
+})
+
+describe('contribution', () => {
+  it('stats row and a team x stage matrix with a bold total column; 0 shown as a light dash; heat fill by share of the max cell', async () => {
+    const [x] = await deck({ view: sampleView(), slides: ['contribution'] })
+    const t = texts(x)
+    expect(t).toEqual(expect.arrayContaining(['Contribution', 'Contributions ทั้งหมด', 'ทีมที่มี contribution', 'Stage ที่มากที่สุด', 'VA', 'OpenAPI', 'Capybara', 'Initiation', 'Deployment', 'รวม', '39', '24', '15']))
+    expect(t).toContain('Development') // top stage
+    expect(t.filter((s) => s === '—').length).toBeGreaterThanOrEqual(8) // Capybara's 6 zeros + VA Deployment + OpenAPI Initiation
+    expect(x).toContain('val="1A4FD1"') // the max cell gets the darkest heat
+    expect(overflows(x)).toEqual([])
+  })
+  it('is skipped with a reason when no team has a number', async () => {
+    const view = sampleView()
+    view.contribution.teams.forEach((tm) => { for (const k of Object.keys(tm.totals)) tm.totals[k] = null })
+    expect(slideAvailability(view, 'contribution')).toEqual({ ok: false, reason: 'ไม่มีข้อมูล Contribution' })
+    expect(slideAvailability({ ...sampleView(), contribution: undefined }, 'contribution').ok).toBe(false)
+  })
+  it('many teams continue on further slides; counts match the build', async () => {
+    const view = sampleView()
+    view.contribution.teams = Array.from({ length: 30 }, (_, i) => ({ id: `t${i}`, name: `Team ${i}`, order: i, totals: { Development: i + 1 } }))
+    const { pptx } = await buildDeck(opts({ view, slides: ['contribution'] }))
+    expect(pptx.slides.length).toBeGreaterThan(1)
+    expect(countSlides(view, ['contribution'])).toBe(pptx.slides.length)
+    for (const x of await xmls(pptx)) expect(overflows(x)).toEqual([])
   })
 })
 
@@ -546,8 +614,7 @@ describe('wolfy', () => {
     expect(pptx.slides.length).toBeGreaterThan(1)
     expect(countSlides(view, ['wolfy'])).toBe(pptx.slides.length)
     const xs = await xmls(pptx)
-    expect(texts(xs[1])).toContain('Wolfy · AI SmartFlow'.toUpperCase().replace('·', '·') + ' 2/' + xs.length)
-    expect(texts(xs[1]).some((t) => t.includes('(ต่อ)'))).toBe(true)
+    expect(texts(xs[1])).toContain(`Wolfy Roadmap 2/${xs.length}`)
     expect(texts(xs[1])).not.toContain('เวอร์ชันปัจจุบัน') // the version strip is on the first slide only
   })
 })
@@ -589,12 +656,18 @@ describe('certificates', () => {
     const names = texts(x).filter((t) => t.startsWith('Person '))
     expect(names).toEqual(['Person E', 'Person C', 'Person A', 'Person D', 'Person B'])
   })
-  it('holder photos and logo tiles are about 8% larger than before', async () => {
+  it('course logo tile ~75% of before, holder avatar +12%, at most 5 taller rows per column', async () => {
     const view = sampleView()
     view.certificates.holders[0].photo = { storagePath: 'ph.png' }
     const [x] = await deck({ view, slides: ['certificates'], images: { 'ph.png': PNG_1PX } })
     const pics = [...x.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => +/<a:ext cx="(\d+)"/.exec(m[0])[1] / 914400)
-    expect(pics.some((w) => Math.abs(w - 0.55) < 0.01)).toBe(true) // avatar 0.5 -> 0.55 (+10%)
+    expect(pics.some((w) => Math.abs(w - 0.62) < 0.01)).toBe(true) // avatar 0.55 -> 0.62
+    const tiles = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => sp.includes('prst="roundRect"') && !sp.includes('outerShdw') && sp.includes('val="FFFFFF"')).map((sp) => +/<a:ext cx="(\d+)"/.exec(sp)[1] / 914400)
+    expect(tiles.some((w) => Math.abs(w - 13.33 * 0.0446) < 0.02)).toBe(true) // logo tile 0.59in (was 0.79in)
+    const v2 = sampleView()
+    v2.certificates.holders = Array.from({ length: 7 }, (_, i) => ({ id: `h${i}`, typeId: 's-c1', holder: `Person ${i}`, date: '2026-10-15', credentialUrl: '', photo: null, proof: null }))
+    const [y] = await deck({ view: v2, slides: ['certificates'] })
+    expect(texts(y).some((s) => s === ' (ต่อ)')).toBe(true) // 7 holders: 5 in the first column, 2 continue
   })
   it('long courses continue in the next column and then the next slide', async () => {
     const view = sampleView()
@@ -814,18 +887,16 @@ describe('stress fixture does not overflow', () => {
   })
 })
 
-describe('eyebrows', () => {
-  it('Latin eyebrows are upper case, Thai ones are left alone, and nothing is letter-spaced', async () => {
+describe('no eyebrows', () => {
+  it('no slide has the small eyebrow line any more; the program name moves into the subtitle line; nothing is letter-spaced', async () => {
     const view = sampleView()
     view.training.programs[0].name = 'โปรแกรมทดสอบ'
     view.training.programs[0].subtitle = 'Hands-on'
     const xs = await deck({ view, slides: ['training-agile'] })
-    const x = xs[1] // xs[0] is the overview grid
-    expect(texts(x)).toContain('โปรแกรมทดสอบ · Hands-on')
-    expect(x).not.toContain('HANDS-ON')
-    const [y] = await deck({ view: sampleView(), slides: ['pilot'] })
-    expect(texts(y)).toContain('PILOT TEAMS')
-    expect(y).not.toContain('spc=')
+    expect(texts(xs[1]).some((t) => t.includes('โปรแกรมทดสอบ · Hands-on'))).toBe(true)
+    const all = (await deck({ view: sampleView(), techCapture: capture() })).join('')
+    for (const old of ['PILOT TEAMS', 'AI AGENT LIBRARY', 'WOLFY · AI SMARTFLOW', 'TRAINING &amp; COMMUNITY', 'AI CERTIFICATE']) expect(all).not.toContain(old)
+    expect(all).not.toContain('spc=')
   })
 })
 
@@ -1018,11 +1089,11 @@ describe('exportDeck with the Tech coach capture', () => {
   it('fetches the capture after the AI-SDLC step with status techCapture, and builds its slides', async () => {
     const statuses = []
     let calls = 0, bytes
-    const r = await run({ live: true, slides: ['overview', 'training-tech'], fetchAiSdlc: async () => structuredClone(sampleView().aiSdlc), fetchTechCapture: async () => { calls++; return capture(1, 2) }, onStatus: (s) => statuses.push(s), writer: async (b) => { bytes = b } })
+    const r = await run({ live: true, slides: ['overview', 'training-tech'], fetchAiSdlc: async () => structuredClone(sampleView().aiSdlc), fetchTechCapture: async () => { calls++; return capture() }, onStatus: (s) => statuses.push(s), writer: async (b) => { bytes = b } })
     expect(calls).toBe(1)
     expect(statuses.slice(0, 3)).toEqual(['aiSdlc', 'techCapture', 'images'])
     expect(r.techCaptureFailed).toBe(false)
-    expect(await slidesOf(bytes)).toBe(1 + 3)
+    expect(await slidesOf(bytes)).toBe(1 + 1)
   })
   it('does not fetch when training-tech is not selected', async () => {
     let calls = 0

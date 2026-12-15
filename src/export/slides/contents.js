@@ -1,9 +1,10 @@
-import { C, MX, CW, addText, cq, drawIcon, frame, hline } from '../theme.js'
+import { C, MX, CW, Y0, addText, cq, drawIcon, frame, hline } from '../theme.js'
 
 // id -> [title, description, icon]; the slide lists only sections that are really in the deck, in deck order
 export const CONTENT_INFO = {
   overview: ['AI-SDLC Overview', 'Agents, Skills, SDLC coverage, Portal downloads', 'chart'],
-  pilot: ['Pilot by AI Package', 'Team indicators and SDLC stage heatmap', 'rocket'],
+  pilot: ['AI Package', 'Team indicators and Agile-AI Package heatmap', 'rocket'],
+  contribution: ['Contribution', 'Contributions per team and SDLC stage', 'chart'],
   'training-agile': ['Training · Agile coach', 'Overview grid and program journeys', 'users'],
   'training-tech': ['Training · Tech coach', 'AI for Business learning plan and schedule', 'book'],
   wolfy: ['Wolfy Roadmap', 'Released, Developing, Upcoming', 'map'],
@@ -18,7 +19,7 @@ export function contentsSlide(pptx, ctx, ids) {
   const gap = cq(5)
   const colW = (CW - gap) / 2
   const itemH = 1.2
-  const top = 1.45
+  const top = Y0
   items.forEach((id, i) => {
     const [title, desc, icon] = CONTENT_INFO[id]
     const col = Math.floor(i / rows)

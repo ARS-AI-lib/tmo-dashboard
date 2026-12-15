@@ -21,6 +21,12 @@ export const sampleView = () => {
   // the shared template sample no longer carries downloads (they come from AI Library usage): define them here
   v.downloads = { items: [['Daily Scrum', 312, 'Delivery Management'], ['Daily Scrum Detail', 268, 'Delivery Management'], ['Drawio Solution Design', 215, 'Architecture'], ['ConfigRadar', 187, 'Platform, DevOps & Operations'], ['Test Case Generator', 142, 'SIT']].map(([name, count, area]) => ({ name, count, area })) }
   v.downloads.items.push({ name: 'Story Maker', count: 120, area: 'Product' }, { name: 'sql optimization', count: 90, area: 'Data' }, { name: 'Gherkin-Test-Writer', count: 80, area: 'SIT' })
+  // Contribution per team and stage (its own slide since 2026-12-15); one team without any number is still listed
+  v.contribution = { stages: ['Initiation', 'Discovery', 'Design', 'Development', 'Test', 'Deployment'], teams: [
+    { id: 'c1', name: 'VA', order: 0, totals: { Initiation: 1, Discovery: 3, Design: 2, Development: 8, Test: 1, Deployment: null } },
+    { id: 'c2', name: 'OpenAPI', order: 1, totals: { Initiation: 0, Discovery: 2, Design: 5, Development: 12, Test: 4, Deployment: 1 } },
+    { id: 'c3', name: 'Capybara', order: 2, totals: { Initiation: null, Discovery: null, Design: null, Development: null, Test: null, Deployment: null } },
+  ] }
   return v
 }
 

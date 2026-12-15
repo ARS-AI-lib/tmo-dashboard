@@ -21,7 +21,7 @@ export function overviewSlide(pptx, ctx) {
   const { kpis } = vm
   const ru = vm.statusBar.find((x) => x.key === 'ru')
   const s = frame(pptx, ctx, {
-    eyebrow: 'AI Agent Library', title: 'ภาพรวม AI-SDLC', footer: ctx.aiSdlcFooter,
+    title: 'ภาพรวม AI-SDLC', footer: ctx.aiSdlcFooter,
     lead: [run(`ทั้งหมด ${kpis.total} รายการ พร้อมใช้งานแล้ว `), run(`${Math.round(ru.pct)}%`, { bold: true, color: C.tx })],
   })
   const stats = statsRow(s, pptx, [
@@ -33,7 +33,7 @@ export function overviewSlide(pptx, ctx) {
 
   const top = stats.bottom + 0.26
   const gap = cq(3.4)
-  const rw = ((CW - gap) / 2.05) * 0.8 * 0.95 // Portal downloads column: 20% narrower, then another 5%
+  const rw = ((CW - gap) / 2.05) * 0.8 * 0.95 * 0.95 // Portal downloads column: 20% narrower, then 5% twice
   const lw = CW - gap - rw
   const rx = MX + lw + gap
 

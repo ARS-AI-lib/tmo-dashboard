@@ -294,6 +294,7 @@ describe('a count and its share are separated by " · " (like NumPair on the web
     expect(o).toContain('· 42%')
     const p = paragraphs((await deck({ view, slides: ['pilot'] }))[0]).join('\n')
     expect(p).toMatch(/57% · 8\/14/) // computed: sum Using / sum Committed over the stage rows
+    expect(p).toMatch(/23% · \d+\/\d+/) // Package adoption: sum Committed / sum Total skills
     const t = paragraphs((await deck({ view, slides: ['training-agile'] }))[0]).join('\n') // [0] is the overview grid; progs() programs default to Agile coach
     expect(t).toMatch(/ตอบแบบประเมิน \d+\/\d+ · \d+%/)
   })

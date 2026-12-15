@@ -82,6 +82,8 @@ describe('pilotVM', () => {
     // computed from the stage rows: Actual = sum Using / sum Committed, Package = sum Committed / sum Total skills
     expect(vm.teams[0].actual).toEqual({ pct: 57, used: 8, total: 14, delta: null })
     expect(vm.teams.map((t) => t.packagePct)).toEqual([23, 40, 88, 65, 29])
+    expect(vm.teams[0].packageCounts).toEqual({ committed: expect.any(Number), total: expect.any(Number) })
+    expect(Math.round((vm.teams[0].packageCounts.committed / vm.teams[0].packageCounts.total) * 100)).toBe(23)
   })
   it('without prev: no isNew, no deltas', () => {
     expect(vm.teams.every((t) => !t.isNew)).toBe(true)

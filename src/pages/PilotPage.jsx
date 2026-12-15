@@ -109,7 +109,7 @@ export default function PilotPage() {
                   {t.packagePct == null ? <span className="tmo-off">ยังไม่มีข้อมูล</span> : (
                     <>
                       <div className="tmo-val-line">
-                        <NumPair main={`${t.packagePct}%`} label={`${t.packagePct} เปอร์เซ็นต์`} />
+                        <NumPair main={`${t.packagePct}%`} sub={t.packageCounts ? `${t.packageCounts.committed}/${t.packageCounts.total}` : undefined} label={`${t.packagePct} เปอร์เซ็นต์${t.packageCounts ? `, commit ${t.packageCounts.committed} จาก ${t.packageCounts.total} skill` : ''}`} />
                         {t.packageDelta != null && <span className="tmo-dchip"><Delta value={t.packageDelta} /></span>}
                       </div>
                       <div className="tmo-adopt-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, t.packagePct))}%` }} /></div>

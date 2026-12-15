@@ -80,7 +80,7 @@ export function pilotSlide(pptx, ctx) {
   label(y, 'Package adoption', 'Committed / AI Package')
   teams.forEach((t, i) => {
     if (t.packagePct == null) { none(i, y, 0.32); return }
-    centered(i, fitCell(compact([run(`${t.packagePct}%`, { bold: true, fontSize: bp }), deltaRun(t.packageDelta, { unit: '%', fontSize: 11 })]), inner, { droppable: 1, onCut: note }), y, 0.32)
+    centered(i, fitCell(compact([run(`${t.packagePct}%`, { bold: true, fontSize: bp }), t.packageCounts ? run(` · ${t.packageCounts.committed}/${t.packageCounts.total}`, { color: C.tx2, fontSize: 9.5 }) : null, deltaRun(t.packageDelta, { unit: '%', fontSize: 9.5 })]), inner, { droppable: 2, onCut: note }), y, 0.32)
     thinBar(s, pptx, { x: colX(i) + colW * 0.22, y: y + 0.35, w: colW * 0.56, pct: t.packagePct })
   })
   y += 0.55

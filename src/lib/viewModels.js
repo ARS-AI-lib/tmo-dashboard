@@ -73,6 +73,7 @@ export function pilotVM(pilot, prevPilot) {
       if (c != null && c > 0 && u != null) { using += u; committedUsed += c }
     }
     return {
+      package: totalAll > 0 ? { committed: committedAll, total: totalAll } : null,
       actual: committedUsed > 0 ? { pct: Math.round((using / committedUsed) * 100), used: using, total: committedUsed } : null,
       packagePct: totalAll > 0 ? Math.round((committedAll / totalAll) * 100) : null,
     }
@@ -81,7 +82,7 @@ export function pilotVM(pilot, prevPilot) {
   const teams = rawTeams.map((t) => {
     const pt = comparing ? findTeam(prevPilot, t) : null
     const isNew = comparing && !pt
-    const { actual: a, packagePct } = adoptionOf(t)
+    const { actual: a, packagePct, package: pkg } = adoptionOf(t)
     const { actual: pa, packagePct: prevPackage } = adoptionOf(pt)
     const sat = t.satisfaction && num(t.satisfaction.score) != null && t.satisfaction.max
     return {
@@ -89,7 +90,7 @@ export function pilotVM(pilot, prevPilot) {
       maturityBefore: t.maturityBefore, maturityAfter: t.maturityAfter,
       maturityUp: t.maturityBefore === 'Individual uses' && t.maturityAfter === 'Team uses',
       actual: a && { ...a, delta: pa ? diffNumber(a.pct, pa.pct)?.delta ?? null : null },
-      packagePct,
+      packagePct, packageCounts: pkg,
       packageDelta: pt ? diffNumber(packagePct, prevPackage)?.delta ?? null : null,
       satisfaction: sat ? {
         score: t.satisfaction.score, max: t.satisfaction.max, level: satisfactionLevel(t.satisfaction),

@@ -1,4 +1,5 @@
 import { useReport } from '../report/ReportContext.jsx'
+import { isContributionStage } from '../lib/contribution.js'
 import { pilotVM, pilotCommon } from '../lib/viewModels.js'
 import Delta from '../components/Delta.jsx'
 import Heatmap, { HeatLegend } from '../components/Heatmap.jsx'
@@ -102,24 +103,7 @@ export default function PilotPage() {
             </div>
 
             <div className="tmo-tg-row" role="row" style={gridStyle}>
-              <div className="tmo-tg-lab" role="rowheader">Actual adoption</div>
-              {teams.map((t) => (
-                <div className="tmo-tg-cell" role="cell" key={t.id}>
-                  {t.actual ? (
-                    <>
-                      <div className="tmo-val-line">
-                        <NumPair main={`${t.actual.pct}%`} sub={`${t.actual.used}/${t.actual.total}`} label={`${t.actual.pct} เปอร์เซ็นต์, ใช้ ${t.actual.used} จาก ${t.actual.total}`} />
-                        {t.actual.delta != null && <span className="tmo-dchip"><Delta value={t.actual.delta} /></span>}
-                      </div>
-                      <div className="tmo-adopt-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, t.actual.pct))}%` }} /></div>
-                    </>
-                  ) : <span className="tmo-off">ยังไม่มีข้อมูล</span>}
-                </div>
-              ))}
-            </div>
-
-            <div className="tmo-tg-row" role="row" style={gridStyle}>
-              <div className="tmo-tg-lab" role="rowheader">Adoption package</div>
+              <div className="tmo-tg-lab" role="rowheader">Package adoption<span className="tmo-tg-sub">Committed / AI Package</span></div>
               {teams.map((t) => (
                 <div className="tmo-tg-cell" role="cell" key={t.id}>
                   {t.packagePct == null ? <span className="tmo-off">ยังไม่มีข้อมูล</span> : (
@@ -131,6 +115,23 @@ export default function PilotPage() {
                       <div className="tmo-adopt-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, t.packagePct))}%` }} /></div>
                     </>
                   )}
+                </div>
+              ))}
+            </div>
+
+            <div className="tmo-tg-row" role="row" style={gridStyle}>
+              <div className="tmo-tg-lab" role="rowheader">Actual adoption<span className="tmo-tg-sub">Skill Used / Skill Committed</span></div>
+              {teams.map((t) => (
+                <div className="tmo-tg-cell" role="cell" key={t.id}>
+                  {t.actual ? (
+                    <>
+                      <div className="tmo-val-line">
+                        <NumPair main={`${t.actual.pct}%`} sub={`${t.actual.used}/${t.actual.total}`} label={`${t.actual.pct} เปอร์เซ็นต์, ใช้ ${t.actual.used} จาก ${t.actual.total}`} />
+                        {t.actual.delta != null && <span className="tmo-dchip"><Delta value={t.actual.delta} /></span>}
+                      </div>
+                      <div className="tmo-adopt-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, t.actual.pct))}%` }} /></div>
+                    </>
+                  ) : <span className="tmo-off">ยังไม่มีข้อมูล</span>}
                 </div>
               ))}
             </div>
@@ -157,12 +158,12 @@ export default function PilotPage() {
       <section className="tmo-panel">
         <div className="tmo-heat-head">
           <div>
-            <div className="tmo-heat-title">ความคืบหน้าตาม SDLC stage</div>
+            <div className="tmo-heat-title">ความคืบหน้า Agile-AI Package</div>
             <div className="tmo-heat-sub">ใช้งานจริง ÷ skill ที่ commit · ยิ่งเข้มยิ่งใช้งานมาก</div>
           </div>
           <HeatLegend />
         </div>
-        <div className="tmo-scrollx"><Heatmap teams={teams} heat={vm.heat} totals={vm.totals} /></div>
+        <div className="tmo-scrollx"><Heatmap teams={teams} heat={vm.heat.filter((r) => !isContributionStage(r.stage))} /></div>
       </section>
 
       <div className="tmo-foot">{cmpLabel ? 'ส่วนต่างในแถบม่วงคือผลต่างจากรอบที่เทียบ (จุด %) · ' : ''}Deployment นับรวมใน Development</div>

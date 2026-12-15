@@ -8,6 +8,7 @@ import { useCurrent } from '../../hooks/useCurrent.js'
 import { downloadTemplate } from '../../import/template.js'
 import ImportPage from '../../import/ImportPage.jsx'
 import PilotForm from './PilotForm.jsx'
+import ContributionForm from './ContributionForm.jsx'
 import WolfyForm from './WolfyForm.jsx'
 import RoadmapForm from './RoadmapForm.jsx'
 import CertForm from './CertForm.jsx'
@@ -21,7 +22,8 @@ import '../../styles/manage.css'
 // certificates, training, tmoRoadmap; 'roadmap' is accepted as an alias of tmoRoadmap.
 export const MANAGE_GROUPS = [
   { label: 'ข้อมูล', items: [
-    { key: 'pilot', label: 'Pilot Teams' },
+    { key: 'pilot', label: 'AI Package' },
+    { key: 'contribution', label: 'Contribution' },
     { key: 'training', label: 'Training & Community' },
     { key: 'wolfy', label: 'Wolfy Roadmap' },
     { key: 'tmoRoadmap', label: 'TMO Roadmap' },
@@ -43,6 +45,7 @@ export const resolveManageKey = (sub) => ROUTE_ALIAS[sub] ?? sub
 function Body({ k, role }) {
   switch (k) {
     case 'pilot': return <PilotForm />
+    case 'contribution': return <ContributionForm />
     case 'training': return <TrainingForm />
     case 'wolfy': return <WolfyForm />
     case 'tmoRoadmap': return <RoadmapForm />

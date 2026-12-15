@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { nanoid } from 'nanoid'
 import { useSectionForm } from '../../hooks/useSectionForm.js'
-import { DEFAULT_STAGES, MATURITY } from '../../import/sheets.js'
+import { MATURITY, pilotStages } from '../../import/sheets.js'
+import { isContributionStage } from '../../lib/contribution.js'
 import { adoptionPct } from '../../lib/scores.js'
 import { moveItem } from '../../lib/imageOps.js'
 import { validatePilotTeam } from '../../lib/validators.js'
@@ -12,7 +13,7 @@ import SaveBar from '../../components/forms/SaveBar.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
 import FormFrame from './FormFrame.jsx'
 
-const withDefaults = (d) => ({ ...d, stages: d?.stages?.length ? d.stages : DEFAULT_STAGES, teams: d?.teams || [] })
+const withDefaults = (d) => ({ ...d, stages: pilotStages(d?.stages), teams: (d?.teams || []).map((t) => ({ ...t, stages: (t.stages || []).filter((r) => !isContributionStage(r.stage)) })) })
 const newStage = (stage) => ({ stage, totalSkills: null, committed: null, using: null, evidence: '', notes: '', owner: '' })
 // Total skills is one number per stage shared by every team (same as the Excel SDLC_Pilot sheet).
 // Stored on each team's stage row; the shared value shown is the max across teams (as the heatmap uses).

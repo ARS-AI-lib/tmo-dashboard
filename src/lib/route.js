@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigationGuard } from './navigationGuard.js'
 
-export const PAGES = ['aiSdlc', 'pilot', 'training', 'wolfy', 'tmoRoadmap', 'certificates', 'manage']
+export const PAGES = ['aiSdlc', 'pilot', 'contribution', 'training', 'wolfy', 'tmoRoadmap', 'certificates', 'manage']
 
 // training views: '' (ภาพรวม, all programs) | 'tech' (external learning plan) | 'agile'; old links: /all -> '', /schedule and /tech/schedule -> tech
 export const TRAINING_VIEWS = ['', 'tech', 'agile']

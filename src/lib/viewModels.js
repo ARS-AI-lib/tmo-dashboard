@@ -1,6 +1,6 @@
 import { adoptionPct, heatBin, satisfactionLevel } from './scores.js'
 import { diffNumber } from './compare.js'
-import { DEFAULT_STAGES } from '../import/sheets.js'
+import { DEFAULT_STAGES, pilotStages } from '../import/sheets.js'
 import { bangkokDate } from '../import/stamp.js'
 import { thaiShort } from './thaiDate.js'
 
@@ -55,7 +55,7 @@ const findTeam = (prev, t) => (prev?.teams || []).find((p) => p.id === t.id) || 
 export function pilotVM(pilot, prevPilot) {
   const p = pilot || {}
   const rawTeams = [...(p.teams || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-  const stages = p.stages?.length ? p.stages : DEFAULT_STAGES
+  const stages = pilotStages(p.stages)
   const comparing = !!prevPilot
   const prevPct = (pt, stage) => {
     const r = (pt?.stages || []).find((s) => s.stage === stage)

@@ -345,7 +345,7 @@ describe('SDLC_Pilot matrix', () => {
     const teams = r.sections.pilot.next.teams
     expect(teams.map((t) => t.name)).toEqual(['VA', 'OpenAPI', 'Cabibara', 'SME', 'Next', 'Capybara'])
     const va = teams[0]
-    expect(va.stages.map((s) => s.stage)).toEqual(['Initiation', 'Discovery', 'Design (HLD, requirement)', 'Development', 'Test', 'Deployment', 'Contribution'])
+    expect(va.stages.map((s) => s.stage)).toEqual(['Initiation', 'Discovery', 'Design (HLD, requirement)', 'Development', 'Test', 'Deployment']) // the old Contribution row is ignored
     expect(va.stages[2]).toMatchObject({ totalSkills: 1, committed: 2, using: 4 })
     expect(va.stages[3]).toMatchObject({ totalSkills: 36, committed: 10, using: 2, evidence: 'ev', notes: 'n', owner: 'o' })
     expect(va.id).toBe('t0')

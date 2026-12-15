@@ -10,6 +10,7 @@ const ExportModal = lazy(() => import('./export/ExportModal.jsx'))
 import { useHashRoute } from './lib/route.js'
 import OverviewPage from './pages/OverviewPage.jsx'
 import PilotPage from './pages/PilotPage.jsx'
+import ContributionPage from './pages/ContributionPage.jsx'
 import TrainingPage from './pages/TrainingPage.jsx'
 import WolfyPage from './pages/WolfyPage.jsx'
 import TmoRoadmapPage from './pages/TmoRoadmapPage.jsx'
@@ -21,6 +22,7 @@ function Page({ route, role }) {
   switch (route.page) {
     case 'aiSdlc': return <OverviewPage />
     case 'pilot': return <PilotPage />
+    case 'contribution': return <ContributionPage />
     case 'manage': return <ManageLayout sub={route.sub} role={role} />
     case 'training': return <TrainingPage sub={route.sub} />
     case 'wolfy': return <WolfyPage />

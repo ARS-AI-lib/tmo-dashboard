@@ -1,7 +1,7 @@
 import { FieldValue } from 'firebase-admin/firestore'
 import { summarizeAiSdlc, summarizeDownloads } from './aiSdlc.js'
 
-const SECTIONS = ['pilot', 'training', 'wolfy', 'tmoRoadmap', 'certificates', 'downloads']
+const SECTIONS = ['pilot', 'training', 'wolfy', 'tmoRoadmap', 'certificates', 'downloads', 'contribution']
 
 // ISO week label in Asia/Bangkok (UTC+7 fixed). Logic copied from
 // ../src/lib/periods.js periodRange('week') (2026-12-03) — functions stay self-contained.

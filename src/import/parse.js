@@ -4,11 +4,12 @@ import * as XLSX from 'xlsx'
 import { nanoid } from 'nanoid'
 import { parseScore } from '../lib/scores.js'
 import {
-  ALL_SHEETS, SECTION_OF, LEGACY_SHEETS, NO_KNOWN_SHEET_MESSAGE, DEFAULT_STAGES, MATURITY, WOLFY_STATUS, HOLIDAY_TYPES, OVERRIDE_STATUS, WEEKDAY_NAMES,
+  ALL_SHEETS, SECTION_OF, LEGACY_SHEETS, NO_KNOWN_SHEET_MESSAGE, DEFAULT_STAGES, pilotStages, MATURITY, WOLFY_STATUS, HOLIDAY_TYPES, OVERRIDE_STATUS, WEEKDAY_NAMES,
   PILOT_METRIC_ROWS, VALUE_ALIASES, TEMPLATE_PAGES, pageImportSheets,
 } from './sheets.js'
 import { readStampRows } from './stamp.js'
 import { coachFromLabel, coachOf } from '../lib/coach.js'
+import { isContributionStage } from '../lib/contribution.js'
 
 const norm = (s) => String(s ?? '').trim().toLowerCase()
 const show = (v) => (v == null || v === '' ? '-' : String(v))
@@ -157,6 +158,7 @@ function readStageMatrix(wb, def, errors) {
     const cells = aoa[r] || []
     const stage = squash(cells[0])
     if (!stage || /^(รวม|total|grand total|sum)(?![a-z])/i.test(stage)) continue // blank / totals row
+    if (isContributionStage(stage)) continue // moved to the Contribution section (2026-12-15): old files still carry the row, it is ignored
     const v = { Stage: stage, 'Total skills': cells[totalCol] ?? null }
     for (const e of list) { v[e.cKey] = cells[e.c] ?? null; v[e.uKey] = cells[e.u] ?? null }
     rows.push({ n: r0 + r + 1, v, z: {} })
@@ -284,7 +286,7 @@ const newOut = () => ({ added: [], changed: [], removed: [] })
 // ---------- sections ----------
 function buildPilot(ctx, cur) {
   const { wb, errors, warnings } = ctx
-  const stages = cur.pilot?.stages?.length ? cur.pilot.stages : DEFAULT_STAGES
+  const stages = pilotStages(cur.pilot?.stages)
   const old = cur.pilot || { stages, teams: [] }
   const oldTeams = old.teams || []
   // v2 matrix sheets win; the previous long-format sheets still import (older downloaded templates)

@@ -54,8 +54,8 @@ export function HeatLegend() {
   )
 }
 
-// teams/heat/totals come from pilotVM().
-export default function Heatmap({ teams, heat, totals }) {
+// teams/heat come from pilotVM(); the 'รวมทุก stage' row is shown only when totals are passed.
+export default function Heatmap({ teams, heat, totals = null }) {
   const [tip, setTip] = useState(null)
   return (
     <div className="tmo-hmwrap">
@@ -66,8 +66,8 @@ export default function Heatmap({ teams, heat, totals }) {
           <div key={`${r.stage}-l`} className="rl">{r.stage}<small>{r.totalSkills} skills ใน library</small></div>,
           ...r.cells.map((c, i) => <Cell key={`${r.stage}-${c.teamId}`} c={c} team={teams[i].name} stage={r.stage} onTip={setTip} />),
         ])}
-        <div className="sum">รวมทุก stage</div>
-        {totals.map((t, i) => <Cell key={t.teamId} c={{ ...t, delta: null }} team={teams[i].name} stage="รวมทุก stage" tot onTip={setTip} />)}
+        {totals && <div className="sum">รวมทุก stage</div>}
+        {totals && totals.map((t, i) => <Cell key={t.teamId} c={{ ...t, delta: null }} team={teams[i].name} stage="รวมทุก stage" tot onTip={setTip} />)}
       </div>
       {tip && <div className="tmo-tip" role="tooltip" style={{ left: tip.x + 14, top: tip.y + 14 }}>{tip.lines.map((l, i) => <div key={i}>{l}</div>)}</div>}
     </div>

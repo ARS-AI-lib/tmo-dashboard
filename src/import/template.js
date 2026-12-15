@@ -1,5 +1,5 @@
 // Excel template writer (exceljs, loaded lazily) built from current data or a sample.
-import { SHEETS, DEFAULT_STAGES, WEEKDAY_NAMES, PROVIDERS, LEGACY_SHEETS, PILOT_METRIC_ROWS, TEMPLATE_PAGES, SECTION_LABEL } from './sheets.js'
+import { SHEETS, DEFAULT_STAGES, pilotStages, WEEKDAY_NAMES, PROVIDERS, LEGACY_SHEETS, PILOT_METRIC_ROWS, TEMPLATE_PAGES, SECTION_LABEL } from './sheets.js'
 import { coachLabel, coachOf } from '../lib/coach.js'
 import { stampRows, templateFileName } from './stamp.js'
 import { learnersCount } from '../lib/viewModels8b.js'
@@ -87,7 +87,7 @@ export function toRows(current) {
   }
   // matrices (array of arrays): same shape as the web Pilot page
   rows.Pilot_Teams = [['Metric', ...teams.map((t) => t.name)], ...PILOT_METRIC_ROWS.map((m) => [m.label, ...teams.map((t) => nz(metric[m.key](t)))])]
-  const stages = pilot.stages?.length ? pilot.stages : DEFAULT_STAGES
+  const stages = pilotStages(pilot.stages)
   const rowOf = (t, st) => (t.stages || []).find((r) => r.stage === st)
   rows.SDLC_Pilot = [
     ['Stage', 'Total skills', ...teams.flatMap((t) => [t.name, ''])],
@@ -206,7 +206,7 @@ export async function buildTemplateBuffer(current, opts = {}) {
   const wb = new ExcelJS.Workbook()
   wb.creator = 'TMO Performance Dashboard'
   const data = toRows(current)
-  const stages = (current?.pilot?.stages?.length ? current.pilot.stages : DEFAULT_STAGES)
+  const stages = pilotStages(current?.pilot?.stages)
 
   const listCols = { stages, providers: PROVIDERS }
   const listRef = {}

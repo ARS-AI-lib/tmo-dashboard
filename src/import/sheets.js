@@ -1,5 +1,9 @@
 // Sheet definitions for the Excel template (spec 8.3). Headers are fixed and case-sensitive.
-export const DEFAULT_STAGES = ['Initiation', 'Discovery', 'Design (HLD, requirement)', 'Development', 'Test', 'Deployment', 'Contribution']
+import { isContributionStage } from '../lib/contribution.js'
+// AI Package SDLC stages. 'Contribution' moved to its own section (2026-12-15); older docs still list it, so every
+// reader goes through pilotStages() which drops it.
+export const DEFAULT_STAGES = ['Initiation', 'Discovery', 'Design (HLD, requirement)', 'Development', 'Test', 'Deployment']
+export const pilotStages = (list) => (list?.length ? list : DEFAULT_STAGES).filter((s) => !isContributionStage(s))
 export const MATURITY = ['Individual uses', 'Team uses']
 export const WOLFY_STATUS = ['Released', 'Developing', 'Upcoming']
 export const HOLIDAY_TYPES = ['Holiday', 'NoClass']

@@ -66,7 +66,7 @@ describe('pilotVM', () => {
     expect(cell('Initiation', 'VA').pct).toBeNull()
     expect(cell('Test', 'OpenAPI').pct).toBe(0)
     expect(cell('Test', 'OpenAPI').bin).toBe('b0')
-    expect(cell('Contribution', 'SME').bin).toBe('na')
+    expect(vm.heat.some((r) => r.stage === 'Contribution')).toBe(false) // moved to its own section
   })
   it('summary: emptyStage, leader, watch', () => {
     expect(vm.summary.emptyStage).toEqual({ stage: 'Initiation' })

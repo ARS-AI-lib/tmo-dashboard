@@ -2,7 +2,8 @@ import { roleAtLeast } from '../lib/auth.js'
 
 export const TABS = [
   { key: 'aiSdlc', label: 'AI-SDLC' },
-  { key: 'pilot', label: 'Pilot by Team' },
+  { key: 'pilot', label: 'AI Package' },
+  { key: 'contribution', label: 'Contribution' },
   { key: 'training', label: 'Training' },
   { key: 'wolfy', label: 'Wolfy Roadmap' },
   { key: 'tmoRoadmap', label: 'TMO Roadmap' },
@@ -11,6 +12,7 @@ export const TABS = [
 
 // ไอคอน nav (path จาก docs/design/canvas-v2/Main.dc.html — ห้ามร่างใหม่)
 const ICONS = {
+  contribution: 'M12 3v12 M7 10l5 5 5-5 M5 21h14',
   aiSdlc: 'M4 4h7v7H4z M13 4h7v4h-7z M13 10h7v10h-7z M4 13h7v7H4z',
   pilot: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M21 20v-1a4 4 0 0 0-3-3.9 M16 4.1a3.5 3.5 0 1 0 0 6.8',
   training: 'M22 10 12 5 2 10l10 5 10-5z M6 12v5c3 2 9 2 12 0v-5',

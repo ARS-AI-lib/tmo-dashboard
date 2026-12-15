@@ -4,9 +4,9 @@ import { buildSnapshot, isoWeekLabel, createSnapshot } from './snapshot.js'
 describe('buildSnapshot', () => {
   const cur = { pilot: { teams: [1] }, wolfy: { x: 1 } }
   const ai = { agents: 1 }
-  it('has all 7 data keys, missing -> null', () => {
+  it('has all 8 data keys, missing -> null', () => {
     const s = buildSnapshot(cur, ai, { takenBy: 'system', label: 'L', kind: 'auto' })
-    expect(Object.keys(s.data).sort()).toEqual(['aiSdlc', 'certificates', 'downloads', 'pilot', 'tmoRoadmap', 'training', 'wolfy'])
+    expect(Object.keys(s.data).sort()).toEqual(['aiSdlc', 'certificates', 'contribution', 'downloads', 'pilot', 'tmoRoadmap', 'training', 'wolfy'])
     expect(s.data.training).toBeNull()
     expect(s).toMatchObject({ takenBy: 'system', label: 'L', kind: 'auto' })
   })

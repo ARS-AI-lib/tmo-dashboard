@@ -4,8 +4,8 @@ import { C, MX, CW, addText, cq, drawIcon, frame, hline } from '../theme.js'
 export const CONTENT_INFO = {
   overview: ['AI-SDLC Overview', 'Agents, Skills, SDLC coverage, Portal downloads', 'chart'],
   pilot: ['Pilot by AI Package', 'Team indicators and SDLC stage heatmap', 'rocket'],
-  'training-agile': ['Training · Agile coach', 'Overview grid, program journeys and schedules', 'users'],
-  'training-tech': ['Training · Tech coach', 'Overview grid, program journeys and schedules', 'book'],
+  'training-agile': ['Training · Agile coach', 'Overview grid and program journeys', 'users'],
+  'training-tech': ['Training · Tech coach', 'AI for Business learning plan and schedule', 'book'],
   wolfy: ['Wolfy Roadmap', 'Released, Developing, Upcoming', 'map'],
   roadmap: ['TMO Roadmap', 'Overall plan', 'flag'],
   certificates: ['AI Certificate', 'Certificate holders by course', 'award'],

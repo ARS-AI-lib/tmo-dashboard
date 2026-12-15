@@ -1,12 +1,10 @@
 import { trainingSummaryVM, trainingVM, targetLearnersText } from '../../lib/viewModels8b.js'
 import { coachLabel, programsOfCoach, trainingOfCoach } from '../../lib/coach.js'
-import { calendarLayout } from '../../lib/calLayout.js'
 import { satChip } from '../../lib/satLabel.js'
-import { thaiShortBE, thaiShortBE2, weekdayText } from '../../lib/thaiDate.js'
+import { thaiShortBE2 } from '../../lib/thaiDate.js'
 import { C, FONT, MX, CW, Y0, BOTTOM, addNote, addText, clipLine, compact, cq, drawIcon, frame, hline, pill, pillW, placeImage, run, satColor, sectionHead, statsRow, textW, thinBar, vline } from '../theme.js'
 
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
-const CAL_PER_SLIDE = 3
 export const ALL_PER_SLIDE = 6
 export const JOURNEY_MAX = 8
 const pctOf = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0)
@@ -154,15 +152,12 @@ function gridSlides(pptx, ctx, coach) {
 const sortedProgramsOf = (training, coach) => programsOfCoach([...(training?.programs || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), coach)
 // a program gets a dedicated overview+journey slide only if it has a cover image or at least one journey step
 export const hasOverviewSlide = (program) => !!(program?.cover?.storagePath || program?.journey?.length)
-// a program gets a schedule slide (or several) only if it has a schedule rule
-export const scheduleSlideCount = (program, globalHolidays) => (program?.schedule?.rule ? schedulePages(trainingVM(program, globalHolidays)).length : 0)
 
-// slide count of one coach's sequence beyond the overview grid: for each program, in order, an optional overview slide then optional schedule slide(s)
+// slide count of one coach's sequence beyond the overview grid: one overview+journey slide per qualifying program
 export function coachSequenceCount(training, coach) {
   let n = 0
   for (const p of sortedProgramsOf(training, coach)) {
     if (hasOverviewSlide(p)) n += 1
-    n += scheduleSlideCount(p, training?.globalHolidays)
   }
   return n
 }
@@ -171,7 +166,7 @@ export function coachSlideCount(training, coach) {
   return gridPages(gridCards(training, coach).cards).length + coachSequenceCount(training, coach)
 }
 
-// One coach's full sequence: overview grid -> for each program, in order: overview+journey slide (if it qualifies) -> schedule slide(s) (if it has a rule)
+// One coach's full sequence: overview grid -> for each program, in order, an overview+journey slide (if it qualifies). No schedule slides (removed 2026-12-15).
 export function trainingCoachSlides(pptx, ctx, coach) {
   gridSlides(pptx, ctx, coach)
   const { view, prev } = ctx
@@ -179,11 +174,9 @@ export function trainingCoachSlides(pptx, ctx, coach) {
     const prevProgram = (prev?.training?.programs || []).find((p) => p.id === program.id) || null
     const pctx = { ...ctx, program, prevProgram, globalHolidays: view.training.globalHolidays }
     if (hasOverviewSlide(program)) trainingOverviewSlide(pptx, pctx)
-    if (scheduleSlideCount(program, view.training.globalHolidays)) trainingScheduleSlides(pptx, pctx)
   }
 }
 export const trainingAgileCoachSlides = (pptx, ctx) => trainingCoachSlides(pptx, ctx, 'agile')
-export const trainingTechCoachSlides = (pptx, ctx) => trainingCoachSlides(pptx, ctx, 'tech')
 
 // ---- one program: overview ----
 export function trainingOverviewSlide(pptx, ctx) {
@@ -269,107 +262,4 @@ export function trainingOverviewSlide(pptx, ctx) {
     }
   })
   return s
-}
-
-// ---- one program: class calendar, 3 months per slide ----
-const HEAD = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
-export const schedulePages = (vm) => {
-  const out = []
-  for (let i = 0; i < vm.months.length; i += CAL_PER_SLIDE) out.push(vm.months.slice(i, i + CAL_PER_SLIDE))
-  return out
-}
-
-function dayStyle(c) {
-  if (c.batches.length) {
-    if (c.batches.every((b) => b.status === 'Done')) return { fill: C.h2, color: C.hf1 }
-    if (c.batches.every((b) => b.status === 'Cancelled')) return { fill: C.track, color: C.tx2 }
-    return { fill: C.accent, color: 'FFFFFF' }
-  }
-  if (c.holiday) return c.holiday.type === 'NoClass' ? { fill: C.navy, color: 'FFFFFF' } : { fill: C.watchBg, color: C.watchFg }
-  return null
-}
-
-export function trainingScheduleSlides(pptx, ctx) {
-  const { program, globalHolidays, now = new Date() } = ctx
-  const vm = trainingVM(program, globalHolidays)
-  const rule = program.schedule?.rule
-  const pages = schedulePages(vm)
-  if (!pages.length || !rule) return []
-  const f = vm.footer
-  const all = vm.months.flatMap((m) => m.cells)
-  const noClassLabel = all.find((c) => c?.holiday?.type === 'NoClass')?.holiday.label
-  const hasNoClass = all.some((c) => c?.holiday?.type === 'NoClass')
-  const hasDone = vm.schedule.batches.some((b) => b.status === 'Done')
-  const hasCancelled = vm.schedule.batches.some((b) => b.status === 'Cancelled')
-  const meta = [`${thaiShortBE(rule.startDate)} ถึง ${thaiShortBE(rule.endDate)}`, `${weekdayText(rule.weekdays)} ${rule.batchesPerDay || 1} batch ต่อวัน`, `${rule.seatsPerBatch} คนต่อ batch`].join(' · ')
-  const lay = calendarLayout(vm.months.map((m) => m.key), now)
-
-  // legend (right aligned)
-  const legend = compact([
-    [C.accent, 'มี batch'], hasDone ? [C.h2, 'เรียนแล้ว'] : null, hasCancelled ? [C.track, 'ยกเลิก'] : null, [C.watchBg, 'วันหยุด'], hasNoClass ? [C.navy, `ไม่มีเรียน${noClassLabel ? ` · ${noClassLabel}` : ''}`] : null,
-  ])
-  const lpt = 10
-  const lw = legend.map(([, t]) => 0.15 + 0.08 + textW(t, lpt) + 0.06)
-  const lgap = cq(1.4)
-
-  const sumY = 6.45
-  return pages.map((months, pi) => {
-    const s = frame(pptx, ctx, {
-      eyebrow: `${program.name} · Delivery timeline${pages.length > 1 ? ` ${pi + 1}/${pages.length}` : ''}`,
-      title: `ตารางเรียน ${vm.kpis.batches.total} batch`, lead: meta,
-    })
-    let lx = MX + CW - (lw.reduce((a, b) => a + b, 0) + lgap * (legend.length - 1))
-    legend.forEach(([col, t], i) => {
-      s.addShape(pptx.ShapeType.roundRect, { x: lx, y: Y0 + 0.055, w: 0.15, h: 0.15, rectRadius: 0.03, fill: { color: col }, line: { color: C.line2, width: 0.5 } })
-      addText(s, t, { x: lx + 0.23, y: Y0, w: lw[i] - 0.15, h: 0.26, fontSize: lpt, color: C.tx2, valign: 'middle' })
-      lx += lw[i] + lgap
-    })
-    const padX = cq(1.2)
-    const gx = cq(2.4)
-    const calW = (CW - padX * 2 - gx * (CAL_PER_SLIDE - 1)) / CAL_PER_SLIDE
-    const cg = cq(0.25)
-    const cellW = (calW - cg * 6) / 7
-    const calTop = 2.05
-    const gridTop = calTop + 0.72
-    const cellH = Math.min(0.56, (sumY - 0.3 - gridTop) / 6 - cg)
-    months.forEach((m, i) => {
-      const x = MX + padX + i * (calW + gx)
-      const cur = m.key === lay.currentKey
-      if (cur) s.addShape(pptx.ShapeType.roundRect, { x: x - padX, y: calTop - 0.14, w: calW + padX * 2, h: 0.86 + 6 * (cellH + cg) + 0.1, rectRadius: cq(1.4), fill: { color: 'F3F6FF' }, line: { color: C.line2, width: 0.5 } })
-      const hp = cur ? 15 : 14
-      addText(s, m.labelBE, { x, y: calTop, w: Math.min(calW - 1.2, textW(m.labelBE, hp) + 0.1), h: 0.36, fontSize: hp, bold: true, valign: 'middle' })
-      if (cur) addText(s, 'เดือนนี้', { x: x + textW(m.labelBE, hp) + 0.16, y: calTop + 0.04, w: 0.8, h: 0.3, fontSize: 11, bold: true, color: C.purple, valign: 'middle' })
-      addText(s, `${m.count} batch`, { x: x + calW - 1.1, y: calTop + 0.04, w: 1.1, h: 0.3, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
-      HEAD.forEach((h, d) => addText(s, h, { x: x + d * (cellW + cg), y: calTop + 0.42, w: cellW, h: 0.26, fontSize: 9.5, bold: true, color: C.tx2, align: 'center', valign: 'middle' }))
-      m.cells.forEach((c, ci) => {
-        if (!c) return
-        const cx = x + (ci % 7) * (cellW + cg)
-        const cy = gridTop + Math.floor(ci / 7) * (cellH + cg)
-        const st = dayStyle(c)
-        const lines = [run(c.day, { fontSize: 11.5, color: st?.color || C.tx2, ...(c.batches.length ? { breakLine: true } : {}) })]
-        if (c.batches.length) lines.push(run(`${c.batches[0].code}${c.batches.length > 1 ? `+${c.batches.length - 1}` : ''}`, { fontSize: 10.5, color: st?.color }))
-        addText(s, lines, { x: cx, y: cy, w: cellW, h: cellH, shape: pptx.ShapeType.roundRect, rectRadius: cq(0.6), ...(st ? { fill: { color: st.fill } } : {}), align: 'center', valign: 'middle' })
-        if (cur && c.day === lay.todayDay) s.addShape(pptx.ShapeType.roundRect, { x: cx - 0.01, y: cy - 0.01, w: cellW + 0.02, h: cellH + 0.02, rectRadius: cq(0.6), fill: { type: 'none' }, line: { color: C.purple, width: 2.25 } })
-      })
-    })
-    if (pi === pages.length - 1) {
-      hline(s, pptx, MX, sumY, CW)
-      const parts = compact([
-        ['เรียนแล้ว ', `${f.done} batch`],
-        f.busiestMonth ? ['เดือนที่หนาแน่นที่สุด ', `${f.busiestMonth.label} · ${f.busiestMonth.count} batch`] : null,
-        f.seatsTotal ? ['ที่นั่งที่จองแล้ว ', `${f.seatsBooked.toLocaleString('en-US')} / ${f.seatsTotal.toLocaleString('en-US')}`] : null,
-        ['วันหยุดที่ข้าม ', `${f.holidays} วัน${f.noClass ? ` · งดเรียน ${f.noClass} วัน` : ''}`],
-      ])
-      const sgap = cq(2)
-      let sp = 12
-      while (sp > 10.5 && parts.reduce((a, [x, y]) => a + textW(x + y, sp) + 0.12, 0) + sgap * (parts.length - 1) > CW) sp -= 0.5
-      let px = MX
-      for (const [a, b] of parts) {
-        const w = textW(a + b, sp) + 0.12
-        addText(s, [run(a), run(b, { bold: true, color: C.tx })], { x: px, y: sumY + 0.14, w, h: 0.3, fontSize: sp, color: C.tx2, valign: 'middle' })
-        px += w + sgap
-      }
-    }
-    return s
-  })
 }

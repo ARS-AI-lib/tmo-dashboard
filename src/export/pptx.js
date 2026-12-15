@@ -7,7 +7,8 @@ import { coverSlide } from './slides/cover.js'
 import { contentsSlide } from './slides/contents.js'
 import { overviewSlide } from './slides/overview.js'
 import { pilotSlide } from './slides/pilot.js'
-import { coachSlideCount, hasOverviewSlide, trainingAgileCoachSlides, trainingTechCoachSlides } from './slides/training.js'
+import { coachSlideCount, hasOverviewSlide, trainingAgileCoachSlides } from './slides/training.js'
+import { techCaptureCount, techCoachSlides } from './slides/techCoach.js'
 import { wolfyPageCount, wolfySlides } from './slides/wolfy.js'
 import { roadmapSlide } from './slides/roadmap.js'
 import { certificatesSlides, packCertificates } from './slides/certificates.js'
@@ -33,7 +34,7 @@ export function slideAvailability(view, id) {
     case 'overview': return view.aiSdlc ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล AI-SDLC' }
     case 'pilot': return view.pilot?.teams?.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Pilot' }
     case 'training-agile': return programsOfCoach(view.training?.programs, 'agile').length ? { ok: true } : { ok: false, reason: 'ไม่มี program ของ Agile coach' }
-    case 'training-tech': return programsOfCoach(view.training?.programs, 'tech').length ? { ok: true } : { ok: false, reason: 'ไม่มี program ของ Tech coach' }
+    case 'training-tech': return { ok: true } // the external learning-plan page is the source; captured at export time
     case 'wolfy': return view.wolfy?.features?.length || view.wolfy?.currentVersion ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Wolfy Roadmap' }
     case 'roadmap': return view.tmoRoadmap?.image?.storagePath ? { ok: true } : { ok: false, reason: 'ยังไม่มีรูป roadmap' }
     case 'certificates': return view.certificates?.holders?.length && certVM(view.certificates).groups.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Certificate' }
@@ -47,10 +48,7 @@ export function collectImagePaths(view, slides = SLIDE_IDS) {
   const add = (img) => { if (img?.storagePath) out.add(img.storagePath) }
   if (!view) return []
   if (slides.includes('roadmap')) add(view.tmoRoadmap?.image)
-  for (const coach of ['agile', 'tech']) {
-    if (!slides.includes(`training-${coach}`)) continue
-    for (const p of programsOfCoach(sortedPrograms(view), coach)) if (hasOverviewSlide(p)) add(p.cover)
-  }
+  if (slides.includes('training-agile')) for (const p of programsOfCoach(sortedPrograms(view), 'agile')) if (hasOverviewSlide(p)) add(p.cover)
   if (slides.includes('certificates')) {
     for (const g of certVM(view.certificates).groups) { add(g.type.logo); g.holders.forEach((h) => add(h.photo)) }
   }
@@ -70,7 +68,8 @@ export function exportFileName(title, now = new Date()) {
 
 // How many slides each requested id produces, in order: [{id, count, reason?}] (count 0 = skipped, reason says why).
 // images (optional): the loaded image map; with it a roadmap whose picture did not load counts 0.
-export function planSlides(view, slides = SLIDE_IDS, images) {
+// techCapture (optional): the result of tmoCaptureTechCoach; without it training-tech counts 0.
+export function planSlides(view, slides = SLIDE_IDS, images, techCapture) {
   const plan = []
   for (const id of slides) {
     if (!SLIDE_IDS.includes(id)) continue
@@ -78,7 +77,7 @@ export function planSlides(view, slides = SLIDE_IDS, images) {
     if (!av.ok) { plan.push({ id, count: 0, reason: av.reason }); continue }
     let count = 1
     if (id === 'training-agile') count = coachSlideCount(view.training, 'agile')
-    else if (id === 'training-tech') count = coachSlideCount(view.training, 'tech')
+    else if (id === 'training-tech') { count = techCaptureCount(techCapture); if (!count) { plan.push({ id, count: 0, reason: 'ไม่มีภาพแผนอบรม Tech coach' }); continue } }
     else if (id === 'wolfy') count = wolfyPageCount(view.wolfy)
     else if (id === 'certificates') count = packCertificates(certVM(view.certificates).groups).length
     else if (id === 'roadmap' && images && !images[view.tmoRoadmap.image.storagePath]) { plan.push({ id, count: 0, reason: 'โหลดรูป roadmap ไม่สำเร็จ' }); continue }
@@ -105,7 +104,7 @@ const asOfDate = (asOf, now) => (typeof asOf === 'string' && /^\d{4}-\d{2}-\d{2}
 
 // Builds the deck. images = {[storagePath]: dataUrl}. asOf = data date (Date or 'yyyy-mm-dd', default today in Bangkok).
 // Returns {pptx, skipped:[{id,reason}]}.
-export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_IDS, images = {}, cmpLabel = null, asOf, now = new Date(), PptxGenJS } = {}) {
+export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_IDS, images = {}, cmpLabel = null, asOf, now = new Date(), techCapture = null, PptxGenJS } = {}) {
   const Ctor = PptxGenJS || (await import('pptxgenjs')).default
   const pptx = new Ctor()
   pptx.layout = 'LAYOUT_WIDE'
@@ -116,9 +115,11 @@ export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_
   const footer = `TMO Performance Report · ข้อมูล ณ ${asOfText}`
   const aiStamp = thaiDateTimeBE(view?.aiSdlc?.asOf)
   const aiSdlcFooter = aiStamp ? `TMO Performance Report · ข้อมูล AI Library ณ ${aiStamp}` : undefined
-  const ctx = { view, prev, title, cmpLabel, images, footer, aiSdlcFooter, asOfText, now, pages: [] }
+  const techStamp = thaiDateTimeBE(techCapture?.capturedAt)
+  const techFooter = `ภาพจากแผนอบรม AI for Business${techStamp ? ` ณ ${techStamp}` : ''}`
+  const ctx = { view, prev, title, cmpLabel, images, footer, aiSdlcFooter, techCapture, techFooter, asOfText, now, pages: [] }
   const skip = (id, reason) => skipped.push({ id, reason })
-  const plan = planSlides(view, slides, images)
+  const plan = planSlides(view, slides, images, techCapture)
   const listed = plan.filter((x) => x.count > 0 && x.id !== 'cover' && x.id !== 'contents').map((x) => x.id)
 
   for (const { id, count, reason } of plan) {
@@ -128,7 +129,7 @@ export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_
     else if (id === 'overview') overviewSlide(pptx, ctx)
     else if (id === 'pilot') pilotSlide(pptx, ctx)
     else if (id === 'training-agile') trainingAgileCoachSlides(pptx, ctx)
-    else if (id === 'training-tech') trainingTechCoachSlides(pptx, ctx)
+    else if (id === 'training-tech') techCoachSlides(pptx, ctx)
     else if (id === 'wolfy') wolfySlides(pptx, ctx)
     else if (id === 'roadmap') roadmapSlide(pptx, ctx)
     else if (id === 'certificates') certificatesSlides(pptx, ctx)
@@ -178,6 +179,12 @@ export async function loadImages(paths, { getUrl = defaultGetUrl, fetchFn = (u) 
   return { images, failed }
 }
 
+export async function defaultFetchTechCapture() {
+  const [{ httpsCallable }, { functions }] = await Promise.all([import('firebase/functions'), import('../lib/firebase.js')])
+  const r = await httpsCallable(functions, 'tmoCaptureTechCoach', { timeout: 150000 })()
+  return r.data
+}
+
 export async function defaultFetchAiSdlc() {
   const [{ httpsCallable }, { functions }] = await Promise.all([import('firebase/functions'), import('../lib/firebase.js')])
   const r = await httpsCallable(functions, 'tmoAiSdlcSummary')()
@@ -202,7 +209,7 @@ export async function downloadBytes(bytes, fileName) {
 
 // Full export: load images -> build -> embed Google Sans -> download. onStatus('images'|'build'|'done').
 // embed / writer are injectable for tests. If embedding fails the plain deck is still saved (fontEmbedded:false).
-export async function exportDeck({ view: inView, prev, title, slides = SLIDE_IDS, cmpLabel, asOf, onStatus, now = new Date(), loader = loadImages, embed, writer = downloadBytes, live = false, fetchAiSdlc = defaultFetchAiSdlc } = {}) {
+export async function exportDeck({ view: inView, prev, title, slides = SLIDE_IDS, cmpLabel, asOf, onStatus, now = new Date(), loader = loadImages, embed, writer = downloadBytes, live = false, fetchAiSdlc = defaultFetchAiSdlc, fetchTechCapture = defaultFetchTechCapture } = {}) {
   // live report: the AI-SDLC numbers come straight from AI Library, so fetch them fresh right before building (never mutate the input view)
   let view = inView
   let aiSdlcStale = false
@@ -217,10 +224,24 @@ export async function exportDeck({ view: inView, prev, title, slides = SLIDE_IDS
       aiSdlcStale = true
     }
   }
+  // Tech coach: screenshots of the external learning-plan page, taken server-side now (can take ~20s); on failure the deck is built without them
+  let techCapture = null
+  let techCaptureFailed = false
+  if (slides.includes('training-tech')) {
+    onStatus?.('techCapture')
+    try {
+      techCapture = await fetchTechCapture()
+      if (!techCaptureCount(techCapture)) throw new Error('empty Tech coach capture')
+    } catch (e) {
+      console.error('Tech coach capture failed', e)
+      techCapture = null
+      techCaptureFailed = true
+    }
+  }
   onStatus?.('images')
   const { images, failed } = await loader(collectImagePaths(view, slides))
   onStatus?.('build')
-  const { pptx, skipped } = await buildDeck({ view, prev, title, slides, images, cmpLabel, asOf, now })
+  const { pptx, skipped } = await buildDeck({ view, prev, title, slides, images, cmpLabel, asOf, now, techCapture })
   const fileName = exportFileName(title, now)
   let data = await pptx.write({ outputType: 'uint8array' })
   let fontEmbedded = false
@@ -233,10 +254,10 @@ export async function exportDeck({ view: inView, prev, title, slides = SLIDE_IDS
   }
   await writer(data, fileName)
   onStatus?.('done')
-  return { fileName, failed, skipped, fontEmbedded, aiSdlcStale }
+  return { fileName, failed, skipped, fontEmbedded, aiSdlcStale, techCaptureFailed }
 }
 
 // Number of slides the selection will produce (mirrors buildDeck without rendering). images: see planSlides.
-export function countSlides(view, slides = SLIDE_IDS, images) {
-  return planSlides(view, slides, images).reduce((a, x) => a + x.count, 0)
+export function countSlides(view, slides = SLIDE_IDS, images, techCapture) {
+  return planSlides(view, slides, images, techCapture).reduce((a, x) => a + x.count, 0)
 }

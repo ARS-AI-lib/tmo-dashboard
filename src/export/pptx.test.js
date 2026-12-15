@@ -29,8 +29,8 @@ const widen = (view, endDate, total) => {
 const withRoadmap = (view) => { view.tmoRoadmap = { image: { storagePath: 'roadmap/a.png', caption: 'แผนงาน' } }; return view }
 
 describe('slide list', () => {
-  it('has the cover and contents first, ten ids in the designed order', () => {
-    expect(SLIDE_IDS).toEqual(['cover', 'contents', 'overview', 'pilot', 'training-overview', 'training-schedule', 'training-all', 'training-agile', 'wolfy', 'roadmap', 'certificates'])
+  it('has the cover and contents first; the Training ids are a coach pair, Agile before Tech', () => {
+    expect(SLIDE_IDS).toEqual(['cover', 'contents', 'overview', 'pilot', 'training-agile', 'training-tech', 'wolfy', 'roadmap', 'certificates'])
   })
   it('cover and contents are available whenever there is a view', () => {
     expect(slideAvailability(sampleView(), 'cover').ok).toBe(true)
@@ -40,7 +40,7 @@ describe('slide list', () => {
 })
 
 describe('buildDeck slide counts', () => {
-  it('full fixture: cover, contents, overview, pilot, overview(training), 2 schedule slides, all, wolfy, certificates; roadmap skipped without image', async () => {
+  it('full fixture: cover, contents, overview, pilot, Tech coach sequence (grid + overview + 2 schedule slides), wolfy, certificates; Agile coach and roadmap skipped', async () => {
     const { pptx, skipped } = await buildDeck(opts({ view: sampleView(), title: 'ล่าสุด' }))
     expect(pptx.slides.length).toBe(10)
     expect(skipped.map((s) => s.id)).toEqual(['training-agile', 'roadmap']) // the sample has no Agile coach program
@@ -63,17 +63,17 @@ describe('buildDeck slide counts', () => {
   it('prev null does not throw', async () => {
     await expect(buildDeck(opts({ view: sampleView(), prev: null }))).resolves.toBeTruthy()
   })
-  it('a program of 7 months gives three schedule slides (3 months each), 5 months two, 3 months one', async () => {
-    expect(await count({ view: widen(sampleView(), '2027-05-31', 60), slides: ['training-schedule'] })).toBe(3)
-    expect(await count({ view: sampleView(), slides: ['training-schedule'] })).toBe(2)
-    expect(await count({ view: widen(sampleView(), '2027-01-31', 20), slides: ['training-schedule'] })).toBe(1)
+  it('a program of 7 months gives 5 slides (grid + overview + 3 schedule slides), 5 months 4, 3 months 3', async () => {
+    expect(await count({ view: widen(sampleView(), '2027-05-31', 60), slides: ['training-tech'] })).toBe(5)
+    expect(await count({ view: sampleView(), slides: ['training-tech'] })).toBe(4)
+    expect(await count({ view: widen(sampleView(), '2027-01-31', 20), slides: ['training-tech'] })).toBe(3)
   })
   it('null sections are skipped with reasons (cover and contents still render only when they can)', async () => {
     const view = sampleView()
     view.pilot = null; view.wolfy = null; view.certificates = null; view.training = null; view.aiSdlc = null
     const { pptx, skipped } = await buildDeck(opts({ view }))
     expect(pptx.slides.length).toBe(1) // the cover; contents has nothing to list
-    expect(skipped.length).toBe(10)
+    expect(skipped.length).toBe(8)
     expect(skipped.every((s) => s.reason)).toBe(true)
     expect(skipped.find((s) => s.id === 'contents').reason).toBeTruthy()
   })
@@ -82,42 +82,33 @@ describe('buildDeck slide counts', () => {
     expect(pptx.slides.length).toBe(0)
     expect(skipped.length).toBeGreaterThan(0)
   })
-  it('two selected programs give two overview slides', async () => {
-    const view = sampleView()
-    view.training.programs.push({ ...structuredClone(view.training.programs[0]), id: 'p2', name: 'Second', order: 1 })
-    expect(await count({ view, slides: ['training-overview'], programIds: ['s-ai4b', 'p2'] })).toBe(2)
-    expect(await count({ view, slides: ['training-overview'] })).toBe(1)
-  })
-  it('training-all paginates at 6 programs per slide (three columns per row)', async () => {
-    const view = sampleView()
-    view.training.programs = shortProgs(9)
-    expect(await count({ view, slides: ['training-all'] })).toBe(2)
-    expect(countSlides(view, ['training-all'])).toBe(2)
-  })
 })
 
 describe('countSlides', () => {
   it('matches what buildDeck produces', async () => {
     const view = widen(withRoadmap(sampleView()), '2027-05-31', 60)
-    for (const slides of [undefined, ['pilot'], ['training-schedule', 'certificates'], ['cover', 'contents'], ['contents', 'wolfy']]) {
+    for (const slides of [undefined, ['pilot'], ['training-tech', 'certificates'], ['cover', 'contents'], ['contents', 'wolfy']]) {
       const { pptx } = await buildDeck(opts({ view, slides, images: { 'roadmap/a.png': PNG_1PX } }))
-      expect(countSlides(view, slides, undefined, { 'roadmap/a.png': PNG_1PX })).toBe(pptx.slides.length)
+      expect(countSlides(view, slides, { 'roadmap/a.png': PNG_1PX })).toBe(pptx.slides.length)
     }
   })
   it('a roadmap whose image did not load counts zero when the image map is given', () => {
     const view = withRoadmap(sampleView())
     expect(countSlides(view, ['roadmap'])).toBe(1)
-    expect(countSlides(view, ['roadmap'], undefined, {})).toBe(0)
+    expect(countSlides(view, ['roadmap'], {})).toBe(0)
   })
-  it('a program without a schedule rule counts and builds zero schedule slides', async () => {
+  it('a program without a schedule rule still gets its grid and overview slides, but no schedule slide', async () => {
     const view = sampleView()
     view.training.programs[0].schedule = null
-    const { pptx } = await buildDeck(opts({ view, slides: ['training-schedule', 'training-overview'] }))
-    expect(countSlides(view, ['training-schedule', 'training-overview'])).toBe(pptx.slides.length)
+    const { pptx } = await buildDeck(opts({ view, slides: ['training-tech'] }))
+    expect(countSlides(view, ['training-tech'])).toBe(pptx.slides.length)
+    expect(pptx.slides.length).toBe(2) // grid + overview, no schedule slide
+    const [, overview] = await xmls(pptx)
+    expect(texts(overview).some((s) => s.startsWith('ตารางเรียน'))).toBe(false)
     view.training.programs[0].schedule = { rule: null, holidays: [], overrides: {} }
-    const b = await buildDeck(opts({ view, slides: ['training-schedule'] }))
-    expect(countSlides(view, ['training-schedule'])).toBe(b.pptx.slides.length)
-    expect(b.pptx.slides.length).toBe(0)
+    const b = await buildDeck(opts({ view, slides: ['training-tech'] }))
+    expect(countSlides(view, ['training-tech'])).toBe(b.pptx.slides.length)
+    expect(b.pptx.slides.length).toBe(2)
   })
   it('contents is dropped when nothing else is selected', () => {
     expect(planSlides(sampleView(), ['contents']).find((p) => p.id === 'contents').count).toBe(0)
@@ -157,14 +148,22 @@ describe('contents', () => {
     expect(x[0]).toContain('prst="roundRect"') // icon tiles
     expect((x[0].match(/prst="line"/g) || []).length).toBeGreaterThan(4)
   })
-  it('a full deck lists every section once, in deck order', async () => {
+  it('a full deck lists every section once, in deck order (the sample has no Agile coach program, so only Tech coach is listed)', async () => {
     const view = withRoadmap(sampleView())
     const x = await deck({ view, images: { 'roadmap/a.png': PNG_1PX } })
     const t = texts(x[1])
-    const order = ['AI-SDLC Overview', 'Pilot by AI Package', 'Tech coach · Program overview', 'Tech coach · Schedule', 'Training · Overview', 'Wolfy Roadmap', 'TMO Roadmap', 'AI Certificate']
+    const order = ['AI-SDLC Overview', 'Pilot by AI Package', 'Training · Tech coach', 'Wolfy Roadmap', 'TMO Roadmap', 'AI Certificate']
     const items = t.filter((s) => order.includes(s))
     expect(items.sort((a, b) => order.indexOf(a) - order.indexOf(b))).toEqual(order)
+    expect(t).not.toContain('Training · Agile coach')
     expect(t.filter((s) => s === 'Wolfy Roadmap').length).toBe(1)
+  })
+  it('lists Agile coach before Tech coach when both are in the deck', async () => {
+    const view = sampleView()
+    view.training.programs.push({ ...structuredClone(view.training.programs[0]), id: 'ag1', coach: 'agile', order: 1 })
+    const x = await deck({ view, slides: ['contents', 'training-agile', 'training-tech'] })
+    const t = texts(x[0])
+    expect(t.indexOf('Training · Agile coach')).toBeLessThan(t.indexOf('Training · Tech coach'))
   })
   it('does not list a section that was skipped', async () => {
     const view = sampleView()
@@ -247,11 +246,11 @@ describe('compact headers and counter cards', () => {
     expect(texts(o).some((t) => t.startsWith('ทั้งหมด'))).toBe(true)
     const [c] = await deck({ view: sampleView(), slides: ['cover'] })
     expect(sizeOf(c, 'รายงานผลการดำเนินงาน')).toBe(4200)
-    const [t] = await deck({ view: sampleView(), slides: ['training-overview'] })
-    expect(sizeOf(t, 'ใช้ AI ในงานธุรกิจจริง')).toBe(2200)
+    const xs = await deck({ view: sampleView(), slides: ['training-tech'] })
+    expect(sizeOf(xs[1], 'ใช้ AI ในงานธุรกิจจริง')).toBe(2200) // xs[0] is the overview grid, xs[1] the program's overview+journey slide
   })
   it('stat cards are small: 0.72in single-line (0.86in with a bar), numbers 22pt', async () => {
-    for (const id of ['overview', 'training-overview', 'training-all', 'certificates']) {
+    for (const id of ['overview', 'training-tech', 'certificates']) {
       const [x] = await deck({ view: sampleView(), slides: [id] })
       const cards = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400)
       expect(cards.length).toBeGreaterThan(1)
@@ -288,7 +287,7 @@ describe('a count and its share are separated by " · " (like NumPair on the web
     const view = sampleView()
     view.training.programs = progs(2)
     for (const prev of [null, samplePrev()]) {
-      const xs = await deck({ view, prev, slides: ['overview', 'pilot', 'training-overview', 'training-all', 'wolfy', 'certificates'] })
+      const xs = await deck({ view, prev, slides: ['overview', 'pilot', 'training-tech', 'wolfy', 'certificates'] })
       for (const x of xs) for (const t of paragraphs(x)) {
         const bad = /\d%?\s+[\d]/.exec(t.replace(/Q\d \d{4}/g, '').replace(/\d+ \/ \d+$/, ''))
         expect({ t, bad: bad?.[0] }).toEqual({ t, bad: undefined })
@@ -303,17 +302,17 @@ describe('a count and its share are separated by " · " (like NumPair on the web
     expect(o).toContain('· 42%')
     const p = paragraphs((await deck({ view, slides: ['pilot'] }))[0]).join('\n')
     expect(p).toMatch(/50% · 3\/6/)
-    const t = paragraphs((await deck({ view, slides: ['training-all'] }))[0]).join('\n')
+    const t = paragraphs((await deck({ view, slides: ['training-agile'] }))[0]).join('\n') // [0] is the overview grid; progs() programs default to Agile coach
     expect(t).toMatch(/ตอบแบบประเมิน \d+\/\d+ · \d+%/)
   })
 })
 
-describe('all-programs layout is computed from content', () => {
-  const mk = (n, scores) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Program ${i + 1}`, subtitle: 'sub', dateText: '', order: i, scoreMax: 4, sessions: Array.from({ length: scores[i] || 1 }, (_, k) => ({ id: `s${k}`, date: '2026-11-12', attendees: 20, respondents: 10, score: 3.5 + k / 10 })), journey: [], schedule: null }))
+describe('the overview grid layout is computed from content (reused for either coach)', () => {
+  const mk = (n, scores) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Program ${i + 1}`, coach: 'tech', subtitle: 'sub', dateText: '', order: i, scoreMax: 4, sessions: Array.from({ length: scores[i] || 1 }, (_, k) => ({ id: `s${k}`, date: '2026-11-12', attendees: 20, respondents: 10, score: 3.5 + k / 10 })), journey: [], schedule: null }))
   it('rows with a คะแนนรายรอบ line are taller; every text box stays inside its row and above the footer; no rule above the grid', async () => {
     const view = sampleView()
     view.training.programs = mk(6, [4, 1, 1, 1, 1, 1])
-    const [x] = await deck({ view, slides: ['training-all'] })
+    const [x] = await deck({ view, slides: ['training-tech'] }) // [0] is the overview grid (none of these programs has a cover/journey/schedule)
     const boxes = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => /<a:t>/.test(sp)).map((sp) => ({ t: /<a:t>([^<]*)/.exec(sp)[1], y: +/<a:off x="\d+" y="(\d+)"/.exec(sp)[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(sp)[1] / 914400 }))
     const scores = boxes.find((b) => b.t.startsWith('คะแนนรายรอบ'))
     expect(scores).toBeTruthy()
@@ -347,15 +346,15 @@ describe('overview card order, column widths and counter-card secondary text', (
     expect(rightW).toBeCloseTo(oldRw * 0.8 * 0.95, 1)
   })
   it('secondary text in a counter card is right-aligned to the card padding and bottom-aligned with the value row; "/ 4" style continuations stay attached', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
+    const xs = await deck({ view: sampleView(), slides: ['training-tech'] })
+    const x = xs[1] // the program's overview+journey slide (xs[0] is the grid)
     const sub = sp(x).find((b) => b.includes('<a:t>เรียนแล้ว 0 · คงเหลือ 38</a:t>'))
     expect(sub).toContain('algn="r"')
     expect(sub).toContain('anchor="b"')
     const card = sp(x).filter((b) => b.includes('outerShdw')).map(geo).find((c) => geo(sub).x > c.x && geo(sub).x < c.x + c.w)
     expect(geo(sub).x + geo(sub).w).toBeCloseTo(card.x + card.w - 13.33 * 0.012, 2)
-    const [ya] = await deck({ view: sampleView(), slides: ['training-all'] })
-    // "/ 4 · ดีมาก" is a tail: it sits in the same paragraph as the value
-    const val = sp(ya).find((b) => b.includes('/ 4 · '))
+    // "/ 4 · ดีมาก" is a tail: it sits in the same paragraph as the value, on the overview grid slide
+    const val = sp(xs[0]).find((b) => b.includes('/ 4 · '))
     expect(val).toMatch(/<a:t>3\.|<a:t>4\./)
   })
 })
@@ -451,8 +450,10 @@ describe('segment legends on the slides', () => {
 })
 
 describe('schedule', () => {
+  // the sample Tech coach program qualifies for an overview slide too, so the bundle is grid(1) + overview(1) + schedule(2)
+  const scheduleOf = async (o = {}) => (await deck({ view: sampleView(), slides: ['training-tech'], ...o })).slice(2)
   it('3 months per slide, current month marked, batch / holiday / no-class colours from the tokens', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['training-schedule'] })
+    const xs = await scheduleOf()
     expect(xs.length).toBe(2)
     const t0 = texts(xs[0])
     expect(t0).toEqual(expect.arrayContaining(['พฤศจิกายน 2569', 'ธันวาคม 2569', 'มกราคม 2570', 'เดือนนี้']))
@@ -466,28 +467,48 @@ describe('schedule', () => {
     expect(xs[0]).toContain('val="6B4FD8"') // today ring
   })
   it('summary footer only on the last slide', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['training-schedule'] })
+    const xs = await scheduleOf()
     expect(texts(xs[0]).some((s) => s.startsWith('เรียนแล้ว'))).toBe(false)
     expect(texts(xs[1]).some((s) => s.startsWith('เรียนแล้ว'))).toBe(true)
     expect(texts(xs[1]).some((s) => s.startsWith('ที่นั่งที่จองแล้ว'))).toBe(true)
   })
   it('no current-month mark when today is outside the schedule', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['training-schedule'], now: new Date('2030-01-10T05:00:00Z') })
+    const xs = await scheduleOf({ now: new Date('2030-01-10T05:00:00Z') })
     expect(xs.some((x) => texts(x).includes('เดือนนี้'))).toBe(false)
+  })
+  it('a program with a schedule rule but no cover and no journey still gets its schedule slide, with no overview slide before it', async () => {
+    const view = sampleView()
+    view.training.programs[0].journey = []
+    view.training.programs[0].cover = null
+    const xs = await deck({ view, slides: ['training-tech'] })
+    expect(xs.length).toBe(3) // grid + 2 schedule slides, no overview slide
+    expect(texts(xs[1]).some((s) => s.startsWith('ตารางเรียน'))).toBe(true)
+    expect(texts(xs[1])).not.toContain('Learning journey')
   })
 })
 
 describe('training', () => {
-  it('overview: KPI cards with the satisfaction word, learning journey steps and chips', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
+  it('overview+journey slide: KPI cards with the satisfaction word, learning journey steps and chips (only when the program has a cover or a journey)', async () => {
+    const xs = await deck({ view: sampleView(), slides: ['training-tech'] })
+    const x = xs[1] // xs[0] is the overview grid
     const t = texts(x)
     expect(t).toEqual(expect.arrayContaining(['ผู้เข้าร่วม', 'ระยะเวลา', 'Batch', 'ความพึงพอใจ', 'Learning journey', 'AI Foundations', 'ระยะเวลา 15 สัปดาห์']))
     expect(t.join(' ')).toContain('ดีมาก')
   })
-  it('all programs: three columns per row, six per slide, with sessions, attendees and satisfaction', async () => {
+  it('a program with neither a cover nor a journey step gets no overview slide, but its KPIs still appear in the grid', async () => {
     const view = sampleView()
-    view.training.programs = shortProgs(7)
-    const xs = await deck({ view, slides: ['training-all'] })
+    view.training.programs[0].journey = []
+    view.training.programs[0].cover = null
+    view.training.programs[0].schedule = null // isolate: grid only
+    const xs = await deck({ view, slides: ['training-tech'] })
+    expect(xs.length).toBe(1) // the grid only
+    expect(texts(xs[0])).toContain(view.training.programs[0].name)
+    expect(texts(xs[0])).not.toContain('Learning journey')
+  })
+  it('overview grid: three columns per row, six per slide, with sessions, attendees and satisfaction', async () => {
+    const view = sampleView()
+    view.training.programs = shortProgs(7) // no cover/journey/schedule: the bundle is the grid alone
+    const xs = await deck({ view, slides: ['training-agile'] })
     expect(xs.length).toBe(2)
     expect(texts(xs[0])).toEqual(expect.arrayContaining(['Sessions', 'ผู้เข้าร่วม', 'ความพึงพอใจ']))
     expect(texts(xs[0]).filter((s) => s === 'Sessions').length).toBe(7) // stat card + 6 program cells
@@ -500,408 +521,10 @@ describe('training', () => {
     expect(new Set(xsOf.slice(0, 3)).size).toBe(3)
     expect(xsOf[3]).toBe(xsOf[0])
   })
-  it('counter cards: the content block is vertically centred (equal padding), one baseline for value+unit+tail, empty cards dropped', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
-    const cards = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => ({ y: +/<a:off x="\d+" y="(\d+)"/.exec(m[0])[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400 }))
-    expect(cards.length).toBe(4)
-    for (const c of cards) expect(c.h).toBeCloseTo(0.72, 2) // single-line cards; the target-learners card no longer has a bar
-    // the program overview shows the attendees card; target learners live on the all-programs slide
-    expect(texts(x)).toContain('ผู้เข้าร่วม')
-    expect(texts(x)).not.toContain('ผู้เรียนเป้าหมาย')
-    // block is centred: padding above the label equals the padding below the value row
-    const label = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((sp) => sp.includes('<a:t>ผู้เข้าร่วม</a:t>'))
-    const ly = +/<a:off x="\d+" y="(\d+)"/.exec(label)[1] / 914400
-    expect(ly - cards[0].y).toBeGreaterThan(0.04)
-    expect(ly - cards[0].y).toBeLessThan(0.3)
-    const view = sampleView()
-    view.training.programs[0].schedule = null
-    const { pptx } = await buildDeck(opts({ view, slides: ['training-schedule', 'training-overview'] }))
-    expect(countSlides(view, ['training-schedule', 'training-overview'])).toBe(pptx.slides.length)
-    view.training.programs[0].schedule = { rule: null, holidays: [], overrides: {} }
-    const b = await buildDeck(opts({ view, slides: ['training-schedule'] }))
-    expect(countSlides(view, ['training-schedule'])).toBe(b.pptx.slides.length)
-    expect(b.pptx.slides.length).toBe(0)
-  })
-  it('contents is dropped when nothing else is selected', () => {
-    expect(planSlides(sampleView(), ['contents']).find((p) => p.id === 'contents').count).toBe(0)
-  })
-})
-
-describe('cover', () => {
-  it('shows the eyebrow, Thai title, English title, subtitle, period and data date; no footer, no app logo', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['cover'], title: 'W50 · ธันวาคม 2569', asOf: '2026-12-14' })
-    const t = texts(x)
-    expect(t).toEqual(expect.arrayContaining(['AI-SDLC ADOPTION REPORT', 'รายงานผลการดำเนินงาน', 'TMO Performance', 'Transformation Management Office', 'งวดรายงาน', 'W50 · ธันวาคม 2569', 'ข้อมูล ณ', '14 ธ.ค. 2569']))
-    expect(t.join(' ')).not.toMatch(/\d+ \/ \d+/)
-    expect(t.join(' ')).not.toContain('Wolfy')
-    expect(x.match(/<p:pic>/g).length).toBe(3) // rings + the two brand logos (the gradient is the slide background)
-    expect(x).toContain('<p:bg>')
-    expect(x).toContain('descr="Arise"')
-    expect(x).toContain('descr="Infinitas"')
-  })
-  it('logos sit at the top right, larger than on content slides', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['cover'] })
-    const pics = [...x.matchAll(/<p:pic>[\s\S]*?<a:off x="(\d+)" y="(\d+)"\/>\s*<a:ext cx="(\d+)" cy="(\d+)"\/>[\s\S]*?<\/p:pic>/g)].map((m) => m.slice(1).map(Number))
-    const logos = pics.filter(([, , , cy]) => cy / 914400 < 0.6 && cy / 914400 > 0.4)
-    expect(logos.length).toBe(2)
-    for (const [ox, oy] of logos) { expect(ox / 914400).toBeGreaterThan(9); expect(oy / 914400).toBeLessThan(1) }
-  })
-})
-
-describe('contents', () => {
-  it('lists only the sections in the deck, with English descriptions and no numbers before the titles', async () => {
-    const x = await deck({ view: sampleView(), slides: ['contents', 'overview', 'wolfy'] })
-    const t = texts(x[0])
-    expect(t).toContain('Contents')
-    expect(t).toEqual(expect.arrayContaining(['AI-SDLC Overview', 'Wolfy Roadmap', 'Released, Developing, Upcoming']))
-    expect(t).not.toContain('Pilot by AI Package')
-    expect(t).not.toContain('AI Certificate')
-    for (const s of t.filter((v) => !/^\d+ \/ \d+$/.test(v))) expect(s).not.toMatch(/^\d+[.)]?\s/)
-    expect(x[0]).toContain('prst="roundRect"') // icon tiles
-    expect((x[0].match(/prst="line"/g) || []).length).toBeGreaterThan(4)
-  })
-  it('a full deck lists every section once, in deck order', async () => {
-    const view = withRoadmap(sampleView())
-    const x = await deck({ view, images: { 'roadmap/a.png': PNG_1PX } })
-    const t = texts(x[1])
-    const order = ['AI-SDLC Overview', 'Pilot by AI Package', 'Tech coach · Program overview', 'Tech coach · Schedule', 'Training · Overview', 'Wolfy Roadmap', 'TMO Roadmap', 'AI Certificate']
-    const items = t.filter((s) => order.includes(s))
-    expect(items.sort((a, b) => order.indexOf(a) - order.indexOf(b))).toEqual(order)
-    expect(t.filter((s) => s === 'Wolfy Roadmap').length).toBe(1)
-  })
-  it('does not list a section that was skipped', async () => {
-    const view = sampleView()
-    view.tmoRoadmap = { image: { storagePath: 'roadmap/a.png' } }
-    const x = await deck({ view, slides: ['contents', 'overview', 'roadmap'], images: {} }) // image failed to load
-    expect(texts(x[0])).not.toContain('TMO Roadmap')
-  })
-})
-
-describe('frame: logos, glow, footer', () => {
-  it('every slide except the cover has the brand logos, the footer text and "n / N"', async () => {
-    const xs = await deck({ view: sampleView(), asOf: '2026-12-14' })
-    expect(xs.length).toBe(10)
-    xs.forEach((x, i) => {
-      const t = texts(x)
-      if (i === 0) { expect(t).not.toContain(FOOT); return }
-      expect(t).toContain(FOOT)
-      expect(t).toContain(`${i + 1} / 10`)
-      expect(x).toContain('descr="Arise"')
-      expect(x).toContain('descr="Infinitas"')
-      expect(x.match(/<p:pic>/g).length).toBeGreaterThanOrEqual(4) // glow, two logos, footer accent line
-    })
-  })
-  it('the data date defaults to today in Bangkok', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['overview'], now: new Date('2026-12-14T20:00:00Z') }) // already 15 Dec in Bangkok
-    expect(texts(xs[0])).toContain('TMO Performance Report · ข้อมูล ณ 15 ธ.ค. 2569')
-  })
-  it('numbers count the real deck when slides are skipped or selected', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['overview', 'pilot'] })
-    expect(texts(xs[1])).toContain('2 / 2')
-  })
-})
-
-describe('slide content', () => {
-  it('uses the deck font everywhere and keeps text as native text', async () => {
-    const all = (await deck({ view: sampleView(), prev: samplePrev() })).join('')
-    expect(all).toContain(`typeface="${FONT}"`)
-    expect(all).not.toMatch(/typeface="(?!Google Sans")/) // no other font leaks in (e.g. a stale hard-coded face)
-  })
-  it('uses design tokens only: no colour of the pre-v2 palette', async () => {
-    const all = (await deck({ view: sampleView(), prev: samplePrev() })).join('')
-    for (const old of ['F4F6FB', '3B6FE0', '1F8A5B', 'DDE3F0', '2550B8']) expect(all).not.toContain(`val="${old}"`)
-    expect(all).toContain('val="1F5BE0"')
-  })
-  it('no text contains a sentence with an em dash (a lone dash is the empty-value placeholder)', async () => {
-    const { pptx } = await buildDeck(opts({ view: sampleView(), prev: samplePrev() }))
-    const all = [...(await xmls(pptx)), ...(await notesOf(pptx))].flatMap(texts)
-    for (const t of all) if (t.includes('—')) expect(t.trim()).toBe('—')
-  })
-  it('shows deltas only in compare mode, in design colours', async () => {
-    const view = sampleView()
-    const prev = samplePrev()
-    const withPrev = (await deck({ view, prev, slides: ['overview'] })).join('')
-    const without = (await deck({ view, prev: null, slides: ['overview'] })).join('')
-    expect(withPrev).toContain('+15')
-    expect(without).not.toContain('+15')
-    expect(withPrev).toContain('15803D')
-  })
-  it('uses the real minus sign for negative deltas', async () => {
-    const view = sampleView()
-    const prev = samplePrev()
-    prev.aiSdlc.agents += 18 // current is now lower than the compared report
-    const x = (await deck({ view, prev, slides: ['overview'] })).join('')
-    expect(x).toContain('−3')
-    expect(x).toContain('D93A40')
-  })
-  it('stat cards are soft rounded cards with a shadow and a translucent hairline border, not lines between', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
-    expect(x).toContain('<a:outerShdw')
-    expect(x).toMatch(/<a:srgbClr val="D6DEEA"><a:alpha val="70000"\/>/)
-  })
-})
-
-describe('compact headers and counter cards', () => {
-  const sizeOf = (x, text) => +(([...x.matchAll(/<a:r>([\s\S]*?)<\/a:r>/g)].find((r) => r[1].includes(`<a:t>${text}</a:t>`))?.[1].match(/ sz="(\d+)"/) || [])[1])
-  it('title 22pt, eyebrow 10pt, lead 11pt on content slides; the cover title stays big', async () => {
-    const [o] = await deck({ view: sampleView(), slides: ['overview'] })
-    expect(sizeOf(o, 'ภาพรวม AI-SDLC')).toBe(2200)
-    expect(sizeOf(o, 'AI AGENT LIBRARY')).toBe(1000)
-    expect(texts(o).some((t) => t.startsWith('ทั้งหมด'))).toBe(true)
-    const [c] = await deck({ view: sampleView(), slides: ['cover'] })
-    expect(sizeOf(c, 'รายงานผลการดำเนินงาน')).toBe(4200)
-    const [t] = await deck({ view: sampleView(), slides: ['training-overview'] })
-    expect(sizeOf(t, 'ใช้ AI ในงานธุรกิจจริง')).toBe(2200)
-  })
-  it('stat cards are small: 0.72in single-line (0.86in with a bar), numbers 22pt', async () => {
-    for (const id of ['overview', 'training-overview', 'training-all', 'certificates']) {
-      const [x] = await deck({ view: sampleView(), slides: [id] })
-      const cards = [...x.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:outerShdw[\s\S]*?<\/p:sp>/g)].map((m) => +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400)
-      expect(cards.length).toBeGreaterThan(1)
-      for (const h of cards) expect(h).toBeLessThanOrEqual(1.2)
-      if (id === 'overview') for (const h of cards) expect(h).toBeCloseTo(0.72, 2)
-    }
-    const [o] = await deck({ view: sampleView(), slides: ['overview'] })
-    expect(sizeOf(o, '120')).toBe(2200)
-  })
-  it('content starts at about 1.45in (nothing but the header above it)', async () => {
-    const [o] = await deck({ view: sampleView(), slides: ['overview'] })
-    const ys = [...o.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].filter((m) => m[0].includes('outerShdw')).map((m) => +/<a:off x="-?\d+" y="(\d+)"/.exec(m[0])[1] / 914400)
-    expect(Math.min(...ys)).toBeCloseTo(1.45, 2)
-  })
-  it('the footer is small: 7pt text, a short thin accent line, below y 7.08', async () => {
-    const [o] = await deck({ view: sampleView(), slides: ['overview'], asOf: '2026-12-14' })
-    const foot = [...o.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((x) => x.includes('ข้อมูล ณ'))
-    expect(foot).toContain('sz="700"')
-    expect(+/<a:off x="\d+" y="(\d+)"/.exec(foot)[1] / 914400).toBeGreaterThanOrEqual(7.1)
-    const line = [...o.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => m[0]).map((x) => /<a:ext cx="(\d+)" cy="(\d+)"/.exec(x).slice(1).map(Number)).find(([cx, cy]) => cy / 914400 < 0.05)
-    expect(line[0] / 914400).toBeLessThan(0.35)
-  })
-  it('the deck font is Google Sans and no other typeface appears', async () => {
-    const all = (await deck({ view: sampleView() })).join('')
-    const faces = new Set([...all.matchAll(/typeface="([^"]+)"/g)].map((m) => m[1]))
-    expect([...faces].filter((f) => !f.startsWith('+') && f !== FONT)).toEqual([])
-    expect(all).not.toContain('IBM Plex')
-  })
-})
-
-describe('a count and its share are separated by " · " (like NumPair on the web)', () => {
-  const paragraphs = (x) => [...x.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map((p) => [...p[1].matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]).join(''))
-  it('no paragraph has a digit followed by a space and another digit/percent on overview, pilot, training, wolfy and certificates', async () => {
-    const view = sampleView()
-    view.training.programs = progs(2)
-    for (const prev of [null, samplePrev()]) {
-      const xs = await deck({ view, prev, slides: ['overview', 'pilot', 'training-overview', 'training-all', 'wolfy', 'certificates'] })
-      for (const x of xs) for (const t of paragraphs(x)) {
-        const bad = /\d%?\s+[\d]/.exec(t.replace(/Q\d \d{4}/g, '').replace(/\d+ \/ \d+$/, ''))
-        expect({ t, bad: bad?.[0] }).toEqual({ t, bad: undefined })
-      }
-    }
-  })
-  it('legend, KPI card, pilot actual adoption and the response rate show the pair with the separator', async () => {
-    const view = sampleView()
-    view.training.programs = progs(2)
-    const o = paragraphs((await deck({ view, slides: ['overview'] }))[0]).join('\n')
-    expect(o).toMatch(/60 · 41\.7%/) // status legend
-    expect(o).toContain('· 42%')
-    const p = paragraphs((await deck({ view, slides: ['pilot'] }))[0]).join('\n')
-    expect(p).toMatch(/50% · 3\/6/)
-    const t = paragraphs((await deck({ view, slides: ['training-all'] }))[0]).join('\n')
-    expect(t).toMatch(/ตอบแบบประเมิน \d+\/\d+ · \d+%/)
-  })
-})
-
-describe('all-programs layout is computed from content', () => {
-  const mk = (n, scores) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Program ${i + 1}`, subtitle: 'sub', dateText: '', order: i, scoreMax: 4, sessions: Array.from({ length: scores[i] || 1 }, (_, k) => ({ id: `s${k}`, date: '2026-11-12', attendees: 20, respondents: 10, score: 3.5 + k / 10 })), journey: [], schedule: null }))
-  it('rows with a คะแนนรายรอบ line are taller; every text box stays inside its row and above the footer; no rule above the grid', async () => {
-    const view = sampleView()
-    view.training.programs = mk(6, [4, 1, 1, 1, 1, 1])
-    const [x] = await deck({ view, slides: ['training-all'] })
-    const boxes = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => /<a:t>/.test(sp)).map((sp) => ({ t: /<a:t>([^<]*)/.exec(sp)[1], y: +/<a:off x="\d+" y="(\d+)"/.exec(sp)[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(sp)[1] / 914400 }))
-    const scores = boxes.find((b) => b.t.startsWith('คะแนนรายรอบ'))
-    expect(scores).toBeTruthy()
-    const row2 = boxes.filter((b) => b.t === 'Program 4')[0]
-    expect(scores.y + scores.h).toBeLessThanOrEqual(row2.y - 0.05) // inside row 1, not overlapping row 2
-    for (const b of boxes.filter((b) => b.y > 2 && b.y < 7)) expect(b.y + b.h).toBeLessThanOrEqual(7.0)
-    // no horizontal rule between rows or above the grid (only thin vertical dividers)
-    const lines = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => sp.includes('prst="line"')).map((sp) => +/<a:ext cx="(\d+)"/.exec(sp)[1])
-    const logoDivider = 0
-    expect(lines.filter((cx) => cx > 0 && cx !== logoDivider).length).toBe(0)
-  })
-})
-
-describe('overview card order, column widths and counter-card secondary text', () => {
-  const sp = (x) => [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0])
-  const geo = (b) => ({ x: +/<a:off x="(\d+)"/.exec(b)[1] / 914400, y: +/<a:off x="\d+" y="(\d+)"/.exec(b)[1] / 914400, w: +/<a:ext cx="(\d+)"/.exec(b)[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(b)[1] / 914400 })
-  it('cards run AI Agents, Skills, SDLC process, Ready to Use', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
-    const labels = ['AI Agents', 'Skills', 'SDLC process ที่ครอบคลุม', 'Ready to Use']
-    const xs = labels.map((l) => geo(sp(x).find((b) => b.includes(`<a:t>${l}</a:t>`))).x)
-    expect([...xs].sort((a, b) => a - b)).toEqual(xs)
-  })
-  it('the Portal downloads column is 20% then 5% narrower than the old 48.8% share and the left column took the width', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
-    const head = geo(sp(x).find((b) => b.includes('<a:t>Portal downloads</a:t>')))
-    const left = geo(sp(x).find((b) => b.includes('<a:t>สถานะรวม</a:t>')))
-    const CWD = 13.33 * (1 - 0.088)
-    const gapIn = 13.33 * 0.034
-    const oldRw = (CWD - gapIn) / 2.05
-    const rightW = left.x + (CWD) - head.x // right column spans from its x to the right margin
-    expect(rightW).toBeCloseTo(oldRw * 0.8 * 0.95, 1)
-  })
-  it('secondary text in a counter card is right-aligned to the card padding and bottom-aligned with the value row; "/ 4" style continuations stay attached', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
-    const sub = sp(x).find((b) => b.includes('<a:t>เรียนแล้ว 0 · คงเหลือ 38</a:t>'))
-    expect(sub).toContain('algn="r"')
-    expect(sub).toContain('anchor="b"')
-    const card = sp(x).filter((b) => b.includes('outerShdw')).map(geo).find((c) => geo(sub).x > c.x && geo(sub).x < c.x + c.w)
-    expect(geo(sub).x + geo(sub).w).toBeCloseTo(card.x + card.w - 13.33 * 0.012, 2)
-    const [ya] = await deck({ view: sampleView(), slides: ['training-all'] })
-    // "/ 4 · ดีมาก" is a tail: it sits in the same paragraph as the value
-    const val = sp(ya).find((b) => b.includes('/ 4 · '))
-    expect(val).toMatch(/<a:t>3\.|<a:t>4\./)
-  })
-})
-
-describe('overview stage order and bar', () => {
-  it('stage rows run Initiation, Discovery, Design, Build, Test, Deployment, Post Development; unknown stages come last', async () => {
-    const view = sampleView()
-    view.aiSdlc.stages = ['Post Development', 'Test', 'Zeta', 'Build', 'Deployment', 'Initiation', 'Design', 'Discovery'].map((stage) => ({ phase: 'DEVELOPMENT', stage, sampleProcess: '', ru: 1, pilot: 1 }))
-    const [x] = await deck({ view, slides: ['overview'] })
-    const names = texts(x).filter((t) => ['Initiation', 'Discovery', 'Design', 'Build', 'Test', 'Deployment', 'Post Development', 'Zeta'].includes(t))
-    expect(names).toEqual(['Initiation', 'Discovery', 'Design', 'Build', 'Test', 'Deployment', 'Post Development', 'Zeta'])
-  })
-  it('the status bar is 15% lower than before (0.17in instead of 0.2in)', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
-    const hs = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((s) => s.includes('prst="roundRect"') && s.includes('<a:srgbClr val="15803D"/>')).map((s) => +/<a:ext cx="\d+" cy="(\d+)"/.exec(s)[1] / 914400)
-    expect(hs.some((h) => Math.abs(h - 0.17) < 0.005)).toBe(true)
-  })
-})
-
-describe('overview', () => {
-  it('shows Portal downloads by area with the top item of each area, plus the status legend and SDLC stage rows', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
-    const t = texts(x)
-    expect(t).toContain('Portal downloads')
-    expect(t).toEqual(expect.arrayContaining(['Delivery Management', 'Architecture', 'SIT']))
-    expect(t.some((s) => s.includes('Daily Scrum') && !s.includes('Detail'))).toBe(true) // อันดับ 1 of Delivery Management
-    expect(t).toContain('อันดับ 1 · ')
-    expect(t).toEqual(expect.arrayContaining(['Ready to Use', 'Pilot', 'In Progress', 'To Do', 'SDLC Stage', 'Initiation', 'Discovery']))
-  })
-  it('does not print an "and N more areas" line (removed on purpose)', async () => {
-    const view = sampleView()
-    view.downloads.items.push(...['A1', 'A2', 'A3'].map((area) => ({ name: `x${area}`, count: 1, area })))
-    const [x] = await deck({ view, slides: ['overview'] })
-    expect(texts(x).some((s) => /^และอีก \d+ Area$/.test(s))).toBe(false)
-  })
-  it('no downloads: a plain empty note instead of a broken list', async () => {
-    const view = sampleView()
-    view.downloads.items = []
-    const [x] = await deck({ view, slides: ['overview'] })
-    expect(texts(x)).toContain('ยังไม่มีข้อมูลดาวน์โหลด')
-  })
-})
-
-describe('pilot', () => {
-  it('is ONE slide: indicator rows and the SDLC stage heatmap together, with the common Agents/Skills line', async () => {
-    const view = sampleView()
-    const { pptx } = await buildDeck(opts({ view, slides: ['pilot'] }))
-    expect(pptx.slides.length).toBe(1)
-    const t = texts((await xmls(pptx))[0])
-    expect(t).toEqual(expect.arrayContaining(['OpenAPI', 'AI Maturity', 'Actual adoption', 'Adoption package', 'AI Satisfaction', 'ความคืบหน้าตาม SDLC stage', 'Discovery', 'ยังไม่ commit']))
-    expect(t.some((s) => s.includes('Agents และ Skills ที่ถูกนำไปใช้ Pilot'))).toBe(true)
-    expect(t.join('')).toMatch(/\d+%/)
-  })
-  it('the common line shows the combined count when the view model provides it', async () => {
-    const view = sampleView()
-    view.pilot.teams.forEach((t) => { t.actualAdoption = { used: 3, total: 10 } })
-    const [x] = await deck({ view, slides: ['pilot'] })
-    expect(texts(x).some((s) => s.includes('Agents และ Skills ที่ถูกนำไปใช้ Pilot'))).toBe(true)
-  })
-  it('satisfaction numbers use the level colours of satTone', async () => {
-    const view = sampleView()
-    view.pilot.teams[0].satisfaction = { score: 3.9, max: 4 } // ดีมาก
-    view.pilot.teams[1].satisfaction = { score: 3.5, max: 4 } // ดี
-    view.pilot.teams[2].satisfaction = { score: 2.8, max: 4 } // ควรปรับ
-    const [x] = await deck({ view, slides: ['pilot'] })
-    const colorOf = (txt) => [...x.matchAll(/<a:r>([\s\S]*?)<\/a:r>/g)].find((r) => new RegExp(`<a:t>${txt}</a:t>`).test(r[1]))?.[1].match(/srgbClr val="(\w{6})"/)?.[1]
-    expect(colorOf('3.9')).toBe('15803D')
-    expect(colorOf('3.5')).toBe('1F5BE0')
-    expect(colorOf('2.8')).toBe('9A5B00')
-  })
-  it('heatmap cells are filled shapes with the heat tokens (darkest for a 100% cell)', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['pilot'] })
-    expect(x).toContain('val="1A4FD1"')
-    expect(x).toContain('val="EEF2F8"')
-  })
-  it('maturity is drawn as pills (Team = accent, Individual = soft blue)', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['pilot'] })
-    expect(x).toContain('val="D9E8FF"')
-    expect(texts(x)).toEqual(expect.arrayContaining(['Team', 'Individual']))
-    expect(texts(x).some((t) => t === '→' || t === '↓')).toBe(true)
-  })
-})
-
-describe('segment legends on the slides', () => {
-  it('the overview legend lists every non-zero status once, with value and percentage', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['overview'] })
-    const t = texts(x)
-    for (const label of ['In Progress', 'To Do']) expect(t.filter((s) => s === label).length).toBe(1)
-    expect(t.filter((s) => s === 'Pilot').length).toBe(1)
-    expect(t.filter((s) => s === 'Ready to Use').length).toBe(2) // stat card + legend
-    expect(t.join(' ')).toContain('41.7%')
-  })
-})
-
-describe('schedule', () => {
-  it('3 months per slide, current month marked, batch / holiday / no-class colours from the tokens', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['training-schedule'] })
-    expect(xs.length).toBe(2)
-    const t0 = texts(xs[0])
-    expect(t0).toEqual(expect.arrayContaining(['พฤศจิกายน 2569', 'ธันวาคม 2569', 'มกราคม 2570', 'เดือนนี้']))
-    expect(texts(xs[1])).toEqual(expect.arrayContaining(['กุมภาพันธ์ 2570', 'มีนาคม 2570']))
-    expect(texts(xs[1])).not.toContain('เดือนนี้')
-    const all = xs.join('')
-    expect(all).toContain('val="1F5BE0"') // batch day
-    expect(all).toContain('val="FFF3DC"') // holiday
-    expect(all).toContain('val="0F2A6B"') // no class
-    expect(t0).toContain('B1')
-    expect(xs[0]).toContain('val="6B4FD8"') // today ring
-  })
-  it('summary footer only on the last slide', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['training-schedule'] })
-    expect(texts(xs[0]).some((s) => s.startsWith('เรียนแล้ว'))).toBe(false)
-    expect(texts(xs[1]).some((s) => s.startsWith('เรียนแล้ว'))).toBe(true)
-    expect(texts(xs[1]).some((s) => s.startsWith('ที่นั่งที่จองแล้ว'))).toBe(true)
-  })
-  it('no current-month mark when today is outside the schedule', async () => {
-    const xs = await deck({ view: sampleView(), slides: ['training-schedule'], now: new Date('2030-01-10T05:00:00Z') })
-    expect(xs.some((x) => texts(x).includes('เดือนนี้'))).toBe(false)
-  })
-})
-
-describe('training', () => {
-  it('overview: KPI cards with the satisfaction word, learning journey steps and chips', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
-    const t = texts(x)
-    expect(t).toEqual(expect.arrayContaining(['ผู้เข้าร่วม', 'ระยะเวลา', 'Batch', 'ความพึงพอใจ', 'Learning journey', 'AI Foundations', 'ระยะเวลา 15 สัปดาห์']))
-    expect(t.join(' ')).toContain('ดีมาก')
-  })
-  it('all programs: three columns per row, six per slide, with sessions, attendees and satisfaction', async () => {
-    const view = sampleView()
-    view.training.programs = shortProgs(7)
-    const xs = await deck({ view, slides: ['training-all'] })
-    expect(xs.length).toBe(2)
-    expect(texts(xs[0])).toEqual(expect.arrayContaining(['Sessions', 'ผู้เข้าร่วม', 'ความพึงพอใจ']))
-    expect(texts(xs[0]).filter((s) => s === 'Sessions').length).toBe(7) // stat card + 6 program cells
-    expect(texts(xs[1]).filter((s) => s === 'Sessions').length).toBe(2)
-    // three cells share a row: their x positions repeat in groups of three
-    const xsOf = [...xs[0].matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => sp.includes('<a:t>Sessions</a:t>')).slice(1).map((sp) => Math.round(+/<a:off x="(\d+)" y="(\d+)"/.exec(sp)[1] / 91440))
-    const ys = [...xs[0].matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => sp.includes('<a:t>Sessions</a:t>')).slice(1).map((sp) => +/<a:off x="\d+" y="(\d+)"/.exec(sp)[1])
-    expect(new Set(ys.slice(0, 3)).size).toBe(1)
-    expect(ys[3]).toBeGreaterThan(ys[0])
-    expect(new Set(xsOf.slice(0, 3)).size).toBe(3)
-    expect(xsOf[3]).toBe(xsOf[0])
+  it('an empty coach is skipped with a reason; the overview grid is always available when the coach has at least one program', () => {
+    const view = sampleView() // one Tech coach program, no Agile coach program
+    expect(slideAvailability(view, 'training-agile')).toEqual({ ok: false, reason: 'ไม่มี program ของ Agile coach' })
+    expect(slideAvailability(view, 'training-tech').ok).toBe(true)
   })
 })
 
@@ -1023,21 +646,21 @@ describe('collectImagePaths', () => {
     expect(collectImagePaths(view(), ['pilot'])).toEqual([])
     expect(collectImagePaths(view(), ['cover', 'contents'])).toEqual([])
     expect(collectImagePaths(view(), ['roadmap'])).toEqual(['rm.png'])
-    expect(collectImagePaths(view(), ['training-overview']).sort()).toEqual(['cover.png'])
+    expect(collectImagePaths(view(), ['training-tech']).sort()).toEqual(['cover.png'])
     expect(collectImagePaths(view(), ['certificates']).sort()).toEqual(['logo.png', 'photo.png'])
     expect(collectImagePaths(view(), undefined)).not.toContain('proof.png')
   })
-  it('skips unselected programs', () => {
+  it('only collects covers for the coach whose id was selected, and only for programs that qualify for an overview slide', () => {
     const v = view()
-    v.training.programs.push({ ...structuredClone(v.training.programs[0]), id: 'p2', order: 1, cover: { storagePath: 'other.png' } })
-    expect(collectImagePaths(v, ['training-overview'])).not.toContain('other.png')
-    expect(collectImagePaths(v, ['training-overview'], ['p2'])).toContain('other.png')
+    v.training.programs.push({ ...structuredClone(v.training.programs[0]), id: 'p2', coach: 'agile', order: 1, cover: { storagePath: 'other.png' } })
+    expect(collectImagePaths(v, ['training-tech'])).not.toContain('other.png')
+    expect(collectImagePaths(v, ['training-agile'])).toContain('other.png')
   })
   it('a cover image is placed on the program overview slide', async () => {
     const v = view()
-    const [x] = await deck({ view: v, slides: ['training-overview'], images: { 'cover.png': PNG_1PX } })
-    const plain = (await deck({ view: v, slides: ['training-overview'] }))[0]
-    expect(x.match(/<p:pic>/g).length).toBe(plain.match(/<p:pic>/g).length + 1)
+    const withImg = await deck({ view: v, slides: ['training-tech'], images: { 'cover.png': PNG_1PX } })
+    const plain = await deck({ view: v, slides: ['training-tech'] })
+    expect(withImg[1].match(/<p:pic>/g).length).toBe(plain[1].match(/<p:pic>/g).length + 1)
   })
 })
 
@@ -1159,14 +782,14 @@ describe('journey truncation', () => {
     const view = sampleView()
     const j = (n) => ({ id: `j${n}`, stepNo: n, phase: 'Learn', title: `ขั้นตอน ${n}`, description: 'รายละเอียด', duration: '1 วัน', format: 'Workshop', image: null })
     view.training.programs[0].journey = Array.from({ length: 10 }, (_, i) => j(i + 1))
-    const { pptx } = await buildDeck(opts({ view, slides: ['training-overview'] }))
-    const [x] = await xmls(pptx)
+    const { pptx } = await buildDeck(opts({ view, slides: ['training-tech'] }))
+    const [, x] = await xmls(pptx) // [0] is the overview grid
     expect(texts(x)).toContain('และอีก 2 ขั้นตอน')
     expect((await notesOf(pptx)).join('')).toContain('ขั้นตอน 10')
   })
   it('no note when everything fits', async () => {
-    const [x] = await deck({ view: sampleView(), slides: ['training-overview'] })
-    expect(texts(x).some((s) => s.startsWith('และอีก'))).toBe(false)
+    const xs = await deck({ view: sampleView(), slides: ['training-tech'] })
+    expect(texts(xs[1]).some((s) => s.startsWith('และอีก'))).toBe(false)
   })
 })
 
@@ -1177,7 +800,7 @@ describe('stress fixture does not overflow', () => {
     for (const [i, x] of (await xmls(pptx)).entries()) expect({ slide: i + 1, bad: overflows(x) }).toEqual({ slide: i + 1, bad: [] })
   })
   it('keeps the full text in the notes when it had to be truncated', async () => {
-    const { pptx } = await buildDeck(opts({ view: stress(), slides: ['training-overview'] }))
+    const { pptx } = await buildDeck(opts({ view: stress(), slides: ['training-tech'] }))
     expect((await notesOf(pptx)).join('').length).toBeGreaterThan(100)
   })
   it('pilot with 9 teams is still one slide and records cut team names in the notes', async () => {
@@ -1193,7 +816,8 @@ describe('eyebrows', () => {
     const view = sampleView()
     view.training.programs[0].name = 'โปรแกรมทดสอบ'
     view.training.programs[0].subtitle = 'Hands-on'
-    const [x] = await deck({ view, slides: ['training-overview'] })
+    const xs = await deck({ view, slides: ['training-tech'] })
+    const x = xs[1] // xs[0] is the overview grid
     expect(texts(x)).toContain('โปรแกรมทดสอบ · Hands-on')
     expect(x).not.toContain('HANDS-ON')
     const [y] = await deck({ view: sampleView(), slides: ['pilot'] })
@@ -1205,8 +829,8 @@ describe('eyebrows', () => {
 describe('legibility floor', () => {
   it('slides without a segment bar have no text under 9pt except the 7pt footer', async () => {
     const view = sampleView()
-    view.training.programs = progs(3)
-    for (const id of ['pilot', 'training-overview', 'training-schedule', 'training-all', 'certificates']) {
+    view.training.programs = progs(3) // these have no coach set, so they are Agile coach programs
+    for (const id of ['pilot', 'training-agile', 'certificates']) {
       for (const x of await deck({ view, slides: [id] })) expect(Math.min(...sizesOf(x).filter((v) => v !== 700))).toBeGreaterThanOrEqual(900)
     }
   })
@@ -1338,72 +962,94 @@ describe('live AI-SDLC numbers and the AI Library stamp', () => {
   })
 })
 
-describe('Tech coach / Agile coach split', () => {
+describe('Training slide flow: one coach id expands into an overview grid, then per-program overview/schedule slides', () => {
+  // programs[0] is Tech coach (from sampleView); nAgile short Agile coach programs with no cover/journey/schedule follow
   const mixed = (nAgile = 3) => {
-    const v = sampleView() // programs[0] is Tech coach
-    v.training.programs = [v.training.programs[0], ...shortProgs(nAgile).map((p, i) => ({ ...p, order: i + 1 }))]
+    const v = sampleView()
+    v.training.programs = [v.training.programs[0], ...shortProgs(nAgile).map((p, i) => ({ ...p, coach: 'agile', order: i + 1 }))]
     return v
   }
-  const boxes = (x) => [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).filter((sp) => /<a:t>/.test(sp)).map((sp) => ({ t: [...sp.matchAll(/<a:t>([^<]*)/g)].map((m) => m[1]).join(''), x: +/<a:off x="(\d+)"/.exec(sp)[1] / 914400, y: +/<a:off x="\d+" y="(\d+)"/.exec(sp)[1] / 914400 }))
-  it('labels and ids', async () => {
+
+  it('labels', async () => {
     const { SLIDE_LABEL } = await import('./pptx.js')
-    expect(SLIDE_LABEL['training-all']).toBe('Training ภาพรวม')
-    expect(SLIDE_LABEL['training-overview']).toBe('Tech coach · ภาพรวมหลักสูตร')
-    expect(SLIDE_LABEL['training-schedule']).toBe('Tech coach · ตารางเรียน')
-    expect(SLIDE_LABEL['training-agile']).toBe('Agile coach')
+    expect(SLIDE_LABEL['training-agile']).toBe('Training · Agile coach')
+    expect(SLIDE_LABEL['training-tech']).toBe('Training · Tech coach')
   })
-  it('per-program slides only use Tech coach programs (default: the first Tech program; agile ids are ignored)', async () => {
-    const { selectPrograms, techPrograms } = await import('./pptx.js')
-    const v = mixed()
-    expect(techPrograms(v).map((p) => p.id)).toEqual(['s-ai4b'])
-    expect(selectPrograms(v).map((p) => p.id)).toEqual(['s-ai4b'])
-    expect(selectPrograms(v, ['p0', 's-ai4b']).map((p) => p.id)).toEqual(['s-ai4b'])
-    expect(await count({ view: v, slides: ['training-overview'], programIds: ['p0'] })).toBe(0)
+
+  it('order: the overview grid comes first, then for each program in its existing order an overview+journey slide (only if it has a cover or a journey step) and a schedule slide (only if it has a schedule rule)', async () => {
+    const view = sampleView()
+    // a second Tech coach program, earlier in order, with no cover/journey (no overview slide) but a schedule rule
+    const scheduleOnly = { ...structuredClone(view.training.programs[0]), id: 'sched-only', name: 'Schedule Only', order: -1, cover: null, journey: [] }
+    view.training.programs.push(scheduleOnly)
+    const xs = await deck({ view, slides: ['training-tech'] })
+    // grid, then (order -1) Schedule Only's 2 schedule slides (no overview slide for it), then (order 0) AI for Business's overview slide + 2 schedule slides
+    expect(xs.length).toBe(6)
+    expect(texts(xs[0])).toContain('Schedule Only') // xs[0] is the overview grid, listing every program
+    expect(texts(xs[1]).some((s) => s.startsWith('ตารางเรียน'))).toBe(true) // Schedule Only's schedule, no overview slide before it
+    expect(texts(xs[1])).not.toContain('Learning journey')
+    expect(texts(xs[3])).toContain('Learning journey') // AI for Business's overview+journey slide
+    expect(texts(xs[4]).some((s) => s.startsWith('ตารางเรียน'))).toBe(true)
   })
-  it('training-overview and training-schedule are skipped with a reason when there is no Tech coach program', () => {
+
+  it('a coach with no programs is skipped with a reason; the overview grid is still available with just one program', () => {
+    const v = sampleView() // one Tech coach program, no Agile coach program
+    expect(slideAvailability(v, 'training-agile')).toEqual({ ok: false, reason: 'ไม่มี program ของ Agile coach' })
+    expect(slideAvailability(v, 'training-tech').ok).toBe(true)
+  })
+
+  it('a program with neither a cover nor a journey step gets no overview slide, but its KPIs still appear in the grid', async () => {
+    const view = mixed(1)
+    view.training.programs[1].name = 'No Overview Program'
+    const xs = await deck({ view, slides: ['training-agile'] })
+    expect(xs.length).toBe(1) // the grid only: no cover, no journey, no schedule on this program
+    expect(texts(xs[0])).toContain('No Overview Program')
+    expect(texts(xs[0])).not.toContain('Learning journey')
+  })
+
+  it('a program with a schedule rule but no cover/journey still gets a schedule slide, with no overview slide before it', async () => {
+    const view = mixed(1)
+    view.training.programs[1].schedule = structuredClone(view.training.programs[0].schedule)
+    const xs = await deck({ view, slides: ['training-agile'] })
+    expect(xs.length).toBeGreaterThan(1)
+    expect(texts(xs[1]).some((s) => s.startsWith('ตารางเรียน'))).toBe(true)
+    expect(texts(xs[1])).not.toContain('Learning journey')
+  })
+
+  it('training-tech is skipped with a reason when there is no Tech coach program', () => {
     const v = mixed()
     v.training.programs = v.training.programs.slice(1)
-    expect(slideAvailability(v, 'training-overview')).toEqual({ ok: false, reason: 'ไม่มี program ของ Tech coach' })
-    expect(slideAvailability(v, 'training-schedule').ok).toBe(false)
-    expect(slideAvailability(v, 'training-all').ok).toBe(true)
+    expect(slideAvailability(v, 'training-tech')).toEqual({ ok: false, reason: 'ไม่มี program ของ Tech coach' })
+    expect(slideAvailability(v, 'training-agile').ok).toBe(true)
   })
-  it('the overview (training-all) lists Tech coach programs first, then Agile coach, each under a small heading; KPIs cover all programs', async () => {
-    const [x] = await deck({ view: mixed(3), slides: ['training-all'] })
-    const b = boxes(x)
-    const tech = b.find((o) => o.t === 'Tech coach'), agile = b.find((o) => o.t === 'Agile coach')
-    expect(tech && agile).toBeTruthy()
-    expect(tech.y).toBeLessThan(agile.y)
-    expect(b.find((o) => o.t === 'AI for Business').y).toBeGreaterThan(tech.y)
-    expect(b.find((o) => o.t.startsWith('Program 1')).y).toBeGreaterThan(agile.y) // a new row starts for the agile group
-    expect(texts(x)).toContain('ภาพรวม')
-    // Programs KPI = 4 (all programs)
-    const kpi = [...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]).find((sp) => sp.includes('<a:t>Programs</a:t>'))
-    expect(kpi).toBeTruthy()
-    expect(texts(x)).toContain('4')
-  })
-  it('training-agile shows only Agile coach programs with their own KPI cards and the Agile eyebrow; no group headings', async () => {
-    const [x] = await deck({ view: mixed(3), slides: ['training-agile'] })
-    const t = texts(x)
-    expect(t).toContain('TRAINING & COMMUNITY · AGILE COACH')
-    expect(t).toContain('Agile coach')
-    expect(t.some((s) => s.startsWith('Program 1'))).toBe(true)
-    expect(t).not.toContain('AI for Business')
-    expect(t).not.toContain('Tech coach')
-    expect(t).toContain('3') // Programs KPI over the 3 Agile programs
-  })
+
   it('training-agile is skipped with a reason when there is no Agile coach program', async () => {
     const { skipped } = await buildDeck(opts({ view: sampleView(), slides: ['training-agile'] }))
     expect(skipped).toEqual([{ id: 'training-agile', reason: 'ไม่มี program ของ Agile coach' }])
   })
-  it('pagination keeps six programs per slide and counts match the build', async () => {
-    const v = mixed(9) // 1 tech + 9 agile = 10 cards -> 2 slides; agile alone 9 -> 2 slides
-    expect(await count({ view: v, slides: ['training-all'] })).toBe(2)
-    expect(await count({ view: v, slides: ['training-agile'] })).toBe(2)
-    expect(countSlides(v, ['training-all', 'training-agile'])).toBe(4)
-    for (const x of await deck({ view: v, slides: ['training-all', 'training-agile'] })) expect(overflows(x)).toEqual([])
+
+  it('the overview grid of each coach shows only that coach\'s programs and its own KPIs', async () => {
+    const view = mixed(3)
+    const [techGrid] = await deck({ view, slides: ['training-tech'] })
+    const [agileGrid] = await deck({ view, slides: ['training-agile'] })
+    expect(texts(techGrid)).toContain('AI for Business')
+    expect(texts(techGrid)).not.toContain('Program 1')
+    expect(texts(techGrid)).toContain('1') // Programs KPI: 1 Tech coach program
+    expect(texts(agileGrid)).toContain('Program 1')
+    expect(texts(agileGrid)).not.toContain('AI for Business')
+    expect(texts(agileGrid)).toContain('3') // Programs KPI: 3 Agile coach programs
   })
-  it('contents lists the new slides', async () => {
-    const xs = await deck({ view: mixed(), slides: ['contents', 'training-all', 'training-agile', 'training-overview'] })
-    expect(texts(xs[0])).toEqual(expect.arrayContaining(['Training · Overview', 'Training · Agile coach', 'Tech coach · Program overview']))
+
+  it('overview grid pagination keeps 6 programs per row-group per slide and counts match the build', async () => {
+    const v = mixed(9) // 1 tech (own slide group) + 9 agile programs (pure grid, no overview/schedule) -> 2 agile grid slides
+    expect(await count({ view: v, slides: ['training-agile'] })).toBe(2)
+    expect(countSlides(v, ['training-agile'])).toBe(2)
+    for (const x of await deck({ view: v, slides: ['training-tech', 'training-agile'] })) expect(overflows(x)).toEqual([])
+  })
+
+  it('contents lists Agile coach before Tech coach', async () => {
+    const xs = await deck({ view: mixed(), slides: ['contents', 'training-agile', 'training-tech'] })
+    const t = texts(xs[0])
+    expect(t).toEqual(expect.arrayContaining(['Training · Agile coach', 'Training · Tech coach']))
+    expect(t.indexOf('Training · Agile coach')).toBeLessThan(t.indexOf('Training · Tech coach'))
   })
 })

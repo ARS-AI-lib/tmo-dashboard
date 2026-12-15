@@ -1,5 +1,5 @@
 import { trainingSummaryVM, trainingVM, targetLearnersText } from '../../lib/viewModels8b.js'
-import { coachLabel, coachOf, trainingOfCoach } from '../../lib/coach.js'
+import { coachLabel, programsOfCoach, trainingOfCoach } from '../../lib/coach.js'
 import { calendarLayout } from '../../lib/calLayout.js'
 import { satChip } from '../../lib/satLabel.js'
 import { thaiShortBE, thaiShortBE2, weekdayText } from '../../lib/thaiDate.js'
@@ -51,13 +51,8 @@ export function allProgramsLayout(cards, { top, bottom }) {
 }
 
 // Cards of a grid slide kind ('all': Tech coach first, then Agile coach, each carrying its group; 'agile': Agile coach only)
-export function gridCards(training, kind) {
-  const t = kind === 'agile' ? trainingOfCoach(training, 'agile') : training
-  const vm = trainingSummaryVM(t)
-  if (kind === 'all') {
-    const coachById = new Map((t.programs || []).map((p) => [p.id, coachOf(p)]))
-    vm.cards = vm.cards.map((c) => ({ ...c, group: coachById.get(c.id) || 'agile' })).sort((a2, b2) => (a2.group === b2.group ? 0 : a2.group === 'tech' ? -1 : 1))
-  }
+export function gridCards(training, coach) {
+  const vm = trainingSummaryVM(trainingOfCoach(training, coach))
   return { vm, cards: vm.cards }
 }
 // Greedy pagination: at most ALL_PER_SLIDE programs and never taller than the slide (group heading rows count). A new group starts a new row.
@@ -80,12 +75,12 @@ const yearsOf = (training) => {
   return [...ys].sort()
 }
 
-// kind 'all': every program, grouped Tech coach then Agile coach (headings); kind 'agile': only the Agile coach programs, own KPIs
-function gridSlides(pptx, ctx, kind) {
+// The overview grid for ONE coach's programs only (max 3 cards/row, a partial last row is not stretched).
+function gridSlides(pptx, ctx, coach) {
   const { view, prev } = ctx
-  const training = kind === 'agile' ? trainingOfCoach(view.training, 'agile') : view.training
-  const prevTraining = prev?.training ? (kind === 'agile' ? trainingOfCoach(prev.training, 'agile') : prev.training) : null
-  const { vm, cards: allCards } = gridCards(view.training, kind)
+  const training = trainingOfCoach(view.training, coach)
+  const prevTraining = prev?.training ? trainingOfCoach(prev.training, coach) : null
+  const { vm, cards: allCards } = gridCards(view.training, coach)
   const pv = prevTraining ? trainingSummaryVM(prevTraining) : null
   const prevIds = pv ? new Set(pv.cards.map((c) => c.id)) : null
   const k = vm.kpis
@@ -93,9 +88,10 @@ function gridSlides(pptx, ctx, kind) {
   const pagesOf = gridPages(allCards)
   const pages = pagesOf.length
   const sat = k.avgScore4 != null ? satChip(k.avgScore4, 4) : null
+  const label = coachLabel(coach)
   return Array.from({ length: pages }, (_, pi) => {
     const s = frame(pptx, ctx, {
-      eyebrow: `Training & Community${kind === 'agile' ? ' · Agile coach' : ''}${pages > 1 ? ` ${pi + 1}/${pages}` : ''}`, title: kind === 'agile' ? 'Agile coach' : 'ภาพรวม',
+      eyebrow: `Training & Community · ${label}${pages > 1 ? ` ${pi + 1}/${pages}` : ''}`, title: label,
       lead: years.length ? `ปี ${years.length > 1 ? `${years[0]} ถึง ${years[years.length - 1]}` : years[0]}` : undefined,
     })
     const stats = statsRow(s, pptx, [
@@ -154,8 +150,40 @@ function gridSlides(pptx, ctx, kind) {
   })
 }
 
-export const trainingAllSlides = (pptx, ctx) => gridSlides(pptx, ctx, 'all')
-export const trainingAgileSlides = (pptx, ctx) => gridSlides(pptx, ctx, 'agile')
+// one coach's programs, in their existing order
+const sortedProgramsOf = (training, coach) => programsOfCoach([...(training?.programs || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), coach)
+// a program gets a dedicated overview+journey slide only if it has a cover image or at least one journey step
+export const hasOverviewSlide = (program) => !!(program?.cover?.storagePath || program?.journey?.length)
+// a program gets a schedule slide (or several) only if it has a schedule rule
+export const scheduleSlideCount = (program, globalHolidays) => (program?.schedule?.rule ? schedulePages(trainingVM(program, globalHolidays)).length : 0)
+
+// slide count of one coach's sequence beyond the overview grid: for each program, in order, an optional overview slide then optional schedule slide(s)
+export function coachSequenceCount(training, coach) {
+  let n = 0
+  for (const p of sortedProgramsOf(training, coach)) {
+    if (hasOverviewSlide(p)) n += 1
+    n += scheduleSlideCount(p, training?.globalHolidays)
+  }
+  return n
+}
+// total slides for one coach's id: the overview grid, plus the per-program sequence
+export function coachSlideCount(training, coach) {
+  return gridPages(gridCards(training, coach).cards).length + coachSequenceCount(training, coach)
+}
+
+// One coach's full sequence: overview grid -> for each program, in order: overview+journey slide (if it qualifies) -> schedule slide(s) (if it has a rule)
+export function trainingCoachSlides(pptx, ctx, coach) {
+  gridSlides(pptx, ctx, coach)
+  const { view, prev } = ctx
+  for (const program of sortedProgramsOf(view.training, coach)) {
+    const prevProgram = (prev?.training?.programs || []).find((p) => p.id === program.id) || null
+    const pctx = { ...ctx, program, prevProgram, globalHolidays: view.training.globalHolidays }
+    if (hasOverviewSlide(program)) trainingOverviewSlide(pptx, pctx)
+    if (scheduleSlideCount(program, view.training.globalHolidays)) trainingScheduleSlides(pptx, pctx)
+  }
+}
+export const trainingAgileCoachSlides = (pptx, ctx) => trainingCoachSlides(pptx, ctx, 'agile')
+export const trainingTechCoachSlides = (pptx, ctx) => trainingCoachSlides(pptx, ctx, 'tech')
 
 // ---- one program: overview ----
 export function trainingOverviewSlide(pptx, ctx) {

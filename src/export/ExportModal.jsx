@@ -1,18 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useReport } from '../report/ReportContext.jsx'
-import { SLIDE_IDS, SLIDE_LABEL, countSlides, exportDeck, slideAvailability, techPrograms } from './pptx.js'
+import { SLIDE_IDS, SLIDE_LABEL, countSlides, exportDeck, slideAvailability } from './pptx.js'
 import '../styles/export.css'
 
 const STATUS_TEXT = { aiSdlc: 'กำลังดึงข้อมูล AI Library ล่าสุด…', images: 'กำลังโหลดรูป…', build: 'กำลังสร้างไฟล์…', done: 'เสร็จแล้ว' }
-const PER_PROGRAM = new Set(['training-overview', 'training-schedule'])
 
 export default function ExportModal({ onClose }) {
   const { view, prev, title, state, snapshots, isSnapshot } = useReport()
   const ref = useRef(null)
   const avail = useMemo(() => Object.fromEntries(SLIDE_IDS.map((id) => [id, slideAvailability(view, id)])), [view])
-  const programs = useMemo(() => techPrograms(view), [view])
   const [picked, setPicked] = useState(() => new Set(SLIDE_IDS.filter((id) => avail[id].ok)))
-  const [progIds, setProgIds] = useState(() => new Set(programs.slice(0, 1).map((p) => p.id)))
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState(null)
   const [result, setResult] = useState(null)
@@ -22,18 +19,16 @@ export default function ExportModal({ onClose }) {
   useEffect(() => { ref.current?.showModal() }, [])
 
   const slides = SLIDE_IDS.filter((id) => picked.has(id) && avail[id].ok)
-  const programIds = [...progIds]
-  const needsPrograms = slides.some((id) => PER_PROGRAM.has(id))
-  const total = countSlides(view, slides, programIds)
+  const total = countSlides(view, slides)
   const busy = status === 'aiSdlc' || status === 'images' || status === 'build'
-  const canGo = !busy && total > 0 && (!needsPrograms || programIds.length > 0)
+  const canGo = !busy && total > 0
 
   const toggle = (set, setSet, key) => setSet((s) => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })
 
   const go = async () => {
     setError(null); setResult(null)
     try {
-      const r = await exportDeck({ view, prev, title, slides, programIds, cmpLabel, live: !isSnapshot, onStatus: setStatus })
+      const r = await exportDeck({ view, prev, title, slides, cmpLabel, live: !isSnapshot, onStatus: setStatus })
       setResult(r)
     } catch (e) {
       console.error(e)
@@ -57,19 +52,6 @@ export default function ExportModal({ onClose }) {
           </label>
         ))}
       </fieldset>
-
-      {programs.length > 0 && needsPrograms && (
-        <fieldset className="tmo-exp-set" disabled={busy}>
-          <legend>Program ของ Tech coach สำหรับสไลด์ภาพรวมหลักสูตรและตารางเรียน</legend>
-          {programs.map((p) => (
-            <label key={p.id}>
-              <input type="checkbox" checked={progIds.has(p.id)} onChange={() => toggle(progIds, setProgIds, p.id)} />
-              <span>{p.name}</span>
-            </label>
-          ))}
-          {programIds.length === 0 && <small className="tmo-exp-warn">เลือกอย่างน้อย 1 program</small>}
-        </fieldset>
-      )}
 
       <p className="tmo-exp-sum"><b>{total}</b> สไลด์</p>
       <p className="tmo-exp-note">ไฟล์ฝัง font Google Sans ไว้แล้ว (ใช้ได้ใน PowerPoint บน Windows และ Mac รุ่นใหม่ ส่วน Keynote, Google Slides, LibreOffice จะไม่ใช้ font ที่ฝัง)</p>

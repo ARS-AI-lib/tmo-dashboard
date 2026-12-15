@@ -19,13 +19,12 @@ describe('chunkRects', () => {
 })
 
 describe('captureTechCoach (fake browser)', () => {
-  it('hides the header, screenshots each section in chunks and always closes the browser', async () => {
+  it('hides the header, screenshots each piece once and always closes the browser', async () => {
     const calls = { style: null, shots: [], closed: false }
     const page = {
       setViewport: async () => {}, goto: async () => {},
       addStyleTag: async (o) => { calls.style = o.content },
-      $: async (sel) => (sel === '#missing' ? null : { sel }),
-      evaluate: async (fn, el) => (el.sel === '#overview' ? { box: { x: 0, y: 0, width: 1000, height: 400 }, breaks: [] } : { box: { x: 0, y: 500, width: 1000, height: 1000 }, breaks: [] }),
+      evaluate: async (fn, sel) => (sel === '#validation' ? null : { x: 0, y: 10, width: 800, height: 300 }),
       screenshot: async (o) => { calls.shots.push(o.clip); return Buffer.from('png') },
     }
     const launch = async () => ({ newPage: async () => page, close: async () => { calls.closed = true } })
@@ -33,7 +32,9 @@ describe('captureTechCoach (fake browser)', () => {
     expect(calls.style).toMatch(/\.masthead/)
     expect(Object.keys(r.sections)).toEqual(SECTIONS)
     expect(r.sections.overview).toHaveLength(1)
-    expect(r.sections.schedule).toHaveLength(2)
+    expect(r.sections.calendar).toHaveLength(1)
+    expect(r.sections.holidays).toHaveLength(1)
+    expect(r.sections.validation).toEqual([]) // missing piece -> empty, no throw
     expect(r.sections.overview[0]).toBe(Buffer.from('png').toString('base64'))
     expect(r.capturedAt).toBe('2026-12-15T05:00:00.000Z')
     expect(calls.closed).toBe(true)

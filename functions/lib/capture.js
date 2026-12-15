@@ -1,7 +1,9 @@
 // Server-side screenshots of the external Tech coach learning plan (content only, header hidden).
 export const TECH_COACH_URL = 'https://ai-business-learning-plan-2026.lyricalhyssop3.chatgpt.site/'
 export const VIEWPORT = { width: 1280, height: 900, deviceScaleFactor: 1.5 }
-export const SECTIONS = ['overview', 'schedule']
+// pieces of the page the PPTX lays out as one collage (selector, or a heading id whose section/aside is the piece)
+export const PIECES = { overview: '#overview', calendar: '#calendar-view', validation: '#validation', holidays: '@exceptions-title' }
+export const SECTIONS = Object.keys(PIECES)
 export const SLIDE_RATIO = 0.45 // slide content area height / width
 
 // Splits a section box (CSS px) into slide-sized vertical chunks, cutting only at `breaks` (absolute y values where
@@ -38,28 +40,22 @@ export async function captureTechCoach(launch, { url = TECH_COACH_URL, now = () 
     const page = await browser.newPage()
     await page.setViewport(VIEWPORT)
     await page.goto(url, { waitUntil: 'networkidle0', timeout: 60000 })
-    await page.addStyleTag({ content: '.masthead, .skip { display: none !important; } html { scroll-behavior: auto !important; } *, *::before, *::after { animation: none !important; transition: none !important; }' })
+    await page.addStyleTag({ content: '.masthead, .skip { display: none !important; } #previous, #next { visibility: hidden !important; } html { scroll-behavior: auto !important; } *, *::before, *::after { animation: none !important; transition: none !important; }' })
     await new Promise((r) => setTimeout(r, 800)) // let the attendance numbers settle
     const sections = {}
-    for (const id of SECTIONS) {
-      const el = await page.$(`#${id}`)
-      if (!el) { sections[id] = []; continue }
-      // section box + safe cut lines: just below a small block (calendar cell, card, row) where no other small block
-      // is crossed, so a cut never slices through text
-      const { box, breaks } = await page.evaluate((e) => {
-        const r = e.getBoundingClientRect()
-        const sy = window.scrollY
-        const small = [...e.querySelectorAll('*')].map((n) => n.getBoundingClientRect()).filter((b) => b.height > 0 && b.height <= 260).map((b) => [b.top + sy, b.bottom + sy])
-        const cand = small.map(([, bot]) => bot + 2)
-        const ok = cand.filter((y) => !small.some(([t, bot]) => t < y && y < bot))
-        return { box: { x: r.left + window.scrollX, y: r.top + sy, width: r.width, height: r.height }, breaks: ok }
-      }, el)
-      const safe = breaks
+    for (const [id, sel] of Object.entries(PIECES)) {
+      const box = await page.evaluate((q) => {
+        let el = q.startsWith('@') ? document.getElementById(q.slice(1)) : document.querySelector(q)
+        if (el && q.startsWith('@')) el = el.closest('section, aside, article') || el.parentElement?.parentElement || el
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return r.width > 0 && r.height > 0 ? { x: r.left + window.scrollX, y: r.top + window.scrollY, width: r.width, height: r.height } : null
+      }, sel)
       sections[id] = []
-      for (const clip of chunkRects(box, undefined, safe)) {
-        const buf = await page.screenshot({ type: 'png', clip, captureBeyondViewport: true })
-        sections[id].push(Buffer.from(buf).toString('base64'))
-      }
+      if (!box) continue
+      const clip = { x: Math.max(0, Math.floor(box.x)), y: Math.max(0, Math.floor(box.y)), width: Math.ceil(box.width), height: Math.ceil(box.height) }
+      const buf = await page.screenshot({ type: 'png', clip, captureBeyondViewport: true })
+      sections[id].push(Buffer.from(buf).toString('base64'))
     }
     return { capturedAt: now().toISOString(), url, width: VIEWPORT.width, sections }
   } finally {

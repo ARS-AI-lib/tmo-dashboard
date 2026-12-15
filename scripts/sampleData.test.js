@@ -23,7 +23,7 @@ describe('parseSeedSampleArgs', () => {
 
 describe('buildCurrent', () => {
   const c = buildCurrent()
-  it('pilot: 5 teams with all 7 stages, /4 and /5 satisfaction, valid', () => {
+  it('pilot: 5 teams with all 6 stages, /4 and /5 satisfaction, valid', () => {
     expect(c.pilot.teams.map((t) => t.name)).toEqual(['VA', 'OpenAPI', 'Capybara', 'SME', 'Next'])
     for (const t of c.pilot.teams) {
       expect(t.stages.map((s) => s.stage)).toEqual(c.pilot.stages)

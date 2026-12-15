@@ -455,18 +455,19 @@ describe('segment legends on the slides', () => {
 describe('Tech coach: screenshots of the external learning-plan page', () => {
   const picsOf = (x) => [...x.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map((m) => ({ x: +/<a:off x="(\d+)" y="(\d+)"/.exec(m[0])[1] / 914400, y: +/<a:off x="\d+" y="(\d+)"/.exec(m[0])[1] / 914400, w: +/<a:ext cx="(\d+)" cy="\d+"/.exec(m[0])[1] / 914400, h: +/<a:ext cx="\d+" cy="(\d+)"/.exec(m[0])[1] / 914400 }))
   const content = (x) => picsOf(x).filter((p) => p.y >= 1.1 && p.y < 7.0 && p.w > 0.5) // skip glow / logos / footer line
-  it('a full capture gives ONE "Tech coach" collage slide: overview on the left, calendar top-right, validation + holidays side by side below it', async () => {
+  it('a full capture gives ONE "Tech coach" collage slide: overview top-left with validation + holidays side by side under it, the calendar on the right', async () => {
     const xs = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: capture() })
     expect(xs.length).toBe(1)
     expect(texts(xs[0])).toContain('Tech coach')
     expect(texts(xs[0])).not.toContain('Tech coach · AI for Business')
     const imgs = content(xs[0])
     expect(imgs.length).toBe(4)
-    const [ov, cal, val, hol] = imgs
-    expect(ov.x).toBeLessThan(cal.x) // overview in the left column
-    expect(cal.y).toBeLessThan(val.y) // calendar above validation / holidays
-    expect(val.x).toBeLessThan(hol.x) // validation and holidays side by side
+    const [ov, val, hol, cal] = imgs // drawing order: overview, validation, holidays, calendar
+    expect(ov.x).toBeLessThan(cal.x) // overview in the left column, calendar on the right
+    expect(ov.y).toBeLessThan(val.y) // validation / holidays under the overview
+    expect(val.x).toBeLessThan(hol.x) // side by side
     expect(Math.abs(val.y - hol.y)).toBeLessThan(0.3)
+    expect(Math.max(val.x, hol.x)).toBeLessThan(cal.x) // both stay in the left column
   })
   it('falls back to two slides when the overview or the calendar is missing; nothing when empty', async () => {
     const a = await deck({ view: sampleView(), slides: ['training-tech'], techCapture: capture(['overview', 'validation', 'holidays']) })

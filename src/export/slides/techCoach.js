@@ -49,9 +49,24 @@ export function techCoachSlides(pptx, ctx) {
   return techSlidePlan(ctx.techCapture).map((p) => {
     const s = frame(pptx, ctx, { title: p.kind === 'schedule' ? 'Tech coach · ตารางเรียน' : 'Tech coach', footer: ctx.techFooter })
     if (p.kind === 'collage') {
-      const leftW = (area.w - GAP) * 0.38 // overview (hero + stat cards) is tall and narrow
-      fit(s, p.ov, { x: area.x, y: area.y, w: leftW, h: area.h })
-      scheduleBlock(s, p, { x: area.x + leftW + GAP, y: area.y, w: area.w - leftW - GAP, h: area.h })
+      // left: overview (wide hero + stat cards) with validation and holidays side by side under it; right: the calendar.
+      // The left column width is the widest that still lets the whole left stack fit the content height.
+      const od = imageSize(asData(p.ov)) || { w: 1208, h: 512 }
+      const vd = p.val ? imageSize(asData(p.val)) : null, hd = p.hol ? imageSize(asData(p.hol)) : null
+      let leftW = (area.w - GAP) * 0.46
+      const stackH = (w) => {
+        const lower = p.val || p.hol
+        const cw = (p.val && p.hol) ? (w - GAP) / 2 : w
+        const lh = lower ? Math.max(vd ? cw * vd.h / vd.w : 0, hd ? cw * hd.h / hd.w : 0) : 0
+        return w * od.h / od.w + (lower ? GAP + lh : 0)
+      }
+      while (leftW > 3 && stackH(leftW) > area.h) leftW -= 0.1
+      const o = fit(s, p.ov, { x: area.x, y: area.y, w: leftW, h: area.h })
+      const lowerY = area.y + o.h + GAP
+      const cw = (p.val && p.hol) ? (leftW - GAP) / 2 : leftW
+      const v = fit(s, p.val, { x: area.x, y: lowerY, w: cw, h: area.y + area.h - lowerY })
+      fit(s, p.hol, { x: area.x + (p.val && p.hol ? v.w + GAP : 0), y: lowerY, w: cw, h: area.y + area.h - lowerY })
+      fit(s, p.cal, { x: area.x + leftW + GAP, y: area.y, w: area.w - leftW - GAP, h: area.h })
     } else if (p.kind === 'overview') fit(s, p.ov, area)
     else scheduleBlock(s, p, area)
     return s

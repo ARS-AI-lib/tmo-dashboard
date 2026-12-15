@@ -55,7 +55,7 @@ function pilot() {
   ]
   return {
     stages: [...S],
-    teams: rows.map(([n, mb, ma, ad, pkg, sat, ss], i) => T(n, mb, ma, ad, pkg, sat, ss.map(([t, c, u, ev], k) => st(S[k], t, c, u, ev || '', '')), i)),
+    teams: rows.map(([n, mb, ma, ad, pkg, sat, ss], i) => T(n, mb, ma, ad, pkg, sat, ss.slice(0, S.length).map(([t, c, u, ev], k) => st(S[k], t, c, u, ev || '', '')) /* the 7th column was the old Contribution stage */, i)),
   }
 }
 

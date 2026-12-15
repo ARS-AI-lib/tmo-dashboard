@@ -1,0 +1,4 @@
+/* Tech coach: external learning plan, header cropped (the page's .masthead is 71px, 62px on narrow frames) */
+.tmo-tcf { --tmo-tcf-crop: 71px; position: relative; overflow: hidden; border-radius: var(--r-card); border: 1px solid var(--line2); background: var(--sf); box-shadow: var(--shadow-card); height: calc(100vh - 150px); min-height: 480px; }
+.tmo-tcf-frame { display: block; width: 100%; border: 0; margin-top: calc(-1 * var(--tmo-tcf-crop)); height: calc(100% + var(--tmo-tcf-crop)); }
+@media (max-width: 860px) { .tmo-tcf { --tmo-tcf-crop: 62px; } }

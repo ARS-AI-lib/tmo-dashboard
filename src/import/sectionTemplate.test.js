@@ -18,16 +18,16 @@ describe('section -> sheets mapping (one place)', () => {
   it('maps every manage page to its sheets', () => {
     expect(sheetsForPage('pilot')).toEqual(['Pilot_Teams', 'SDLC_Pilot'])
     expect(sheetsForPage('training')).toEqual(['TrainingPrograms', 'TrainingSessions', 'JourneySteps'])
-    expect(sheetsForPage('schedule')).toEqual(['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'])
+    expect(sheetsForPage('schedule')).toEqual([]) // class schedules are no longer managed here (external Tech coach plan)
     expect(sheetsForPage('wolfy')).toEqual(['WolfyInfo', 'WolfyFeatures'])
     expect(sheetsForPage('certificates')).toEqual(['Certificates'])
     expect(sheetsForPage('downloads')).toEqual([]) // Portal downloads are read from AI Library, no manual page or sheet
-    expect(TEMPLATE_PAGES.schedule.section).toBe('training')
+    expect(TEMPLATE_PAGES.schedule).toBeUndefined()
     expect(Object.values(TEMPLATE_PAGES).every((p) => /^[A-Za-z]+$/.test(p.slug))).toBe(true)
   })
   it('import scope includes aliases and legacy sheets of the page', () => {
     expect(pageImportSheets('pilot')).toEqual(expect.arrayContaining(['Pilot_Teams', 'SDLC_Pilot', 'Template_SDLC_Pilot', 'PilotTeams', 'TeamStages']))
-    expect(pageImportSheets('schedule')).not.toContain('TrainingPrograms')
+    expect(pageImportSheets('training')).toEqual(expect.arrayContaining(['TrainingPrograms', 'TrainingSessions', 'JourneySteps']))
   })
 })
 
@@ -36,7 +36,7 @@ describe('filename builder (Asia/Bangkok date)', () => {
     expect(bangkokDate(new Date('2026-12-05T17:30:00Z'))).toBe('2026-12-06') // 00:30 Bangkok
     expect(bangkokDate(new Date('2026-12-05T16:59:00Z'))).toBe('2026-12-05')
     expect(templateFileName('pilot', new Date('2026-12-05T17:30:00Z'))).toBe('TMO_Pilot_2026-12-06.xlsx')
-    expect(templateFileName('schedule', AT)).toBe('TMO_Schedule_2026-12-05.xlsx')
+    expect(templateFileName('training', AT)).toBe('TMO_Training_2026-12-05.xlsx')
     expect(templateFileName(null, AT)).toBe('TMO_All_2026-12-05.xlsx')
   })
   it('formats a time in Bangkok', () => {
@@ -73,18 +73,9 @@ describe('scoped import', () => {
     const full = await buildTemplateBuffer(s)
     const r = parseWorkbook(full, s, { page: 'wolfy' })
     expect(Object.keys(r.sections)).toEqual(['wolfy'])
-    expect(r.ignored).toEqual(expect.arrayContaining(['Pilot_Teams', 'TrainingPrograms', 'ScheduleRules', 'Certificates']))
+    expect(r.ignored).toEqual(expect.arrayContaining(['Pilot_Teams', 'TrainingPrograms', 'JourneySteps', 'Certificates']))
     expect(r.ignored).not.toContain('WolfyFeatures')
     expect(r.ignored).not.toContain('README')
-  })
-  it('schedule scope keeps programs / sessions from the live data', async () => {
-    const s = sample()
-    const full = await buildTemplateBuffer(s)
-    const other = sample()
-    other.training.programs[0].subtitle = 'live subtitle'
-    const r = parseWorkbook(full, other, { page: 'schedule' })
-    expect(r.sections.training.changed).toEqual([])
-    expect(r.sections.training.next.programs[0].subtitle).toBe('live subtitle')
   })
   it('warns when the file has none of the page sheets', async () => {
     const buf = await buildTemplateBuffer(sample(), { page: 'wolfy' })
@@ -102,13 +93,13 @@ describe('scoped import', () => {
 describe('export stamp', () => {
   it('writes and parses back the export time and per-section updatedAt', async () => {
     const m = meta()
-    const buf = await buildTemplateBuffer(sample(), { page: 'schedule', meta: m, now: AT })
+    const buf = await buildTemplateBuffer(sample(), { page: 'training', meta: m, now: AT })
     const wb = XLSX.read(buf, { type: 'array' })
     const readme = XLSX.utils.sheet_to_json(wb.Sheets.README, { header: 1 })
     expect(readme.some((row) => row[0] === STAMP_TAG)).toBe(true)
     const r = parseWorkbook(buf, sample())
     expect(r.stamp.exportedAt.toISOString()).toBe(AT.toISOString())
-    expect(r.stamp.page).toBe('schedule')
+    expect(r.stamp.page).toBe('training')
     expect(Object.keys(r.stamp.sections)).toEqual(['training'])
     expect(r.stamp.sections.training.toISOString()).toBe(AT.toISOString())
   })

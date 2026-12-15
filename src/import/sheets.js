@@ -66,6 +66,35 @@ export const SHEETS = [
     ],
   },
   {
+    name: 'WolfyInfo', section: 'wolfy', columns: [
+      c('Key', 'CurrentVersion หรือ Highlight', 18, ['CurrentVersion', 'Highlight']),
+      c('Value', 'ค่า', 60),
+    ],
+  },
+  {
+    name: 'WolfyFeatures', section: 'wolfy', columns: [
+      c('Release', 'รุ่นที่ปล่อย เช่น Release 1.0', 14),
+      c('Feature', 'ชื่อ feature (ใช้จับคู่กับข้อมูลเดิม) ห้ามซ้ำ', 36),
+      c('Description', 'รายละเอียด', 44),
+      c('Status', 'Released | Developing | Upcoming', 14, WOLFY_STATUS),
+      c('Quarter', 'ไตรมาส เช่น Q1 2027', 12),
+    ],
+  },
+  {
+    name: 'Certificates', section: 'certificates', columns: [
+      c('Certificate', 'ชื่อประเภท certificate (ใช้จับคู่และคงโลโก้ไว้)', 34),
+      c('Provider', 'ผู้ออก certificate', 16, 'providers'),
+      c('Holder', 'ชื่อผู้ได้รับ (เว้นว่างได้ถ้าต้องการเพิ่มเฉพาะประเภท)', 30),
+      c('Date', 'วันที่ได้รับ yyyy-mm-dd', 14),
+      c('CredentialUrl', 'ลิงก์ตรวจสอบ credential (ไม่บังคับ)', 40),
+    ],
+  },
+]
+
+// Previous long-format pilot sheets: no longer in the template, still accepted on import.
+export const LEGACY_FORMAT_SHEETS = [
+  // class schedules: no longer managed here (the Tech coach plan lives on an external page); old files still import
+  {
     name: 'ScheduleRules', section: 'training', columns: [
       c('Program', 'ชื่อหลักสูตร ต้องมีใน TrainingPrograms (1 แถวต่อหลักสูตร)', 26),
       c('StartDate', 'วันเริ่ม yyyy-mm-dd', 14),
@@ -94,34 +123,6 @@ export const SHEETS = [
       c('Note', 'หมายเหตุ', 28),
     ],
   },
-  {
-    name: 'WolfyInfo', section: 'wolfy', columns: [
-      c('Key', 'CurrentVersion หรือ Highlight', 18, ['CurrentVersion', 'Highlight']),
-      c('Value', 'ค่า', 60),
-    ],
-  },
-  {
-    name: 'WolfyFeatures', section: 'wolfy', columns: [
-      c('Release', 'รุ่นที่ปล่อย เช่น Release 1.0', 14),
-      c('Feature', 'ชื่อ feature (ใช้จับคู่กับข้อมูลเดิม) ห้ามซ้ำ', 36),
-      c('Description', 'รายละเอียด', 44),
-      c('Status', 'Released | Developing | Upcoming', 14, WOLFY_STATUS),
-      c('Quarter', 'ไตรมาส เช่น Q1 2027', 12),
-    ],
-  },
-  {
-    name: 'Certificates', section: 'certificates', columns: [
-      c('Certificate', 'ชื่อประเภท certificate (ใช้จับคู่และคงโลโก้ไว้)', 34),
-      c('Provider', 'ผู้ออก certificate', 16, 'providers'),
-      c('Holder', 'ชื่อผู้ได้รับ (เว้นว่างได้ถ้าต้องการเพิ่มเฉพาะประเภท)', 30),
-      c('Date', 'วันที่ได้รับ yyyy-mm-dd', 14),
-      c('CredentialUrl', 'ลิงก์ตรวจสอบ credential (ไม่บังคับ)', 40),
-    ],
-  },
-]
-
-// Previous long-format pilot sheets: no longer in the template, still accepted on import.
-export const LEGACY_FORMAT_SHEETS = [
   {
     name: 'PilotTeams', section: 'pilot', columns: [
       c('Team', 'ชื่อทีม (ใช้จับคู่กับข้อมูลเดิมและคงรูป/รหัสไว้) ห้ามซ้ำ', 18),
@@ -163,7 +164,6 @@ export const SECTION_LABEL = {
 export const TEMPLATE_PAGES = {
   pilot: { section: 'pilot', label: 'Pilot Teams', slug: 'Pilot', sheets: ['Pilot_Teams', 'SDLC_Pilot'] },
   training: { section: 'training', label: 'Training & Community', slug: 'Training', sheets: ['TrainingPrograms', 'TrainingSessions', 'JourneySteps'] },
-  schedule: { section: 'training', label: 'ตารางเรียน', slug: 'Schedule', sheets: ['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'] },
   wolfy: { section: 'wolfy', label: 'Wolfy Roadmap', slug: 'Wolfy', sheets: ['WolfyInfo', 'WolfyFeatures'] },
   certificates: { section: 'certificates', label: 'AI Certificate', slug: 'Certificate', sheets: ['Certificates'] },
 }

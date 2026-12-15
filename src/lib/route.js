@@ -3,8 +3,8 @@ import { navigationGuard } from './navigationGuard.js'
 
 export const PAGES = ['aiSdlc', 'pilot', 'training', 'wolfy', 'tmoRoadmap', 'certificates', 'manage']
 
-// training views: '' (ภาพรวม, all programs) | 'tech' | 'tech/schedule' | 'agile'; old links: /all -> '', /schedule -> tech/schedule
-export const TRAINING_VIEWS = ['', 'tech', 'tech/schedule', 'agile']
+// training views: '' (ภาพรวม, all programs) | 'tech' (external learning plan) | 'agile'; old links: /all -> '', /schedule and /tech/schedule -> tech
+export const TRAINING_VIEWS = ['', 'tech', 'agile']
 
 // '#/pilot' -> {page:'pilot', sub:''}; '#/manage/downloads' -> {page:'manage', sub:'downloads'}
 export function parseRoute(hash) {
@@ -13,8 +13,7 @@ export function parseRoute(hash) {
   let sub = ''
   if (page === 'manage') sub = parts.slice(1).join('/')
   else if (page === 'training') {
-    if (parts[1] === 'schedule') sub = 'tech/schedule'
-    else if (parts[1] === 'tech') sub = parts[2] === 'schedule' ? 'tech/schedule' : 'tech'
+    if (parts[1] === 'schedule' || parts[1] === 'tech') sub = 'tech'
     else if (parts[1] === 'agile') sub = 'agile'
   }
   return { page, sub }

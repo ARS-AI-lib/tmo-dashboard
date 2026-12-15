@@ -47,7 +47,6 @@ describe('every place that renders a satisfaction value uses the shared helper',
     expect(src('pages/PilotPage.jsx')).toMatch(/satTone\(t\.satisfaction\.level\)/)
     expect(src('pages/TrainingAll.jsx')).toMatch(/satTone\(chip\?\.level\)/)
     expect(src('pages/TrainingAll.jsx')).toMatch(/sat: true/)
-    expect(src('pages/TrainingOverview.jsx')).toMatch(/sat: true/)
     expect(src('components/KpiRow.jsx')).toMatch(/satTone\(k\.chip\?\.level\)/)
   })
   it('no stale ink-coloured satisfaction number class remains', () => {

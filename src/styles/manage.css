@@ -25,6 +25,10 @@
 .tmo-msec { padding: var(--pad-card); }
 .tmo-msec.tmo-msec-tight { padding-top: 10px; padding-bottom: 14px; }
 /* ตั้งค่าร่วมทุกทีม (Pilot): ช่องเล็กเรียงชิดกัน ไม่ยืดเต็มแถว */
+.tmo-ta { height: auto; min-height: 84px; padding: 10px 14px; line-height: var(--lh-body); resize: vertical; text-overflow: clip; }
+/* shared per-stage settings (AI Package total skills, Contribution): 3 + 3 columns filling the box */
+.tmo-cgrid.tmo-cgrid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px) { .tmo-cgrid.tmo-cgrid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tmo-cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 10rem)); gap: 10px 14px; align-items: end; }
 .tmo-cgrid .tmo-in.n { width: 100%; }
 .tmo-cgrid-cap { margin-bottom: 8px; }

@@ -16,6 +16,20 @@ export function TextInput({ value, onChange, invalid, className, ...rest }) {
   )
 }
 
+// Multi-line text (descriptions, notes): grows by dragging, keeps line breaks.
+export function TextArea({ value, onChange, invalid, className, rows = 3, ...rest }) {
+  return (
+    <textarea
+      className={cx('tmo-in', 'tmo-ta', invalid && 'bad', className)}
+      aria-invalid={invalid || undefined}
+      rows={rows}
+      value={value ?? ''}
+      onChange={(e) => onChange(e.target.value)}
+      {...rest}
+    />
+  )
+}
+
 // Empty text -> null (never 0). Non-numeric text -> NaN so validators flag it.
 export function NumberInput({ value, onChange, invalid, integer = true, className, ...rest }) {
   const parse = integer ? parseIntOrNull : parseNumOrNull

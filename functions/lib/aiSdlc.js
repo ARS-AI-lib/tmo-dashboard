@@ -47,7 +47,8 @@ export function summarizeAiSdlc(allAgents, processes) {
     }
   }
   const procs = [...(processes || [])].sort(byId)
-  const processesCovered = procs.filter((p) => perProc.has(p.id)).length
+  // covered = the process has at least one item that is Pilot or Ready to Use (2026-12-15; before: any item)
+  const processesCovered = procs.filter((p) => { const e = perProc.get(p.id); return !!e && e.ru + e.pilot > 0 }).length
 
   const stageMap = new Map() // stage -> {phase, stage, best, ru, pilot}
   for (const p of procs) {

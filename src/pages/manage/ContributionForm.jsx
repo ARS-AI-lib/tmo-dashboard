@@ -44,7 +44,7 @@ export default function ContributionForm() {
                 <div className="tmo-mform">
                   <Field label="ชื่อทีม" error={e.name}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={t.name} onChange={(val) => set(i, (x) => { x.name = val })} />}</Field>
                 </div>
-                <div className="tmo-cgrid stages">
+                <div className="tmo-cgrid tmo-cgrid-3">
                   {d.stages.map((s) => (
                     <Field key={s} label={s} error={e.totals[s]}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={t.totals?.[s] ?? null} onChange={(val) => set(i, (x) => { x.totals = { ...(x.totals || {}), [s]: val } })} />}</Field>
                   ))}

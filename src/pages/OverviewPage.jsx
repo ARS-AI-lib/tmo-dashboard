@@ -73,8 +73,8 @@ export default function OverviewPage() {
         { label: 'AI Agents', value: kpis.agents, icon: ICON.agents, delta: diff(kpis.agents, pv?.kpis.agents), sub: kpis.readyAgents != null ? `Ready to Use ${kpis.readyAgents}` : null },
         { label: 'Skills', value: kpis.skills, icon: ICON.skills, delta: diff(kpis.skills, pv?.kpis.skills), sub: kpis.readySkills != null ? `Ready to Use ${kpis.readySkills}` : null },
         kpis.totalProcesses
-          ? { label: 'SDLC coverage', value: `${kpis.processes} / ${kpis.totalProcesses}`, icon: ICON.processes, sub: `${kpis.coveragePct}% ของ process มี agent แล้ว`, delta: diff(kpis.processes, pv?.kpis.processes) }
-          : { label: 'SDLC coverage', value: kpis.processes, unit: 'process', icon: ICON.processes, sub: 'มี agent อย่างน้อย 1 ตัว', delta: diff(kpis.processes, pv?.kpis.processes) },
+          ? { label: 'SDLC coverage', value: `${kpis.processes} / ${kpis.totalProcesses}`, icon: ICON.processes, sub: `${kpis.coveragePct}% ของ process มี agent ที่ Pilot หรือ Ready แล้ว`, delta: diff(kpis.processes, pv?.kpis.processes) }
+          : { label: 'SDLC coverage', value: kpis.processes, unit: 'process', icon: ICON.processes, sub: 'มี agent ที่ Pilot หรือ Ready อย่างน้อย 1 ตัว', delta: diff(kpis.processes, pv?.kpis.processes) },
       ]} />
 
       <section className="tmo-status-card">

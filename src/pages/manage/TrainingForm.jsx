@@ -5,7 +5,7 @@ import { useSectionForm } from '../../hooks/useSectionForm.js'
 import { moveItem } from '../../lib/imageOps.js'
 import { normalizeTraining, validateTraining, renumberJourney, legacyTargetLearnersText, setTargetLearners } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
-import { TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
+import { TextArea, TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
 import ImgControl from '../../components/forms/ImgControl.jsx'
 import RowActions from '../../components/forms/RowActions.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
@@ -139,7 +139,7 @@ export default function TrainingForm() {
                       <Field label="ลำดับขั้น" error={e.stepNo}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={j.stepNo ?? null} onChange={(x) => setStep(i, 'stepNo', x)} />}</Field>
                       <Field label="Phase">{({ id }) => <TextInput id={id} value={j.phase} onChange={(x) => setStep(i, 'phase', x)} />}</Field>
                       <Field label="ชื่อขั้น" error={e.title}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={j.title} onChange={(x) => setStep(i, 'title', x)} />}</Field>
-                      <Field label="รายละเอียด" className="tmo-span">{({ id }) => <TextInput id={id} value={j.description} onChange={(x) => setStep(i, 'description', x)} />}</Field>
+                      <Field label="รายละเอียด" className="tmo-span">{({ id }) => <TextArea id={id} value={j.description} onChange={(x) => setStep(i, 'description', x)} />}</Field>
                       <Field label="ระยะเวลา" className="tmo-span2">{({ id }) => <TextInput id={id} value={j.duration} onChange={(x) => setStep(i, 'duration', x)} />}</Field>
                       <Field label="รูปแบบ">{({ id }) => <TextInput id={id} placeholder="onsite / online" value={j.format} onChange={(x) => setStep(i, 'format', x)} />}</Field>
                     </div>

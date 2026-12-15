@@ -5,7 +5,7 @@ import { WOLFY_STATUS } from '../../import/sheets.js'
 import { moveItem } from '../../lib/imageOps.js'
 import { validateWolfy } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
-import { TextInput, Select } from '../../components/forms/inputs.jsx'
+import { TextArea, TextInput, Select } from '../../components/forms/inputs.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
 import RowActions from '../../components/forms/RowActions.jsx'
 import FormFrame from './FormFrame.jsx'
@@ -38,7 +38,7 @@ export default function WolfyForm() {
               <div key={f.id} className="tmo-row wf">
                 <Field label="Release"><TextInput value={f.release} onChange={(val) => set(i, 'release', val)} /></Field>
                 <Field label="ชื่อ feature" error={e.name}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={f.name} onChange={(val) => set(i, 'name', val)} />}</Field>
-                <Field label="คำอธิบาย"><TextInput value={f.description} onChange={(val) => set(i, 'description', val)} /></Field>
+                <Field label="คำอธิบาย"><TextArea value={f.description} onChange={(val) => set(i, 'description', val)} /></Field>
                 <Field label="สถานะ" error={e.status}>{({ id }) => <Select id={id} value={f.status} options={WOLFY_STATUS} onChange={(val) => set(i, 'status', val)} />}</Field>
                 <Field label="Quarter"><TextInput value={f.quarter} onChange={(val) => set(i, 'quarter', val)} /></Field>
                 <RowActions subject={f.name ? `feature ${f.name}` : `feature ${i + 1}`} upDisabled={i === 0} downDisabled={i === d.features.length - 1}

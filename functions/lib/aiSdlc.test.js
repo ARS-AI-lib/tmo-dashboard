@@ -30,6 +30,11 @@ describe('summarizeAiSdlc', () => {
   it('buckets status with "90%" == 90 (pilot)', () => {
     expect(r.status).toEqual({ ru: 2, pilot: 1, ip: 1, td: 0 })
   })
+  it('coverage counts a process only when it has a Pilot or Ready to Use item (In Progress / To Do do not count)', () => {
+    const only = [A({ id: 'x1', devProgress: 40, sdlcProcessMapping: '3.1 Design' }), A({ id: 'x2', devProgress: 0, sdlcProcessMapping: '2.1 Research' }), A({ id: 'x3', devProgress: 100, sdlcProcessMapping: '4.1 Coding' })]
+    expect(summarizeAiSdlc(only, processes).processes).toBe(1)
+    expect(summarizeAiSdlc(only, processes).totalProcesses).toBe(processes.length)
+  })
   it('processes = SDLC processes with >=1 counted agent', () => {
     expect(r.processes).toBe(3) // 2.1, 2.2, 4.1 (1.1 pending, 6.1 archived excluded)
   })

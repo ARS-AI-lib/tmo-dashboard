@@ -7,7 +7,7 @@ import { adoptionPct } from '../../lib/scores.js'
 import { moveItem } from '../../lib/imageOps.js'
 import { validatePilotTeam } from '../../lib/validators.js'
 import Field from '../../components/forms/Field.jsx'
-import { TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
+import { TextArea, TextInput, NumberInput, Select } from '../../components/forms/inputs.jsx'
 import RowActions from '../../components/forms/RowActions.jsx'
 import SaveBar from '../../components/forms/SaveBar.jsx'
 import { useConfirm } from '../../components/forms/ConfirmDialog.jsx'
@@ -80,7 +80,7 @@ export default function PilotForm() {
           <div className="tmo-msec tmo-msec-tight">
             <div className="tmo-cnt tmo-cgrid-cap">Total skills ต่อ SDLC stage</div>
             {teams.length === 0 ? <span className="tmo-cnt">เพิ่มทีมก่อน แล้วค่อยกรอก Total skills</span> : (
-              <div className="tmo-cgrid stages">
+              <div className="tmo-cgrid tmo-cgrid-3">
                 {draft.stages.map((st) => {
                   const v = sharedTotal(teams, st)
                   return <Field key={st} label={st} error={totalErr(v)}>{({ id, invalid }) => <NumberInput id={id} invalid={invalid} value={v} onChange={(x) => setTotal(st, x)} />}</Field>
@@ -144,7 +144,7 @@ export default function PilotForm() {
                         <tr key={`${key}x`} className="sub">
                           <td colSpan={7}>
                             <div className="tmo-mform ov">
-                              <Field label="Notes"><TextInput value={r.notes} onChange={(v) => setStage(i, 'notes', v)} /></Field>
+                              <Field label="Notes"><TextArea value={r.notes} onChange={(v) => setStage(i, 'notes', v)} /></Field>
                               <Field label="Owner"><TextInput value={r.owner} onChange={(v) => setStage(i, 'owner', v)} /></Field>
                               <div className="tmo-rowact"><button type="button" className="tmo-mb sm danger" onClick={() => setTeam((t) => { t.stages.splice(i, 1) })}>ลบ stage นี้</button></div>
                             </div>

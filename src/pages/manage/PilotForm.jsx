@@ -46,7 +46,7 @@ export default function PilotForm() {
     form.update((d) => {
       d.teams.push({
         id, name: '', order: d.teams.length, maturityBefore: 'Individual uses', maturityAfter: 'Individual uses',
-        actualAdoption: null, packageAdoptionPct: null, satisfaction: { score: null, max: 4 }, stages: d.stages.map(newStage),
+        satisfaction: { score: null, max: 4 }, stages: d.stages.map(newStage),
       })
     })
     setActiveId(id)
@@ -57,10 +57,6 @@ export default function PilotForm() {
     form.update((d) => { d.teams.splice(idx, 1); d.teams.forEach((t, i) => { t.order = i }) })
     setActiveId(null)
   }
-  const setAdoption = (k, v) => setTeam((t) => {
-    const a = { used: t.actualAdoption?.used ?? null, total: t.actualAdoption?.total ?? null, [k]: v }
-    t.actualAdoption = a.used == null && a.total == null ? null : a
-  })
   const setSat = (k, v) => setTeam((t) => { t.satisfaction = { score: t.satisfaction?.score ?? null, max: t.satisfaction?.max ?? 4, [k]: v } })
   const setStage = (i, k, v) => setTeam((t) => { t.stages[i][k] = v })
   // one edit updates every team; a team without that stage row gets one (counts left blank)
@@ -117,20 +113,6 @@ export default function PilotForm() {
                 <Field label="ชื่อทีม" error={err.name}>{({ id, invalid }) => <TextInput id={id} invalid={invalid} value={team.name} onChange={(v) => setTeam((t) => { t.name = v })} />}</Field>
                 <Field label="Maturity · before">{({ id }) => <Select id={id} value={team.maturityBefore} options={MATURITY} onChange={(v) => setTeam((t) => { t.maturityBefore = v })} />}</Field>
                 <Field label="Maturity · after">{({ id }) => <Select id={id} value={team.maturityAfter} options={MATURITY} onChange={(v) => setTeam((t) => { t.maturityAfter = v })} />}</Field>
-                <Field label="Actual adoption" error={err.adoption}>
-                  <div className="tmo-pair">
-                    <NumberInput aria-label="Actual adoption used" invalid={!!err.adoption} value={team.actualAdoption?.used ?? null} onChange={(v) => setAdoption('used', v)} />
-                    <span>/</span>
-                    <NumberInput aria-label="Actual adoption total" invalid={!!err.adoption} value={team.actualAdoption?.total ?? null} onChange={(v) => setAdoption('total', v)} />
-                    <span>skills</span>
-                  </div>
-                </Field>
-                <Field label="Adoption package" error={err.pkg}>
-                  <div className="tmo-pair">
-                    <NumberInput aria-label="Adoption package percent" integer={false} invalid={!!err.pkg} value={team.packageAdoptionPct ?? null} onChange={(v) => setTeam((t) => { t.packageAdoptionPct = v })} />
-                    <span>%</span>
-                  </div>
-                </Field>
                 <Field label="Satisfaction" error={err.score || err.max}>
                   <div className="tmo-pair">
                     <NumberInput aria-label="Satisfaction score" integer={false} invalid={!!err.score} value={team.satisfaction?.score ?? null} onChange={(v) => setSat('score', v)} />

@@ -293,7 +293,7 @@ describe('a count and its share are separated by " · " (like NumPair on the web
     expect(o).toMatch(/60 · 41\.7%/) // status legend
     expect(o).toContain('· 42%')
     const p = paragraphs((await deck({ view, slides: ['pilot'] }))[0]).join('\n')
-    expect(p).toMatch(/50% · 3\/6/)
+    expect(p).toMatch(/57% · 8\/14/) // computed: sum Using / sum Committed over the stage rows
     const t = paragraphs((await deck({ view, slides: ['training-agile'] }))[0]).join('\n') // [0] is the overview grid; progs() programs default to Agile coach
     expect(t).toMatch(/ตอบแบบประเมิน \d+\/\d+ · \d+%/)
   })

@@ -20,10 +20,7 @@ const opt = (col) => ({ ...col, optional: true })
 export const PILOT_METRIC_ROWS = [
   { key: 'MaturityBefore', label: 'AI Maturity (ก่อน)', note: 'Individual uses หรือ Team uses (รับ Individual AI Used / Team Uses ด้วย)', list: MATURITY, match: (l) => /maturity/.test(l) && /(before|ก่อน)/.test(l) },
   { key: 'MaturityAfter', label: 'AI Maturity (หลัง)', note: 'Individual uses หรือ Team uses', list: MATURITY, match: (l) => /maturity/.test(l) && /(after|หลัง)/.test(l) },
-  { key: 'AdoptionUsed', label: 'Actual adoption ใช้แล้ว', note: 'จำนวน skill ที่ใช้งานจริง (ตัวเลข) เว้นว่างถ้ายังไม่มีข้อมูล', match: (l) => /adoption/.test(l) && /(ใช้แล้ว|used)/.test(l) },
-  { key: 'AdoptionTotal', label: 'Actual adoption ทั้งหมด', note: 'จำนวน skill ทั้งหมด ต้องไม่น้อยกว่า ใช้แล้ว และกรอกคู่กัน', match: (l) => /adoption/.test(l) && /(ทั้งหมด|total)/.test(l) },
-  // renamed 2026-12-14 (was 'AI Package adoption %'); the old label still matches via /package/
-  { key: 'PackageAdoptionPct', label: 'Adoption package %', note: 'Adoption package เป็นเปอร์เซ็นต์ รับ 58 หรือ 58%', match: (l) => /package/.test(l) },
+  // Package adoption and Actual adoption are computed from the SDLC stage rows (2026-12-15), no longer typed in
   { key: 'Satisfaction', label: 'Satisfaction', note: 'คะแนน เช่น 3.8 หรือ 3.8/4', match: (l) => /satisfaction/.test(l) && !/(เต็ม|max)/.test(l) },
   { key: 'SatisfactionMax', label: 'Satisfaction เต็ม', note: 'คะแนนเต็ม 4 หรือ 5 (เว้นว่าง = 4 หรือใช้ค่าหลัง / ในช่อง Satisfaction)', list: ['4', '5'], match: (l) => /satisfaction/.test(l) && /(เต็ม|max)/.test(l) },
 ]

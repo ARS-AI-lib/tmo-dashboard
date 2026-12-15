@@ -45,10 +45,10 @@ describe('parseWorkbook', () => {
     const r = parseWorkbook(book({ PilotTeams: [['VA', 'Team uses', 'Team uses', 3, 6, '58%', '3.8/4.0', null]] }), cur())
     expect(r.errors).toEqual([])
     const t = r.sections.pilot.next.teams[0]
-    expect(t.packageAdoptionPct).toBe(58)
+    expect(t.packageAdoptionPct).toBeUndefined() // adoption is computed from the stage rows now, the typed columns are ignored
     expect(t.satisfaction).toEqual({ score: 3.8, max: 4 })
     const r2 = parseWorkbook(book({ PilotTeams: [['VA', '', '', null, null, '58', 4.6, 5]] }), cur())
-    expect(r2.sections.pilot.next.teams[0]).toMatchObject({ packageAdoptionPct: 58, satisfaction: { score: 4.6, max: 5 } })
+    expect(r2.sections.pilot.next.teams[0]).toMatchObject({ satisfaction: { score: 4.6, max: 5 } })
   })
   it('score above max is error', () => {
     const r = parseWorkbook(book({ PilotTeams: [['VA', '', '', null, null, null, 4.9, 4]] }), cur())
@@ -65,7 +65,7 @@ describe('parseWorkbook', () => {
     const r = parseWorkbook(book({ PilotTeams: [['  openapi ', 'Individual uses', 'Team uses', 15, 20, 20, 3.8, 4]] }), cur())
     const t = r.sections.pilot.next.teams[0]
     expect(t.id).toBe('t1')
-    expect(r.sections.pilot.changed[0]).toContain('Adoption 13/20 → 15/20')
+    expect(r.sections.pilot.changed).toEqual([]) // only the typed adoption numbers differed, and those are ignored now
     expect(r.sections.pilot.added).toEqual([])
   })
   it('TeamStages for unknown team is error', () => {
@@ -163,12 +163,11 @@ describe('parseWorkbook', () => {
     expect(r.errors.map((e) => e.sheet).sort()).toEqual(['PilotTeams', 'WolfyFeatures'])
   })
   describe('renamed Adoption package row', () => {
-    it("the metric row is labelled 'Adoption package %' and the old 'AI Package adoption %' still imports", () => {
-      expect(PILOT_METRIC_ROWS.find((m) => m.key === 'PackageAdoptionPct').label).toBe('Adoption package %')
-      for (const label of ['AI Package adoption %', 'Adoption package %']) {
+    it('the old typed adoption rows are skipped with a warning (adoption is computed from the stage rows)', () => {
+      for (const label of ['AI Package adoption %', 'Adoption package %', 'Actual adoption ใช้แล้ว']) {
         const r = parseWorkbook(book({ Pilot_Teams: ['RAW', ['Metric', 'VA'], [label, 42]] }), cur())
         expect(r.errors).toEqual([])
-        expect(r.sections.pilot.next.teams[0].packageAdoptionPct).toBe(42)
+        expect(r.warnings.some((w) => /ไม่ใช่ metric/.test(w.message))).toBe(true)
       }
     })
   })
@@ -180,12 +179,6 @@ describe('parseWorkbook', () => {
       XLSX.utils.book_append_sheet(wb, ws, 'PilotTeams')
       return XLSX.write(wb, { type: 'array', bookType: 'xlsx', cellStyles: true })
     }
-    it('percent-formatted numeric cell 0.58 -> 58, plain 58 -> 58', () => {
-      const a = parseWorkbook(pctBook({ t: 'n', v: 0.58, z: '0%' }), cur())
-      expect(a.sections.pilot.next.teams[0].packageAdoptionPct).toBe(58)
-      const b = parseWorkbook(pctBook({ t: 'n', v: 58 }), cur())
-      expect(b.sections.pilot.next.teams[0].packageAdoptionPct).toBe(58)
-    })
     it('header-only sheet warns when current has items', () => {
       const c = cur(); c.pilot.teams[0].stages = [{ stage: 'Test', totalSkills: 1, committed: 1, using: 1, evidence: '', notes: '', owner: '' }]
       const r = parseWorkbook(book({ TeamStages: [] }), c)
@@ -391,18 +384,18 @@ describe('Pilot_Teams matrix', () => {
   const sheet = (cols) => [['Metric', ...cols.map((c) => c[0])], ...M.map((l, i) => [l, ...cols.map((c) => c[i + 1])])]
   it('rows = metrics, columns = teams; aliases for maturity', () => {
     const r = parseWorkbook(rawBook([['Pilot_Teams', sheet([
-      ['  open  api ', 'Individual AI Used', 'Team Uses', 13, 20, '20%', 3.8, 4],
-      ['New Team', 'individual uses', 'team uses', null, null, null, '4.6/5', null],
+      ['  open  api ', 'Individual AI Used', 'Team Uses', 3.8, 4],
+      ['New Team', 'individual uses', 'team uses', '4.6/5', null],
     ])]]), cur())
     expect(r.errors).toEqual([])
     const [a, b] = r.sections.pilot.next.teams
-    expect(a).toMatchObject({ name: 'open api', maturityBefore: 'Individual uses', maturityAfter: 'Team uses', actualAdoption: { used: 13, total: 20 }, packageAdoptionPct: 20, satisfaction: { score: 3.8, max: 4 } })
-    expect(b).toMatchObject({ name: 'New Team', actualAdoption: null, satisfaction: { score: 4.6, max: 5 } })
+    expect(a).toMatchObject({ name: 'open api', maturityBefore: 'Individual uses', maturityAfter: 'Team uses', satisfaction: { score: 3.8, max: 4 } })
+    expect(b).toMatchObject({ name: 'New Team', satisfaction: { score: 4.6, max: 5 } })
   })
   it('errors carry the metric row and the team name', () => {
-    const r = parseWorkbook(rawBook([['Pilot_Teams', sheet([['VA', 'Solo', '', 9, 3, null, null, null]])]]), cur())
+    const r = parseWorkbook(rawBook([['Pilot_Teams', sheet([['VA', 'Solo', '', null, null]])]]), cur())
     expect(r.errors.find((e) => /Maturity/.test(e.message))).toMatchObject({ sheet: 'Pilot_Teams', row: 2 })
-    expect(r.errors.find((e) => /AdoptionUsed|ใช้แล้ว/.test(e.message)).message).toMatch(/VA/)
+    expect(r.errors.find((e) => /Maturity/.test(e.message)).message).toMatch(/VA/)
   })
   it("accepts the user's Metric sheet shape (title rows, long labels, notes column)", () => {
     const r = parseWorkbook(rawBook([['Pilot_Teams', [

@@ -311,11 +311,6 @@ function buildPilot(ctx, cur) {
       if (name && cell.dup(r, seen, norm(name), `ทีม "${name}"`)) return
       const mb = cell.oneOf(r, 'MaturityBefore', MATURITY)
       const ma = cell.oneOf(r, 'MaturityAfter', MATURITY)
-      const used = cell.num(r, 'AdoptionUsed'), total = cell.num(r, 'AdoptionTotal')
-      const U = r.names?.AdoptionUsed || 'AdoptionUsed', T = r.names?.AdoptionTotal || 'AdoptionTotal'
-      if (used != null && total != null && used > total) cell.err(r, `${U} ${used} มากกว่า ${T} ${total}`, 'AdoptionUsed')
-      if ((used == null) !== (total == null)) cell.err(r, `${U} และ ${T} ต้องกรอกคู่กัน`, 'AdoptionUsed')
-      const pkg = cell.num(r, 'PackageAdoptionPct', { pct: true })
       const smaxRaw = cell.num(r, 'SatisfactionMax')
       if (smaxRaw != null && ![4, 5].includes(smaxRaw)) cell.err(r, `SatisfactionMax ต้องเป็น 4 หรือ 5 (พบ ${smaxRaw})`, 'SatisfactionMax')
       const sat = cell.score(r, 'Satisfaction', smaxRaw || 4)
@@ -324,8 +319,6 @@ function buildPilot(ctx, cur) {
         ...(prev || { id: nanoid(), stages: [] }),
         name, order: teams.length,
         maturityBefore: mb || null, maturityAfter: ma || null,
-        actualAdoption: used != null && total != null ? { used, total } : null,
-        packageAdoptionPct: pkg ?? null,
         satisfaction: sat || null,
         stages: prev ? [...(prev.stages || [])] : [],
       })
@@ -341,7 +334,7 @@ function buildPilot(ctx, cur) {
       if (!t) {
         if (tSheet.state === 'ok') { errors.push({ sheet: sName, row: sSheet.headerRow, message: `ไม่พบทีม "${e.name}" ใน ${tName} (เพิ่มคอลัมน์ทีมนี้ใน ${tName} ก่อน)` }); continue }
         // no team sheet in the file: a new column creates the team (metrics left blank)
-        t = { id: nanoid(), name: e.name, order: teams.length, maturityBefore: null, maturityAfter: null, actualAdoption: null, packageAdoptionPct: null, satisfaction: null, stages: [] }
+        t = { id: nanoid(), name: e.name, order: teams.length, maturityBefore: null, maturityAfter: null, satisfaction: null, stages: [] }
         teams.push(t); byName.set(norm(t.name), t)
         const near = teams.find((o) => o !== t && !inFile.has(norm(o.name)) && levenshtein(norm(o.name), norm(t.name)) <= 2)
         warnings.push({ sheet: sName, message: `ทีม "${t.name}" ยังไม่มีในระบบ จะสร้างเป็นทีมใหม่` + (near ? ` ชื่อคล้ายกับ "${near.name}" ที่มีอยู่มาก ถ้าเป็นทีมเดียวกัน ให้แก้ชื่อในไฟล์ให้ตรงกัน หรือแก้ชื่อทีมผ่านฟอร์มในเว็บก่อน` : '') })
@@ -397,8 +390,6 @@ function buildPilot(ctx, cur) {
     sheet: tName, oldArr: oldTeams, newArr: teams, key: (t) => norm(t.name), label: (t) => t.name, warnings,
     fields: [
       ['Maturity ก่อน', (t) => t.maturityBefore], ['Maturity หลัง', (t) => t.maturityAfter],
-      ['Adoption', (t) => (t.actualAdoption ? `${t.actualAdoption.used}/${t.actualAdoption.total}` : null)],
-      ['Adoption package', (t) => (t.packageAdoptionPct == null ? null : `${t.packageAdoptionPct}%`)],
       ['Satisfaction', (t) => (t.satisfaction ? `${t.satisfaction.score}/${t.satisfaction.max}` : null)],
     ],
   }, out)

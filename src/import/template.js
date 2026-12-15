@@ -82,8 +82,7 @@ export function toRows(current) {
   const teams = [...(pilot.teams || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   const metric = {
     MaturityBefore: (t) => t.maturityBefore, MaturityAfter: (t) => t.maturityAfter,
-    AdoptionUsed: (t) => t.actualAdoption?.used, AdoptionTotal: (t) => t.actualAdoption?.total,
-    PackageAdoptionPct: (t) => t.packageAdoptionPct, Satisfaction: (t) => t.satisfaction?.score, SatisfactionMax: (t) => t.satisfaction?.max,
+    Satisfaction: (t) => t.satisfaction?.score, SatisfactionMax: (t) => t.satisfaction?.max,
   }
   // matrices (array of arrays): same shape as the web Pilot page
   rows.Pilot_Teams = [['Metric', ...teams.map((t) => t.name)], ...PILOT_METRIC_ROWS.map((m) => [m.label, ...teams.map((t) => nz(metric[m.key](t)))])]
@@ -136,7 +135,7 @@ const README_RULES = [
   { sheets: ['ScheduleRules', 'ScheduleHolidays', 'ScheduleOverrides'], text: 'Program ต้องเป็นชื่อหลักสูตรที่มีอยู่แล้วบนเว็บ (เพิ่มหลักสูตรที่หน้า Training & Community)' },
 ]
 const README_SHEET_DESC = {
-  Pilot_Teams: 'ผลรายทีม (ตัวชี้วัด × ทีม): Maturity, Actual adoption, Adoption package, Satisfaction',
+  Pilot_Teams: 'ผลรายทีม (ตัวชี้วัด × ทีม): Maturity, Satisfaction (Package adoption กับ Actual adoption คำนวณจาก sheet SDLC_Pilot ให้อัตโนมัติ ไม่ต้องกรอก)',
   SDLC_Pilot: 'SDLC stage × ทีม: Total skills ต่อ stage และ Committed / Using ของแต่ละทีม',
   TrainingPrograms: 'หลักสูตร Training', TrainingSessions: 'รอบการจัดอบรมและคะแนน feedback',
   JourneySteps: 'ขั้นตอน Learning journey', ScheduleRules: 'กติกาสร้างตารางเรียนอัตโนมัติ',

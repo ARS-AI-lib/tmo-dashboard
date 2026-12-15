@@ -61,25 +61,36 @@ export function pilotVM(pilot, prevPilot) {
     const r = (pt?.stages || []).find((s) => s.stage === stage)
     return r ? adoptionPct(num(r.using) == null ? null : r.using, r.committed) : null
   }
-  const actualOf = (t) => {
-    const ad = t?.actualAdoption
-    if (!ad || num(ad.used) == null || !ad.total) return null
-    return { pct: Math.round((ad.used / ad.total) * 100), used: ad.used, total: ad.total }
+  // Adoption is computed from the stage rows (nothing is typed in any more):
+  //   Package adoption = sum of Committed / sum of Total skills over the stages
+  //   Actual adoption  = sum of Using / sum of Committed over the stages that have both numbers (same rule as the heatmap totals)
+  const adoptionOf = (t) => {
+    let committedAll = 0, totalAll = 0, using = 0, committedUsed = 0
+    for (const stage of stages) {
+      const r = (t?.stages || []).find((x) => x.stage === stage)
+      const c = num(r?.committed), tot = num(r?.totalSkills), u = num(r?.using)
+      if (c != null && tot != null && tot > 0) { committedAll += c; totalAll += tot }
+      if (c != null && c > 0 && u != null) { using += u; committedUsed += c }
+    }
+    return {
+      actual: committedUsed > 0 ? { pct: Math.round((using / committedUsed) * 100), used: using, total: committedUsed } : null,
+      packagePct: totalAll > 0 ? Math.round((committedAll / totalAll) * 100) : null,
+    }
   }
 
   const teams = rawTeams.map((t) => {
     const pt = comparing ? findTeam(prevPilot, t) : null
     const isNew = comparing && !pt
-    const a = actualOf(t)
-    const pa = actualOf(pt)
+    const { actual: a, packagePct } = adoptionOf(t)
+    const { actual: pa, packagePct: prevPackage } = adoptionOf(pt)
     const sat = t.satisfaction && num(t.satisfaction.score) != null && t.satisfaction.max
     return {
       id: t.id, name: t.name, isNew,
       maturityBefore: t.maturityBefore, maturityAfter: t.maturityAfter,
       maturityUp: t.maturityBefore === 'Individual uses' && t.maturityAfter === 'Team uses',
       actual: a && { ...a, delta: pa ? diffNumber(a.pct, pa.pct)?.delta ?? null : null },
-      packagePct: num(t.packageAdoptionPct),
-      packageDelta: pt ? diffNumber(num(t.packageAdoptionPct), num(pt.packageAdoptionPct))?.delta ?? null : null,
+      packagePct,
+      packageDelta: pt ? diffNumber(packagePct, prevPackage)?.delta ?? null : null,
       satisfaction: sat ? {
         score: t.satisfaction.score, max: t.satisfaction.max, level: satisfactionLevel(t.satisfaction),
         delta: pt?.satisfaction ? diffNumber(t.satisfaction.score, num(pt.satisfaction.score))?.delta ?? null : null,

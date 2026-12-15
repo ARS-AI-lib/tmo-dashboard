@@ -76,10 +76,12 @@ describe('pilotVM', () => {
   it('team rows', () => {
     expect(vm.teams[1].maturityUp).toBe(true)
     expect(vm.teams[0].maturityUp).toBe(false)
-    expect(vm.teams[4].actual).toBeNull()
+    expect(vm.teams[4].actual).toEqual({ pct: 13, used: 2, total: 15, delta: null })
     expect(vm.teams[3].satisfaction.level).toBe('good')
     expect(vm.teams[2].satisfaction.level).toBe('ok')
-    expect(vm.teams[0].actual).toEqual({ pct: 50, used: 3, total: 6, delta: null })
+    // computed from the stage rows: Actual = sum Using / sum Committed, Package = sum Committed / sum Total skills
+    expect(vm.teams[0].actual).toEqual({ pct: 57, used: 8, total: 14, delta: null })
+    expect(vm.teams.map((t) => t.packagePct)).toEqual([23, 40, 88, 65, 29])
   })
   it('without prev: no isNew, no deltas', () => {
     expect(vm.teams.every((t) => !t.isNew)).toBe(true)
@@ -89,13 +91,11 @@ describe('pilotVM', () => {
     const prev = JSON.parse(JSON.stringify(pilot))
     prev.teams = prev.teams.filter((t) => t.name !== 'Next')
     prev.teams[1].stages.find((s) => s.stage === 'Design (HLD, requirement)').using = 0
-    prev.teams[1].packageAdoptionPct = 18
-    prev.teams[1].actualAdoption = { used: 10, total: 20 }
     const c = pilotVM(pilot, prev)
     expect(c.teams[4].isNew).toBe(true)
     expect(c.teams[4].packageDelta).toBeNull()
-    expect(c.teams[1].packageDelta).toBe(2)
-    expect(c.teams[1].actual.delta).toBe(15)
+    expect(c.teams[1].packageDelta).toBe(0) // the committed counts did not change between the two reports
+    expect(c.teams[1].actual.delta).toBe(8) // the previous report had Design using 0, so its computed Actual adoption is lower (points)
     const i = 1
     expect(c.heat.find((r) => r.stage === 'Design (HLD, requirement)').cells[i].delta).toBeCloseTo(33.33, 1)
     expect(c.heat.find((r) => r.stage === 'Development').cells[4].delta).toBeNull()

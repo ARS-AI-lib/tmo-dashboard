@@ -49,18 +49,10 @@ describe('validatePilotTeam', () => {
     expect(validatePilotTeam(team({ satisfaction: null }), []).hasError).toBe(false)
     expect(validatePilotTeam(team({ satisfaction: { score: NaN, max: 4 } }), []).score).toBeTruthy()
   })
-  it('package % 0-100', () => {
-    expect(validatePilotTeam(team({ packageAdoptionPct: 101 }), []).pkg).toBeTruthy()
-    expect(validatePilotTeam(team({ packageAdoptionPct: -1 }), []).pkg).toBeTruthy()
-    expect(validatePilotTeam(team({ packageAdoptionPct: null }), []).pkg).toBeUndefined()
-    expect(validatePilotTeam(team({ packageAdoptionPct: 100 }), []).pkg).toBeUndefined()
-  })
-  it('adoption used <= total, integers, both or neither', () => {
-    expect(validatePilotTeam(team({ actualAdoption: { used: 7, total: 6 } }), []).adoption).toBeTruthy()
-    expect(validatePilotTeam(team({ actualAdoption: { used: 3, total: null } }), []).adoption).toBeTruthy()
-    expect(validatePilotTeam(team({ actualAdoption: { used: -1, total: 6 } }), []).adoption).toBeTruthy()
-    expect(validatePilotTeam(team({ actualAdoption: null }), []).adoption).toBeUndefined()
-    expect(validatePilotTeam(team({ actualAdoption: { used: null, total: null } }), []).adoption).toBeUndefined()
+  it('adoption is computed from the stage rows, so there are no manual adoption fields to validate', () => {
+    const e = validatePilotTeam(team({ actualAdoption: { used: 7, total: 6 }, packageAdoptionPct: 101 }), [])
+    expect(e.adoption).toBeUndefined()
+    expect(e.pkg).toBeUndefined()
   })
 })
 

@@ -47,15 +47,6 @@ export function validatePilotTeam(team, allTeams = []) {
   if (!name) e.name = 'ต้องระบุชื่อทีม'
   else if (allTeams.some((t) => t.id !== team.id && norm(t.name) === name)) e.name = 'ชื่อทีมซ้ำ'
 
-  const a = team.actualAdoption
-  if (a && !(isNil(a.used) && isNil(a.total))) {
-    if (isNil(a.used) || isNil(a.total)) e.adoption = 'กรอกให้ครบทั้งสองช่อง'
-    else if (!isCount(a.used) || !isCount(a.total)) e.adoption = COUNT_MSG
-    else if (a.used > a.total) e.adoption = 'Used ต้องไม่มากกว่า Total'
-  }
-  const p = team.packageAdoptionPct
-  if (!isNil(p) && !(Number.isFinite(p) && p >= 0 && p <= 100)) e.pkg = 'ต้องอยู่ระหว่าง 0 ถึง 100'
-
   const s = team.satisfaction
   if (s) {
     if (!(s.max === 4 || s.max === 5)) e.max = 'Max ต้องเป็น 4 หรือ 5'

@@ -5,6 +5,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { requireRole } from './lib/guard.js'
 import { computeAiSdlc, createSnapshot, isoWeekLabel } from './lib/snapshot.js'
+import { captureTechCoach } from './lib/capture.js'
 
 setGlobalOptions({ region: 'asia-southeast1', maxInstances: 5 })
 
@@ -31,4 +32,17 @@ export const tmoTakeSnapshot = onCall(async (request) => {
 
 export const tmoWeeklySnapshot = onSchedule({ schedule: '0 18 * * 5', timeZone: 'Asia/Bangkok' }, async () => {
   await createSnapshot({ db, aiDb, meta: { takenBy: 'system', label: `Auto ${isoWeekLabel(new Date())}`, kind: 'auto' } })
+})
+
+// Screenshots of the external Tech coach learning plan for the PPTX (content only). Heavy: headless Chromium.
+export const tmoCaptureTechCoach = onCall({ memory: '2GiB', timeoutSeconds: 120, maxInstances: 2 }, async (request) => {
+  await requireRole(request, 'viewer', db)
+  const chromium = (await import('@sparticuz/chromium')).default
+  const puppeteer = (await import('puppeteer-core')).default
+  const launch = async () => puppeteer.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: true, defaultViewport: null })
+  try {
+    return await captureTechCoach(launch)
+  } catch (e) {
+    throw new HttpsError('unavailable', `capture failed: ${e?.message || e}`)
+  }
 })

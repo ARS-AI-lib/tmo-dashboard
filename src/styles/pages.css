@@ -280,7 +280,7 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 }
 
 /* Contribution: team x SDLC stage matrix (cells reuse .tmo-cell heat bins) */
-.tmo-ctb { display: flex; flex-direction: column; gap: 6px; }
+.tmo-ctb { display: flex; flex-direction: column; gap: 6px; padding: 16px var(--pad-card) 14px; box-sizing: border-box; }
 .tmo-ctb-row { display: grid; gap: 6px; align-items: center; }
 .tmo-ctb-head > div, .tmo-ctb-foot > div { font-size: var(--fs-sm); color: var(--tx2); font-weight: var(--fw-semi); text-align: center; }
 .tmo-ctb-head > div:first-child, .tmo-ctb-foot > div:first-child { text-align: left; }

@@ -28,7 +28,7 @@ export default function ContributionPage() {
       ]} />
       <section className="tmo-panel">
         <div className="tmo-scrollx">
-          <div className="tmo-ctb" role="table" aria-label="Contribution ตามทีมและ SDLC stage" style={{ minWidth: 140 + (vm.stages.length + 1) * 84 }}>
+          <div className="tmo-ctb" role="table" aria-label="Contribution ตามทีมและ SDLC stage" style={{ minWidth: 140 + (vm.stages.length + 1) * 84 + 40 }}>
             <div className="tmo-ctb-row tmo-ctb-head" role="row" style={cols}>
               <div role="columnheader">ทีม</div>
               {vm.stages.map((s) => <div key={s} role="columnheader">{s}</div>)}

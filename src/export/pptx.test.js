@@ -534,10 +534,10 @@ describe('roadmap', () => {
 })
 
 describe('contribution', () => {
-  it('stats row and a team x stage matrix with a bold total column; 0 shown as a light dash; heat fill by share of the max cell', async () => {
+  it('summary panel (total, facts, stage distribution bar) and a team x stage matrix with a bold total column and a totals row; 0 shown as a light dash; heat fill by share of the max cell', async () => {
     const [x] = await deck({ view: sampleView(), slides: ['contribution'] })
     const t = texts(x)
-    expect(t).toEqual(expect.arrayContaining(['Contribution', 'Contributions ทั้งหมด', 'ทีมที่มี contribution', 'Stage ที่มากที่สุด', 'VA', 'OpenAPI', 'Capybara', 'Initiation', 'Deployment', 'รวม', '39', '24', '15']))
+    expect(t).toEqual(expect.arrayContaining(['Contribution', 'Contributions ทั้งหมด', 'ทีมที่ contribute', 'Stage ที่มากที่สุด', 'VA', 'OpenAPI', 'Capybara', 'Initiation', 'Deployment', 'รวม', '39', '24', '15']))
     expect(t).toContain('Development') // top stage
     expect(t.filter((s) => s === '—').length).toBeGreaterThanOrEqual(8) // Capybara's 6 zeros + VA Deployment + OpenAPI Initiation
     expect(x).toContain('val="1A4FD1"') // the max cell gets the darkest heat

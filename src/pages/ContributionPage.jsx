@@ -2,8 +2,11 @@ import { useReport } from '../report/ReportContext.jsx'
 import { contributionVM } from '../lib/contribution.js'
 import { heatBin } from '../lib/scores.js'
 import { gate } from './gate.jsx'
-import KpiRow from '../components/KpiRow.jsx'
+import SegmentBar from '../components/SegmentBar.jsx'
 import '../styles/pages.css'
+
+// stage -> colour token (blue scale + navy; no new colours)
+const STAGE_VAR = { Initiation: '--h2', Discovery: '--h3', Design: '--accent', Development: '--h4', Test: '--navy', Deployment: '--st-pilot' }
 
 // Contribution per team and SDLC stage (moved out of the AI Package stages). Cells are shaded by their share of the
 // largest cell, using the same heat bins as the AI Package heatmap.
@@ -21,11 +24,20 @@ export default function ContributionPage() {
         <h1 className="tmo-h1">Contribution</h1>
         <div className="tmo-rule" />
       </header>
-      <KpiRow items={[
-        { label: 'Contributions ทั้งหมด', value: vm.total },
-        { label: 'ทีมที่ contribute', value: vm.teamCount, unit: `/ ${vm.teams.length} ทีม` },
-        { label: 'Stage ที่มากที่สุด', value: top || '—', caption: top ? `${vm.stageTotals[top]} รายการ` : null },
-      ]} />
+      <section className="tmo-panel tmo-ctsum" aria-label="สรุป Contribution">
+        <div className="tmo-ctsum-head">
+          <div>
+            <div className="tmo-lbl2">Contributions ทั้งหมด</div>
+            <div className="tmo-ctsum-n">{vm.total}</div>
+          </div>
+          <dl className="tmo-ctsum-side">
+            <div><dt>ทีมที่ contribute</dt><dd>{vm.teamCount}<small> / {vm.teams.length} ทีม</small></dd></div>
+            {top && <div><dt>Stage ที่มากที่สุด</dt><dd>{top}<small> · {vm.stageTotals[top]}</small></dd></div>}
+          </dl>
+        </div>
+        <SegmentBar ariaLabel="สัดส่วน Contribution ตาม SDLC stage" unit="รายการ" height={10}
+          segments={vm.stages.map((s) => ({ key: s, label: s, value: vm.stageTotals[s], colorVar: STAGE_VAR[s] || '--accent' }))} />
+      </section>
       <section className="tmo-panel">
         <div className="tmo-scrollx">
           <div className="tmo-ctb" role="table" aria-label="Contribution ตามทีมและ SDLC stage" style={{ minWidth: 140 + (vm.stages.length + 1) * 84 + 40 }}>

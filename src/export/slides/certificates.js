@@ -7,7 +7,7 @@ const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b :
 
 export const CERT_COLS = 3
 const LOGO = cq(4.46) // 75% of the previous tile (cq 5.95)
-const HEAD_H = 1.0 // logo tile and the provider + course name block beside it
+const HEAD_H = 0.86 // logo tile and the provider + course name block beside it
 export const MAX_ROWS = 5 // holder rows per column; up to 5 rows fill the column height
 const BOTTOM = 6.95
 export const CERT_TOP_FIRST = 2.15 // columns start below the summary cards on the first slide
@@ -78,7 +78,7 @@ export function certificatesSlides(pptx, ctx) {
       const hx = cx + LOGO + cq(1.5)
       const hw = cw - LOGO - cq(1.5)
       if (ch.group.type.provider) addText(s, ch.group.type.provider, { x: hx, y: top - 0.02, w: hw, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9 })
-      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 9.5, color: C.tx2 }) : null]), { x: hx, y: top + 0.24, w: hw, h: 0.72, fontSize: 15, minPt: 12 })
+      addText(s, compact([run(ch.group.type.name, { bold: true }), ch.cont ? run(' (ต่อ)', { fontSize: 9.5, color: C.tx2 }) : null]), { x: hx, y: top + 0.22, w: hw, h: 0.64, fontSize: 14, minPt: 12 })
       // holders: plain rows with hairlines
       const ry0 = top + HEAD_H
       ch.holders.forEach((hd, ri) => {

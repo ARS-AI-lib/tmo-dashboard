@@ -10,9 +10,9 @@ const COL = {
 }
 const STATUSES = ['Released', 'Developing', 'Upcoming']
 const diff = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null)
-const NP = 12.5 // feature name
+const NP = 11 // feature name
 const DP = 11 // feature description
-const VP = 13 // release label
+const VP = 11.5 // release label
 const LH = 1.5 // stacking line height (box heights use the 1.6 estimator of fit.js)
 const lineH = (pt) => (pt * LH) / 72
 const boxH = (pt, lines) => (lines * pt * 1.6) / 72
@@ -25,14 +25,14 @@ const HEAD_H = cq(2.6) + cq(0.9) + 0.1 // column header block
 // strip geometry (everything above the columns on the first slide)
 function strip(vm) {
   const gap = cq(2.5)
-  const verW = Math.max(textW(vm.current.version || '—', 24, true) + 0.15, textW('เวอร์ชันปัจจุบัน', 11) + 0.15, 1.5)
+  const verW = Math.max(textW(vm.current.version || '—', 18, true) + 0.15, textW('เวอร์ชันปัจจุบัน', 11) + 0.15, 1.5)
   const rest = CW - gap * 2 - verW
   const prW = Math.max((rest / 2.4) * 1.4, Math.min(5.2, rest - 2.5))
   const hlW = rest - prW
   const segs = STATUSES.map((k) => ({ key: k, label: k, value: vm.progress[k], color: COL[k].c }))
   const lay = layoutSegmentBar(segs, prW)
-  const segBottom = 0.36 + segmentBlockHeight(lay, 0.17)
-  const h = 0.13 + Math.max(segBottom, 1.0) + 0.13
+  const segBottom = 0.3 + segmentBlockHeight(lay, 0.12)
+  const h = 0.08 + Math.max(segBottom, 0.7) + 0.08
   return { gap, verW, hlW, prW, h, segs }
 }
 
@@ -83,7 +83,7 @@ function chunkColumn(releases, avail1, availN) {
 // pure: how the deck splits Wolfy into slides
 export function wolfyPages(vm) {
   const st = strip(vm)
-  const a1 = BOTTOM - (Y0 + st.h + 0.2 + HEAD_H) - 0.04
+  const a1 = BOTTOM - (Y0 + st.h + 0.12 + HEAD_H) - 0.04
   const aN = BOTTOM - (Y0 + HEAD_H) - 0.04
   const cols = vm.columns.map((col) => chunkColumn(col.releases, a1, aN))
   const n = Math.max(1, ...cols.map((c) => c.length))
@@ -106,16 +106,16 @@ export function wolfySlides(pptx, ctx) {
     if (pi === 0) {
       const x2 = MX + S.verW + S.gap
       const x3 = MX + CW - S.prW
-      const y0 = Y0 + 0.13
+      const y0 = Y0 + 0.08
       addText(s, 'เวอร์ชันปัจจุบัน', { x: MX, y: y0, w: S.verW, h: 0.26, fontSize: 9.5, color: C.tx2 })
-      addText(s, current.version || '—', { x: MX, y: y0 + 0.28, w: S.verW, h: 0.66, fontSize: 24, bold: true, color: C.accent, minPt: 16 })
+      addText(s, current.version || '—', { x: MX, y: y0 + 0.24, w: S.verW, h: 0.44, fontSize: 18, bold: true, color: C.accent, minPt: 14 })
       addText(s, 'ไฮไลต์รอบนี้', { x: x2, y: y0, w: S.hlW, h: 0.26, fontSize: 9.5, color: C.tx2 })
-      addText(s, current.highlight || '—', { x: x2, y: y0 + 0.3, w: S.hlW, h: 0.62, fontSize: 12.5, minPt: 11 })
+      addText(s, current.highlight || '—', { x: x2, y: y0 + 0.26, w: S.hlW, h: 0.44, fontSize: 11, minPt: 10 })
       addText(s, compact([run(`ความคืบหน้า ${p.total} features`), deltaRun(diff(p.total, pv?.progress.total), { fontSize: 9.5 })]), { x: x3, y: y0, w: S.prW, h: 0.26, fontSize: 9.5, color: C.tx2 })
-      drawSegmentBar(s, pptx, { x: x3, y: y0 + 0.36, w: S.prW, h: 0.17, segments: S.segs })
+      drawSegmentBar(s, pptx, { x: x3, y: y0 + 0.3, w: S.prW, h: 0.12, segments: S.segs })
       hline(s, pptx, MX, Y0, CW)
       hline(s, pptx, MX, Y0 + S.h, CW)
-      top = Y0 + S.h + 0.2
+      top = Y0 + S.h + 0.12
     }
     const chip = cq(2.6)
     vm.columns.forEach((col, i) => {
@@ -125,7 +125,7 @@ export function wolfySlides(pptx, ctx) {
       drawIcon(s, pptx, st.icon, cx + (chip - cq(1.4)) / 2, top + (chip - cq(1.4)) / 2, cq(1.4), st.c, 1.5)
       const tx = cx + chip + cq(0.9)
       const tw = CWID - chip - cq(0.9) - 0.7
-      addText(s, col.status, { x: tx, y: top - 0.05, w: tw, h: 0.37, fontSize: 15, bold: true })
+      addText(s, col.status, { x: tx, y: top - 0.05, w: tw, h: 0.37, fontSize: 13, bold: true })
       addText(s, st.sub, { x: tx, y: top + 0.24, w: tw, h: 0.25, fontSize: 9.5, color: C.tx2 })
       const cnt = String(col.count)
       const cwid = Math.max(0.42, textW(cnt, 13) + 0.26)

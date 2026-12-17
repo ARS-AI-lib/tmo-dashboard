@@ -151,6 +151,7 @@ export function normalizeTraining(t) {
     ...p,
     order: p.order ?? i,
     scoreMax: p.scoreMax ?? 4,
+    sessionsOverride: p.sessionsOverride ?? null,
     targetLearners: p.targetLearners ?? null, // legacy free text is kept untouched until the user edits the field
     cover: p.cover || null,
     sessions: p.sessions || [],
@@ -175,6 +176,7 @@ export function validateProgram(p, all = []) {
   else if (all.some((x) => x.id !== p.id && norm(x.name) === name)) e.name = 'ชื่อ program ซ้ำ'
   if (!(p.scoreMax === 4 || p.scoreMax === 5)) e.scoreMax = 'คะแนนเต็มต้องเป็น 4 หรือ 5'
   if (!legacyTargetLearnersText(p.targetLearners) && !isNil(p.targetLearners) && !isCount(p.targetLearners)) e.targetLearners = COUNT_MSG
+  if (!isNil(p.sessionsOverride) && !isCount(p.sessionsOverride)) e.sessionsOverride = COUNT_MSG
   const top = p.scoreMax === 5 ? 5 : 4
 
   ;(p.sessions || []).forEach((s, i) => {
@@ -196,7 +198,7 @@ export function validateProgram(p, all = []) {
     if (!norm(j.title)) r.title = 'ต้องระบุชื่อขั้น'
     e.journey[i] = r
   })
-  e.hasError = ['name', 'scoreMax', 'targetLearners'].some((k) => e[k]) || e.sessions.some(nonEmpty) || e.journey.some(nonEmpty)
+  e.hasError = ['name', 'scoreMax', 'targetLearners', 'sessionsOverride'].some((k) => e[k]) || e.sessions.some(nonEmpty) || e.journey.some(nonEmpty)
   return e
 }
 

@@ -28,7 +28,7 @@ const withRoadmap = (view) => { view.tmoRoadmap = { image: { storagePath: 'roadm
 
 describe('slide list', () => {
   it('has the cover and contents first; the Training ids are a coach pair, Agile before Tech', () => {
-    expect(SLIDE_IDS).toEqual(['cover', 'contents', 'overview', 'pilot', 'contribution', 'training-agile', 'training-tech', 'wolfy', 'roadmap', 'certificates'])
+    expect(SLIDE_IDS).toEqual(['cover', 'contents', 'overview', 'pilot', 'contribution', 'training-overall', 'training-agile', 'training-tech', 'wolfy', 'roadmap', 'certificates'])
   })
   it('cover and contents are available whenever there is a view', () => {
     expect(slideAvailability(sampleView(), 'cover').ok).toBe(true)
@@ -40,14 +40,14 @@ describe('slide list', () => {
 describe('buildDeck slide counts', () => {
   it('full fixture without a capture: cover, contents, overview, pilot, Agile coach (grid + overview), wolfy, certificates; Tech coach and roadmap skipped', async () => {
     const { pptx, skipped } = await buildDeck(opts({ view: sampleView(), title: 'ล่าสุด' }))
-    expect(pptx.slides.length).toBe(9) // + contribution
+    expect(pptx.slides.length).toBe(10) // + contribution + training overall
     expect(skipped).toEqual([{ id: 'training-tech', reason: 'ไม่มีภาพแผนอบรม Tech coach' }, { id: 'roadmap', reason: 'ยังไม่มีรูป roadmap' }])
   })
   it('with a full Tech coach capture: one collage slide right after the Agile coach slides', async () => {
-    expect(await count({ view: sampleView(), techCapture: capture() })).toBe(10)
+    expect(await count({ view: sampleView(), techCapture: capture() })).toBe(11)
   })
   it('adds the roadmap slide when the image is loaded', async () => {
-    expect(await count({ view: withRoadmap(sampleView()), images: { 'roadmap/a.png': PNG_1PX } })).toBe(10)
+    expect(await count({ view: withRoadmap(sampleView()), images: { 'roadmap/a.png': PNG_1PX } })).toBe(11)
   })
   it('a roadmap image path with failed download is skipped with a reason', async () => {
     const { skipped } = await buildDeck(opts({ view: withRoadmap(sampleView()), slides: ['roadmap'], images: {} }))
@@ -69,7 +69,7 @@ describe('buildDeck slide counts', () => {
     view.pilot = null; view.contribution = null; view.wolfy = null; view.certificates = null; view.training = null; view.aiSdlc = null
     const { pptx, skipped } = await buildDeck(opts({ view }))
     expect(pptx.slides.length).toBe(1) // the cover; contents has nothing to list
-    expect(skipped.length).toBe(9)
+    expect(skipped.length).toBe(10)
     expect(skipped.every((s) => s.reason)).toBe(true)
     expect(skipped.find((s) => s.id === 'contents').reason).toBeTruthy()
   })
@@ -166,12 +166,12 @@ describe('contents', () => {
 describe('frame: logos, glow, footer', () => {
   it('every slide except the cover has the brand logos, the footer text and "n / N"', async () => {
     const xs = await deck({ view: sampleView(), asOf: '2026-12-14' })
-    expect(xs.length).toBe(9)
+    expect(xs.length).toBe(10)
     xs.forEach((x, i) => {
       const t = texts(x)
       if (i === 0) { expect(t).not.toContain(FOOT); return }
       expect(t).toContain(FOOT)
-      expect(t).toContain(`${i + 1} / 9`)
+      expect(t).toContain(`${i + 1} / 10`)
       expect(x).toContain('descr="Arise"')
       expect(x).toContain('descr="Infinitas"')
       expect(x.match(/<p:pic>/g).length).toBeGreaterThanOrEqual(4) // glow, two logos, footer accent line
@@ -607,7 +607,7 @@ describe('wolfy', () => {
     const [x] = await deck({ view, slides: ['wolfy'] })
     const t = texts(x)
     expect(t).toEqual(expect.arrayContaining(['Release 1.5', 'เวอร์ชันปัจจุบัน', 'ไฮไลต์รอบนี้', 'Released', 'Developing', 'Upcoming', 'เปิดใช้แล้ว', 'กำลังพัฒนา', 'แผนถัดไป', 'Release 1.0', 'Release 2.0', 'ยังไม่กำหนดเวอร์ชัน', 'Q1 2026', 'Q1 2027', 'Epic & User Story generation']))
-    expect(t).toContain('สร้าง Epic และ User Story จากเอกสารความต้องการ')
+    expect(t).not.toContain('สร้าง Epic และ User Story จากเอกสารความต้องการ') // titles only, no descriptions
     expect(t.some((s) => s.startsWith('ความคืบหน้า 4 features'))).toBe(true)
   })
   it('too many features: the columns continue on following slides instead of being cut', async () => {

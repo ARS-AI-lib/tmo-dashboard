@@ -253,3 +253,13 @@ describe('trainingSummaryVM target learners over all programs', () => {
     expect(trainingSummaryVM({ programs: [{ id: 'a', name: 'A', sessions: [{ attendees: 5 }] }] }).kpis.target).toMatchObject({ goal: 0, pct: null, programsWithGoal: 0 })
   })
 })
+
+describe('sessionsOverride', () => {
+  const t = (o) => ({ programs: [{ id: 'a', name: 'A', sessionsOverride: o, sessions: [{ attendees: 5 }, { attendees: 6 }] }] })
+  it('replaces the counted sessions on the card and in the KPI; blank keeps the count; 0 is a real value', () => {
+    expect(trainingSummaryVM(t(12)).cards[0].sessionCount).toBe(12)
+    expect(trainingSummaryVM(t(12)).kpis.sessions).toBe(12)
+    expect(trainingSummaryVM(t(null)).cards[0].sessionCount).toBe(2)
+    expect(trainingSummaryVM(t(0)).cards[0].sessionCount).toBe(0)
+  })
+})

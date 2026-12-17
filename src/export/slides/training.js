@@ -1,5 +1,5 @@
 import { trainingSummaryVM, trainingVM, targetLearnersText } from '../../lib/viewModels8b.js'
-import { coachLabel, programsOfCoach, trainingOfCoach } from '../../lib/coach.js'
+import { coachLabel, coachOf, programsOfCoach, trainingOfCoach } from '../../lib/coach.js'
 import { satChip } from '../../lib/satLabel.js'
 import { thaiShortBE2 } from '../../lib/thaiDate.js'
 import { C, FONT, MX, CW, Y0, BOTTOM, addNote, addText, clipLine, compact, cq, drawIcon, frame, hline, pill, pillW, placeImage, run, satColor, sectionHead, statsRow, textW, thinBar, vline } from '../theme.js'
@@ -50,6 +50,12 @@ export function allProgramsLayout(cards, { top, bottom }) {
 
 // Cards of a grid slide kind ('all': Tech coach first, then Agile coach, each carrying its group; 'agile': Agile coach only)
 export function gridCards(training, coach) {
+  if (coach === 'all') {
+    const vm = trainingSummaryVM(training)
+    const byId = new Map((training?.programs || []).map((p) => [p.id, coachOf(p)]))
+    const cards = ['tech', 'agile'].flatMap((k) => vm.cards.filter((c) => byId.get(c.id) === k).map((c) => ({ ...c, group: k })))
+    return { vm, cards }
+  }
   const vm = trainingSummaryVM(trainingOfCoach(training, coach))
   return { vm, cards: vm.cards }
 }
@@ -76,8 +82,9 @@ const yearsOf = (training) => {
 // The overview grid for ONE coach's programs only (max 3 cards/row, a partial last row is not stretched).
 function gridSlides(pptx, ctx, coach) {
   const { view, prev } = ctx
-  const training = trainingOfCoach(view.training, coach)
-  const prevTraining = prev?.training ? trainingOfCoach(prev.training, coach) : null
+  const all = coach === 'all'
+  const training = all ? view.training : trainingOfCoach(view.training, coach)
+  const prevTraining = prev?.training ? (all ? prev.training : trainingOfCoach(prev.training, coach)) : null
   const { vm, cards: allCards } = gridCards(view.training, coach)
   const pv = prevTraining ? trainingSummaryVM(prevTraining) : null
   const prevIds = pv ? new Set(pv.cards.map((c) => c.id)) : null
@@ -86,7 +93,7 @@ function gridSlides(pptx, ctx, coach) {
   const pagesOf = gridPages(allCards)
   const pages = pagesOf.length
   const sat = k.avgScore4 != null ? satChip(k.avgScore4, 4) : null
-  const label = coachLabel(coach)
+  const label = all ? 'Training ภาพรวม' : coachLabel(coach)
   return Array.from({ length: pages }, (_, pi) => {
     const s = frame(pptx, ctx, {
       title: `${label}${pages > 1 ? ` ${pi + 1}/${pages}` : ''}`,
@@ -176,6 +183,8 @@ export function trainingCoachSlides(pptx, ctx, coach) {
     if (hasOverviewSlide(program)) trainingOverviewSlide(pptx, pctx)
   }
 }
+export const trainingOverallSlides = (pptx, ctx) => gridSlides(pptx, ctx, 'all')
+export const overallSlideCount = (training) => gridPages(gridCards(training, 'all').cards).length
 export const trainingAgileCoachSlides = (pptx, ctx) => trainingCoachSlides(pptx, ctx, 'agile')
 
 // ---- one program: overview ----

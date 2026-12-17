@@ -118,6 +118,8 @@ export function trainingVM(program, globalHolidays) {
 }
 
 // 'Training & Community' deck slide: programs, sessions (rows), attendees, avg satisfaction on /4.
+const isCount = (v) => Number.isInteger(v) && v >= 0
+
 export function trainingSummaryVM(training) {
   const programs = training?.programs || []
   const cards = programs.map((p) => {
@@ -127,7 +129,7 @@ export function trainingSummaryVM(training) {
     const sc = ss.map((s) => num(s.score)).filter((x) => x != null)
     return {
       id: p.id, name: p.name, subtitle: p.subtitle || '', dateText: p.dateText || '',
-      sessionCount: ss.length,
+      sessionCount: isCount(p.sessionsOverride) ? p.sessionsOverride : ss.length,
       attendees: att.length ? sum(att) : null,
       respondents: resp.length ? sum(resp) : null,
       score: sc.length ? { value: mean2(sc), max: num(p.scoreMax) || 4 } : null,

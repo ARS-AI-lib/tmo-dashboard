@@ -8,7 +8,7 @@ import { contentsSlide } from './slides/contents.js'
 import { overviewSlide } from './slides/overview.js'
 import { pilotSlide } from './slides/pilot.js'
 import { contributionPageCount, contributionSlides, hasContribution } from './slides/contribution.js'
-import { coachSlideCount, hasOverviewSlide, trainingAgileCoachSlides } from './slides/training.js'
+import { coachSlideCount, hasOverviewSlide, overallSlideCount, trainingAgileCoachSlides, trainingOverallSlides } from './slides/training.js'
 import { techCaptureCount, techCoachSlides } from './slides/techCoach.js'
 import { wolfyPageCount, wolfySlides } from './slides/wolfy.js'
 import { roadmapSlide } from './slides/roadmap.js'
@@ -16,11 +16,11 @@ import { certificatesSlides, packCertificates } from './slides/certificates.js'
 import { programsOfCoach } from '../lib/coach.js'
 import { numberSlides } from './theme.js'
 
-export const SLIDE_IDS = ['cover', 'contents', 'overview', 'pilot', 'contribution', 'training-agile', 'training-tech', 'wolfy', 'roadmap', 'certificates']
+export const SLIDE_IDS = ['cover', 'contents', 'overview', 'pilot', 'contribution', 'training-overall', 'training-agile', 'training-tech', 'wolfy', 'roadmap', 'certificates']
 export const SLIDE_LABEL = {
   cover: 'หน้าปก', contents: 'สารบัญ',
   overview: 'AI - SDLC ภาพรวม', pilot: 'AI Package', contribution: 'Contribution',
-  'training-agile': 'Training · Agile coach', 'training-tech': 'Training · Tech coach',
+  'training-overall': 'Training · ภาพรวม', 'training-agile': 'Training · Agile coach', 'training-tech': 'Training · Tech coach',
   wolfy: 'Wolfy Roadmap', roadmap: 'TMO Roadmap', certificates: 'AI Certificate',
 }
 
@@ -35,6 +35,7 @@ export function slideAvailability(view, id) {
     case 'overview': return view.aiSdlc ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล AI-SDLC' }
     case 'contribution': return hasContribution(view.contribution) ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Contribution' }
     case 'pilot': return view.pilot?.teams?.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Pilot' }
+    case 'training-overall': return view.training?.programs?.length ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Training' }
     case 'training-agile': return programsOfCoach(view.training?.programs, 'agile').length ? { ok: true } : { ok: false, reason: 'ไม่มี program ของ Agile coach' }
     case 'training-tech': return { ok: true } // the external learning-plan page is the source; captured at export time
     case 'wolfy': return view.wolfy?.features?.length || view.wolfy?.currentVersion ? { ok: true } : { ok: false, reason: 'ไม่มีข้อมูล Wolfy Roadmap' }
@@ -79,6 +80,7 @@ export function planSlides(view, slides = SLIDE_IDS, images, techCapture) {
     if (!av.ok) { plan.push({ id, count: 0, reason: av.reason }); continue }
     let count = 1
     if (id === 'contribution') count = contributionPageCount(view.contribution)
+    else if (id === 'training-overall') count = overallSlideCount(view.training)
     else if (id === 'training-agile') count = coachSlideCount(view.training, 'agile')
     else if (id === 'training-tech') { count = techCaptureCount(techCapture); if (!count) { plan.push({ id, count: 0, reason: 'ไม่มีภาพแผนอบรม Tech coach' }); continue } }
     else if (id === 'wolfy') count = wolfyPageCount(view.wolfy)
@@ -132,6 +134,7 @@ export async function buildDeck({ view, prev = null, title = '', slides = SLIDE_
     else if (id === 'overview') overviewSlide(pptx, ctx)
     else if (id === 'pilot') pilotSlide(pptx, ctx)
     else if (id === 'contribution') contributionSlides(pptx, ctx)
+    else if (id === 'training-overall') trainingOverallSlides(pptx, ctx)
     else if (id === 'training-agile') trainingAgileCoachSlides(pptx, ctx)
     else if (id === 'training-tech') techCoachSlides(pptx, ctx)
     else if (id === 'wolfy') wolfySlides(pptx, ctx)

@@ -49,7 +49,7 @@ function metrics(f) {
     return r
   }
   const nm = inline ? { text: f.name, truncated: false } : cut(f.name, nameW - (f.isNew ? 0.5 : 0), NP)
-  const ds = f.description ? cut(f.description, tw, DP) : null
+  const ds = null // PPTX shows feature titles only (descriptions overflow the slide)
   const nLines = inline ? 1 : estimateLines(nm.text + (f.isNew ? '  ใหม่' : ''), nameW, NP)
   const dLines = ds ? estimateLines(ds.text, tw, DP) : 0
   const h = cq(0.45) * 2 + nLines * lineH(NP) + (dLines ? cq(0.1) + dLines * lineH(DP) : 0)
@@ -156,7 +156,6 @@ export function wolfySlides(pptx, ctx) {
         }
         if (r.dLines) addText(s, r.desc, { x, y: ty + r.nLines * lineH(NP) + cq(0.1), w, h: boxH(DP, r.dLines), fontSize: DP, color: C.tx2 })
         if (r.cutName) addNote(s, r.f.name)
-        if (r.cutDesc) addNote(s, r.f.description)
       }
     })
     return s

@@ -48,12 +48,12 @@ export function allProgramsLayout(cards, { top, bottom }) {
   return { wide, cols, cellW, colGap, headW, k, rows, stackOf, naturalH: total, fits: fixed + flex * 0.75 + gap * (items.length - 1) <= bottom - top + 0.02 }
 }
 
-// Cards of a grid slide kind ('all': Tech coach first, then Agile coach, each carrying its group; 'agile': Agile coach only)
+// Cards of a grid slide kind ('all': Tech coach first, then Agile coach, one flat list (no group headings); 'agile': Agile coach only)
 export function gridCards(training, coach) {
   if (coach === 'all') {
     const vm = trainingSummaryVM(training)
     const byId = new Map((training?.programs || []).map((p) => [p.id, coachOf(p)]))
-    const cards = ['tech', 'agile'].flatMap((k) => vm.cards.filter((c) => byId.get(c.id) === k).map((c) => ({ ...c, group: k })))
+    const cards = ['tech', 'agile'].flatMap((k) => vm.cards.filter((c) => byId.get(c.id) === k))
     return { vm, cards }
   }
   const vm = trainingSummaryVM(trainingOfCoach(training, coach))

@@ -84,7 +84,8 @@ export function overviewSlide(pptx, ctx) {
     return s
   }
   addText(s, compact([run(fmt(dl.total), { fontSize: 24, bold: true, color: C.accent }), run('  ครั้ง', { fontSize: 11, color: C.tx2 }), pdl ? deltaRun(diff(dl.total, pdl.total), { fontSize: 9.5 }) : null]), { x: rx + rw * 0.4, y: top, w: rw * 0.6, h: 0.55, valign: 'middle', align: 'right' })
-  let ay = top + 0.62
+  if (dl.ratingText) addText(s, dl.ratingText, { x: rx, y: top + 0.5, w: rw, h: 0.24, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
+  let ay = top + (dl.ratingText ? 0.78 : 0.62)
   const room = 6.82 - ay
   const pitch = Math.min(0.8, room / dl.areas.length)
   const cntW = 1.7
@@ -94,7 +95,7 @@ export function overviewSlide(pptx, ctx) {
     addText(s, clipLine(s, a.area, nameW - 0.15, 13), { x: rx, y: ay + 0.02, w: nameW, h: 0.3, fontSize: 13, bold: true, valign: 'middle' })
     addText(s, [run(fmt(a.total), { bold: true, color: C.tx }), run(` · ${a.share}%`)], { x: rx + rw - cntW, y: ay + 0.02, w: cntW, h: 0.3, fontSize: 13, color: C.tx2, align: 'right', valign: 'middle' })
     thinBar(s, pptx, { x: rx, y: ay + 0.33, w: rw, pct: a.share })
-    const cnt = fmt(a.top.count)
+    const cnt = a.top.ratingText ? `${fmt(a.top.count)} · ${a.top.ratingText}` : fmt(a.top.count)
     const cw = textW(cnt, 9.5) + 0.15
     const lead = 'อันดับ 1 · '
     const nmW = rw - cw - textW(lead, 9.5) - 0.1

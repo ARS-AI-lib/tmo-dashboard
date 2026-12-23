@@ -6,10 +6,15 @@ export const NO_AREA = 'ไม่ระบุ Area'
 
 const byCountThenName = (a, b) => b.count - a.count || String(a.name).localeCompare(String(b.name), 'th')
 
+const itemRating = (r) => (r?.n > 0 ? `★ ${r.avg.toFixed(1)} (${r.n})` : 'ยังไม่มีคะแนน')
+
 export function downloadsVM(downloads) {
+  // data without the field (old snapshot, hand-entered) shows no rating at all
+  const rating = downloads?.rating || null
+  const withRating = (r) => (rating ? { ratingText: itemRating(r) } : {})
   const items = (downloads?.items || [])
     .filter((i) => i && Number.isInteger(i.count) && i.count >= 0)
-    .map((i) => ({ name: String(i.name ?? '').trim(), count: i.count, area: String(i.area ?? '').trim() }))
+    .map((i) => ({ name: String(i.name ?? '').trim(), count: i.count, area: String(i.area ?? '').trim(), ...withRating(i.rating) }))
   const total = items.reduce((s, i) => s + i.count, 0)
   const top3 = [...items].sort(byCountThenName).slice(0, 3)
   const map = new Map()
@@ -21,9 +26,10 @@ export function downloadsVM(downloads) {
   const all = [...map.entries()].map(([area, list]) => {
     const t = list.reduce((s, i) => s + i.count, 0)
     const best = [...list].sort(byCountThenName)[0]
-    return { area, total: t, share: total ? Math.round((t / total) * 100) : 0, top: { name: best.name, count: best.count }, count: list.length }
+    return { area, total: t, share: total ? Math.round((t / total) * 100) : 0, top: { name: best.name, count: best.count, ...(rating && { ratingText: best.ratingText }) }, count: list.length }
   }).sort((a, b) => b.total - a.total || a.area.localeCompare(b.area, 'th'))
-  return { total, top3, areas: all.slice(0, 5), otherAreasCount: Math.max(0, all.length - 5) }
+  const ratingText = rating?.n > 0 ? `★ ${rating.avg.toFixed(1)} จาก ${rating.n} คะแนน` : rating ? 'ยังไม่มีคะแนน' : null
+  return { total, top3, areas: all.slice(0, 5), otherAreasCount: Math.max(0, all.length - 5), ...(rating && { rating, ratingText }) }
 }
 
 // Which downloads to show: the figures derived from AI Library usage (stored in aiSdlc.downloads by the function)

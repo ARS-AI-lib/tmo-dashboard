@@ -134,13 +134,14 @@ export default function OverviewPage() {
         <section className="tmo-panel tmo-sec tmo-dl-panel" aria-labelledby="tmo-dl-h">
           <div className="tmo-dl-hd">
             <h3 id="tmo-dl-h">Portal downloads</h3>
-            <div className="tmo-stg-sub">ยอดดาวน์โหลดจาก Portal ของรอบนี้ แยกตาม Area</div>
+            <div className="tmo-stg-sub">ยอดใช้งานสะสมจาก AI Library แยกตาม Area</div>
           </div>
           {dl.top3.length === 0 ? <p className="tmo-meta2">ยังไม่มีข้อมูลดาวน์โหลด</p> : (
             <>
               <div className="tmo-dl-sum">
                 <span className="tmo-dl-total">{fmt(dl.total)}</span><span className="tmo-meta2">ครั้ง</span>
                 {pdl && <Delta value={diff(dl.total, pdl.total)} />}
+                {dl.ratingText && <span className="tmo-dl-rate">{dl.ratingText}</span>}
               </div>
               <div className="tmo-dl-cap">Top 3 รายการ</div>
               <ol className="tmo-dl-top">
@@ -151,6 +152,7 @@ export default function OverviewPage() {
                       <span className="tmo-dl-name" title={d.name}>{d.name}</span>
                       {d.area && <span className="tmo-dl-area">{d.area}</span>}
                     </span>
+                    {d.ratingText && <span className="tmo-dl-rate">{d.ratingText}</span>}
                     <span className="tmo-dl-cnt">{fmt(d.count)}</span>
                   </li>
                 ))}
@@ -164,7 +166,7 @@ export default function OverviewPage() {
                       <NumPair size="sm" main={fmt(a.total)} sub={`${a.share}%`} label={`${fmt(a.total)} ครั้ง, ${a.share} เปอร์เซ็นต์ของทั้งหมด`} />
                     </div>
                     <div className="tmo-dl-share" aria-hidden="true"><i style={{ width: `${a.share}%` }} /></div>
-                    <div className="tmo-dl-best">อันดับ 1 · {a.top.name} · {fmt(a.top.count)}</div>
+                    <div className="tmo-dl-best">อันดับ 1 · {a.top.name} · {fmt(a.top.count)}{a.top.ratingText && ` · ${a.top.ratingText}`}</div>
                   </li>
                 ))}
               </ul>

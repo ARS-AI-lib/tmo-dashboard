@@ -37,3 +37,19 @@ describe('downloadsVM', () => {
     expect(r.top3.map((t) => t.name)).toEqual(['a', 'b'])
   })
 })
+
+describe('downloadsVM rating', () => {
+  const items = [{ name: 'a', count: 5, area: 'X', rating: { avg: 4.5, n: 12 } }, { name: 'b', count: 3, area: 'Y', rating: null }]
+  it('carries ratings to top3, area best and overall', () => {
+    const r = downloadsVM({ rating: { avg: 4.3, n: 37 }, items })
+    expect(r.rating).toEqual({ avg: 4.3, n: 37 })
+    expect(r.top3.map((d) => d.ratingText)).toEqual(['★ 4.5 (12)', 'ยังไม่มีคะแนน'])
+    expect(r.areas[0].top.ratingText).toBe('★ 4.5 (12)')
+    expect(r.ratingText).toBe('★ 4.3 จาก 37 คะแนน')
+  })
+  it('shows nothing for data without ratings (old snapshot, hand-entered)', () => {
+    const r = downloadsVM({ items: [{ name: 'a', count: 5 }] })
+    expect(r.ratingText).toBeUndefined()
+    expect(r.top3[0].ratingText).toBeUndefined()
+  })
+})

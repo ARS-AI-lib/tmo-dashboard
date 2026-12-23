@@ -161,6 +161,8 @@ section.tmo-sec { border-top: 1px solid var(--line2); }
 .tmo-dl-share { height: 6px; margin-top: 6px; display: flex; }
 .tmo-dl-share i { display: block; height: 100%; min-width: 2px; background: var(--adopt-fill); border-radius: 0 var(--r-pill) var(--r-pill) 0; }
 .tmo-dl-best { font-size: var(--fs-xs); color: var(--tx2); margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tmo-dl-rate { flex: none; font-size: var(--fs-xs); color: var(--tx2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tmo-dl-sum .tmo-dl-rate { margin-left: auto; }
 .tmo-dl-more { padding-top: 10px; border-top: 1px solid var(--line2); }
 
 .tmo-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: 1px; flex: none; }

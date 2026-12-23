@@ -46,6 +46,6 @@ describe('createSnapshot (injected fakes)', () => {
     expect(written.data.pilot).toEqual({ teams: [] })
     expect(written.data.aiSdlc.total).toBe(0)
     expect(Number.isNaN(Date.parse(written.data.aiSdlc.asOf))).toBe(false) // stamp of when AI Library was read
-    expect(written.data.aiSdlc.downloads).toEqual({ items: [], source: 'ai-library' })
+    expect(written.data.aiSdlc.downloads).toEqual({ items: [], source: 'ai-library', rating: { avg: null, n: 0 } })
   })
 })

@@ -81,14 +81,23 @@ export function summarizeAiSdlc(allAgents, processes) {
 // Portal downloads auto-derived from AI Library usage: agentStats.endpointClicks ("Used" in the library UI,
 // includes Portfolio task adoption) per approved, non-archived item. Area = first approveArea of the item.
 // Returns {items:[{name,count,area}], source}; items with no usage are left out.
+// rating = 1-5 stars from agentStats r1..r5; overall covers every approved item, used or not.
+const starsOf = (s) => [1, 2, 3, 4, 5].reduce((t, i) => { const c = Number(s?.[`r${i}`]); return c > 0 ? { n: t.n + c, sum: t.sum + i * c } : t }, { n: 0, sum: 0 })
+const avg1 = ({ n, sum }) => (n ? Math.round((sum / n) * 10) / 10 : null)
+
 export function summarizeDownloads(allAgents, statsById) {
   const items = []
+  const all = { n: 0, sum: 0 }
   for (const a of allAgents || []) {
     if (a?.approvalStatus !== 'approved' || a.archived === true) continue
-    const n = statsById?.get ? statsById.get(a.id)?.endpointClicks : statsById?.[a.id]?.endpointClicks
+    const stat = statsById?.get ? statsById.get(a.id) : statsById?.[a.id]
+    const stars = starsOf(stat)
+    all.n += stars.n
+    all.sum += stars.sum
+    const n = stat?.endpointClicks
     if (!Number.isInteger(n) || n <= 0) continue
     const area = (Array.isArray(a.approveArea) ? a.approveArea : []).map((x) => String(x).trim()).find(Boolean) || ''
-    items.push({ name: String(a.agentName || a.name || a.id).trim(), count: n, area })
+    items.push({ name: String(a.agentName || a.name || a.id).trim(), count: n, area, rating: stars.n ? { avg: avg1(stars), n: stars.n } : null })
   }
-  return { items, source: 'ai-library' }
+  return { items, source: 'ai-library', rating: { avg: avg1(all), n: all.n } }
 }

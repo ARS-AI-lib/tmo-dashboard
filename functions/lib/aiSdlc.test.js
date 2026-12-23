@@ -73,10 +73,25 @@ describe('summarizeDownloads', () => {
     A({ id: 'a6', agentName: 'Archived', archived: true, approveArea: ['QA'] }),
   ]
   it('counts approved, non-archived items with whole-number usage > 0, first approveArea as area', () => {
-    expect(summarizeDownloads(list, stats)).toEqual({ source: 'ai-library', items: [{ name: 'Story Maker', count: 12, area: 'Product' }, { name: 'No Area', count: 5, area: '' }] })
+    expect(summarizeDownloads(list, stats)).toEqual({ source: 'ai-library', rating: { avg: null, n: 0 }, items: [{ name: 'Story Maker', count: 12, area: 'Product', rating: null }, { name: 'No Area', count: 5, area: '', rating: null }] })
   })
   it('handles missing input', () => {
     expect(summarizeDownloads(null, null).items).toEqual([])
     expect(summarizeDownloads(list, undefined).items).toEqual([])
+  })
+})
+
+describe('summarizeDownloads rating', () => {
+  const mk = (id, extra) => ({ id, agentName: id, approvalStatus: 'approved', ...extra })
+  const list = [mk('a'), mk('b'), mk('unused'), mk('gone', { archived: true })]
+  const stats = { a: { endpointClicks: 5, r5: 2, r4: 1 }, b: { endpointClicks: 3 }, unused: { r1: 1 }, gone: { endpointClicks: 9, r5: 9 } }
+  it('adds avg (1 decimal) and count per item, and an overall figure over all approved items', () => {
+    const r = summarizeDownloads(list, stats)
+    expect(r.items[0].rating).toEqual({ avg: 4.7, n: 3 })
+    expect(r.items[1].rating).toBeNull()
+    expect(r.rating).toEqual({ avg: 3.8, n: 4 })
+  })
+  it('overall is avg null with no ratings', () => {
+    expect(summarizeDownloads([mk('b')], stats).rating).toEqual({ avg: null, n: 0 })
   })
 })

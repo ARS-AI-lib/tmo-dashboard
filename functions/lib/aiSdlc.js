@@ -96,8 +96,11 @@ export function summarizeDownloads(allAgents, statsById) {
     all.sum += stars.sum
     const n = stat?.endpointClicks
     if (!Number.isInteger(n) || n <= 0) continue
-    const area = (Array.isArray(a.approveArea) ? a.approveArea : []).map((x) => String(x).trim()).find(Boolean) || ''
-    items.push({ name: String(a.agentName || a.name || a.id).trim(), count: n, area, rating: stars.n ? { avg: avg1(stars), n: stars.n } : null })
+    const areas = (Array.isArray(a.approveArea) ? a.approveArea : []).map((x) => String(x).trim()).filter(Boolean)
+    const area = areas[0] || ''
+    // 'Talent' says who made the item, not where it works: keep the first other area beside it
+    const talent = areas.includes('Talent') ? { talent: true, workArea: areas.find((x) => x !== 'Talent') || '' } : {}
+    items.push({ name: String(a.agentName || a.name || a.id).trim(), count: n, area, ...talent, rating: stars.n ? { avg: avg1(stars), n: stars.n } : null })
   }
   return { items, source: 'ai-library', rating: { avg: avg1(all), n: all.n } }
 }

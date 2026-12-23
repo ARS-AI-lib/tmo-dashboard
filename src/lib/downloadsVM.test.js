@@ -53,3 +53,22 @@ describe('downloadsVM rating', () => {
     expect(r.top3[0].ratingText).toBeUndefined()
   })
 })
+
+describe('downloadsVM splitTalent', () => {
+  const data = { items: [
+    { name: 'a', count: 30, area: 'Talent', talent: true, workArea: 'QA' },
+    { name: 'b', count: 10, area: 'Talent', talent: true, workArea: '' },
+    { name: 'c', count: 60, area: 'Dev' },
+  ] }
+  it('ranks by work area and reports the Talent share separately', () => {
+    const r = downloadsVM(data, { splitTalent: true })
+    expect(r.areas.map((a) => [a.area, a.total])).toEqual([['Dev', 60], ['QA', 30], ['ไม่ระบุ Area', 10]])
+    expect(r.talent).toEqual({ total: 40, share: 40 })
+    expect(r.top3[1]).toMatchObject({ area: 'QA', talent: true })
+  })
+  it('is unchanged without the option', () => {
+    const r = downloadsVM(data)
+    expect(r.areas.map((a) => a.area)).toEqual(['Dev', 'Talent'])
+    expect(r).not.toHaveProperty('talent')
+  })
+})

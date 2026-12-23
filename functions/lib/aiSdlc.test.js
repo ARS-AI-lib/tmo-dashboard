@@ -95,3 +95,14 @@ describe('summarizeDownloads rating', () => {
     expect(summarizeDownloads([mk('b')], stats).rating).toEqual({ avg: null, n: 0 })
   })
 })
+
+describe('summarizeDownloads Talent', () => {
+  const mk = (id, approveArea) => ({ id, agentName: id, approvalStatus: 'approved', approveArea })
+  const stats = { a: { endpointClicks: 1 }, b: { endpointClicks: 1 }, c: { endpointClicks: 1 } }
+  it('marks Talent items and gives their real work area; other items get neither field', () => {
+    const r = summarizeDownloads([mk('a', ['Talent', 'QA']), mk('b', ['Talent']), mk('c', ['QA'])], stats)
+    expect(r.items[0]).toMatchObject({ area: 'Talent', talent: true, workArea: 'QA' })
+    expect(r.items[1]).toMatchObject({ area: 'Talent', talent: true, workArea: '' })
+    expect(r.items[2]).not.toHaveProperty('talent')
+  })
+})

@@ -34,8 +34,8 @@ export default function OverviewPage() {
   const pv = prev?.aiSdlc ? overviewVM(prev.aiSdlc, pickDownloads(prev)) : null
   const { kpis } = vm
   const sdlc = sdlcBars(vm.phases)
-  const dl = downloadsVM(pickDownloads(view))
-  const pdl = prev ? downloadsVM(pickDownloads(prev)) : null
+  const dl = downloadsVM(pickDownloads(view), { splitTalent: true })
+  const pdl = prev ? downloadsVM(pickDownloads(prev), { splitTalent: true }) : null
   const fmt = (n) => n.toLocaleString('en-US')
   const asOf = view.aiSdlc?.asOf ? new Intl.DateTimeFormat('th-TH-u-ca-buddhist', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(view.aiSdlc.asOf)) : null
   const upd = pickDownloads(view)?.source === 'ai-library' ? null : view.downloads?.updatedBy
@@ -151,6 +151,7 @@ export default function OverviewPage() {
                     <span className="tmo-dl-nm">
                       <span className="tmo-dl-name" title={d.name}>{d.name}</span>
                       {d.area && <span className="tmo-dl-area">{d.area}</span>}
+                      {d.talent && <span className="tmo-dl-area">Talent</span>}
                     </span>
                     {d.ratingText && <span className="tmo-dl-rate">{d.ratingText}</span>}
                     <span className="tmo-dl-cnt">{fmt(d.count)}</span>
@@ -170,6 +171,7 @@ export default function OverviewPage() {
                   </li>
                 ))}
               </ul>
+              {dl.talent && <div className="tmo-dl-more tmo-meta2">ผลงานจากทีม Talent {fmt(dl.talent.total)} ครั้ง ({dl.talent.share}% ของยอดรวม) นับรวมในสายงานด้านบนแล้ว</div>}
               {upd && <div className="tmo-foot">กรอกโดย {String(upd).split('@')[0]}</div>}
             </>
           )}

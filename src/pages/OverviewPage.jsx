@@ -151,7 +151,6 @@ export default function OverviewPage() {
                     <span className="tmo-dl-nm">
                       <span className="tmo-dl-name" title={d.name}>{d.name}</span>
                       {d.area && <span className="tmo-dl-area">{d.area}</span>}
-                      {d.talent && <span className="tmo-dl-area">Talent</span>}
                     </span>
                     {d.ratingText && <span className="tmo-dl-rate">{d.ratingText}</span>}
                     <span className="tmo-dl-cnt">{fmt(d.count)}</span>

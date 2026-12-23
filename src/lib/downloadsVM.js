@@ -8,7 +8,7 @@ const byCountThenName = (a, b) => b.count - a.count || String(a.name).localeComp
 
 const itemRating = (r) => (r?.n > 0 ? `★ ${r.avg.toFixed(1)} (${r.n})` : 'ยังไม่มีคะแนน')
 
-// splitTalent (web): Talent is who made an item, so rank it under its work area and report the Talent share apart.
+// splitTalent (web and PPTX): Talent is who made an item, so rank it under its work area and report the Talent share apart.
 export function downloadsVM(downloads, { splitTalent = false } = {}) {
   // data without the field (old snapshot, hand-entered) shows no rating at all
   const rating = downloads?.rating || null

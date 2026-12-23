@@ -1119,3 +1119,13 @@ describe('exportDeck with the Tech coach capture', () => {
     expect(JSON.stringify(view)).toBe(before)
   })
 })
+
+describe('portal downloads Talent split', () => {
+  it('ranks by work area and adds the Talent line', async () => {
+    const view = sampleView()
+    view.aiSdlc.downloads = { source: 'ai-library', items: [{ name: 'a', count: 30, area: 'Talent', talent: true, workArea: 'QA' }, { name: 'b', count: 70, area: 'Dev' }] }
+    const [x] = await deck({ view, slides: ['overview'] })
+    expect(texts(x)).toContain('QA')
+    expect(texts(x).some((t) => t.startsWith('ผลงานจากทีม Talent 30 ครั้ง (30%)'))).toBe(true)
+  })
+})

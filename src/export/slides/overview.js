@@ -86,7 +86,8 @@ export function overviewSlide(pptx, ctx) {
   addText(s, compact([run(fmt(dl.total), { fontSize: 24, bold: true, color: C.accent }), run('  ครั้ง', { fontSize: 11, color: C.tx2 }), pdl ? deltaRun(diff(dl.total, pdl.total), { fontSize: 9.5 }) : null]), { x: rx + rw * 0.4, y: top, w: rw * 0.6, h: 0.55, valign: 'middle', align: 'right' })
   if (dl.ratingText) addText(s, dl.ratingText, { x: rx, y: top + 0.5, w: rw, h: 0.24, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
   let ay = top + (dl.ratingText ? 0.78 : 0.62)
-  const room = 6.82 - ay - (dl.talent ? 0.3 : 0)
+  const notes = [dl.talent && `ผลงานจากทีม Talent ${fmt(dl.talent.total)} ครั้ง (${dl.talent.share}%)`, dl.externalTotal && `อันดับไม่รวม External skill ${fmt(dl.externalTotal)} ครั้ง`].filter(Boolean).join(' · ')
+  const room = 6.82 - ay - (notes ? 0.3 : 0)
   const pitch = Math.min(0.8, room / dl.areas.length)
   const cntW = 1.7
   dl.areas.forEach((a) => {
@@ -103,6 +104,6 @@ export function overviewSlide(pptx, ctx) {
     addText(s, cnt, { x: rx + rw - cw, y: ay + 0.37, w: cw, h: 0.26, fontSize: 9.5, color: C.tx2, align: 'right', valign: 'middle' })
     ay += pitch
   })
-  if (dl.talent) addText(s, `ผลงานจากทีม Talent ${fmt(dl.talent.total)} ครั้ง (${dl.talent.share}%) นับรวมในสายงานด้านบนแล้ว`, { x: rx, y: 6.56, w: rw, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9, valign: 'middle' })
+  if (notes) addText(s, notes, { x: rx, y: 6.56, w: rw, h: 0.26, fontSize: 9.5, color: C.tx2, minPt: 9, valign: 'middle' })
   return s
 }

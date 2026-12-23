@@ -106,3 +106,12 @@ describe('summarizeDownloads Talent', () => {
     expect(r.items[2]).not.toHaveProperty('talent')
   })
 })
+
+describe('summarizeDownloads external', () => {
+  it('marks items registered from outside the organisation', () => {
+    const mk = (id, extra) => ({ id, agentName: id, approvalStatus: 'approved', ...extra })
+    const r = summarizeDownloads([mk('a', { externalSource: true }), mk('b')], { a: { endpointClicks: 1 }, b: { endpointClicks: 1 } })
+    expect(r.items[0].external).toBe(true)
+    expect(r.items[1]).not.toHaveProperty('external')
+  })
+})

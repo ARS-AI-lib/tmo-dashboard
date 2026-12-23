@@ -100,7 +100,7 @@ export function summarizeDownloads(allAgents, statsById) {
     const area = areas[0] || ''
     // 'Talent' says who made the item, not where it works: keep the first other area beside it
     const talent = areas.includes('Talent') ? { talent: true, workArea: areas.find((x) => x !== 'Talent') || '' } : {}
-    items.push({ name: String(a.agentName || a.name || a.id).trim(), count: n, area, ...talent, rating: stars.n ? { avg: avg1(stars), n: stars.n } : null })
+    items.push({ name: String(a.agentName || a.name || a.id).trim(), count: n, area, ...talent, ...(a.externalSource === true && { external: true }), rating: stars.n ? { avg: avg1(stars), n: stars.n } : null })
   }
   return { items, source: 'ai-library', rating: { avg: avg1(all), n: all.n } }
 }

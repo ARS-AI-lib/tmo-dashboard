@@ -158,7 +158,7 @@ export default function OverviewPage() {
                   </li>
                 ))}
               </ol>
-              <div className="tmo-dl-cap">Top 5 Area<span>แถบ = % ของยอดรวม</span></div>
+              <div className="tmo-dl-cap">Top 5 Area<span>แถบ = % ของยอด{dl.externalTotal ? 'ที่จัดอันดับ' : 'รวม'}</span></div>
               <ul className="tmo-dl-areas">
                 {dl.areas.map((a) => (
                   <li key={a.area}>
@@ -172,6 +172,7 @@ export default function OverviewPage() {
                 ))}
               </ul>
               {dl.talent && <div className="tmo-dl-more tmo-meta2">ผลงานจากทีม Talent {fmt(dl.talent.total)} ครั้ง ({dl.talent.share}% ของยอดรวม) นับรวมในสายงานด้านบนแล้ว</div>}
+              {dl.externalTotal && <div className="tmo-foot">การจัดอันดับไม่รวม External skill ({fmt(dl.externalTotal)} ครั้ง) ยอดรวมด้านบนยังนับอยู่</div>}
               {upd && <div className="tmo-foot">กรอกโดย {String(upd).split('@')[0]}</div>}
             </>
           )}

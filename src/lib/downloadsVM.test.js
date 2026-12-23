@@ -72,3 +72,18 @@ describe('downloadsVM splitTalent', () => {
     expect(r).not.toHaveProperty('talent')
   })
 })
+
+describe('downloadsVM external items', () => {
+  const data = { items: [
+    { name: 'ext', count: 50, area: 'Ops', external: true },
+    { name: 'a', count: 30, area: 'QA' },
+    { name: 'b', count: 20, area: 'Dev' },
+  ] }
+  it('keeps them in the total but out of Top 3 and the area ranking', () => {
+    const r = downloadsVM(data)
+    expect(r.total).toBe(100)
+    expect(r.top3.map((d) => d.name)).toEqual(['a', 'b'])
+    expect(r.areas.map((a) => [a.area, a.share])).toEqual([['QA', 60], ['Dev', 40]])
+    expect(r.externalTotal).toBe(50)
+  })
+})
